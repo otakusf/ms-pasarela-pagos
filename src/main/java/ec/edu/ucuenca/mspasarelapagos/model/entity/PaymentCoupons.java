@@ -32,11 +32,6 @@ public class PaymentCoupons {
     @JoinColumn(name = "payment_id", referencedColumnName = "id_payment")
     private Payment payment;
 
-    // Si necesitas acceder directamente al ID del pago, puedes mantener este campo
-    // pero márquelo como insertable=false, updatable=false
-    @Column(name = "payment_id", insertable = false, updatable = false)
-    private Integer paymentId;
-
     @ManyToOne
     @JoinColumn(name = "coupon_id", referencedColumnName = "id_coupons")
     private Coupons coupon;
