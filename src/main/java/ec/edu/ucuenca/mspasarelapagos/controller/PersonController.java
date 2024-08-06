@@ -21,12 +21,12 @@ public class PersonController {
 
     @GetMapping("/list")
     public ResponseEntity<GenericResponse<Person>> getPersons() {
-        log.info("|--> Start get persons");
-        final var response = GenericResponse.<Person>builder()
-                .success(Boolean.TRUE)
-                .message("Get person successfully!")
-                .data(personService.getPersons())
-                .build();
-        return ResponseEntity.ok().body(response);
+//        log.info("|--> Start get persons");
+//        final var response = GenericResponse.<Person>builder()
+//                .success(Boolean.TRUE)
+//                .message("Get person successfully!")
+//                .data(personService.getPersons())
+//                .build();
+        return ResponseEntity.ok().body(null);
     }
 }
