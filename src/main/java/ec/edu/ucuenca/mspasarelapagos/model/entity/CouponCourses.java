@@ -29,8 +29,8 @@ public class CouponCourses extends Auditoria implements Serializable {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn (name = "id_coupon", nullable = false)
-    private Coupons idCoupon;
+    @JoinColumn (name = "id_coupons", nullable = false)
+    private Coupons couponId;
 
     @NotNull
     @Column(name = "course_id", nullable = false)
