@@ -22,7 +22,7 @@ import java.io.Serializable;
 @Setter
 @Entity
 @Table(name = "coupon_courses")
-public class Coupon_courses extends Auditoria implements Serializable {
+public class CouponCourses extends Auditoria implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_coupon_courses")

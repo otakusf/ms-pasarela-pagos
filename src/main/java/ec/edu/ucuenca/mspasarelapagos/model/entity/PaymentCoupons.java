@@ -22,21 +22,25 @@ import java.time.LocalDateTime;
 @Setter
 @Entity
 @Table(name = "payment_coupons")
-public class Payment_coupons {
+public class PaymentCoupons {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_payment_coupons")
-    private Long id;
+    private Integer idPaymentCoupons;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_payment", nullable = false)
-    private Payment payment_id;
+    @ManyToOne
+    @JoinColumn(name = "payment_id", referencedColumnName = "id_payment")
+    private Payment payment;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_payment", nullable = false)
-    private Coupons coupons_id;
+    // Si necesitas acceder directamente al ID del pago, puedes mantener este campo
+    // pero márquelo como insertable=false, updatable=false
+    @Column(name = "payment_id", insertable = false, updatable = false)
+    private Integer paymentId;
 
-    @NotNull
-    @Column(precision = 10, scale = 2)
-    private LocalDateTime courseId;
+    @ManyToOne
+    @JoinColumn(name = "coupon_id", referencedColumnName = "id_coupons")
+    private Coupons coupon;
+
+    @Column(name = "discount_amount", precision = 10, scale = 2)
+    private BigDecimal discountAmount;
 }

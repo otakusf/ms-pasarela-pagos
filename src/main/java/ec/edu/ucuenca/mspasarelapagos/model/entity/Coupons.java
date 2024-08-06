@@ -11,7 +11,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
-import org.joda.time.DateTime;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -25,39 +24,36 @@ import java.time.LocalDateTime;
 public class Coupons extends Auditoria implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_coupon")
-    private Long id;
+    @Column(name = "id_coupons")
+    private Integer idCoupons;
 
-    @NotNull
-    @Column(nullable = false, unique = true)
+    @Column(unique = true, length = 50)
     private String code;
 
-    @NotNull
-    @Column(nullable = false, unique = true)
+    @Column(length = 50)
     private String type;
 
-    @NotNull
-    @Column(precision = 5, scale = 2)
-    private BigDecimal discount_percentage;
+    @Column(name = "discount_percentage", precision = 5, scale = 2)
+    private BigDecimal discountPercentage;
 
-    @NotNull
-    @Column(nullable = false, unique = true)
-    private int person_limit;
+    @Column(name = "person_limite")
+    private Integer personLimit;
 
-    @NotNull
-    @Column(nullable = false, unique = true)
+    @Column(length = 100)
     private String description;
 
-    @NotNull
-    @Column(nullable = false, unique = true)
-    private LocalDateTime valid_from;
+    @Column(name = "valid_from")
+    private LocalDateTime validFrom;
 
-    @NotNull
-    @Column(nullable = false, unique = true)
-    private DateTime valid_to;
+    @Column(name = "valid_to")
+    private LocalDateTime validTo;
 
-    @NotNull
-    @Column(nullable = false, unique = true)
-    private boolean status;
+    private Boolean status;
+
+    @Column(name = "created_at")
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
 }
