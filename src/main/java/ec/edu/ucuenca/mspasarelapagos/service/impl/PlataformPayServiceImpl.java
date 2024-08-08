@@ -1,15 +1,19 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PlataformPayMapper;
 import ec.edu.ucuenca.mspasarelapagos.model.domain.PlataformPay;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PlataformPayService;
+import ec.edu.ucuenca.util.exception.UCuencaException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.Date;
 
 @Service
 @RequiredArgsConstructor
@@ -22,8 +26,16 @@ public class PlataformPayServiceImpl implements PlataformPayService {
 
     @Override
     public PlataformPay createPlataformPay(PlataformPay plataformPay) {
-        PlataformPayEntity plataformPayEntity = plataformPayMapper.toEntity(plataformPay);
-        //log.info("SUCCESS CREATE ORIGIN "+origin.getName());
-        return plataformPayMapper.entityTo(plataformPayRepository.save(plataformPayEntity));
+        try {
+            PlataformPayEntity plataformPayEntity = plataformPayMapper.toEntity(plataformPay);
+            DatosSession datosSession=new DatosSession();
+            plataformPayEntity.setFechaCreacion(new Date());
+            plataformPayEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
+            plataformPayEntity.setEstaActivo("S");
+            log.info("SUCCESS CREATE PLATAFORM PAY "+plataformPayEntity.getName());
+            return plataformPayMapper.entityTo(plataformPayRepository.save(plataformPayEntity));
+        }catch (UCuencaException e){
+            throw new RuntimeException(e);
+        }
     }
 }
