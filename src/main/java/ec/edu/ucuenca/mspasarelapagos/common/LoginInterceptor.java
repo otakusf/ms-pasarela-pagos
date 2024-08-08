@@ -1,4 +1,4 @@
-package ec.edu.ucuenca.mspasarelapagos.config;
+package ec.edu.ucuenca.mspasarelapagos.common;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

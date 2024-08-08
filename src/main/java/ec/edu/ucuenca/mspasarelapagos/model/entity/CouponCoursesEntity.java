@@ -22,7 +22,7 @@ import java.io.Serializable;
 @Setter
 @Entity
 @Table(name = "coupon_courses")
-public class CouponCourses extends Auditoria implements Serializable {
+public class CouponCoursesEntity extends Auditoria implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_coupon_courses")
@@ -30,7 +30,7 @@ public class CouponCourses extends Auditoria implements Serializable {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn (name = "id_coupons", nullable = false)
-    private Coupons couponId;
+    private CouponsEntity couponId;
 
     @NotNull
     @Column(name = "course_id", nullable = false)

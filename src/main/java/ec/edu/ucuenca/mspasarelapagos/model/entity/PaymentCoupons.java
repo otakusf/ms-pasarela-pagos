@@ -2,20 +2,17 @@ package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Audited
 @Getter
@@ -30,11 +27,11 @@ public class PaymentCoupons {
 
     @ManyToOne
     @JoinColumn(name = "payment_id", referencedColumnName = "id_payment")
-    private Payment payment;
+    private PaymentEntity payment;
 
     @ManyToOne
     @JoinColumn(name = "coupon_id", referencedColumnName = "id_coupons")
-    private Coupons coupon;
+    private CouponsEntity coupon;
 
     @Column(name = "discount_amount", precision = 10, scale = 2)
     private BigDecimal discountAmount;

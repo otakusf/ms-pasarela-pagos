@@ -4,7 +4,9 @@ import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
@@ -12,12 +14,14 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Audited
+@Setter
+@Getter
 @Entity
 @Table(name = "payments")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class Payment extends Auditoria implements Serializable{
+public class PaymentEntity extends Auditoria implements Serializable{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_payment")
@@ -28,15 +32,15 @@ public class Payment extends Auditoria implements Serializable{
 
     @ManyToOne
     @JoinColumn(name = "status_id")
-    private PaymentStatus status;
+    private PaymentStatusEntity status;
 
     @ManyToOne
     @JoinColumn(name = "platform")
-    private PlatformPay platform;
+    private PlataformPayEntity platform;
 
     @ManyToOne
     @JoinColumn(name = "id_origin")
-    private Origin origin;
+    private OriginEntity origin;
 
     @Column(precision = 10, scale = 2)
     private BigDecimal amount;

@@ -1,21 +1,19 @@
-package ec.edu.ucuenca.mspasarelapagos.model.entity;
+package ec.edu.ucuenca.mspasarelapagos.model.domain;
 
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.hibernate.envers.Audited;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.io.Serializable;
-
-@Audited
-@Entity
-@Table(name = "plataform_pay")
-@Data
-@NoArgsConstructor
+@Setter
+@Getter
 @AllArgsConstructor
-public class PlatformPay extends Auditoria implements Serializable {
+public class PlataformPay extends Auditoria implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_plataform_pay")
