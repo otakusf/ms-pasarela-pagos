@@ -2,6 +2,12 @@ package ec.edu.ucuenca.mspasarelapagos.service;
 
 import ec.edu.ucuenca.mspasarelapagos.model.domain.Payment;
 
+import java.util.List;
+
 public interface PaymentService {
-    public Payment createPayment(Payment payment);
+    public Payment createPayment(String payment);
+
+    public List<Payment> ListAllPaymentsLastOneDay(String idPerson);
+
+    public Payment deletePayment(Long idPayment);
 }

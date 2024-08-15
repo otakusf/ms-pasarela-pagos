@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.Audited;
@@ -18,20 +19,18 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Entity
-@Table(name = "payment_coupons")
-public class PaymentCoupons {
+@Table(name = "payment_coupon")
+public class PaymentCouponEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_payment_coupons")
-    private Integer idPaymentCoupons;
+    @Column(name = "id_payment_coupon")
+    private Integer idPaymentCoupon;
 
     @ManyToOne
+    @NotNull
     @JoinColumn(name = "payment_id", referencedColumnName = "id_payment")
     private PaymentEntity payment;
 
-    @ManyToOne
-    @JoinColumn(name = "coupon_id", referencedColumnName = "id_coupons")
-    private CouponsEntity coupon;
 
     @Column(name = "discount_amount", precision = 10, scale = 2)
     private BigDecimal discountAmount;

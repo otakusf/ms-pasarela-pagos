@@ -32,8 +32,9 @@ public class PlataformPayServiceImpl implements PlataformPayService {
             plataformPayEntity.setFechaCreacion(new Date());
             plataformPayEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
             plataformPayEntity.setEstaActivo("S");
-            log.info("SUCCESS CREATE PLATAFORM PAY "+plataformPayEntity.getName());
-            return plataformPayMapper.entityTo(plataformPayRepository.save(plataformPayEntity));
+            PlataformPay plataformPayNew=plataformPayMapper.entityTo(plataformPayRepository.save(plataformPayEntity));
+            log.info("SUCCESS CREATE PLATAFORM PAY WITH ID: "+plataformPayNew.getIdPlataformPay());
+            return plataformPayNew;
         }catch (UCuencaException e){
             throw new RuntimeException(e);
         }

@@ -10,9 +10,9 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @AllArgsConstructor
-public class Coupons {
+public class Coupon {
 
-    private Integer idCoupons;
+    private Integer idCoupon;
     private String code;
     private String type;
     private BigDecimal discountPercentage;
@@ -21,7 +21,5 @@ public class Coupons {
     private LocalDateTime validFrom;
     private LocalDateTime validTo;
     private Boolean status;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 
 }

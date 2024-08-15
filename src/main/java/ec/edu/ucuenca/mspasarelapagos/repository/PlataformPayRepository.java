@@ -5,6 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface PlataformPayRepository extends JpaRepository<PlataformPayEntity,Long> {
 
-    PlataformPayEntity findByName(String name);
+    PlataformPayEntity findByIdPlataformPay(Long idPlataformPay);
 
 }

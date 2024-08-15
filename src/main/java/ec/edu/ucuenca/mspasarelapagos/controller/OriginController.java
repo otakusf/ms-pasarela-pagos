@@ -23,4 +23,5 @@ public class OriginController {
         Origin newOrigin = originService.createOrigin(origin);
         return ResponseEntity.ok().body(newOrigin);
     }
+
 }

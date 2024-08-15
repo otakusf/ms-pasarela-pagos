@@ -1,15 +1,19 @@
 package ec.edu.ucuenca.mspasarelapagos.config;
 
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponCourseMapper;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.OriginMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentStatusMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PlataformPayMapper;
-import ec.edu.ucuenca.mspasarelapagos.model.domain.PaymentStatus;
+import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
-import ec.edu.ucuenca.mspasarelapagos.service.PlataformPayService;
+import ec.edu.ucuenca.mspasarelapagos.service.impl.CouponCourseServiceImpl;
+import ec.edu.ucuenca.mspasarelapagos.service.impl.CouponServiceImpl;
 import ec.edu.ucuenca.mspasarelapagos.service.impl.OriginServiceImpl;
 import ec.edu.ucuenca.mspasarelapagos.service.impl.PaymentServiceImpl;
 import ec.edu.ucuenca.mspasarelapagos.service.impl.PaymentStatusServiceImpl;
@@ -30,8 +34,11 @@ public class BeanConfiguration {
     @Bean
     public PaymentServiceImpl paymentService(
             final PaymentRepository paymentRepository,
+            final PaymentStatusRepository paymentStatusRepository,
+            final PlataformPayRepository plataformPayRepository,
+            final OriginRepository originRepository,
             final PaymentMapper paymentMapper){
-        return new PaymentServiceImpl(paymentRepository, paymentMapper);
+        return new PaymentServiceImpl(paymentRepository, paymentStatusRepository,plataformPayRepository,originRepository,paymentMapper);
     }
 
     @Bean
@@ -46,5 +53,20 @@ public class BeanConfiguration {
             final PlataformPayRepository plataformPayRepository,
             final PlataformPayMapper plataformPayMapper){
         return new PlataformPayServiceImpl(plataformPayRepository,plataformPayMapper);
+    }
+
+    @Bean
+    public CouponServiceImpl couponServiceImpl(
+            final CouponRepository couponRepository,
+            final CouponMapper couponMapper){
+        return new CouponServiceImpl(couponRepository,couponMapper);
+    }
+
+    @Bean
+    public CouponCourseServiceImpl couponCourseServiceImpl(
+            final CouponCourseRepository couponCourseRepository,
+            final CouponRepository couponRepository,
+            final CouponCourseMapper couponCourseMapper){
+        return new CouponCourseServiceImpl(couponCourseRepository,couponRepository,couponCourseMapper);
     }
 }

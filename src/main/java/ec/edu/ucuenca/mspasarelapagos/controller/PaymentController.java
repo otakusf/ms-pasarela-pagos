@@ -5,10 +5,13 @@ import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -19,9 +22,20 @@ public class PaymentController {
     private final PaymentService paymentService;
 
     @PostMapping("/createPayment/")
-    public ResponseEntity<Payment> createPayment(@RequestBody Payment payment) {
+    public ResponseEntity<Payment> createPayment(@RequestBody String payment) {
         Payment newPayment = paymentService.createPayment(payment);
         return ResponseEntity.ok().body(newPayment);
     }
 
+    @PostMapping("/allPaymentLastDay/{idPerson}")
+    public ResponseEntity<List<Payment>> allPaymentLastDay(@PathVariable String idPerson) {
+        List<Payment> listPayment= paymentService.ListAllPaymentsLastOneDay(idPerson);
+        return ResponseEntity.ok().body(listPayment);
+    }
+
+    @PostMapping("/deletePayment/{idPayment}")
+    public ResponseEntity<Payment> deletePayment(@PathVariable Long idPayment) {
+        Payment newPayment = paymentService.deletePayment(idPayment);
+        return ResponseEntity.ok().body(newPayment);
+    }
 }

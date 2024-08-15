@@ -9,10 +9,10 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @AllArgsConstructor
-public class PaymentCoupons {
+public class PaymentCoupon {
 
     private Integer idPaymentCoupons;
     private Payment payment;
-    private Coupons coupon;
+    private Coupon coupon;
     private BigDecimal discountAmount;
 }

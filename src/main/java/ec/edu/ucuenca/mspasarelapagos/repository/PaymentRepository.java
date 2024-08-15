@@ -2,9 +2,26 @@ package ec.edu.ucuenca.mspasarelapagos.repository;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
 
 public interface PaymentRepository extends JpaRepository<PaymentEntity,Long> {
 
-    //Payment findByIdPayment(Integer idPayment);
+    @Query(value = "WITH LastTransactionDay AS (" +
+            "    SELECT DATE(fecha_creacion) AS last_day " +
+            "    FROM payment " +
+            "    WHERE person_id = :idPerson " +
+            "    ORDER BY fecha_creacion DESC " +
+            "    LIMIT 1 " +
+            ") " +
+            "SELECT * FROM payment " +
+            "WHERE person_id = :idPerson " +
+            "AND esta_activo ='S'"+
+            "AND DATE(fecha_creacion) = (SELECT last_day FROM LastTransactionDay)",
+            nativeQuery = true)
+    List<PaymentEntity> ListAllPaymentOneDay(@Param("idPerson") String idPerson);
 
+    PaymentEntity findByIdPayment(Long idPayment);
 }

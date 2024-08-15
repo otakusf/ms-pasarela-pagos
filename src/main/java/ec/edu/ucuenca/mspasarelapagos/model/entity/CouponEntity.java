@@ -19,12 +19,12 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name = "coupons")
-public class CouponsEntity extends Auditoria implements Serializable {
+@Table(name = "coupon")
+public class CouponEntity extends Auditoria implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_coupons")
-    private Integer idCoupons;
+    @Column(name = "id_coupon")
+    private Integer idCoupon;
 
     @Column(unique = true, length = 50)
     private String code;
@@ -48,11 +48,5 @@ public class CouponsEntity extends Auditoria implements Serializable {
     private LocalDateTime validTo;
 
     private Boolean status;
-
-    @Column(name = "created_at")
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
 
 }

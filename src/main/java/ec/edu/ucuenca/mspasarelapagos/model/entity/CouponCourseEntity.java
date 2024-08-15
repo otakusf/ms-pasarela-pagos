@@ -21,16 +21,16 @@ import java.io.Serializable;
 @Getter
 @Setter
 @Entity
-@Table(name = "coupon_courses")
-public class CouponCoursesEntity extends Auditoria implements Serializable {
+@Table(name = "coupon_course")
+public class CouponCourseEntity extends Auditoria implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_coupon_courses")
+    @Column(name = "id_coupon_course")
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn (name = "id_coupons", nullable = false)
-    private CouponsEntity couponId;
+    @JoinColumn (name = "id_coupon", nullable = false)
+    private CouponEntity coupon;
 
     @NotNull
     @Column(name = "course_id", nullable = false)

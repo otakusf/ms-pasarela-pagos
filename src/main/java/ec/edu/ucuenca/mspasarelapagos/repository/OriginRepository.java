@@ -5,6 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface OriginRepository extends JpaRepository<OriginEntity, Long> {
 
-    OriginEntity findByName(String name);
+    OriginEntity findByIdOrigin(Long idOrigin);
 
 }

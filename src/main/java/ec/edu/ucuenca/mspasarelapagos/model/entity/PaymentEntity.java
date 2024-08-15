@@ -2,6 +2,7 @@ package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
@@ -17,7 +18,7 @@ import java.time.LocalDateTime;
 @Setter
 @Getter
 @Entity
-@Table(name = "payments")
+@Table(name = "payment")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -31,31 +32,29 @@ public class PaymentEntity extends Auditoria implements Serializable{
     private String personId;
 
     @ManyToOne
-    @JoinColumn(name = "status_id")
-    private PaymentStatusEntity status;
+    @NotNull
+    @JoinColumn(name = "id_payment_status")
+    private PaymentStatusEntity PaymentStatus;
 
     @ManyToOne
-    @JoinColumn(name = "platform")
-    private PlataformPayEntity platform;
+    @NotNull
+    @JoinColumn(name = "id_plataform_pay")
+    private PlataformPayEntity PlataformPay;
 
     @ManyToOne
+    @NotNull
     @JoinColumn(name = "id_origin")
     private OriginEntity origin;
 
     @Column(precision = 10, scale = 2)
-    private BigDecimal amount;
+    private BigDecimal originalAmount;
 
-    @Column(name = "discount_amount", precision = 10, scale = 2)
-    private BigDecimal discountAmount;
+    @Column(name = "total_discount_amount", precision = 10, scale = 2)
+    private BigDecimal totalDiscountAmount;
 
     @Column(name = "total_amount", precision = 10, scale = 2)
     private BigDecimal totalAmount;
 
     private LocalDateTime vigent;
 
-    @Column(name = "created_at")
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
 }

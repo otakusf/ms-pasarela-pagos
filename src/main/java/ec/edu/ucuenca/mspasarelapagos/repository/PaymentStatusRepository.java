@@ -6,6 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface PaymentStatusRepository extends JpaRepository<PaymentStatusEntity,Long> {
 
-    PaymentStatusEntity findByStatusName(String statusName);
+    PaymentStatusEntity findByIdPaymentStatus(Long idPaymentStatus);
 
 }

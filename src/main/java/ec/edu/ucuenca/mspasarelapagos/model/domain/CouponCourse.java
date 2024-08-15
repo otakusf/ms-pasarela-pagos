@@ -2,15 +2,17 @@ package ec.edu.ucuenca.mspasarelapagos.model.domain;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
 @AllArgsConstructor
-public class CouponCourses{
+@RequiredArgsConstructor
+public class CouponCourse {
 
     private Long id;
-    private Coupons couponId;
+    private Coupon coupon;
     private Long courseId;
 
 }

@@ -10,8 +10,6 @@ import ec.edu.ucuenca.util.exception.UCuencaException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import java.util.Date;
 
@@ -22,7 +20,6 @@ public class PaymentStatusServiceImpl implements PaymentStatusService {
 
     private final PaymentStatusRepository paymentStatusRepository;
     private final PaymentStatusMapper paymentStatusMapper;
-    private static final Logger log= LoggerFactory.getLogger(PaymentStatusServiceImpl.class);
 
     @Override
     public PaymentStatus createPaymentStatus(PaymentStatus paymentStatus) {
@@ -32,8 +29,9 @@ public class PaymentStatusServiceImpl implements PaymentStatusService {
             paymentStatusEntity.setFechaCreacion(new Date());
             paymentStatusEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
             paymentStatusEntity.setEstaActivo("S");
-            log.info("SUCCESS CREATE PAYMENT STATUS "+paymentStatus.getStatusName());
-            return paymentStatusMapper.entityTo(paymentStatusRepository.save(paymentStatusEntity));
+            PaymentStatus paymentStatusNew=paymentStatusMapper.entityTo(paymentStatusRepository.save(paymentStatusEntity));
+            log.info("SUCCESS CREATE PAYMENT STATUS WITH ID: "+paymentStatusNew.getIdPaymentStatus());
+            return paymentStatusNew;
         }catch (UCuencaException e){
             throw new RuntimeException(e);
         }
