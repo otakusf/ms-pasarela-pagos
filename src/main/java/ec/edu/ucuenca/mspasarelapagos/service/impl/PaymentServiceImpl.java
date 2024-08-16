@@ -7,10 +7,12 @@ import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
 import ec.edu.ucuenca.mspasarelapagos.model.domain.Payment;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentStatusEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
@@ -37,18 +39,25 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentStatusRepository paymentStatusRepository;
     private final PlataformPayRepository plataformPayRepository;
     private final OriginRepository originRepository;
+    private final PaymentCouponRepository paymentCouponRepository;
     private final PaymentMapper paymentMapper;
 
     @Override
-    public Payment createPayment(String paymentJson) {
+    public Payment createPendingPayment(String paymentJson) {
         try {
             DatosSession datosSession=new DatosSession();
             ObjectMapper objectMapper = new ObjectMapper();
             Map<String,Object> paymentMap = objectMapper.readValue(paymentJson, Map.class);
-            PaymentStatusEntity paymentStatusEntity=paymentStatusRepository.findByIdPaymentStatus(Long.parseLong(paymentMap.get("status").toString()));
+            PaymentStatusEntity paymentStatusEntity = paymentStatusRepository.findByStatusName("PENDIENTE");
+            //validar si se va a buscar con el nombre de la plataforma o con el id
             PlataformPayEntity plataformPayEntity=plataformPayRepository.findByIdPlataformPay(Long.parseLong(paymentMap.get("plataform").toString()));
+            //vaidar si se va a llamar con el nombre del origen o con el id directamente
             OriginEntity originEntity=originRepository.findByIdOrigin(Long.parseLong(paymentMap.get("origin").toString()));
-            Payment paymentNew=paymentMapper.entityTo(paymentRepository.save(setPaymentNew(paymentMap.get("personId").toString(), paymentStatusEntity, plataformPayEntity, originEntity, BigDecimal.valueOf((Integer) paymentMap.get("amount")), BigDecimal.valueOf((Integer) paymentMap.get("discountAmount")), BigDecimal.valueOf((Integer) paymentMap.get("totalAmount")), LocalDateTime.parse(paymentMap.get("vigent").toString()), datosSession.recuperaUsuario() )));
+            BigDecimal originalAmount=BigDecimal.valueOf((Integer) paymentMap.get("originalAmount"));
+            BigDecimal zero=BigDecimal.valueOf(0);
+            LocalDateTime now = LocalDateTime.now();
+            //now.plusDays(5) or now.plusHours(3)
+            Payment paymentNew=paymentMapper.entityTo(paymentRepository.save(setPaymentNew(paymentMap.get("personId").toString(), paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusDays(1), datosSession.recuperaUsuario() )));
             log.info("SUCCESS CREATE PAYMENT WITH ID : "+paymentNew.getIdPayment());
             return paymentNew;
         }catch (UCuencaException e){
@@ -56,6 +65,23 @@ public class PaymentServiceImpl implements PaymentService {
         }catch (JsonMappingException e) {
             throw new RuntimeException(e);
         } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public Payment canceledPayment(String idPerson) {
+        try {
+            DatosSession datosSession=new DatosSession();
+            PaymentEntity paymentEntity=paymentRepository.findPaymentByIdPersonAndVigent(idPerson, Long.valueOf(paymentStatusRepository.findByStatusName("PENDIENTE").getIdPaymentStatus()));
+            List<PaymentCouponEntity> listPaymentCouponEntity=paymentCouponRepository.listAllPaymentsCouponsByPaymentId(Long.valueOf(paymentEntity.getIdPayment()));
+            BigDecimal additonTotalDiscount=new BigDecimal("0");
+            for (PaymentCouponEntity paymentCouponEntity:listPaymentCouponEntity){
+                additonTotalDiscount=paymentCouponEntity.getDiscountAmount().add(additonTotalDiscount);
+            }
+            additonTotalDiscount=additonTotalDiscount.subtract(paymentEntity.getTotalDiscountAmount());
+            return paymentMapper.entityTo(paymentRepository.save(updateCanceledPay(additonTotalDiscount,paymentEntity,datosSession.recuperaUsuario())));
+        }catch (UCuencaException e){
             throw new RuntimeException(e);
         }
     }
@@ -79,7 +105,7 @@ public class PaymentServiceImpl implements PaymentService {
             paymentEntity.setFechaActualizacion(new Date());
             paymentEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
             Payment paymentNew=paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-            log.info("SUCCESS UPDATE PAYMENT WITH ID : "+paymentNew.getIdPayment());
+            log.info("SUCCESS DELETE PAYMENT WITH ID : "+paymentNew.getIdPayment());
             return paymentNew;
         }catch (UCuencaException e){
             throw new RuntimeException(e);
@@ -91,7 +117,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     public PaymentEntity setPaymentNew(String personId,PaymentStatusEntity paymentStatusEntity,PlataformPayEntity plataformPayEntity,OriginEntity originEntity,BigDecimal amount,BigDecimal discountAmount,BigDecimal totalAmount,LocalDateTime vigent,String usuario){
         PaymentEntity paymentEntity = new PaymentEntity();
-        paymentEntity.setPersonId(personId);
+        paymentEntity.setIdPerson(personId);
         paymentEntity.setPaymentStatus(paymentStatusEntity);
         paymentEntity.setPlataformPay(plataformPayEntity);
         paymentEntity.setOrigin(originEntity);
@@ -103,5 +129,23 @@ public class PaymentServiceImpl implements PaymentService {
         paymentEntity.setUsuarioCreacion(usuario);
         paymentEntity.setEstaActivo("S");
         return paymentEntity;
+    }
+
+    //BigDecimal discountValue=discountCalculation(couponEntity.getDiscountPercentage(),paymentEntity.getOriginalAmount());
+
+    public BigDecimal discountTotalCalculation(BigDecimal percentageDiscountValue, BigDecimal totalAmount) {
+
+        BigDecimal percentageHundred = new BigDecimal("100");
+        BigDecimal percentageDiscount = percentageDiscountValue.divide(percentageHundred);
+        return totalAmount.multiply(percentageDiscount);
+    }
+
+    public PaymentEntity updateCanceledPay(BigDecimal discountValue, PaymentEntity paymentEntity, String userUpdate) {
+        paymentEntity.setTotalDiscountAmount(paymentEntity.getTotalDiscountAmount().add(discountValue));
+        paymentEntity.setTotalAmount(paymentEntity.getTotalAmount().subtract(discountValue));
+        paymentEntity.setPaymentStatus(paymentStatusRepository.findByStatusName("CANCELADO"));
+        paymentEntity.setFechaActualizacion(new Date());
+        paymentEntity.setUsuarioActualizacion(userUpdate);
+        return paymentRepository.save(paymentEntity);
     }
 }

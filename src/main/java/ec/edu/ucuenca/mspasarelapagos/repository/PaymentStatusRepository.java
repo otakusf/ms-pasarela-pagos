@@ -8,4 +8,6 @@ public interface PaymentStatusRepository extends JpaRepository<PaymentStatusEnti
 
     PaymentStatusEntity findByIdPaymentStatus(Long idPaymentStatus);
 
+    PaymentStatusEntity findByStatusName(String statusName);
+
 }

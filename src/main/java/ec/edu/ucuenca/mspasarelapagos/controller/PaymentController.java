@@ -3,7 +3,6 @@ package ec.edu.ucuenca.mspasarelapagos.controller;
 import ec.edu.ucuenca.mspasarelapagos.model.domain.Payment;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/payment")
@@ -21,9 +19,15 @@ public class PaymentController {
 
     private final PaymentService paymentService;
 
-    @PostMapping("/createPayment/")
-    public ResponseEntity<Payment> createPayment(@RequestBody String payment) {
-        Payment newPayment = paymentService.createPayment(payment);
+    @PostMapping("/createPendingPayment/")
+    public ResponseEntity<Payment> createPendingPayment(@RequestBody String payment) {
+        Payment newPayment = paymentService.createPendingPayment(payment);
+        return ResponseEntity.ok().body(newPayment);
+    }
+
+    @PostMapping("/canceledPayment/{idPerson}")
+    public ResponseEntity<Payment> canceledPayment(@PathVariable String idPerson) {
+        Payment newPayment = paymentService.canceledPayment(idPerson);
         return ResponseEntity.ok().body(newPayment);
     }
 

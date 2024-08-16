@@ -11,7 +11,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 public class PaymentCoupon {
 
-    private Integer idPaymentCoupons;
+    private Integer idPaymentCoupon;
     private Payment payment;
     private Coupon coupon;
     private BigDecimal discountAmount;

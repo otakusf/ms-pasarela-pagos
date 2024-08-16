@@ -5,7 +5,10 @@ import ec.edu.ucuenca.mspasarelapagos.model.domain.Payment;
 import java.util.List;
 
 public interface PaymentService {
-    public Payment createPayment(String payment);
+
+    public Payment createPendingPayment(String payment);
+
+    public Payment canceledPayment(String idPerson);
 
     public List<Payment> ListAllPaymentsLastOneDay(String idPerson);
 

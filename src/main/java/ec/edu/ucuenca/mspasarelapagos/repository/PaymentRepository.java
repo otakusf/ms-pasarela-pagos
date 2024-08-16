@@ -24,4 +24,9 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity,Long> {
     List<PaymentEntity> ListAllPaymentOneDay(@Param("idPerson") String idPerson);
 
     PaymentEntity findByIdPayment(Long idPayment);
+
+    @Query(value = "SELECT * FROM payment WHERE person_id = :idPerson AND esta_activo = 'S' AND CURRENT_DATE <= vigent and payment_status_id=:idStatus",
+            nativeQuery = true)
+    PaymentEntity findPaymentByIdPersonAndVigent(@Param("idPerson") String idPerson, @Param("idStatus") Long idStatus);
+
 }

@@ -14,11 +14,11 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class Payment{
     private Integer idPayment;
-    private String personId;
+    private String idPerson;
     private PaymentStatus paymentStatus;
     private PlataformPay plataformPay;
     private Origin origin;
-    private BigDecimal amount;
+    private BigDecimal originalAmount;
     private BigDecimal totalDiscountAmount;
     private BigDecimal totalAmount;
     private LocalDateTime vigent;

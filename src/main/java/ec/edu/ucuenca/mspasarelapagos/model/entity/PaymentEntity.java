@@ -29,24 +29,24 @@ public class PaymentEntity extends Auditoria implements Serializable{
     private Integer idPayment;
 
     @Column(name = "person_id")
-    private String personId;
+    private String idPerson;
 
     @ManyToOne
     @NotNull
-    @JoinColumn(name = "id_payment_status")
+    @JoinColumn(name = "payment_status_id")
     private PaymentStatusEntity PaymentStatus;
 
     @ManyToOne
     @NotNull
-    @JoinColumn(name = "id_plataform_pay")
+    @JoinColumn(name = "plataform_pay_id")
     private PlataformPayEntity PlataformPay;
 
     @ManyToOne
     @NotNull
-    @JoinColumn(name = "id_origin")
+    @JoinColumn(name = "origin_id")
     private OriginEntity origin;
 
-    @Column(precision = 10, scale = 2)
+    @Column(name = "original_amount",precision = 10, scale = 2)
     private BigDecimal originalAmount;
 
     @Column(name = "total_discount_amount", precision = 10, scale = 2)
