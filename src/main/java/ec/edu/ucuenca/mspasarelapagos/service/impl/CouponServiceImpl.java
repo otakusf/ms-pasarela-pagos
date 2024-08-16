@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
 
 import java.util.Date;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +27,7 @@ public class CouponServiceImpl implements CouponService {
         try {
             CouponEntity couponEntity=couponMapper.toEntity(coupon);
             DatosSession datosSession=new DatosSession();
+            couponEntity.setCode(generateCodeCoupon());
             couponEntity.setFechaCreacion(new Date());
             couponEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
             couponEntity.setEstaActivo("S");
@@ -79,5 +81,10 @@ public class CouponServiceImpl implements CouponService {
         } catch (UCuencaException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public String generateCodeCoupon(){
+        UUID uuid = UUID.randomUUID();
+        return uuid.toString();
     }
 }
