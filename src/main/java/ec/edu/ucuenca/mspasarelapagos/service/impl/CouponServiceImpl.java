@@ -2,14 +2,16 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponMapper;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.domain.Coupon;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
-import ec.edu.ucuenca.util.exception.UCuencaException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
+import org.springframework.http.HttpStatus;
 
 import java.util.Date;
 import java.util.UUID;
@@ -25,7 +27,8 @@ public class CouponServiceImpl implements CouponService {
     @Override
     public Coupon createCoupon(Coupon coupon) {
         try {
-            CouponEntity couponEntity=couponMapper.toEntity(coupon);
+            CouponEntity couponEntity;
+            couponEntity = couponMapper.toEntity(coupon);
             DatosSession datosSession=new DatosSession();
             couponEntity.setCode(generateCodeCoupon());
             couponEntity.setFechaCreacion(new Date());
@@ -34,14 +37,31 @@ public class CouponServiceImpl implements CouponService {
             Coupon couponNew= couponMapper.entityTo(couponRepository.save(couponEntity));
             log.info("SUCCESS CREATE COUPON WITH ID: "+couponNew.getIdCoupon());
             return couponNew;
-        }catch (UCuencaException e){
+        }catch (MapperException ex){
+            log.error("ERROR MAPPING ENTITY FOR COUPON: "+coupon.getType()+" "+ex.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON: " + coupon.getType(), ex);
+        }catch (RuntimeException e){
+            log.error("ERROR, COUPON SERVICE "+e.getMessage());
+            throw new PasarelaPagosException("ERROR, COUPON SERVICE ", HttpStatus.INTERNAL_SERVER_ERROR);
+        }catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
     @Override
     public Coupon findCoupon(Long idCoupon) {
-        return couponMapper.entityTo(couponRepository.findByIdCoupon(idCoupon));
+        try {
+            CouponEntity couponEntity=couponRepository.findByIdCoupon(idCoupon);
+            if (couponEntity==null){
+                log.error("ERROR, COUPON NOT FOUND BECAUSE THE COUPON DOES NOT EXIST ");
+                throw new PasarelaPagosException("ERROR, COUPON NOT FOUND BECAUSE THE COUPON DOES NOT EXIST ",HttpStatus.NOT_FOUND);
+            }
+            log.info("SUCCESS FIND COUPON WITH ID: "+idCoupon);
+            return couponMapper.entityTo(couponEntity);
+        }catch (MapperException e){
+            log.error("ERROR MAPPING ENTITY FOR COUPON: "+idCoupon);
+            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON: " + idCoupon, e);
+        }
     }
 
     @Override
@@ -49,21 +69,21 @@ public class CouponServiceImpl implements CouponService {
         try {
             DatosSession datosSession=new DatosSession();
             CouponEntity couponEntity=couponRepository.findByIdCoupon(Long.valueOf(coupon.getIdCoupon()));
-            couponEntity.setCode(coupon.getCode());
-            couponEntity.setType(coupon.getType());
-            couponEntity.setDiscountPercentage(coupon.getDiscountPercentage());
-            couponEntity.setPersonLimit(coupon.getPersonLimit());
-            couponEntity.setDescription(coupon.getDescription());
-            couponEntity.setValidFrom(coupon.getValidFrom());
-            couponEntity.setValidTo(coupon.getValidTo());
-            couponEntity.setStatus(coupon.getStatus());
-            couponEntity.setFechaCreacion(couponEntity.getFechaCreacion());
-            couponEntity.setUsuarioCreacion(couponEntity.getUsuarioCreacion());
-            couponEntity.setFechaActualizacion(new Date());
-            couponEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
-            return couponMapper.entityTo(couponRepository.save(couponEntity));
-        }catch (UCuencaException e){
-            throw new RuntimeException(e);
+            if (couponEntity==null){
+                log.error("ERROR, COUPON NOT FOUND OR THE COUPON DOES NOT EXIST");
+                throw new PasarelaPagosException("ERROR, COUPON NOT FOUND OR THE COUPON DOES NOT EXIST", HttpStatus.NOT_FOUND);
+            }
+            try {
+                couponEntity=setCoupon(couponEntity,coupon,datosSession.recuperaUsuario());
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+            Coupon couponNew= couponMapper.entityTo(couponRepository.save(couponEntity));
+            log.info("SUCCESS UPDATE COUPON WITH ID: "+couponNew.getIdCoupon());
+            return couponNew;
+        }catch (MapperException e){
+            log.error("ERROR MAPPING ENTITY FOR COUPON: "+coupon.getType());
+            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON: " + coupon.getType(), e);
         }
     }
 
@@ -72,19 +92,46 @@ public class CouponServiceImpl implements CouponService {
         try {
             DatosSession datosSession = new DatosSession();
             CouponEntity couponEntity = couponRepository.findByIdCoupon(idCoupon);
+            if (couponEntity==null){
+                log.error("ERROR, COUPON NOT FOUND OR THE COUPON DOES NOT EXIST");
+                throw new PasarelaPagosException("ERROR, COUPON NOT FOUND OR THE COUPON DOES NOT EXIST", HttpStatus.NOT_FOUND);
+            }
             couponEntity.setFechaCreacion(couponEntity.getFechaCreacion());
             couponEntity.setUsuarioCreacion(couponEntity.getUsuarioCreacion());
             couponEntity.setFechaActualizacion(new Date());
-            couponEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+            try {
+                couponEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
             couponEntity.setEstaActivo("N");
-            return couponMapper.entityTo(couponRepository.save(couponEntity));
-        } catch (UCuencaException e) {
-            throw new RuntimeException(e);
+            Coupon couponNew=couponMapper.entityTo(couponRepository.save(couponEntity));
+            log.info("SUCCESS DELETE COUPON WITH ID: "+idCoupon);
+            return couponNew;
+        } catch (MapperException e) {
+            log.error("ERROR MAPPING ENTITY FOR COUPON: "+idCoupon);
+            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON: " + idCoupon, e);
         }
     }
 
     public String generateCodeCoupon(){
         UUID uuid = UUID.randomUUID();
         return uuid.toString();
+    }
+
+    public CouponEntity setCoupon(CouponEntity couponEntity, Coupon coupon, String usuario){
+        couponEntity.setCode(coupon.getCode());
+        couponEntity.setType(coupon.getType());
+        couponEntity.setDiscountPercentage(coupon.getDiscountPercentage());
+        couponEntity.setPersonLimit(coupon.getPersonLimit());
+        couponEntity.setDescription(coupon.getDescription());
+        couponEntity.setValidFrom(coupon.getValidFrom());
+        couponEntity.setValidTo(coupon.getValidTo());
+        couponEntity.setStatus(coupon.getStatus());
+        couponEntity.setFechaCreacion(couponEntity.getFechaCreacion());
+        couponEntity.setUsuarioCreacion(couponEntity.getUsuarioCreacion());
+        couponEntity.setFechaActualizacion(new Date());
+        couponEntity.setUsuarioActualizacion(usuario);
+        return couponEntity;
     }
 }

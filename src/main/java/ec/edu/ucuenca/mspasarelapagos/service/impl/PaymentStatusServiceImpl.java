@@ -2,11 +2,11 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentStatusMapper;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.model.domain.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentStatusEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentStatusService;
-import ec.edu.ucuenca.util.exception.UCuencaException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
@@ -27,13 +27,18 @@ public class PaymentStatusServiceImpl implements PaymentStatusService {
             PaymentStatusEntity paymentStatusEntity=paymentStatusMapper.toEntity(paymentStatus);
             DatosSession datosSession=new DatosSession();
             paymentStatusEntity.setFechaCreacion(new Date());
-            paymentStatusEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
+            try {
+                paymentStatusEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
             paymentStatusEntity.setEstaActivo("S");
             PaymentStatus paymentStatusNew=paymentStatusMapper.entityTo(paymentStatusRepository.save(paymentStatusEntity));
             log.info("SUCCESS CREATE PAYMENT STATUS WITH ID: "+paymentStatusNew.getIdPaymentStatus());
             return paymentStatusNew;
-        }catch (UCuencaException e){
-            throw new RuntimeException(e);
+        }catch (MapperException e){
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT STATUS: "+paymentStatus.getStatusName());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT STATUS: " + paymentStatus.getStatusName(), e);
         }
     }
 

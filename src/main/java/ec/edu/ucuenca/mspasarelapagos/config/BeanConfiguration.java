@@ -7,6 +7,8 @@ import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentCouponMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentStatusMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PlataformPayMapper;
+import ec.edu.ucuenca.mspasarelapagos.comunication.ApiRes;
+import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
@@ -28,6 +30,15 @@ import org.springframework.context.annotation.Configuration;
 public class BeanConfiguration {
 
     @Bean
+    public PersonCom personCom(){
+        return new PersonCom() {
+            @Override
+            public ApiRes searchIdentificationByPriority(String identification, String token) {
+                return null;
+            }
+        };
+    }
+    @Bean
     public OriginServiceImpl originService(
         final OriginRepository originRepository,
                 final OriginMapper originMapper) {
@@ -41,8 +52,9 @@ public class BeanConfiguration {
             final PlataformPayRepository plataformPayRepository,
             final OriginRepository originRepository,
             final PaymentCouponRepository paymentCouponRepository,
-            final PaymentMapper paymentMapper){
-        return new PaymentServiceImpl(paymentRepository, paymentStatusRepository,plataformPayRepository,originRepository,paymentCouponRepository,paymentMapper);
+            final PaymentMapper paymentMapper,
+            final PersonCom personCom){
+        return new PaymentServiceImpl(paymentRepository, paymentStatusRepository,plataformPayRepository,originRepository,paymentCouponRepository,paymentMapper, personCom);
     }
 
     @Bean

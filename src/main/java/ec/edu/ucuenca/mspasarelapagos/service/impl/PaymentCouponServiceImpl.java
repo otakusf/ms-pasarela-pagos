@@ -2,6 +2,8 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentCouponMapper;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.domain.PaymentCoupon;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
@@ -14,10 +16,10 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentCouponService;
-import ec.edu.ucuenca.util.exception.UCuencaException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
+import org.springframework.http.HttpStatus;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -52,27 +54,35 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
                             paymentCouponEntity.setDiscountAmount(discountValue);
                             paymentCouponEntity.setPayment(paymentEntity);
                             paymentCouponEntity.setFechaCreacion(new Date());
-                            paymentCouponEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
+                            try {
+                                paymentCouponEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
+                            } catch (Exception e) {
+                                log.error(e.getMessage());
+                                throw new RuntimeException(e);
+                            }
                             PaymentCoupon paymentCouponNew=paymentCouponMapper.entityTo(paymentCouponRepository.save(paymentCouponEntity));
                             log.info("SUCCESS CREATE PAYMENT COUPON WITH ID: "+paymentCouponNew.getIdPaymentCoupon());
                             return paymentCouponNew;
                         }else {
-                            throw new UCuencaException("Coupon Course not found ");
+                            log.error("COUPON COURSE NOT FOUND");
+                            throw new PasarelaPagosException("COUPON COURSE NOT FOUND", HttpStatus.NOT_FOUND);
                         }
                     } else {
-                        throw new UCuencaException("Coupon not found or not vigent ");
+                        log.error("COUPON NOT FOUND OR NOT VIGENT");
+                        throw new PasarelaPagosException("COUPON NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
                     }
                 }
                 else {
-                    throw new UCuencaException("This payment is PAID or CANCELED ");
+                    log.error("THIS PAYMENT IS PAID OR CANCELED ");
+                    throw new PasarelaPagosException("THIS PAYMENT IS PAID OR CANCELED ",HttpStatus.NOT_FOUND);
                 }
             }else{
-                throw new UCuencaException("The payment has not yet been generated ");
+                log.error("THE PAYMENT HAS NOT YET BEEN GENERATED");
+                throw new PasarelaPagosException("THE PAYMENT HAS NOT YET BEEN GENERATED",HttpStatus.NOT_FOUND);
             }
-
-        }catch (UCuencaException e) {
-            log.error("Error creating payment coupon: ", e);
-            throw new RuntimeException(e);
+        }catch (MapperException e) {
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT COUPON: "+codeCoupon);
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT COUPON: " + codeCoupon);
         }
     }
 

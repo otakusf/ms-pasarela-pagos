@@ -1,15 +1,14 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
+import ec.edu.ucuenca.mspasarelapagos.common.util.GenericResponse;
+import ec.edu.ucuenca.mspasarelapagos.model.domain.Person;
+import ec.edu.ucuenca.mspasarelapagos.service.PersonService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import ec.edu.ucuenca.mspasarelapagos.common.util.GenericResponse;
-import ec.edu.ucuenca.mspasarelapagos.model.domain.Person;
-import ec.edu.ucuenca.mspasarelapagos.service.PersonService;
 
 @Slf4j
 @RestController
@@ -29,4 +28,5 @@ public class PersonController {
 //                .build();
         return ResponseEntity.ok().body(null);
     }
+
 }

@@ -5,6 +5,10 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
+import ec.edu.ucuenca.mspasarelapagos.comunication.ApiRes;
+import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.domain.Payment;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
@@ -17,10 +21,10 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
-import ec.edu.ucuenca.util.exception.UCuencaException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
+import org.springframework.http.HttpStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -41,6 +45,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final OriginRepository originRepository;
     private final PaymentCouponRepository paymentCouponRepository;
     private final PaymentMapper paymentMapper;
+    private final PersonCom personCom;
 
     @Override
     public Payment createPendingPayment(String paymentJson) {
@@ -51,17 +56,29 @@ public class PaymentServiceImpl implements PaymentService {
             PaymentStatusEntity paymentStatusEntity = paymentStatusRepository.findByStatusName("PENDIENTE");
             //validar si se va a buscar con el nombre de la plataforma o con el id
             PlataformPayEntity plataformPayEntity=plataformPayRepository.findByIdPlataformPay(Long.parseLong(paymentMap.get("plataform").toString()));
-            //vaidar si se va a llamar con el nombre del origen o con el id directamente
+            //validar si se va a llamar con el nombre del origen o con el id directamente
             OriginEntity originEntity=originRepository.findByIdOrigin(Long.parseLong(paymentMap.get("origin").toString()));
             BigDecimal originalAmount=BigDecimal.valueOf((Integer) paymentMap.get("originalAmount"));
             BigDecimal zero=BigDecimal.valueOf(0);
             LocalDateTime now = LocalDateTime.now();
             //now.plusDays(5) or now.plusHours(3)
-            Payment paymentNew=paymentMapper.entityTo(paymentRepository.save(setPaymentNew(paymentMap.get("personId").toString(), paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusDays(1), datosSession.recuperaUsuario() )));
-            log.info("SUCCESS CREATE PAYMENT WITH ID : "+paymentNew.getIdPayment());
-            return paymentNew;
-        }catch (UCuencaException e){
-            throw new RuntimeException(e);
+            Payment paymentNew= null;
+            String identification=paymentMap.get("personId").toString();
+            ApiRes apiRes=personCom.searchIdentificationByPriority(identification,"noToken");
+            if (apiRes!=null){
+                try {
+                    paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(identification, paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusDays(1), datosSession.recuperaUsuario() )));
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+                log.info("SUCCESS CREATE PAYMENT WITH ID : "+paymentNew.getIdPayment());
+                return paymentNew;
+            }else{
+                throw new PasarelaPagosException("PERSON DON'T FOUND",HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        }catch (MapperException e){
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }catch (JsonMappingException e) {
             throw new RuntimeException(e);
         } catch (JsonProcessingException e) {
@@ -74,26 +91,40 @@ public class PaymentServiceImpl implements PaymentService {
         try {
             DatosSession datosSession=new DatosSession();
             PaymentEntity paymentEntity=paymentRepository.findPaymentByIdPersonAndVigent(idPerson, Long.valueOf(paymentStatusRepository.findByStatusName("PENDIENTE").getIdPaymentStatus()));
+            if (paymentEntity==null){
+                log.error("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST ");
+                throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST ", HttpStatus.NOT_FOUND);
+            }
             List<PaymentCouponEntity> listPaymentCouponEntity=paymentCouponRepository.listAllPaymentsCouponsByPaymentId(Long.valueOf(paymentEntity.getIdPayment()));
             BigDecimal additonTotalDiscount=new BigDecimal("0");
             for (PaymentCouponEntity paymentCouponEntity:listPaymentCouponEntity){
                 additonTotalDiscount=paymentCouponEntity.getDiscountAmount().add(additonTotalDiscount);
             }
             additonTotalDiscount=additonTotalDiscount.subtract(paymentEntity.getTotalDiscountAmount());
-            return paymentMapper.entityTo(paymentRepository.save(updateCanceledPay(additonTotalDiscount,paymentEntity,datosSession.recuperaUsuario())));
-        }catch (UCuencaException e){
-            throw new RuntimeException(e);
+            try {
+                return paymentMapper.entityTo(paymentRepository.save(updateCanceledPay(additonTotalDiscount,paymentEntity,datosSession.recuperaUsuario())));
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        }catch (MapperException e){
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
     }
 
     @Override
     public List<Payment> ListAllPaymentsLastOneDay(String idPerson) {
+        try{
         List<PaymentEntity> listPaymentEntity=paymentRepository.ListAllPaymentOneDay(idPerson);
         List<Payment> listPayment= new ArrayList<>();
         for (PaymentEntity paymentEntity : listPaymentEntity) {
             listPayment.add(paymentMapper.entityTo(paymentEntity));
         }
         return listPayment;
+        }catch (MapperException e){
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
+        }
     }
 
     @Override
@@ -103,12 +134,17 @@ public class PaymentServiceImpl implements PaymentService {
             PaymentEntity paymentEntity=paymentRepository.findByIdPayment(idPayment);
             paymentEntity.setEstaActivo("N");
             paymentEntity.setFechaActualizacion(new Date());
-            paymentEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+            try {
+                paymentEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
             Payment paymentNew=paymentMapper.entityTo(paymentRepository.save(paymentEntity));
             log.info("SUCCESS DELETE PAYMENT WITH ID : "+paymentNew.getIdPayment());
             return paymentNew;
-        }catch (UCuencaException e){
-            throw new RuntimeException(e);
+        }catch (MapperException e){
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
     }
 

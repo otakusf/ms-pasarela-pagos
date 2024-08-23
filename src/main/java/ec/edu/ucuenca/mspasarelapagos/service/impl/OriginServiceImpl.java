@@ -2,11 +2,11 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.OriginMapper;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.model.domain.Origin;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.OriginService;
-import ec.edu.ucuenca.util.exception.UCuencaException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
@@ -27,13 +27,19 @@ public class OriginServiceImpl implements OriginService{
             OriginEntity originEntity = originMapper.toEntity(origin);
             DatosSession datosSession=new DatosSession();
             originEntity.setFechaCreacion(new Date());
-            originEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
+            try {
+                originEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
+            } catch (Exception e) {
+                log.error(e.getMessage());
+                throw new RuntimeException(e);
+            }
             originEntity.setEstaActivo("S");
             Origin originNew= originMapper.entityTo(originRepository.save(originEntity));
             log.info("SUCCESS CREATE ORIGIN WITH ID: "+originNew.getIdOrigin());
             return originNew;
-        } catch (UCuencaException e) {
-            throw new RuntimeException(e);
+        } catch (MapperException e) {
+            log.error("ERROR MAPPING ENTITY FOR ORIGIN: "+origin.getName());
+            throw new MapperException("ERROR MAPPING ENTITY FOR ORIGIN: " + origin.getName(), e);
         }
     }
 

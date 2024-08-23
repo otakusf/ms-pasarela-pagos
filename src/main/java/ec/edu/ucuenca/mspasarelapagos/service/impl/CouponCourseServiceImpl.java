@@ -2,16 +2,18 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponCourseMapper;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.domain.CouponCourse;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponCourseService;
-import ec.edu.ucuenca.util.exception.UCuencaException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
+import org.springframework.http.HttpStatus;
 
 import java.util.Date;
 
@@ -28,19 +30,33 @@ public class CouponCourseServiceImpl implements CouponCourseService {
     public CouponCourse createCouponCourse(Long idCoupon, Long idCourse) {
         try {
             CouponEntity couponEntity= couponRepository.findByIdCoupon(idCoupon);
-            CouponCourseEntity couponCourseEntity=new CouponCourseEntity();
+            if(couponEntity==null){
+                log.error("ERROR, COUPON NOT FOUND ");
+                throw new PasarelaPagosException("ERROR, COUPON NOT FOUND ", HttpStatus.NOT_FOUND);
+            }
             DatosSession datosSession=new DatosSession();
-            couponCourseEntity.setCoupon(couponEntity);
-            couponCourseEntity.setCourseId(idCourse);
-            couponCourseEntity.setFechaCreacion(new Date());
-            couponCourseEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
-            couponCourseEntity.setEstaActivo("S");
-            CouponCourse couponCourseNew=couponCourseMapper.entityTo(couponCourseRepository.save(couponCourseEntity));
+            CouponCourse couponCourseNew= null;
+            try {
+                couponCourseNew = couponCourseMapper.entityTo(couponCourseRepository.save(setCouponCourse(couponEntity,idCourse,datosSession.recuperaUsuario())));
+            } catch (Exception e) {
+                log.error(e.getMessage());
+                throw new RuntimeException(e);
+            }
             log.info("SUCCESS CREATE COUPON COURSE WITH ID: "+couponCourseNew.getId());
             return couponCourseNew;
-        }catch (UCuencaException e){
-            throw new RuntimeException(e);
+        }catch (MapperException exe){
+            log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: "+idCoupon);
+            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON COURSE: " + idCoupon, exe);
         }
     }
 
+    public CouponCourseEntity setCouponCourse(CouponEntity couponEntity, Long idCourse, String usuario){
+        CouponCourseEntity couponCourseEntity=new CouponCourseEntity();
+        couponCourseEntity.setCoupon(couponEntity);
+        couponCourseEntity.setCourseId(idCourse);
+        couponCourseEntity.setFechaCreacion(new Date());
+        couponCourseEntity.setUsuarioCreacion(usuario);
+        couponCourseEntity.setEstaActivo("S");
+        return couponCourseEntity;
+    }
 }

@@ -1,14 +1,14 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.PersonEntityMapper;
+import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
+import ec.edu.ucuenca.mspasarelapagos.model.domain.Person;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PersonEntity;
+import ec.edu.ucuenca.mspasarelapagos.repository.PersonRepository;
 import io.micrometer.common.lang.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import ec.edu.ucuenca.mspasarelapagos.common.mapper.PersonEntityMapper;
-import ec.edu.ucuenca.mspasarelapagos.model.domain.Person;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PersonEntity;
-import ec.edu.ucuenca.mspasarelapagos.repository.PersonRepository;
 
 import java.util.Optional;
 
@@ -19,6 +19,7 @@ public class PersonService {
 
     private final PersonRepository personRepository;
     private final PersonEntityMapper personEntityMapper;
+    private final PersonCom personCom;
 
     @NonNull
     public Person getPersons() {
@@ -29,5 +30,4 @@ public class PersonService {
         }
         return personEntityMapper.entityTo(responsePerson);
     }
-
 }
