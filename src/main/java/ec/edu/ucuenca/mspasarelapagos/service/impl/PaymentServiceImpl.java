@@ -58,23 +58,24 @@ public class PaymentServiceImpl implements PaymentService {
             PlataformPayEntity plataformPayEntity=plataformPayRepository.findByIdPlataformPay(Long.parseLong(paymentMap.get("plataform").toString()));
             //validar si se va a llamar con el nombre del origen o con el id directamente
             OriginEntity originEntity=originRepository.findByIdOrigin(Long.parseLong(paymentMap.get("origin").toString()));
-            BigDecimal originalAmount=BigDecimal.valueOf((Integer) paymentMap.get("originalAmount"));
+            BigDecimal originalAmount=BigDecimal.valueOf((Double) paymentMap.get("originalAmount"));
             BigDecimal zero=BigDecimal.valueOf(0);
             LocalDateTime now = LocalDateTime.now();
-            //now.plusDays(5) or now.plusHours(3)
             Payment paymentNew= null;
             String identification=paymentMap.get("personId").toString();
             ApiRes apiRes=personCom.searchIdentificationByPriority(identification,"noToken");
-            if (apiRes!=null){
+            int hourVigent= (int) paymentMap.get("hoursVigent");
+            if (hourVigent>=0){
                 try {
-                    paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(identification, paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusDays(1), datosSession.recuperaUsuario() )));
+                    paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(identification, paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusHours(hourVigent), datosSession.recuperaUsuario() )));
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
                 log.info("SUCCESS CREATE PAYMENT WITH ID : "+paymentNew.getIdPayment());
                 return paymentNew;
             }else{
-                throw new PasarelaPagosException("PERSON DON'T FOUND",HttpStatus.INTERNAL_SERVER_ERROR);
+                //throw new PasarelaPagosException("PERSON DON'T FOUND",HttpStatus.INTERNAL_SERVER_ERROR);
+                throw new PasarelaPagosException("HOUR VIGENT TO BE CREATED IS <=0 ",HttpStatus.BAD_REQUEST);
             }
         }catch (MapperException e){
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
@@ -87,10 +88,11 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public Payment canceledPayment(String idPerson) {
+    public Payment canceledPayment(String idPerson, Long idPayment) {
         try {
             DatosSession datosSession=new DatosSession();
-            PaymentEntity paymentEntity=paymentRepository.findPaymentByIdPersonAndVigent(idPerson, Long.valueOf(paymentStatusRepository.findByStatusName("PENDIENTE").getIdPaymentStatus()));
+            //PaymentEntity paymentEntity=paymentRepository.findPaymentByIdPersonAndVigent(idPerson, Long.valueOf(paymentStatusRepository.findByStatusName("PENDIENTE").getIdPaymentStatus()));
+            PaymentEntity paymentEntity=paymentRepository.findByIdPayment(idPayment);
             if (paymentEntity==null){
                 log.error("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST ");
                 throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST ", HttpStatus.NOT_FOUND);

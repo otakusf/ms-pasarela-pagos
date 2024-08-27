@@ -16,9 +16,9 @@ public class PaymentCouponController {
 
     private final PaymentCouponService paymentCouponService;
 
-    @PostMapping("/createPaymentCoupon/{idPerson}/{codeCoupon}")
-    public ResponseEntity<PaymentCoupon> createPaymentCoupon(@PathVariable String idPerson, @PathVariable String codeCoupon) {
-        PaymentCoupon newPaymentCoupon = paymentCouponService.createPaymentCoupon(idPerson, codeCoupon);
+    @PostMapping("/createPaymentCoupon/{idPayment}/{codeCoupon}")
+    public ResponseEntity<PaymentCoupon> createPaymentCoupon(@PathVariable Long idPayment,@PathVariable String codeCoupon) {
+        PaymentCoupon newPaymentCoupon = paymentCouponService.createPaymentCoupon(idPayment,codeCoupon);
         return ResponseEntity.ok().body(newPaymentCoupon);
     }
 }

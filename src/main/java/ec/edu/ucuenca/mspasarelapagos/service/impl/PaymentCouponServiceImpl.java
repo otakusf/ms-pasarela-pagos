@@ -37,15 +37,16 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     private final PaymentCouponMapper paymentCouponMapper;
 
     @Override
-    public PaymentCoupon createPaymentCoupon(String idPerson, String codeCoupon) {
+    public PaymentCoupon createPaymentCoupon(Long idPayment,String codeCoupon) {
         try {
             DatosSession datosSession=new DatosSession();
             PaymentStatusEntity paymentStatusEntity = paymentStatusRepository.findByStatusName("PENDIENTE");
-            PaymentEntity paymentEntity = paymentRepository.findPaymentByIdPersonAndVigent(idPerson, Long.valueOf(paymentStatusEntity.getIdPaymentStatus()));
+            //PaymentEntity paymentEntity = paymentRepository.findPaymentByIdPersonAndVigent(idPerson, Long.valueOf(paymentStatusEntity.getIdPaymentStatus()));
+            PaymentEntity paymentEntity=paymentRepository.findByIdPayment(idPayment);
             if (paymentEntity != null){
                 if (paymentStatusEntity.getIdPaymentStatus().equals(paymentEntity.getPaymentStatus().getIdPaymentStatus())){
                     CouponEntity couponEntity= couponRepository.findByCodeAndCouponValid(codeCoupon);
-                    if (couponEntity != null) {
+                    if (couponEntity != null && couponEntity.getPersonLimit()>0){
                         CouponCourseEntity couponCourseEntity = couponCourseRepository.findByCoupon(couponEntity);
                         if (couponCourseEntity!=null){
                             PaymentCouponEntity paymentCouponEntity = new PaymentCouponEntity();
@@ -61,6 +62,8 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
                                 throw new RuntimeException(e);
                             }
                             PaymentCoupon paymentCouponNew=paymentCouponMapper.entityTo(paymentCouponRepository.save(paymentCouponEntity));
+                            couponEntity.setPersonLimit(couponEntity.getPersonLimit()-1);
+                            couponRepository.save(couponEntity);
                             log.info("SUCCESS CREATE PAYMENT COUPON WITH ID: "+paymentCouponNew.getIdPaymentCoupon());
                             return paymentCouponNew;
                         }else {

@@ -13,7 +13,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
 import org.springframework.http.HttpStatus;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -111,6 +113,24 @@ public class CouponServiceImpl implements CouponService {
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR COUPON: "+idCoupon);
             throw new MapperException("ERROR MAPPING ENTITY FOR COUPON: " + idCoupon, e);
+        }
+    }
+
+    @Override
+    public List<Coupon> listAllCouponsActive() {
+        try {
+            List<CouponEntity> couponEntities=couponRepository.findAllActive();
+            List<Coupon> listCoupons=new ArrayList<>();
+            if (couponEntities!=null){
+                for (CouponEntity couponEntity:couponEntities){
+                    listCoupons.add(couponMapper.entityTo(couponEntity));
+                }
+            }
+            log.info("SUCCESS LIST ALL COUPONS");
+            return listCoupons;
+        }catch (MapperException e){
+            log.error("ERROR MAPPING ENTITY FOR COUPON");
+            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON", e);
         }
     }
 

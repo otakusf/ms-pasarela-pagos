@@ -4,5 +4,5 @@ import ec.edu.ucuenca.mspasarelapagos.model.domain.PaymentCoupon;
 
 public interface PaymentCouponService {
 
-    public PaymentCoupon createPaymentCoupon(String idPerson, String codeCoupon);
+    public PaymentCoupon createPaymentCoupon(Long idPayment, String codeCoupon);
 }
