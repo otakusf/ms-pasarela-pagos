@@ -25,15 +25,15 @@ public class PaymentController {
         return ResponseEntity.ok().body(newPayment);
     }
 
-    @PostMapping("/canceledPayment/{idPayment}")
-    public ResponseEntity<Payment> canceledPayment(@PathVariable Long idPayment) {
-        Payment newPayment = paymentService.canceledPayment(idPayment);
+    @PostMapping("/completePayment/{idPayment}")
+    public ResponseEntity<Payment> completePayment(@PathVariable Long idPayment) {
+        Payment newPayment = paymentService.completePayment(idPayment);
         return ResponseEntity.ok().body(newPayment);
     }
 
-    @PostMapping("/allPaymentLastDay/{idPerson}")
-    public ResponseEntity<List<Payment>> allPaymentLastDay(@PathVariable String idPerson) {
-        List<Payment> listPayment= paymentService.ListAllPaymentsLastOneDay(idPerson);
+    @PostMapping("/allPaymentLastDay/{idPerson}/{nameStatusPayment}")
+    public ResponseEntity<List<Payment>> allPaymentLastDay(@PathVariable String idPerson, @PathVariable String nameStatusPayment) {
+        List<Payment> listPayment= paymentService.ListAllPaymentsLastOneDay(idPerson, nameStatusPayment);
         return ResponseEntity.ok().body(listPayment);
     }
 

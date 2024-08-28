@@ -40,8 +40,8 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     @Override
     public PaymentCoupon createPaymentCoupon(Long idPayment,Long idCoupon) {
         try {
-            PaymentCouponEntity paymentCouponEntity=paymentCouponRepository.findPaymentCouponByIds(idPayment,idCoupon);
-            if (paymentCouponEntity==null){
+            //PaymentCouponEntity paymentCouponEntity=paymentCouponRepository.findPaymentCouponByIds(idPayment,idCoupon);
+            //if (paymentCouponEntity==null){
                 DatosSession datosSession=new DatosSession();
                 PaymentStatusEntity paymentStatusEntity = paymentStatusRepository.findByStatusName("PENDIENTE");
                 PaymentEntity paymentEntity=paymentRepository.findByIdPayment(idPayment);
@@ -85,10 +85,10 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
                     log.error("THE PAYMENT HAS NOT YET BEEN GENERATED");
                     throw new PasarelaPagosException("THE PAYMENT HAS NOT YET BEEN GENERATED",HttpStatus.NOT_FOUND);
                 }
-            }else {
+            /*}else {
                 log.error("THE COUPON IS ALREADY ASSOCIATED WITH PAYMENT");
                 throw new PasarelaPagosException("THE COUPON IS ALREADY ASSOCIATED WITH PAYMENT", HttpStatus.BAD_REQUEST);
-            }
+            }*/
         }catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT COUPON: "+e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT COUPON: " + e.getMessage());

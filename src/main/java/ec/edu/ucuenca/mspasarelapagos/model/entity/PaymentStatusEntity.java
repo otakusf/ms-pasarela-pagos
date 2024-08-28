@@ -27,7 +27,7 @@ public class PaymentStatusEntity extends Auditoria implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_payment_status")
-    private Integer idPaymentStatus;
+    private Long idPaymentStatus;
 
     @Comment("Payment Status Name")
     @NotNull

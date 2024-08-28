@@ -27,7 +27,7 @@ public class PlataformPayEntity extends Auditoria implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_plataform_pay")
-    private Integer idPlataformPay;
+    private Long idPlataformPay;
 
     @Comment("Name of the plataform pay")
     @NotNull

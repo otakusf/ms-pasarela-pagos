@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,13 +23,15 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Entity
-@Table(name = "payment_coupon")
+@Table(name = "payment_coupon",  uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"payment_id", "coupon_id"})
+})
 public class PaymentCouponEntity extends Auditoria implements Serializable {
     @Comment("Payment Coupon ID")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_payment_coupon")
-    private Integer idPaymentCoupon;
+    private Long idPaymentCoupon;
 
     @Comment("Payment with relation the coupon")
     @ManyToOne

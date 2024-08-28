@@ -8,9 +8,9 @@ public interface PaymentService {
 
     public Payment createPendingPayment(String payment);
 
-    public Payment canceledPayment(Long idPayment);
+    public Payment completePayment(Long idPayment);
 
-    public List<Payment> ListAllPaymentsLastOneDay(String idPerson);
+    public List<Payment> ListAllPaymentsLastOneDay(String idPerson, String nameStatusPayment);
 
     public Payment deletePayment(Long idPayment);
 }

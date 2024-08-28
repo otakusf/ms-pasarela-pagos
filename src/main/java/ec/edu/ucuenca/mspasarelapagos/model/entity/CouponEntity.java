@@ -27,7 +27,7 @@ public class CouponEntity extends Auditoria implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_coupon")
-    private Integer idCoupon;
+    private Long idCoupon;
 
     @Comment("Code coupon unique")
     @NotNull

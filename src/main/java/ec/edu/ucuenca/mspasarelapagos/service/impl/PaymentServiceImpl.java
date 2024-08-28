@@ -88,7 +88,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public Payment canceledPayment(Long idPayment) {
+    public Payment completePayment(Long idPayment) {
         try {
             DatosSession datosSession=new DatosSession();
             PaymentEntity paymentEntity=paymentRepository.findByIdPayment(idPayment);
@@ -114,14 +114,15 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public List<Payment> ListAllPaymentsLastOneDay(String idPerson) {
+    public List<Payment> ListAllPaymentsLastOneDay(String idPerson, String nameStatusPayment) {
         try{
-        List<PaymentEntity> listPaymentEntity=paymentRepository.ListAllPaymentOneDay(idPerson);
-        List<Payment> listPayment= new ArrayList<>();
-        for (PaymentEntity paymentEntity : listPaymentEntity) {
-            listPayment.add(paymentMapper.entityTo(paymentEntity));
-        }
-        return listPayment;
+            PaymentStatusEntity paymentStatusEntity=paymentStatusRepository.findByStatusName(nameStatusPayment);
+            List<PaymentEntity> listPaymentEntity=paymentRepository.ListAllPaymentOneDay(idPerson, Long.valueOf(paymentStatusEntity.getIdPaymentStatus()));
+            List<Payment> listPayment= new ArrayList<>();
+            for (PaymentEntity paymentEntity : listPaymentEntity) {
+                listPayment.add(paymentMapper.entityTo(paymentEntity));
+            }
+            return listPayment;
         }catch (MapperException e){
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);

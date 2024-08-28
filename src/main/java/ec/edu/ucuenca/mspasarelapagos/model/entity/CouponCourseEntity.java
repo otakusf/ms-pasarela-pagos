@@ -10,6 +10,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
@@ -22,13 +23,15 @@ import java.io.Serializable;
 @Getter
 @Setter
 @Entity
-@Table(name = "coupon_course")
+@Table(name = "coupon_course", uniqueConstraints = {
+        @UniqueConstraint(columnNames = {"coupon_id", "course_id"})
+})
 public class CouponCourseEntity extends Auditoria implements Serializable {
     @Comment("Coupon Course ID")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_coupon_course")
-    private Long id;
+    private Long idCouponCourse;
 
     @Comment("Coupon in relation with course")
     @ManyToOne(fetch = FetchType.LAZY)

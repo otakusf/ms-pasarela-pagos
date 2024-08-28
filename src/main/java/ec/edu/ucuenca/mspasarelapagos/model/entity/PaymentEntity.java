@@ -35,7 +35,7 @@ public class PaymentEntity extends Auditoria implements Serializable{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_payment")
-    private Integer idPayment;
+    private Long idPayment;
 
     @Comment("Person ID for payment")
     @Column(name = "person_id")
@@ -60,6 +60,10 @@ public class PaymentEntity extends Auditoria implements Serializable{
     @JoinColumn(name = "origin_id")
     private OriginEntity origin;
 
+    @Comment("Id course relation with payment")
+    @NotNull
+    private Long courseId;
+
     @Comment("Original amount of the payment without discounts")
     @Column(name = "original_amount",precision = 10, scale = 2)
     @NotNull
@@ -79,6 +83,6 @@ public class PaymentEntity extends Auditoria implements Serializable{
     private LocalDateTime vigent;
 
     @Comment("Image ID with proof of payment for transfers that are saved in Alfresco")
-    private String idImage;
+    private String imageId;
 
 }

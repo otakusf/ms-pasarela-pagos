@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.model.domain;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
@@ -8,6 +9,7 @@ import lombok.Setter;
 @AllArgsConstructor
 public class PaymentStatus{
 
-    private Integer idPaymentStatus;
+    private Long idPaymentStatus;
+    @NotNull(message = "THE STATUS NAME IS REQUIRED")
     private String statusName;
 }

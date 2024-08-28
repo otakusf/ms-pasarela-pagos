@@ -26,7 +26,7 @@ public class OriginEntity extends Auditoria implements Serializable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_origin")
-    private Integer idOrigin;
+    private Long idOrigin;
 
     @Comment("Application Id of the origin")
     @Column(name = "application_id", length = 50)
