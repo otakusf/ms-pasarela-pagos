@@ -25,9 +25,9 @@ public class PaymentController {
         return ResponseEntity.ok().body(newPayment);
     }
 
-    @PostMapping("/canceledPayment/{idPerson}/{idPayment}")
-    public ResponseEntity<Payment> canceledPayment(@PathVariable String idPerson, @PathVariable Long idPayment) {
-        Payment newPayment = paymentService.canceledPayment(idPerson, idPayment);
+    @PostMapping("/canceledPayment/{idPayment}")
+    public ResponseEntity<Payment> canceledPayment(@PathVariable Long idPayment) {
+        Payment newPayment = paymentService.canceledPayment(idPayment);
         return ResponseEntity.ok().body(newPayment);
     }
 

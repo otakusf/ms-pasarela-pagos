@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Comment;
 import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
@@ -23,15 +24,19 @@ import java.io.Serializable;
 @Entity
 @Table(name = "coupon_course")
 public class CouponCourseEntity extends Auditoria implements Serializable {
+    @Comment("Coupon Course ID")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_coupon_course")
     private Long id;
 
+    @Comment("Coupon in relation with course")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn (name = "coupon_id", nullable = false)
+    @NotNull
     private CouponEntity coupon;
 
+    @Comment("Course ID in relation with coupon")
     @NotNull
     @Column(name = "course_id", nullable = false)
     private Long courseId;

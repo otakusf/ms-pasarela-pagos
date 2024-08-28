@@ -12,6 +12,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Comment;
 import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
@@ -23,21 +24,26 @@ import java.math.BigDecimal;
 @Entity
 @Table(name = "payment_coupon")
 public class PaymentCouponEntity extends Auditoria implements Serializable {
+    @Comment("Payment Coupon ID")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_payment_coupon")
     private Integer idPaymentCoupon;
 
+    @Comment("Payment with relation the coupon")
     @ManyToOne
     @NotNull
     @JoinColumn(name = "payment_id", referencedColumnName = "id_payment")
     private PaymentEntity payment;
 
+    @Comment("Coupon with relation the payment")
     @ManyToOne
     @NotNull
     @JoinColumn(name = "coupon_id", referencedColumnName = "id_coupon")
     private CouponEntity coupon;
 
+    @Comment("Discount amount of the total payment value according to the percentage of the related coupon")
     @Column(name = "discount_amount", precision = 10, scale = 2)
+    @NotNull
     private BigDecimal discountAmount;
 }

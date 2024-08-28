@@ -88,10 +88,9 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public Payment canceledPayment(String idPerson, Long idPayment) {
+    public Payment canceledPayment(Long idPayment) {
         try {
             DatosSession datosSession=new DatosSession();
-            //PaymentEntity paymentEntity=paymentRepository.findPaymentByIdPersonAndVigent(idPerson, Long.valueOf(paymentStatusRepository.findByStatusName("PENDIENTE").getIdPaymentStatus()));
             PaymentEntity paymentEntity=paymentRepository.findByIdPayment(idPayment);
             if (paymentEntity==null){
                 log.error("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST ");

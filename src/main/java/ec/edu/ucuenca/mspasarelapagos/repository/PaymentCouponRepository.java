@@ -12,4 +12,8 @@ public interface PaymentCouponRepository extends JpaRepository<PaymentCouponEnti
     @Query(value = "SELECT * FROM Payment_Coupon WHERE payment_id = :idPayment and esta_activo='S'",
             nativeQuery = true)
     List<PaymentCouponEntity> listAllPaymentsCouponsByPaymentId(@Param("idPayment") Long idPayment);
+
+    @Query(value = "SELECT * FROM Payment_Coupon WHERE payment_id = :idPayment and coupon_id = :idCoupon and esta_activo='S'",
+            nativeQuery = true)
+    PaymentCouponEntity findPaymentCouponByIds(@Param("idPayment") Long idPayment,@Param("idCoupon") Long idCoupon);
 }
