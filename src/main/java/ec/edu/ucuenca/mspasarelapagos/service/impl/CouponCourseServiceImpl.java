@@ -42,7 +42,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
                 log.error(e.getMessage());
                 throw new RuntimeException(e);
             }
-            log.info("SUCCESS CREATE COUPON COURSE WITH ID: "+couponCourseNew.getId());
+            log.info("SUCCESS CREATE COUPON COURSE WITH ID: "+couponCourseNew.getIdCouponCourse());
             return couponCourseNew;
         }catch (MapperException exe){
             log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: "+idCoupon);

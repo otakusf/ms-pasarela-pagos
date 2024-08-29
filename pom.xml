@@ -31,30 +31,35 @@
 			</activation>
 			<properties>
 				<VERSION>0.0.1-SNAPSHOT</VERSION>
+				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
 			</properties>
 		</profile>
 		<profile>
 			<id>pru</id>
 			<properties>
 				<VERSION>0.0.1-test-SNAPSHOT</VERSION>
+				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
 			</properties>
 		</profile>
 		<profile>
 			<id>preprod</id>
 			<properties>
 				<VERSION>0.0.1-preprod-SNAPSHOT</VERSION>
+				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
 			</properties>
 		</profile>
 		<profile>
 			<id>cap</id>
 			<properties>
 				<VERSION>0.0.1-cap-SNAPSHOT</VERSION>
+				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
 			</properties>
 		</profile>
 		<profile>
 			<id>prod</id>
 			<properties>
 				<VERSION>0.0.1-RELEASE</VERSION>
+				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
 			</properties>
 		</profile>
 	</profiles>
@@ -143,6 +148,12 @@
 			<groupId>ec.edu.ucuenca</groupId>
 			<artifactId>ucuenca-token-util</artifactId>
 			<version>2.0.1-SNAPSHOT</version>
+		</dependency>
+		<dependency>
+			<groupId>ec.edu.ucuenca</groupId>
+			<artifactId>uc-person-domain</artifactId>
+			<version>${VERSION_UC_PERSON_DOMAIN}</version>
+			<optional>true</optional>
 		</dependency>
 
 		<!-- https://mvnrepository.com/artifact/org.hibernate.orm/hibernate-envers -->

@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
-import ec.edu.ucuenca.mspasarelapagos.comunication.ApiRes;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
@@ -21,6 +20,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
+import ec.edu.ucuenca.ucperson.models.NaturalPerson;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
@@ -63,7 +63,7 @@ public class PaymentServiceImpl implements PaymentService {
             LocalDateTime now = LocalDateTime.now();
             Payment paymentNew= null;
             String identification=paymentMap.get("personId").toString();
-            ApiRes apiRes=personCom.searchIdentificationByPriority(identification,"noToken");
+            NaturalPerson apiRes=personCom.searchIdentificationByPriority(identification,"noToken");
             int hourVigent= (int) paymentMap.get("hoursVigent");
             if (hourVigent>=0){
                 try {

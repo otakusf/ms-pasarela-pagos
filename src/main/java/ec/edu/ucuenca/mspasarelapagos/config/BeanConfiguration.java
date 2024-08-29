@@ -7,7 +7,6 @@ import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentCouponMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentStatusMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PlataformPayMapper;
-import ec.edu.ucuenca.mspasarelapagos.comunication.ApiRes;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
@@ -23,6 +22,7 @@ import ec.edu.ucuenca.mspasarelapagos.service.impl.PaymentCouponServiceImpl;
 import ec.edu.ucuenca.mspasarelapagos.service.impl.PaymentServiceImpl;
 import ec.edu.ucuenca.mspasarelapagos.service.impl.PaymentStatusServiceImpl;
 import ec.edu.ucuenca.mspasarelapagos.service.impl.PlataformPayServiceImpl;
+import ec.edu.ucuenca.ucperson.models.NaturalPerson;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -33,7 +33,7 @@ public class BeanConfiguration {
     public PersonCom personCom(){
         return new PersonCom() {
             @Override
-            public ApiRes searchIdentificationByPriority(String identification, String token) {
+            public NaturalPerson searchIdentificationByPriority(String identification, String token) {
                 return null;
             }
         };
