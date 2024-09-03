@@ -46,7 +46,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentCouponRepository paymentCouponRepository;
     private final PaymentMapper paymentMapper;
     private final PersonCom personCom;
-
+/*
     @Override
     public Payment createPendingPayment(String paymentJson) {
         try {
@@ -85,7 +85,46 @@ public class PaymentServiceImpl implements PaymentService {
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
+    }*/
+
+    @Override
+    public Payment createPendingPayment(PaymentCreateDto payment) {
+        try {
+            DatosSession datosSession=new DatosSession();
+            PaymentStatusEntity paymentStatusEntity = paymentStatusRepository.findByStatusName("PENDIENTE");
+            //validar si se va a buscar con el nombre de la plataforma o con el id
+            PlataformPayEntity plataformPayEntity=plataformPayRepository.findByIdPlataformPay(payment.getPlataformPayId());
+            //validar si se va a llamar con el nombre del origen o con el id directamente
+            OriginEntity originEntity=originRepository.findByIdOrigin(payment.getOriginId());
+            BigDecimal originalAmount=BigDecimal.valueOf(payment.);
+            BigDecimal zero=BigDecimal.valueOf(0);
+            LocalDateTime now = LocalDateTime.now();
+            Payment paymentNew= null;
+            String identification=paymentMap.get("personId").toString();
+            NaturalPerson apiRes=personCom.searchIdentificationByPriority(identification,"noToken");
+            int hourVigent= (int) paymentMap.get("hoursVigent");
+            if (hourVigent>=0){
+                try {
+                    paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(identification, paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusHours(hourVigent), datosSession.recuperaUsuario() )));
+                } catch (Exception e) {
+                    throw new RuntimeException(e);
+                }
+                log.info("SUCCESS CREATE PAYMENT WITH ID : "+paymentNew.getIdPayment());
+                return paymentNew;
+            }else{
+                //throw new PasarelaPagosException("PERSON DON'T FOUND",HttpStatus.INTERNAL_SERVER_ERROR);
+                throw new PasarelaPagosException("HOUR VIGENT TO BE CREATED IS <=0 ",HttpStatus.BAD_REQUEST);
+            }
+        }catch (MapperException e){
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
+        }catch (JsonMappingException e) {
+            throw new RuntimeException(e);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
     }
+
 
     @Override
     public Payment completePayment(Long idPayment) {

@@ -18,9 +18,15 @@ import java.util.List;
 public class PaymentController {
 
     private final PaymentService paymentService;
-
+/*
     @PostMapping("/createPendingPayment/")
     public ResponseEntity<Payment> createPendingPayment(@RequestBody String payment) {
+        Payment newPayment = paymentService.createPendingPayment(payment);
+        return ResponseEntity.ok().body(newPayment);
+    }*/
+
+   @PostMapping("/createPendingPayment/")
+    public ResponseEntity<Payment> createPendingPayment(@RequestBody Payment payment) {
         Payment newPayment = paymentService.createPendingPayment(payment);
         return ResponseEntity.ok().body(newPayment);
     }
