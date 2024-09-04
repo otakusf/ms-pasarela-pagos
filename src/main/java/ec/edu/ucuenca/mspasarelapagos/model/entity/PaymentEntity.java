@@ -42,6 +42,11 @@ public class PaymentEntity extends Auditoria implements Serializable{
     @NotNull
     private String idPerson;
 
+    @Comment("Person identification for payment")
+    @Column(name = "identification")
+    @NotNull
+    private String identification;
+
     @Comment("Payment status for payment")
     @ManyToOne
     @NotNull

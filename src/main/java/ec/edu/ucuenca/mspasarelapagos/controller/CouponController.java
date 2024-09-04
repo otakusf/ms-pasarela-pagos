@@ -2,6 +2,7 @@ package ec.edu.ucuenca.mspasarelapagos.controller;
 
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,7 +21,7 @@ public class CouponController {
     private final CouponService couponService;
 
     @PostMapping("/createCoupon/")
-    public ResponseEntity<CouponDto> createCoupon(@RequestBody CouponDto coupon) {
+    public ResponseEntity<CouponDto> createCoupon(@Valid @RequestBody CouponDto coupon) {
         CouponDto newCoupon = couponService.createCoupon(coupon);
         return ResponseEntity.ok().body(newCoupon);
     }

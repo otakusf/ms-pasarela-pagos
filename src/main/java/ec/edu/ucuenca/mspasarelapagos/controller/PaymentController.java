@@ -3,6 +3,7 @@ package ec.edu.ucuenca.mspasarelapagos.controller;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,7 +28,7 @@ public class PaymentController {
     }*/
 
    @PostMapping("/createPendingPayment/")
-    public ResponseEntity<PaymentDto> createPendingPayment(@RequestBody PaymentCreateDto payment) {
+    public ResponseEntity<PaymentDto> createPendingPayment(@Valid @RequestBody PaymentCreateDto payment) {
         PaymentDto newPayment = paymentService.createPendingPayment(payment);
         return ResponseEntity.ok().body(newPayment);
     }
