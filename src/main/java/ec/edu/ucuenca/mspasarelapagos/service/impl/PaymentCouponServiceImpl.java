@@ -4,7 +4,7 @@ import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentCouponMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.model.domain.PaymentCoupon;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
@@ -38,7 +38,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     private final PaymentCouponMapper paymentCouponMapper;
 
     @Override
-    public PaymentCoupon createPaymentCoupon(Long idPayment,Long idCoupon) {
+    public PaymentCouponDto createPaymentCoupon(Long idPayment,Long idCoupon) {
         try {
             //PaymentCouponEntity paymentCouponEntity=paymentCouponRepository.findPaymentCouponByIds(idPayment,idCoupon);
             //if (paymentCouponEntity==null){
@@ -63,7 +63,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
                                     log.error(e.getMessage());
                                     throw new RuntimeException(e);
                                 }
-                                PaymentCoupon paymentCouponNew=paymentCouponMapper.entityTo(paymentCouponRepository.save(paymentCouponEntityNew));
+                                PaymentCouponDto paymentCouponNew=paymentCouponMapper.entityTo(paymentCouponRepository.save(paymentCouponEntityNew));
                                 couponEntity.setPersonLimit(couponEntity.getPersonLimit()-1);
                                 couponRepository.save(couponEntity);
                                 log.info("SUCCESS CREATE PAYMENT COUPON WITH ID: "+paymentCouponNew.getIdPaymentCoupon());

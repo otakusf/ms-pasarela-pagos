@@ -1,4 +1,4 @@
-package ec.edu.ucuenca.mspasarelapagos.model.domain;
+package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -7,7 +7,7 @@ import lombok.Setter;
 @Setter
 @Getter
 @AllArgsConstructor
-public class PaymentStatus{
+public class PaymentStatusDto{
 
     private Long idPaymentStatus;
     @NotNull(message = "THE STATUS NAME IS REQUIRED")

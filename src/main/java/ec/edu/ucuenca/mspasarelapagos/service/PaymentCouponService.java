@@ -1,8 +1,8 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
-import ec.edu.ucuenca.mspasarelapagos.model.domain.PaymentCoupon;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCouponDto;
 
 public interface PaymentCouponService {
 
-    public PaymentCoupon createPaymentCoupon(Long idPayment,Long idCoupon);
+    public PaymentCouponDto createPaymentCoupon(Long idPayment,Long idCoupon);
 }

@@ -1,4 +1,4 @@
-package ec.edu.ucuenca.mspasarelapagos.model.domain;
+package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -10,7 +10,7 @@ import lombok.Setter;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public class Origin {
+public class OriginDto {
 
     private Long idOrigin;
     @NotNull(message = "THE APPLICATION ID IS REQUIRED")

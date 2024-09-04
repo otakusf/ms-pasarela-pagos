@@ -4,7 +4,7 @@ import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponCourseMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.model.domain.CouponCourse;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
@@ -27,7 +27,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
     private final CouponCourseMapper couponCourseMapper;
 
     @Override
-    public CouponCourse createCouponCourse(Long idCoupon, Long idCourse) {
+    public CouponCourseDto createCouponCourse(Long idCoupon, Long idCourse) {
         try {
             CouponEntity couponEntity= couponRepository.findByIdCoupon(idCoupon);
             if(couponEntity==null){
@@ -35,7 +35,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
                 throw new PasarelaPagosException("ERROR, COUPON NOT FOUND ", HttpStatus.NOT_FOUND);
             }
             DatosSession datosSession=new DatosSession();
-            CouponCourse couponCourseNew= null;
+            CouponCourseDto couponCourseNew= null;
             try {
                 couponCourseNew = couponCourseMapper.entityTo(couponCourseRepository.save(setCouponCourse(couponEntity,idCourse,datosSession.recuperaUsuario())));
             } catch (Exception e) {

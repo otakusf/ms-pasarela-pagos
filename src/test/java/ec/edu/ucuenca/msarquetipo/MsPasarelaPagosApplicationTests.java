@@ -1,4 +1,4 @@
-package ec.edu.ucuenca.mspasarelapagos;
+package ec.edu.ucuenca.msarquetipo;
 
 import org.springframework.boot.test.context.SpringBootTest;
 

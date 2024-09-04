@@ -1,6 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
-import ec.edu.ucuenca.mspasarelapagos.model.domain.Origin;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.OriginDto;
 import ec.edu.ucuenca.mspasarelapagos.service.OriginService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -17,8 +17,8 @@ public class OriginController {
     private final OriginService originService;
 
     @PostMapping("/createOrigin/")
-    public ResponseEntity<Origin> createPayment(@RequestBody Origin origin) {
-        Origin newOrigin = originService.createOrigin(origin);
+    public ResponseEntity<OriginDto> createPayment(@RequestBody OriginDto origin) {
+        OriginDto newOrigin = originService.createOrigin(origin);
         return ResponseEntity.ok().body(newOrigin);
     }
 

@@ -1,4 +1,4 @@
-package ec.edu.ucuenca.mspasarelapagos.model.domain;
+package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.NotNull;
@@ -11,13 +11,13 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @AllArgsConstructor
-public class PaymentCoupon {
+public class PaymentCouponDto {
 
     private Long idPaymentCoupon;
     @NotNull(message = "THE PAYMENT IS REQUIRED")
-    private Payment payment;
+    private PaymentDto payment;
     @NotNull(message = "THE COUPON IS REQUIRED")
-    private Coupon coupon;
+    private CouponDto coupon;
     @DecimalMax(value = "2",message = "THE DISCOUNT AMOUNT MUST BE DECIMAL WITH 2 DECIMALS")
     private BigDecimal discountAmount;
 }

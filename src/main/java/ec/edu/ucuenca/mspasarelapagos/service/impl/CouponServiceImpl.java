@@ -4,7 +4,7 @@ import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.model.domain.Coupon;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
@@ -27,7 +27,7 @@ public class CouponServiceImpl implements CouponService {
     private final CouponMapper couponMapper;
 
     @Override
-    public Coupon createCoupon(Coupon coupon) {
+    public CouponDto createCoupon(CouponDto coupon) {
         try {
             CouponEntity couponEntity;
             couponEntity = couponMapper.toEntity(coupon);
@@ -36,7 +36,7 @@ public class CouponServiceImpl implements CouponService {
             couponEntity.setFechaCreacion(new Date());
             couponEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
             couponEntity.setEstaActivo("S");
-            Coupon couponNew= couponMapper.entityTo(couponRepository.save(couponEntity));
+            CouponDto couponNew= couponMapper.entityTo(couponRepository.save(couponEntity));
             log.info("SUCCESS CREATE COUPON WITH ID: "+couponNew.getIdCoupon());
             return couponNew;
         }catch (MapperException ex){
@@ -51,7 +51,7 @@ public class CouponServiceImpl implements CouponService {
     }
 
     @Override
-    public Coupon findCoupon(Long idCoupon) {
+    public CouponDto findCoupon(Long idCoupon) {
         try {
             CouponEntity couponEntity=couponRepository.findByIdCoupon(idCoupon);
             if (couponEntity==null){
@@ -67,7 +67,7 @@ public class CouponServiceImpl implements CouponService {
     }
 
     @Override
-    public Coupon updateCoupon(Coupon coupon) {
+    public CouponDto updateCoupon(CouponDto coupon) {
         try {
             DatosSession datosSession=new DatosSession();
             CouponEntity couponEntity=couponRepository.findByIdCoupon(Long.valueOf(coupon.getIdCoupon()));
@@ -80,7 +80,7 @@ public class CouponServiceImpl implements CouponService {
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-            Coupon couponNew= couponMapper.entityTo(couponRepository.save(couponEntity));
+            CouponDto couponNew= couponMapper.entityTo(couponRepository.save(couponEntity));
             log.info("SUCCESS UPDATE COUPON WITH ID: "+couponNew.getIdCoupon());
             return couponNew;
         }catch (MapperException e){
@@ -90,7 +90,7 @@ public class CouponServiceImpl implements CouponService {
     }
 
     @Override
-    public Coupon deleteCoupon(Long idCoupon) {
+    public CouponDto deleteCoupon(Long idCoupon) {
         try {
             DatosSession datosSession = new DatosSession();
             CouponEntity couponEntity = couponRepository.findByIdCoupon(idCoupon);
@@ -107,7 +107,7 @@ public class CouponServiceImpl implements CouponService {
                 throw new RuntimeException(e);
             }
             couponEntity.setEstaActivo("N");
-            Coupon couponNew=couponMapper.entityTo(couponRepository.save(couponEntity));
+            CouponDto couponNew=couponMapper.entityTo(couponRepository.save(couponEntity));
             log.info("SUCCESS DELETE COUPON WITH ID: "+idCoupon);
             return couponNew;
         } catch (MapperException e) {
@@ -117,10 +117,10 @@ public class CouponServiceImpl implements CouponService {
     }
 
     @Override
-    public List<Coupon> listAllCouponsActive() {
+    public List<CouponDto> listAllCouponsActive() {
         try {
             List<CouponEntity> couponEntities=couponRepository.findAllActive();
-            List<Coupon> listCoupons=new ArrayList<>();
+            List<CouponDto> listCoupons=new ArrayList<>();
             if (couponEntities!=null){
                 for (CouponEntity couponEntity:couponEntities){
                     listCoupons.add(couponMapper.entityTo(couponEntity));
@@ -139,7 +139,7 @@ public class CouponServiceImpl implements CouponService {
         return uuid.toString();
     }
 
-    public CouponEntity setCoupon(CouponEntity couponEntity, Coupon coupon, String usuario){
+    public CouponEntity setCoupon(CouponEntity couponEntity, CouponDto coupon, String usuario){
         couponEntity.setCode(coupon.getCode());
         couponEntity.setType(coupon.getType());
         couponEntity.setDiscountPercentage(coupon.getDiscountPercentage());

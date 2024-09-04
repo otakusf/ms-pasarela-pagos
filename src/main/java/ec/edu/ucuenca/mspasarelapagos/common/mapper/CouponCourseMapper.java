@@ -1,6 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.common.mapper;
 
-import ec.edu.ucuenca.mspasarelapagos.model.domain.CouponCourse;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;
@@ -8,7 +8,7 @@ import org.mapstruct.MappingConstants;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface CouponCourseMapper {
 
-    CouponCourseEntity toEntity(CouponCourse couponCourse);
+    CouponCourseEntity toEntity(CouponCourseDto couponCourse);
 
-    CouponCourse entityTo(CouponCourseEntity couponCourseEntity);
+    CouponCourseDto entityTo(CouponCourseEntity couponCourseEntity);
 }

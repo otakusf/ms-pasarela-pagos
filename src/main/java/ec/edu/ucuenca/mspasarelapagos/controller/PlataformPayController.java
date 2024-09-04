@@ -1,7 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
 
-import ec.edu.ucuenca.mspasarelapagos.model.domain.PlataformPay;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PlataformPayDto;
 import ec.edu.ucuenca.mspasarelapagos.service.PlataformPayService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,8 +18,8 @@ public class PlataformPayController {
     private final PlataformPayService plataformPayService;
 
     @PostMapping("/createPlataformPay/")
-    public ResponseEntity<PlataformPay> createPlataformPay(@RequestBody PlataformPay plataformPay) {
-        PlataformPay newPlataformPay = plataformPayService.createPlataformPay(plataformPay);
+    public ResponseEntity<PlataformPayDto> createPlataformPay(@RequestBody PlataformPayDto plataformPay) {
+        PlataformPayDto newPlataformPay = plataformPayService.createPlataformPay(plataformPay);
         return ResponseEntity.ok().body(newPlataformPay);
     }
 }

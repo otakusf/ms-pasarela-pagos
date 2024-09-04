@@ -1,6 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
-import ec.edu.ucuenca.mspasarelapagos.model.domain.PaymentStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentStatusDto;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentStatusService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -17,8 +17,8 @@ public class PaymentStatusController {
     private final PaymentStatusService paymentStatusService;
 
     @PostMapping("/createPaymentStatus/")
-    public ResponseEntity<PaymentStatus> createPaymentStatus(@RequestBody PaymentStatus paymentStatus) {
-        PaymentStatus newPaymentStatus = paymentStatusService.createPaymentStatus(paymentStatus);
+    public ResponseEntity<PaymentStatusDto> createPaymentStatus(@RequestBody PaymentStatusDto paymentStatus) {
+        PaymentStatusDto newPaymentStatus = paymentStatusService.createPaymentStatus(paymentStatus);
         return ResponseEntity.ok().body(newPaymentStatus);
     }
 }

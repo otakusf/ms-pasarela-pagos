@@ -1,4 +1,4 @@
-package ec.edu.ucuenca.mspasarelapagos.model.domain;
+package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Digits;
@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @AllArgsConstructor
-public class Coupon {
+public class CouponDto {
 
     private Long idCoupon;
     private String code;

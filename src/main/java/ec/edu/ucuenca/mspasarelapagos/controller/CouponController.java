@@ -1,6 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
-import ec.edu.ucuenca.mspasarelapagos.model.domain.Coupon;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -20,32 +20,32 @@ public class CouponController {
     private final CouponService couponService;
 
     @PostMapping("/createCoupon/")
-    public ResponseEntity<Coupon> createCoupon(@RequestBody Coupon coupon) {
-        Coupon newCoupon = couponService.createCoupon(coupon);
+    public ResponseEntity<CouponDto> createCoupon(@RequestBody CouponDto coupon) {
+        CouponDto newCoupon = couponService.createCoupon(coupon);
         return ResponseEntity.ok().body(newCoupon);
     }
 
     @PostMapping("/findCoupon/{idCoupon}")
-    public ResponseEntity<Coupon> findCoupon(@PathVariable Long idCoupon) {
-        Coupon newCoupon = couponService.findCoupon(idCoupon);
+    public ResponseEntity<CouponDto> findCoupon(@PathVariable Long idCoupon) {
+        CouponDto newCoupon = couponService.findCoupon(idCoupon);
         return ResponseEntity.ok().body(newCoupon);
     }
 
     @PostMapping("/updateCoupon/")
-    public ResponseEntity<Coupon> updateCoupon(@RequestBody Coupon coupon) {
-        Coupon newCoupon = couponService.updateCoupon(coupon);
+    public ResponseEntity<CouponDto> updateCoupon(@RequestBody CouponDto coupon) {
+        CouponDto newCoupon = couponService.updateCoupon(coupon);
         return ResponseEntity.ok().body(newCoupon);
     }
 
     @PostMapping("/deleteCoupon/{idCoupon}")
-    public ResponseEntity<Coupon> deleteCoupon(@PathVariable Long idCoupon) {
-        Coupon newCoupon = couponService.deleteCoupon(idCoupon);
+    public ResponseEntity<CouponDto> deleteCoupon(@PathVariable Long idCoupon) {
+        CouponDto newCoupon = couponService.deleteCoupon(idCoupon);
         return ResponseEntity.ok().body(newCoupon);
     }
 
     @PostMapping("/listAllCouponsActive/")
-    public ResponseEntity<List<Coupon>> listAllCouponsActive() {
-         List<Coupon> listCoupon = couponService.listAllCouponsActive();
+    public ResponseEntity<List<CouponDto>> listAllCouponsActive() {
+         List<CouponDto> listCoupon = couponService.listAllCouponsActive();
          return ResponseEntity.ok().body(listCoupon);
     }
 }

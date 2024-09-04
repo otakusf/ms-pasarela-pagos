@@ -1,19 +1,19 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
-import ec.edu.ucuenca.mspasarelapagos.model.domain.Coupon;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 
 import java.util.List;
 
 public interface CouponService {
 
-    public Coupon createCoupon(Coupon coupon);
+    public CouponDto createCoupon(CouponDto coupon);
 
-    public Coupon findCoupon(Long idCoupon);
+    public CouponDto findCoupon(Long idCoupon);
 
-    public Coupon updateCoupon(Coupon coupon);
+    public CouponDto updateCoupon(CouponDto coupon);
 
-    public Coupon deleteCoupon(Long idCoupon);
+    public CouponDto deleteCoupon(Long idCoupon);
 
-    public List<Coupon> listAllCouponsActive();
+    public List<CouponDto> listAllCouponsActive();
 
 }

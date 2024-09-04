@@ -1,8 +1,8 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
-import ec.edu.ucuenca.mspasarelapagos.model.domain.CouponCourse;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseDto;
 
 public interface CouponCourseService {
 
-    public CouponCourse createCouponCourse(Long idCoupon, Long idCourse);
+    public CouponCourseDto createCouponCourse(Long idCoupon, Long idCourse);
 }

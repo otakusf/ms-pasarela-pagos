@@ -3,7 +3,7 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.OriginMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
-import ec.edu.ucuenca.mspasarelapagos.model.domain.Origin;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.OriginDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.OriginService;
@@ -22,7 +22,7 @@ public class OriginServiceImpl implements OriginService{
     private final OriginMapper originMapper;
 
     @Override
-    public Origin createOrigin(Origin origin) {
+    public OriginDto createOrigin(OriginDto origin) {
         try {
             OriginEntity originEntity = originMapper.toEntity(origin);
             DatosSession datosSession=new DatosSession();
@@ -34,7 +34,7 @@ public class OriginServiceImpl implements OriginService{
                 throw new RuntimeException(e);
             }
             originEntity.setEstaActivo("S");
-            Origin originNew= originMapper.entityTo(originRepository.save(originEntity));
+            OriginDto originNew= originMapper.entityTo(originRepository.save(originEntity));
             log.info("SUCCESS CREATE ORIGIN WITH ID: "+originNew.getIdOrigin());
             return originNew;
         } catch (MapperException e) {

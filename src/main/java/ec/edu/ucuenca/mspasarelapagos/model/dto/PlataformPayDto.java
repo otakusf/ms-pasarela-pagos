@@ -1,4 +1,4 @@
-package ec.edu.ucuenca.mspasarelapagos.model.domain;
+package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -7,7 +7,7 @@ import lombok.Setter;
 @Setter
 @Getter
 @AllArgsConstructor
-public class PlataformPay{
+public class PlataformPayDto{
 
     private Long idPlataformPay;
     @NotNull(message = "NAME PLATAFORM PAY IS REQUIRED")

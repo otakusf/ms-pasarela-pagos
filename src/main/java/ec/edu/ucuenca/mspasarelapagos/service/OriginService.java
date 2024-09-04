@@ -1,8 +1,8 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
-import ec.edu.ucuenca.mspasarelapagos.model.domain.Origin;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.OriginDto;
 
 public interface OriginService {
-    public Origin createOrigin(Origin origin);
+    public OriginDto createOrigin(OriginDto origin);
 
 }

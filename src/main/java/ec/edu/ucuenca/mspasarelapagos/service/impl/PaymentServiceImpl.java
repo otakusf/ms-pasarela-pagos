@@ -1,14 +1,12 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.model.domain.Payment;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
@@ -31,7 +29,6 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 
 
 @RequiredArgsConstructor
@@ -88,21 +85,21 @@ public class PaymentServiceImpl implements PaymentService {
     }*/
 
     @Override
-    public Payment createPendingPayment(PaymentCreateDto payment) {
+    public PaymentDto createPendingPayment(PaymentCreateDto paymentCreate) {
         try {
             DatosSession datosSession=new DatosSession();
             PaymentStatusEntity paymentStatusEntity = paymentStatusRepository.findByStatusName("PENDIENTE");
             //validar si se va a buscar con el nombre de la plataforma o con el id
-            PlataformPayEntity plataformPayEntity=plataformPayRepository.findByIdPlataformPay(payment.getPlataformPayId());
+            PlataformPayEntity plataformPayEntity=plataformPayRepository.findByIdPlataformPay(paymentCreate.getPlataformPayId());
             //validar si se va a llamar con el nombre del origen o con el id directamente
-            OriginEntity originEntity=originRepository.findByIdOrigin(payment.getOriginId());
-            BigDecimal originalAmount=BigDecimal.valueOf(payment.);
+            OriginEntity originEntity=originRepository.findByIdOrigin(paymentCreate.getOriginId());
+            BigDecimal originalAmount=paymentCreate.getOriginalAmount();
             BigDecimal zero=BigDecimal.valueOf(0);
             LocalDateTime now = LocalDateTime.now();
-            Payment paymentNew= null;
-            String identification=paymentMap.get("personId").toString();
+            PaymentDto paymentNew= null;
+            String identification=paymentCreate.getIdPerson();
             NaturalPerson apiRes=personCom.searchIdentificationByPriority(identification,"noToken");
-            int hourVigent= (int) paymentMap.get("hoursVigent");
+            int hourVigent= paymentCreate.getHourVigent();
             if (hourVigent>=0){
                 try {
                     paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(identification, paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusHours(hourVigent), datosSession.recuperaUsuario() )));
@@ -118,16 +115,12 @@ public class PaymentServiceImpl implements PaymentService {
         }catch (MapperException e){
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
-        }catch (JsonMappingException e) {
-            throw new RuntimeException(e);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
         }
     }
 
 
     @Override
-    public Payment completePayment(Long idPayment) {
+    public PaymentDto completePayment(Long idPayment) {
         try {
             DatosSession datosSession=new DatosSession();
             PaymentEntity paymentEntity=paymentRepository.findByIdPayment(idPayment);
@@ -153,11 +146,11 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public List<Payment> ListAllPaymentsLastOneDay(String idPerson, String nameStatusPayment) {
+    public List<PaymentDto> ListAllPaymentsLastOneDay(String idPerson, String nameStatusPayment) {
         try{
             PaymentStatusEntity paymentStatusEntity=paymentStatusRepository.findByStatusName(nameStatusPayment);
             List<PaymentEntity> listPaymentEntity=paymentRepository.ListAllPaymentOneDay(idPerson, Long.valueOf(paymentStatusEntity.getIdPaymentStatus()));
-            List<Payment> listPayment= new ArrayList<>();
+            List<PaymentDto> listPayment= new ArrayList<>();
             for (PaymentEntity paymentEntity : listPaymentEntity) {
                 listPayment.add(paymentMapper.entityTo(paymentEntity));
             }
@@ -169,7 +162,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public Payment deletePayment(Long idPayment) {
+    public PaymentDto deletePayment(Long idPayment) {
         try {
             DatosSession datosSession=new DatosSession();
             PaymentEntity paymentEntity=paymentRepository.findByIdPayment(idPayment);
@@ -180,7 +173,7 @@ public class PaymentServiceImpl implements PaymentService {
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-            Payment paymentNew=paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+            PaymentDto paymentNew=paymentMapper.entityTo(paymentRepository.save(paymentEntity));
             log.info("SUCCESS DELETE PAYMENT WITH ID : "+paymentNew.getIdPayment());
             return paymentNew;
         }catch (MapperException e){

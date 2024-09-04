@@ -1,4 +1,4 @@
-package ec.edu.ucuenca.mspasarelapagos.model.domain;
+package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.Future;
@@ -15,16 +15,16 @@ import java.time.LocalDateTime;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public class Payment{
+public class PaymentDto{
     private Long idPayment;
     @NotNull(message = "THE ID PERSON IS REQUIRED")
     private String idPerson;
     @NotNull(message = "THE ID PAYMENT STATUS IS REQUIRED")
-    private PaymentStatus paymentStatus;
+    private PaymentStatusDto paymentStatus;
     @NotNull(message = "THE ID PLATAFORM PAY IS REQUIRED")
-    private PlataformPay plataformPay;
+    private PlataformPayDto plataformPay;
     @NotNull(message = "THE ID ORIGIN IS REQUIRED")
-    private Origin origin;
+    private OriginDto origin;
     @DecimalMax(value = "2",message = "THE ORIGINAL AMOUNT MUST BE DECIMAL WITH 2 DECIMALS")
     private BigDecimal originalAmount;
     @DecimalMax(value = "2",message = "THE TOTAL DISCOUNT AMOUNT MUST BE DECIMAL WITH 2 DECIMALS")
