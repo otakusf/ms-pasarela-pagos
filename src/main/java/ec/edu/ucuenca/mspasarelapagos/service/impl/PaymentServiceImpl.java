@@ -101,12 +101,12 @@ public class PaymentServiceImpl implements PaymentService {
             BigDecimal zero=BigDecimal.valueOf(0);
             LocalDateTime now = LocalDateTime.now();
             PaymentDto paymentNew= null;
-            String identification=paymentCreate.getIdPerson();
+            String identification=paymentCreate.getIdentification();
             NaturalPerson apiRes=personCom.searchIdentificationByPriority(identification,"noToken");
             int hourVigent= paymentCreate.getHourVigent();
             if (hourVigent>=0){
                 try {
-                    paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(identification, paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusHours(hourVigent), datosSession.recuperaUsuario() )));
+                    paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(identification, apiRes.getPerson().getPersonId(),paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusHours(hourVigent), datosSession.recuperaUsuario() )));
                 } catch (Exception e) {
                     throw new RuntimeException(e);
                 }
@@ -189,9 +189,10 @@ public class PaymentServiceImpl implements PaymentService {
 
     //Complementary methods to be able to reduce the number of linear in all methods
 
-    public PaymentEntity setPaymentNew(String personId,PaymentStatusEntity paymentStatusEntity,PlataformPayEntity plataformPayEntity,OriginEntity originEntity,BigDecimal amount,BigDecimal discountAmount,BigDecimal totalAmount,LocalDateTime vigent,String usuario){
+    public PaymentEntity setPaymentNew(String identification, Long personId,PaymentStatusEntity paymentStatusEntity,PlataformPayEntity plataformPayEntity,OriginEntity originEntity,BigDecimal amount,BigDecimal discountAmount,BigDecimal totalAmount,LocalDateTime vigent,String usuario){
         PaymentEntity paymentEntity = new PaymentEntity();
         paymentEntity.setIdPerson(personId);
+        paymentEntity.setIdentification(identification);
         paymentEntity.setPaymentStatus(paymentStatusEntity);
         paymentEntity.setPlataformPay(plataformPayEntity);
         paymentEntity.setOrigin(originEntity);

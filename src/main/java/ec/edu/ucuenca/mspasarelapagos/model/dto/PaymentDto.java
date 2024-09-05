@@ -25,6 +25,7 @@ public class PaymentDto{
     private PlataformPayDto plataformPay;
     @NotNull(message = "THE ID ORIGIN IS REQUIRED")
     private OriginDto origin;
+    @NotNull(message = "THE ORIGINAL AMOUNT IS REQUIRED")
     @DecimalMax(value = "2",message = "THE ORIGINAL AMOUNT MUST BE DECIMAL WITH 2 DECIMALS")
     private BigDecimal originalAmount;
     @DecimalMax(value = "2",message = "THE TOTAL DISCOUNT AMOUNT MUST BE DECIMAL WITH 2 DECIMALS")

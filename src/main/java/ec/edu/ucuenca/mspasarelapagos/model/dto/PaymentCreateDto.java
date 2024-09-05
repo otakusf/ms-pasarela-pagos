@@ -17,19 +17,15 @@ import java.math.BigDecimal;
 public class PaymentCreateDto{
     private Long idPayment;
     @NotNull(message = "THE ID PERSON IS REQUIRED")
-    private String idPerson;
-    @NotNull(message = "THE ID PAYMENT STATUS IS REQUIRED")
-    private Long paymentStatusId;
+    private String identification;
     @NotNull(message = "THE ID PLATAFORM PAY IS REQUIRED")
     private Long plataformPayId;
     @NotNull(message = "THE ID ORIGIN IS REQUIRED")
     private Long originId;
+    @NotNull(message = "THE ORIGINAL AMOUNT IS REQUIRED")
     @DecimalMax(value = "2",message = "THE ORIGINAL AMOUNT MUST BE DECIMAL WITH 2 DECIMALS")
     private BigDecimal originalAmount;
-    @DecimalMax(value = "2",message = "THE TOTAL DISCOUNT AMOUNT MUST BE DECIMAL WITH 2 DECIMALS")
-    private BigDecimal totalDiscountAmount;
-    @DecimalMax(value = "2",message = "THE TOTAL AMOUNT MUST BE DECIMAL WITH 2 DECIMALS")
-    private BigDecimal totalAmount;
+    @NotNull(message = "THE HOURS VIGENT IS REQUIRED")
     @Digits(integer = 2, fraction = 0, message = "THE HOUR VIGENT MUST BE INTEGER")
     private int hourVigent;
 }

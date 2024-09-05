@@ -1,13 +1,16 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseDto;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponCourseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import javax.validation.Valid;
 
 @RestController
 @RequiredArgsConstructor
@@ -16,9 +19,9 @@ public class CouponCourseController {
 
     private final CouponCourseService couponCourseService;
 
-    @PostMapping("/createCouponCourse/{idCoupon}/{idCourse}")
-    public ResponseEntity<CouponCourseDto> createCouponCourse(@PathVariable Long idCoupon,@PathVariable Long idCourse) {
-        CouponCourseDto newCouponCourse = couponCourseService.createCouponCourse(idCoupon, idCourse);
+    @PostMapping("/createCouponCourse/")
+    public ResponseEntity<CouponCourseDto> createCouponCourse(@Valid @RequestBody CouponCourseCreateDto couponCourse) {
+        CouponCourseDto newCouponCourse = couponCourseService.createCouponCourse(couponCourse);
         return ResponseEntity.ok().body(newCouponCourse);
     }
 }

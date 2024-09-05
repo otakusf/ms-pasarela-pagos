@@ -40,7 +40,7 @@ public class PaymentEntity extends Auditoria implements Serializable{
     @Comment("Person ID for payment")
     @Column(name = "person_id")
     @NotNull
-    private String idPerson;
+    private Long idPerson;
 
     @Comment("Person identification for payment")
     @Column(name = "identification")

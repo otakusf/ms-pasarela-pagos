@@ -18,6 +18,7 @@ public class PaymentCouponDto {
     private PaymentDto payment;
     @NotNull(message = "THE COUPON IS REQUIRED")
     private CouponDto coupon;
+    @NotNull(message = "THE DISCOUNT AMOUNT IS REQUIRED")
     @DecimalMax(value = "2",message = "THE DISCOUNT AMOUNT MUST BE DECIMAL WITH 2 DECIMALS")
     private BigDecimal discountAmount;
 }

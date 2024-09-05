@@ -4,6 +4,7 @@ import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponCourseMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
@@ -27,9 +28,9 @@ public class CouponCourseServiceImpl implements CouponCourseService {
     private final CouponCourseMapper couponCourseMapper;
 
     @Override
-    public CouponCourseDto createCouponCourse(Long idCoupon, Long idCourse) {
+    public CouponCourseDto createCouponCourse(CouponCourseCreateDto couponCourse) {
         try {
-            CouponEntity couponEntity= couponRepository.findByIdCoupon(idCoupon);
+            CouponEntity couponEntity= couponRepository.findByIdCoupon(couponCourse.getCouponId());
             if(couponEntity==null){
                 log.error("ERROR, COUPON NOT FOUND ");
                 throw new PasarelaPagosException("ERROR, COUPON NOT FOUND ", HttpStatus.NOT_FOUND);
@@ -37,7 +38,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             DatosSession datosSession=new DatosSession();
             CouponCourseDto couponCourseNew= null;
             try {
-                couponCourseNew = couponCourseMapper.entityTo(couponCourseRepository.save(setCouponCourse(couponEntity,idCourse,datosSession.recuperaUsuario())));
+                couponCourseNew = couponCourseMapper.entityTo(couponCourseRepository.save(setCouponCourse(couponEntity,couponCourse.getCourseId(),datosSession.recuperaUsuario())));
             } catch (Exception e) {
                 log.error(e.getMessage());
                 throw new RuntimeException(e);
@@ -45,8 +46,8 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             log.info("SUCCESS CREATE COUPON COURSE WITH ID: "+couponCourseNew.getIdCouponCourse());
             return couponCourseNew;
         }catch (MapperException exe){
-            log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: "+idCoupon);
-            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON COURSE: " + idCoupon, exe);
+            log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: "+couponCourse.getCouponId());
+            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourse.getCouponId(), exe);
         }
     }
 
