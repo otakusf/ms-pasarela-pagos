@@ -12,6 +12,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentStatusEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.exception.PersonNotFound;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
@@ -60,7 +61,8 @@ public class PaymentServiceImpl implements PaymentService {
             LocalDateTime now = LocalDateTime.now();
             Payment paymentNew= null;
             String identification=paymentMap.get("personId").toString();
-            NaturalPerson apiRes=personCom.searchIdentificationByPriority(identification,"noToken");
+            NaturalPerson apiRes = personCom.searchIdentificationByPriority(identification, "noToken");
+            identification = apiRes.getPerson().getPersonId().toString();
             int hourVigent= (int) paymentMap.get("hoursVigent");
             if (hourVigent>=0){
                 try {
@@ -81,6 +83,8 @@ public class PaymentServiceImpl implements PaymentService {
             throw new RuntimeException(e);
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
+        }catch (PersonNotFound e) {
+            throw new PasarelaPagosException("La persona con la identificación proporcionada no está registrada.", HttpStatus.NOT_FOUND);
         }
     }*/
 

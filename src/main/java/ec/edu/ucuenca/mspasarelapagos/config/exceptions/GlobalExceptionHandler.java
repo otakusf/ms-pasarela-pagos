@@ -1,6 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.config.exceptions;
 
 import ec.edu.ucuenca.mspasarelapagos.model.exception.ErrorResponse;
+import ec.edu.ucuenca.mspasarelapagos.model.exception.PersonNotFound;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.PersistenceException;
@@ -66,6 +67,16 @@ public class GlobalExceptionHandler {
                 .data(webRequest)
                 .build();
         return new ResponseEntity<>(errorResponse, HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(PersonNotFound.class)
+    public ResponseEntity<ErrorResponse> personNotFoundExeption(PersistenceException ex, WebRequest request){
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .httpStatus(HttpStatus.NOT_FOUND)
+                .message(ex.getMessage())
+                .data(request.getDescription(false))
+                .build();
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
     }
 
     @ExceptionHandler(MicroserviceCommunicationException.class)
