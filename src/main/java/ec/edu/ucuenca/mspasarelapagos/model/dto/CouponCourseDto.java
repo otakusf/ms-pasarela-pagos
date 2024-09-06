@@ -14,7 +14,7 @@ public class CouponCourseDto {
 
     private Long idCouponCourse;
     @NotNull(message = "THE COUPON IS REQUIRED")
-    private CouponCourseDto coupon;
+    private CouponDto coupon;
     @NotNull(message = "THE COURSE IS REQUIRED")
     private Long courseId;
 

@@ -1,6 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
-import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -26,11 +27,14 @@ public class PaymentDto{
     @NotNull(message = "THE ID ORIGIN IS REQUIRED")
     private OriginDto origin;
     @NotNull(message = "THE ORIGINAL AMOUNT IS REQUIRED")
-    @DecimalMax(value = "2",message = "THE ORIGINAL AMOUNT MUST BE DECIMAL WITH 2 DECIMALS")
+    @DecimalMin(value = "0.00",message = "THE ORIGINAL AMOUNT MUST BE NUMBER POSITIVE")
+    @Digits(integer = 6, fraction = 2,message = "THE ORIGINAL AMOUNT MUST BE A WHOLE NUMBER")
     private BigDecimal originalAmount;
-    @DecimalMax(value = "2",message = "THE TOTAL DISCOUNT AMOUNT MUST BE DECIMAL WITH 2 DECIMALS")
+    @DecimalMin(value = "0.00",message = "THE TOTAL DISCOUNT AMOUNT LIMIT MUST BE NUMBER POSITIVE")
+    @Digits(integer = 6, fraction = 2,message = "THE TOTAL DISCOUNT AMOUNT MUST BE A WHOLE NUMBER")
     private BigDecimal totalDiscountAmount;
-    @DecimalMax(value = "2",message = "THE TOTAL AMOUNT MUST BE DECIMAL WITH 2 DECIMALS")
+    @DecimalMin(value = "0.00",message = "THE TOTAL AMOUNT  MUST BE NUMBER POSITIVE")
+    @Digits(integer = 6, fraction = 2,message = "THE TOTAL AMOUNT MUST BE A WHOLE NUMBER")
     private BigDecimal totalAmount;
     @Future(message = "THE DATE(VALID) MUST BE GREATER THAN TODAY")
     private LocalDateTime vigent;

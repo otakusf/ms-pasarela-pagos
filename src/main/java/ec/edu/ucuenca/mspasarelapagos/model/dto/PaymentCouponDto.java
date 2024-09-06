@@ -1,6 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
-import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -19,6 +20,7 @@ public class PaymentCouponDto {
     @NotNull(message = "THE COUPON IS REQUIRED")
     private CouponDto coupon;
     @NotNull(message = "THE DISCOUNT AMOUNT IS REQUIRED")
-    @DecimalMax(value = "2",message = "THE DISCOUNT AMOUNT MUST BE DECIMAL WITH 2 DECIMALS")
+    @DecimalMin(value = "0.00",message = "THE DISCOUNT AMOUNT LIMIT MUST BE NUMBER POSITIVE")
+    @Digits(integer = 6, fraction = 2,message = "THE DISCOUNT AMOUNT MUST BE A WHOLE NUMBER")
     private BigDecimal discountAmount;
 }
