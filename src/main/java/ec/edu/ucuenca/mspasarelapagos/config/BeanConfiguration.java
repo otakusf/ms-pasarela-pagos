@@ -22,7 +22,7 @@ import ec.edu.ucuenca.mspasarelapagos.service.impl.PaymentCouponServiceImpl;
 import ec.edu.ucuenca.mspasarelapagos.service.impl.PaymentServiceImpl;
 import ec.edu.ucuenca.mspasarelapagos.service.impl.PaymentStatusServiceImpl;
 import ec.edu.ucuenca.mspasarelapagos.service.impl.PlataformPayServiceImpl;
-import ec.edu.ucuenca.ucperson.models.NaturalPerson;
+import ec.edu.ucuenca.ucperson.models.Person;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -33,7 +33,7 @@ public class BeanConfiguration {
     public PersonCom personCom(){
         return new PersonCom() {
             @Override
-            public NaturalPerson searchIdentificationByPriority(String identification, String token) {
+            public Person searchIdentificationByPriority(String identification, String token) {
                 return null;
             }
         };

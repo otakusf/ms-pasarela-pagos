@@ -18,6 +18,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
+import ec.edu.ucuenca.ucperson.models.Person;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
@@ -100,12 +101,12 @@ public class PaymentServiceImpl implements PaymentService {
             LocalDateTime now = LocalDateTime.now();
             PaymentDto paymentNew= null;
             String identification=paymentCreate.getIdentification();
-            //NaturalPerson apiRes=personCom.searchIdentificationByPriority(identification,"noToken");
+            Person person=personCom.searchIdentificationByPriority(identification,"noToken");
             int hourVigent= paymentCreate.getHourVigent();
             if (hourVigent>=0){
                 try {
                     //paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(identification, apiRes.getPerson().getPersonId(),paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusHours(hourVigent), datosSession.recuperaUsuario() )));
-                    Long personId= 123L;
+                    Long personId= person.getPersonId();
                     paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(identification, personId,paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusHours(hourVigent), datosSession.recuperaUsuario() )));
                 } catch (Exception e) {
                     throw new RuntimeException(e);
