@@ -24,24 +24,31 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
+import ec.edu.ucuenca.ucperson.models.Person;
 import jakarta.ws.rs.core.MediaType;
 import lombok.AllArgsConstructor;
-import ec.edu.ucuenca.ucperson.models.Person;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.glassfish.jersey.media.multipart.FormDataBodyPart;
 import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
 import org.glassfish.jersey.media.multipart.FormDataMultiPart;
 import org.glassfish.jersey.media.multipart.MultiPart;
+import org.glassfish.jersey.media.multipart.file.FileDataBodyPart;
 import org.json.JSONObject;
 import org.jvnet.hk2.annotations.Service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -132,23 +139,22 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public PaymentDto TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto){
         try {
-            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-            byte[] imageData = byteArrayOutputStream.toByteArray();
-            byteArrayOutputStream.close();
-            FormDataContentDisposition fileDisposition = FormDataContentDisposition.name("file")
-                    .fileName("image.jpeg")
-                    .build();
-            FormDataBodyPart fileDataBodyPart = new FormDataBodyPart(fileDisposition, new ByteArrayInputStream(imageData), MediaType.APPLICATION_OCTET_STREAM_TYPE);
-            FormDataMultiPart formMultiPart = new FormDataMultiPart();
-            formMultiPart.bodyPart(fileDataBodyPart);
+            ByteArrayOutputStream byteArrayOutputStream = convertMultipartFileToByteArrayOutputStream(paymentTransferPendingDto.getFileImage());
+            byte[] imageBytes = byteArrayOutputStream.toByteArray();
+            Path path = Files.createTempFile("uploaded-", ".tmp");
+            try (FileOutputStream fos = new FileOutputStream(path.toFile())) {
+                fos.write(imageBytes);
+            }
             JSONObject jsonToSend = new JSONObject();
             jsonToSend.put("codeFileFather", code_file_alfresco);
             jsonToSend.put("nameFileSon", paymentTransferPendingDto.getIdentification());
             String jsonFile = jsonToSend.toString();
-            //MultiPart multiPart = new FormDataMultiPart().field("file", jsonFile, MediaType.TEXT_PLAIN_TYPE).bodyPart(fileDataBodyPart);
-            MultipartFile multipartFile = (MultipartFile) new FormDataMultiPart().field("file", jsonFile, MediaType.TEXT_PLAIN_TYPE).bodyPart(fileDataBodyPart);
-            //multiPart.setMediaType(MediaType.MULTIPART_FORM_DATA_TYPE);
-            ResponseAlfrescoDto responseAlfrescoDto=alfrescoCom.uploadImage(multipartFile);
+            FileDataBodyPart fileDataBodyPart = new FileDataBodyPart("file", path.toFile(), MediaType.MULTIPART_FORM_DATA_TYPE);
+            fileDataBodyPart.setContentDisposition(FormDataContentDisposition.name("file").fileName(path.toFile().getName()).build());
+            MultiPart multiPart = new FormDataMultiPart().field("carpeta", jsonFile, MediaType.TEXT_PLAIN_TYPE).bodyPart(fileDataBodyPart);
+            multiPart.setMediaType(MediaType.MULTIPART_FORM_DATA_TYPE);
+            MultipartFile multipartFile=paymentTransferPendingDto.getFileImage();
+            ResponseAlfrescoDto responseAlfrescoDto=alfrescoCom.uploadImage(multipartFile,jsonFile);
             DatosSession datosSession=new DatosSession();
             PaymentEntity paymentEntity=new PaymentEntity();
             paymentEntity.setFechaActualizacion(new Date());
@@ -243,5 +249,23 @@ public class PaymentServiceImpl implements PaymentService {
         paymentEntity.setFechaActualizacion(new Date());
         paymentEntity.setUsuarioActualizacion(userUpdate);
         return paymentRepository.save(paymentEntity);
+    }
+
+    private ByteArrayOutputStream convertMultipartFileToByteArrayOutputStream(MultipartFile file) throws IOException {
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        try (InputStream inputStream = file.getInputStream()) {
+            byte[] buffer = new byte[1024];
+            int bytesRead;
+            while ((bytesRead = inputStream.read(buffer)) != -1) {
+                baos.write(buffer, 0, bytesRead);
+            }
+        }
+        return baos;
+    }
+
+    private BufferedImage convertBytesToBufferedImage(byte[] imageBytes) throws IOException {
+        try (InputStream inputStream = new ByteArrayInputStream(imageBytes)) {
+            return ImageIO.read(inputStream);
+        }
     }
 }

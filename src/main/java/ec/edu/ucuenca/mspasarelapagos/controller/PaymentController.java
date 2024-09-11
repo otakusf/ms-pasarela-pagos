@@ -13,9 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -58,11 +56,8 @@ public class PaymentController {
     }
 
     @PostMapping("/transferPaymentPending")
-    public ResponseEntity<PaymentDto> TransferPaymentPending(@RequestParam("idImage") MultipartFile imageFile, @RequestParam("idPayment") Long idPayment, @RequestParam("identification") String identification) {
-        PaymentTransferPendingDto paymentTransferPendingDto=new PaymentTransferPendingDto();
-        paymentTransferPendingDto.setFileImage(imageFile);
-        paymentTransferPendingDto.setIdPayment(idPayment);
-        paymentTransferPendingDto.setIdentification(identification);
+    //public ResponseEntity<PaymentDto> TransferPaymentPending(@RequestParam("idImage") MultipartFile imageFile, @RequestParam("idPayment") Long idPayment, @RequestParam("identification") String identification) {
+    public ResponseEntity<PaymentDto> TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto) {
         PaymentDto newPayment = paymentService.TransferPaymentPending(paymentTransferPendingDto);
         return ResponseEntity.ok().body(newPayment);
     }

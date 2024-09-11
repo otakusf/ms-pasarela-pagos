@@ -27,7 +27,6 @@ import ec.edu.ucuenca.mspasarelapagos.service.impl.PlataformPayServiceImpl;
 import ec.edu.ucuenca.ucperson.models.Person;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.multipart.MultipartFile;
 
 @Configuration
@@ -47,7 +46,7 @@ public class BeanConfiguration {
     public AlfrescoCom alfrescoCom(){
         return new AlfrescoCom() {
             @Override
-            public ResponseAlfrescoDto uploadImage(@RequestBody MultipartFile multipartFile) {
+            public ResponseAlfrescoDto uploadImage(MultipartFile file, String carpeta) {
                 return null;
             }
         };
