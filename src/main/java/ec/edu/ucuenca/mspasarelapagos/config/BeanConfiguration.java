@@ -7,7 +7,9 @@ import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentCouponMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentStatusMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PlataformPayMapper;
+import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.ResponseAlfrescoDto;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
@@ -25,6 +27,8 @@ import ec.edu.ucuenca.mspasarelapagos.service.impl.PlataformPayServiceImpl;
 import ec.edu.ucuenca.ucperson.models.Person;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.multipart.MultipartFile;
 
 @Configuration
 public class BeanConfiguration {
@@ -38,6 +42,17 @@ public class BeanConfiguration {
             }
         };
     }
+
+    @Bean
+    public AlfrescoCom alfrescoCom(){
+        return new AlfrescoCom() {
+            @Override
+            public ResponseAlfrescoDto uploadImage(@RequestBody MultipartFile multipartFile) {
+                return null;
+            }
+        };
+    }
+
     @Bean
     public OriginServiceImpl originService(
         final OriginRepository originRepository,
@@ -53,8 +68,10 @@ public class BeanConfiguration {
             final OriginRepository originRepository,
             final PaymentCouponRepository paymentCouponRepository,
             final PaymentMapper paymentMapper,
+            final CouponCourseRepository couponCourseRepository,
+            final AlfrescoCom alfrescoCom,
             final PersonCom personCom){
-        return new PaymentServiceImpl(paymentRepository, paymentStatusRepository,plataformPayRepository,originRepository,paymentCouponRepository,paymentMapper, personCom);
+        return new PaymentServiceImpl(paymentRepository, paymentStatusRepository,plataformPayRepository,originRepository,paymentCouponRepository,paymentMapper, couponCourseRepository,alfrescoCom, personCom);
     }
 
     @Bean

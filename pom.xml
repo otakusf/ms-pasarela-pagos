@@ -191,6 +191,48 @@
 			<artifactId>spring-cloud-starter-openfeign</artifactId>
 		</dependency>
 
+		<!-- Jersey Client API -->
+		<dependency>
+			<groupId>org.glassfish.jersey.core</groupId>
+			<artifactId>jersey-client</artifactId>
+			<version>3.1.0</version> <!-- Usa la versión más reciente -->
+		</dependency>
+
+		<!-- Jersey Media Multipart -->
+		<dependency>
+			<groupId>org.glassfish.jersey.media</groupId>
+			<artifactId>jersey-media-multipart</artifactId>
+			<version>3.1.0</version> <!-- Usa la versión más reciente -->
+		</dependency>
+
+		<!-- Jersey Core Common -->
+		<dependency>
+			<groupId>org.glassfish.jersey.core</groupId>
+			<artifactId>jersey-common</artifactId>
+			<version>3.1.0</version> <!-- Usa la versión más reciente -->
+		</dependency>
+
+		<!-- Jersey Core Server (if needed for server-side integration) -->
+		<dependency>
+			<groupId>org.glassfish.jersey.core</groupId>
+			<artifactId>jersey-server</artifactId>
+			<version>3.1.0</version> <!-- Usa la versión más reciente -->
+		</dependency>
+
+		<!-- (Optional) Jersey Test Framework for testing -->
+		<dependency>
+			<groupId>org.glassfish.jersey.test-framework</groupId>
+			<artifactId>jersey-test-framework-core</artifactId>
+			<version>3.1.0</version> <!-- Usa la versión más reciente -->
+			<scope>test</scope>
+		</dependency>
+
+		<!-- JSON-java library (org.json) -->
+		<dependency>
+			<groupId>org.json</groupId>
+			<artifactId>json</artifactId>
+			<version>20211205</version> <!-- Usa la versión más reciente -->
+		</dependency>
 
 		<!-- Test -->
 		<dependency>

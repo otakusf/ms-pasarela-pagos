@@ -12,17 +12,31 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity,Long> {
     @Query(value = "WITH LastTransactionDay AS (" +
             "    SELECT DATE(fecha_creacion) AS last_day " +
             "    FROM payment " +
-            "    WHERE person_id = :idPerson " +
+            "    WHERE identification = :identification " +
             "    ORDER BY fecha_creacion DESC " +
             "    LIMIT 1 " +
             ") " +
             "SELECT * FROM payment " +
-            "WHERE person_id = :idPerson " +
+            "WHERE identification = :identification " +
+            "AND esta_activo ='S'"+
+            "AND DATE(fecha_creacion) = (SELECT last_day FROM LastTransactionDay)",
+            nativeQuery = true)
+    List<PaymentEntity> ListAllPaymentOneDay(@Param("identification") String identification);
+
+    @Query(value = "WITH LastTransactionDay AS (" +
+            "    SELECT DATE(fecha_creacion) AS last_day " +
+            "    FROM payment " +
+            "    WHERE identification = :identification " +
+            "    ORDER BY fecha_creacion DESC " +
+            "    LIMIT 1 " +
+            ") " +
+            "SELECT * FROM payment " +
+            "WHERE identification = :identification " +
             "AND esta_activo ='S'"+
             "AND PAYMENT_STATUS_ID = :idStatusPayment " +
             "AND DATE(fecha_creacion) = (SELECT last_day FROM LastTransactionDay)",
             nativeQuery = true)
-    List<PaymentEntity> ListAllPaymentOneDay(@Param("idPerson") String idPerson, @Param("idStatusPayment") Long idStatusPayment);
+    List<PaymentEntity> ListAllPaymentOneDayByStatus(@Param("identification") String identification, @Param("idStatusPayment") Long idStatusPayment);
 
     @Query(value = "SELECT * FROM Payment WHERE id_payment = :idPayment AND esta_activo = 'S' AND CURRENT_DATE <= vigent",nativeQuery = true)
     PaymentEntity findByIdPayment(Long idPayment);

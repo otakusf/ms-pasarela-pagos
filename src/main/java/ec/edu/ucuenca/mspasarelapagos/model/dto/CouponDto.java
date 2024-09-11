@@ -18,10 +18,10 @@ public class CouponDto {
     private String type;
     @NotNull(message = "THE DISCOUNT PERCENTAGE IS REQUIRED")
     @DecimalMin(value = "0.00",message = "THE DISCOUNT PERCENTAGE MUST BE NUMBER POSITIVE")
-    @Digits(integer = 6, fraction = 2,message = "THE DISCOUNT PERCENTAGE MUST BE DECIMAL WITH 2 DECIMALS")
+    @Digits(integer = 12, fraction = 2,message = "THE DISCOUNT PERCENTAGE MUST BE DECIMAL WITH 2 DECIMALS")
     private BigDecimal discountPercentage;
-    @DecimalMin(value = "0.00",message = "THE PERSON LIMIT MUST BE NUMBER POSITIVE")
-    @Digits(integer = 5, fraction = 0,message = "THE PERSON LIMIIT MUST BE A WHOLE NUMBER")
+    @Min(value = 0, message = "THE PERSON LIMIT MUST BE NUMBER POSITIVE")
+    @Digits(integer = 6, fraction = 0,message = "THE PERSON LIMIIT MUST BE A WHOLE NUMBER")
     private Integer personLimit;
     private String description;
     @NotNull(message = "THE DATE(ValidFrom) IS REQUIRED")

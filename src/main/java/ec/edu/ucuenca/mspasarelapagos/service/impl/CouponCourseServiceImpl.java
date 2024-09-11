@@ -14,6 +14,7 @@ import ec.edu.ucuenca.mspasarelapagos.service.CouponCourseService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 
 import java.util.Date;
@@ -48,6 +49,9 @@ public class CouponCourseServiceImpl implements CouponCourseService {
         }catch (MapperException exe){
             log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: "+couponCourse.getCouponId());
             throw new MapperException("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourse.getCouponId(), exe);
+        }catch (DataIntegrityViolationException de){
+            log.error("ERROR DATA INTEGRITY VIOLATION EXCEPTION FOR COUPON COURSE: "+couponCourse.getCouponId());
+            throw new DataIntegrityViolationException("ERROR DATA INTEGRITY VIOLATION EXCEPTION FOR COUPON COURSE: " + couponCourse.getCouponId());
         }
     }
 
