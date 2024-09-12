@@ -56,7 +56,6 @@ public class PaymentController {
     }
 
     @PostMapping("/transferPaymentPending")
-    //public ResponseEntity<PaymentDto> TransferPaymentPending(@RequestParam("idImage") MultipartFile imageFile, @RequestParam("idPayment") Long idPayment, @RequestParam("identification") String identification) {
     public ResponseEntity<PaymentDto> TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto) {
         PaymentDto newPayment = paymentService.TransferPaymentPending(paymentTransferPendingDto);
         return ResponseEntity.ok().body(newPayment);

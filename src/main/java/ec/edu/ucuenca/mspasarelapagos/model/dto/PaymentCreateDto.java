@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
+import ec.edu.ucuenca.mspasarelapagos.common.annotation.PositiveInteger;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;
@@ -20,9 +21,7 @@ public class PaymentCreateDto{
     @NotNull(message = "THE IDENTIFICATION PERSON IS REQUIRED")
     private String identification;
     @NotNull(message = "THE ID PLATAFORM PAY IS REQUIRED")
-    @Min(value = 0, message = "THE PLATAFORM PAY ID MUST BE NUMBER POSITIVE")
-    //@Digits(integer = 12, fraction = 0, message = "THE PLATAFORM PAY ID MUST BE INTEGER")
-    //@Pattern(regexp = "^[0-9]+$", message = "El código de ubicación debe ser un número entero")
+    @PositiveInteger
     private Long plataformPayId;
     @NotNull(message = "THE ID ORIGIN IS REQUIRED")
     @Min(value = 0, message = "THE ORIGIN ID MUST BE NUMBER POSITIVE")

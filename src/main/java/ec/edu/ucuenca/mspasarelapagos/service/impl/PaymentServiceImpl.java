@@ -25,28 +25,16 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.ucperson.models.Person;
-import jakarta.ws.rs.core.MediaType;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.glassfish.jersey.media.multipart.FormDataContentDisposition;
-import org.glassfish.jersey.media.multipart.FormDataMultiPart;
-import org.glassfish.jersey.media.multipart.MultiPart;
-import org.glassfish.jersey.media.multipart.file.FileDataBodyPart;
 import org.json.JSONObject;
 import org.jvnet.hk2.annotations.Service;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.ByteArrayOutputStream;
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
 import java.math.BigDecimal;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -99,7 +87,6 @@ public class PaymentServiceImpl implements PaymentService {
         }
     }
 
-
     @Override
     public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto) {
         try {
@@ -116,11 +103,6 @@ public class PaymentServiceImpl implements PaymentService {
                 }
                 additonTotalDiscount=additonTotalDiscount.subtract(paymentEntity.getTotalDiscountAmount());
                 try {
-                    if (plataformPayRepository.findByIdPlataformPay(1L)==paymentEntity.getPlataformPay()){
-                        PaymentEntity paymentEntityNew=paymentRepository.save(paymentEntity);
-                        paymentEntityNew.setImageId(paymentEntity.getImageId());
-                        return paymentMapper.entityTo(paymentRepository.save(paymentEntityNew));
-                    }
                     return paymentMapper.entityTo(paymentRepository.save(updateCanceledPay(additonTotalDiscount,paymentEntity,datosSession.recuperaUsuario())));
                 } catch (Exception e) {
                     throw new RuntimeException(e);
@@ -138,40 +120,35 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentDto TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto){
         try {
             PaymentEntity paymentEntity= paymentRepository.findByIdPayment(paymentTransferPendingDto.getIdPayment());
+            PaymentStatusEntity paymentStatusEntity = paymentStatusRepository.findByStatusName("REVISION");
             if (paymentEntity!=null){
-                ByteArrayOutputStream byteArrayOutputStream = convertMultipartFileToByteArrayOutputStream(paymentTransferPendingDto.getFileImage());
-                byte[] imageBytes = byteArrayOutputStream.toByteArray();
-                Path path = Files.createTempFile("uploaded-", ".tmp");
-                try (FileOutputStream fos = new FileOutputStream(path.toFile())) {
-                    fos.write(imageBytes);
+                if (paymentStatusEntity!=paymentEntity.getPaymentStatus()){
+                    JSONObject jsonToSend = new JSONObject();
+                    jsonToSend.put("codigoCarpetaPadre", code_file_alfresco);
+                    jsonToSend.put("nombreCarpetaHijo", paymentTransferPendingDto.getIdentification());
+                    String jsonFile = jsonToSend.toString();
+                    MultipartFile multipartFile=paymentTransferPendingDto.getFileImage();
+                    ResponseAlfrescoDto responseAlfrescoDto=alfrescoCom.uploadImage(multipartFile,jsonFile);
+                    DatosSession datosSession=new DatosSession();
+                    paymentEntity.setFechaActualizacion(new Date());
+                    try {
+                        paymentEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+                    } catch (Exception e) {
+                        log.error(e.getMessage());
+                        throw new RuntimeException(e);
+                    }
+                    paymentEntity.setImageId(responseAlfrescoDto.getId());
+                    paymentEntity.setPaymentStatus(paymentStatusEntity);
+                    return paymentMapper.entityTo(paymentRepository.save(paymentEntity));
                 }
-                JSONObject jsonToSend = new JSONObject();
-                jsonToSend.put("codigoCarpetaPadre", code_file_alfresco);
-                jsonToSend.put("nombreCarpetaHijo", paymentTransferPendingDto.getIdentification());
-                String jsonFile = jsonToSend.toString();
-                FileDataBodyPart fileDataBodyPart = new FileDataBodyPart("file", path.toFile(), MediaType.MULTIPART_FORM_DATA_TYPE);
-                fileDataBodyPart.setContentDisposition(FormDataContentDisposition.name("file").fileName(path.toFile().getName()).build());
-                MultiPart multiPart = new FormDataMultiPart().field("carpeta", jsonFile, MediaType.TEXT_PLAIN_TYPE).bodyPart(fileDataBodyPart);
-                multiPart.setMediaType(MediaType.MULTIPART_FORM_DATA_TYPE);
-                MultipartFile multipartFile=paymentTransferPendingDto.getFileImage();
-                ResponseAlfrescoDto responseAlfrescoDto=alfrescoCom.uploadImage(multipartFile,jsonFile);
-                DatosSession datosSession=new DatosSession();
-                paymentEntity.setFechaActualizacion(new Date());
-                try {
-                    paymentEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
-                } catch (Exception e) {
-                    log.error(e.getMessage());
-                    throw new RuntimeException(e);
-                }
-                paymentEntity.setImageId(responseAlfrescoDto.getId());
-                return paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+                log.error("ERROR, PAYMENT IS IN STATUS REVISION");
+                throw new PasarelaPagosException("ERROR, PAYMENT IS IN STATUS REVISION", HttpStatus.NOT_FOUND);
             }
             log.error("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST OR NOT VIGENT", HttpStatus.NOT_FOUND);
-        } catch (FileNotFoundException e) {
-            throw new RuntimeException(e);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
+        } catch (MapperException e) {
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
         }
     }
 
@@ -244,12 +221,6 @@ public class PaymentServiceImpl implements PaymentService {
         return paymentEntity;
     }
 
-    public BigDecimal discountTotalCalculation(BigDecimal percentageDiscountValue, BigDecimal totalAmount) {
-        BigDecimal percentageHundred = new BigDecimal("100");
-        BigDecimal percentageDiscount = percentageDiscountValue.divide(percentageHundred);
-        return totalAmount.multiply(percentageDiscount);
-    }
-
     public PaymentEntity updateCanceledPay(BigDecimal discountValue, PaymentEntity paymentEntity, String userUpdate) {
         paymentEntity.setTotalDiscountAmount(paymentEntity.getTotalDiscountAmount().add(discountValue));
         paymentEntity.setTotalAmount(paymentEntity.getTotalAmount().subtract(discountValue));
@@ -257,18 +228,6 @@ public class PaymentServiceImpl implements PaymentService {
         paymentEntity.setFechaActualizacion(new Date());
         paymentEntity.setUsuarioActualizacion(userUpdate);
         return paymentRepository.save(paymentEntity);
-    }
-
-    private ByteArrayOutputStream convertMultipartFileToByteArrayOutputStream(MultipartFile file) throws IOException {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        try (InputStream inputStream = file.getInputStream()) {
-            byte[] buffer = new byte[1024];
-            int bytesRead;
-            while ((bytesRead = inputStream.read(buffer)) != -1) {
-                baos.write(buffer, 0, bytesRead);
-            }
-        }
-        return baos;
     }
 
 }
