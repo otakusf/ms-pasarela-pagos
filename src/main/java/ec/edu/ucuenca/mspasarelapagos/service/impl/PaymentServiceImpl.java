@@ -39,10 +39,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.imageio.ImageIO;
-import java.awt.image.BufferedImage;
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -128,8 +126,8 @@ public class PaymentServiceImpl implements PaymentService {
                     throw new RuntimeException(e);
                 }
             }
-            log.error("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST ");
-            throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST ", HttpStatus.NOT_FOUND);
+            log.error("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
+            throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST OR NOT VIGENT", HttpStatus.NOT_FOUND);
         }catch (MapperException e){
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
@@ -139,29 +137,40 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public PaymentDto TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto){
         try {
-            ByteArrayOutputStream byteArrayOutputStream = convertMultipartFileToByteArrayOutputStream(paymentTransferPendingDto.getFileImage());
-            byte[] imageBytes = byteArrayOutputStream.toByteArray();
-            Path path = Files.createTempFile("uploaded-", ".tmp");
-            try (FileOutputStream fos = new FileOutputStream(path.toFile())) {
-                fos.write(imageBytes);
+            PaymentEntity paymentEntity= paymentRepository.findByIdPayment(paymentTransferPendingDto.getIdPayment());
+            if (paymentEntity!=null){
+                ByteArrayOutputStream byteArrayOutputStream = convertMultipartFileToByteArrayOutputStream(paymentTransferPendingDto.getFileImage());
+                byte[] imageBytes = byteArrayOutputStream.toByteArray();
+                Path path = Files.createTempFile("uploaded-", ".tmp");
+                try (FileOutputStream fos = new FileOutputStream(path.toFile())) {
+                    fos.write(imageBytes);
+                }
+                JSONObject jsonToSend = new JSONObject();
+                jsonToSend.put("codigoCarpetaPadre", code_file_alfresco);
+                jsonToSend.put("nombreCarpetaHijo", paymentTransferPendingDto.getIdentification());
+                String jsonFile = jsonToSend.toString();
+                FileDataBodyPart fileDataBodyPart = new FileDataBodyPart("file", path.toFile(), MediaType.MULTIPART_FORM_DATA_TYPE);
+                fileDataBodyPart.setContentDisposition(FormDataContentDisposition.name("file").fileName(path.toFile().getName()).build());
+                MultiPart multiPart = new FormDataMultiPart().field("carpeta", jsonFile, MediaType.TEXT_PLAIN_TYPE).bodyPart(fileDataBodyPart);
+                multiPart.setMediaType(MediaType.MULTIPART_FORM_DATA_TYPE);
+                MultipartFile multipartFile=paymentTransferPendingDto.getFileImage();
+                ResponseAlfrescoDto responseAlfrescoDto=alfrescoCom.uploadImage(multipartFile,jsonFile);
+                DatosSession datosSession=new DatosSession();
+                paymentEntity.setFechaActualizacion(new Date());
+                try {
+                    paymentEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+                } catch (Exception e) {
+                    log.error(e.getMessage());
+                    throw new RuntimeException(e);
+                }
+                paymentEntity.setImageId(responseAlfrescoDto.getId());
+                return paymentMapper.entityTo(paymentRepository.save(paymentEntity));
             }
-            JSONObject jsonToSend = new JSONObject();
-            jsonToSend.put("codeFileFather", code_file_alfresco);
-            jsonToSend.put("nameFileSon", paymentTransferPendingDto.getIdentification());
-            String jsonFile = jsonToSend.toString();
-            FileDataBodyPart fileDataBodyPart = new FileDataBodyPart("file", path.toFile(), MediaType.MULTIPART_FORM_DATA_TYPE);
-            fileDataBodyPart.setContentDisposition(FormDataContentDisposition.name("file").fileName(path.toFile().getName()).build());
-            MultiPart multiPart = new FormDataMultiPart().field("carpeta", jsonFile, MediaType.TEXT_PLAIN_TYPE).bodyPart(fileDataBodyPart);
-            multiPart.setMediaType(MediaType.MULTIPART_FORM_DATA_TYPE);
-            MultipartFile multipartFile=paymentTransferPendingDto.getFileImage();
-            ResponseAlfrescoDto responseAlfrescoDto=alfrescoCom.uploadImage(multipartFile,jsonFile);
-            DatosSession datosSession=new DatosSession();
-            PaymentEntity paymentEntity=new PaymentEntity();
-            paymentEntity.setFechaActualizacion(new Date());
-            paymentEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
-            paymentEntity.setImageId(responseAlfrescoDto.getId());
-            return paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-        } catch (Exception e){
+            log.error("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
+            throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST OR NOT VIGENT", HttpStatus.NOT_FOUND);
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e);
+        } catch (IOException e) {
             throw new RuntimeException(e);
         }
     }
@@ -236,7 +245,6 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     public BigDecimal discountTotalCalculation(BigDecimal percentageDiscountValue, BigDecimal totalAmount) {
-
         BigDecimal percentageHundred = new BigDecimal("100");
         BigDecimal percentageDiscount = percentageDiscountValue.divide(percentageHundred);
         return totalAmount.multiply(percentageDiscount);
@@ -263,9 +271,4 @@ public class PaymentServiceImpl implements PaymentService {
         return baos;
     }
 
-    private BufferedImage convertBytesToBufferedImage(byte[] imageBytes) throws IOException {
-        try (InputStream inputStream = new ByteArrayInputStream(imageBytes)) {
-            return ImageIO.read(inputStream);
-        }
-    }
 }

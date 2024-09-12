@@ -16,14 +16,6 @@ import org.springframework.web.multipart.MultipartFile;
 )
 public interface AlfrescoCom {
 
-    /*@PostMapping("/documentos/cargar_archivo/")
-    ResponseAlfrescoDto uploadImage(@RequestBody MultiPart multipart);
-    @PostMapping("/documentos/cargar_archivo/")
-    @Multipart
-    ResponseAlfrescoDto uploadImage(
-            @RequestPart("file") MultipartFile file,
-            @RequestPart("carpeta") String jsonFile);*/
-
     @PostMapping(value = "/documentos/cargar_archivo/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @Headers("Content-Type: multipart/form-data")
     ResponseAlfrescoDto uploadImage(@RequestPart("file") MultipartFile file, @RequestPart("carpeta") String carpeta );
