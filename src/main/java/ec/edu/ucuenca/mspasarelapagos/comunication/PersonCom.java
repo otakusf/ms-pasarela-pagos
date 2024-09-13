@@ -1,11 +1,10 @@
 package ec.edu.ucuenca.mspasarelapagos.comunication;
 
 import ec.edu.ucuenca.mspasarelapagos.config.PersonComFeignConfig;
-import ec.edu.ucuenca.ucperson.models.Person;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDetailDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestHeader;
 
 @FeignClient(
         value = "personas",
@@ -13,6 +12,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
         configuration = PersonComFeignConfig.class
 )
 public interface PersonCom {
-    @GetMapping("naturalPerson/findByIdentification/{identificacion}")
-    Person searchIdentificationByPriority(@PathVariable("identificacion") String identificacion, @RequestHeader(value = "token") String token);
+    @GetMapping("naturalPerson/findDetailDTOByIdentification/{identificacion}")
+    NaturalPersonDetailDTO searchNaturalPersonByIdentification(@PathVariable("identificacion") String identificacion);
 }

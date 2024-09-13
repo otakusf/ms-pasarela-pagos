@@ -9,6 +9,7 @@ import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentStatusMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PlataformPayMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDetailDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ResponseAlfrescoDto;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
@@ -24,23 +25,12 @@ import ec.edu.ucuenca.mspasarelapagos.service.impl.PaymentCouponServiceImpl;
 import ec.edu.ucuenca.mspasarelapagos.service.impl.PaymentServiceImpl;
 import ec.edu.ucuenca.mspasarelapagos.service.impl.PaymentStatusServiceImpl;
 import ec.edu.ucuenca.mspasarelapagos.service.impl.PlataformPayServiceImpl;
-import ec.edu.ucuenca.ucperson.models.Person;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.multipart.MultipartFile;
 
 @Configuration
 public class BeanConfiguration {
-
-    @Bean
-    public PersonCom personCom(){
-        return new PersonCom() {
-            @Override
-            public Person searchIdentificationByPriority(String identification, String token) {
-                return null;
-            }
-        };
-    }
 
     @Bean
     public AlfrescoCom alfrescoCom(){

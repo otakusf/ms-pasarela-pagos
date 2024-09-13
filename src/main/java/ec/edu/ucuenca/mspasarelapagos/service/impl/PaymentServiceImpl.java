@@ -6,6 +6,7 @@ import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDetailDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
@@ -72,7 +73,7 @@ public class PaymentServiceImpl implements PaymentService {
             LocalDateTime now = LocalDateTime.now();
             PaymentDto paymentNew= null;
             String identification=paymentCreate.getIdentification();
-            Person person=personCom.searchIdentificationByPriority(identification,"noToken");
+            NaturalPersonDetailDTO person=personCom.searchNaturalPersonByIdentification(identification);
             int hourVigent= paymentCreate.getHourVigent();
             try {
                 paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(identification, person.getPersonId(),paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusHours(hourVigent), datosSession.recuperaUsuario(), paymentCreate.getCourseId())));
