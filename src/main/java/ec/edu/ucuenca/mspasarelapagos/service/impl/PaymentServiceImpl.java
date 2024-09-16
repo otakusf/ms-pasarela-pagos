@@ -25,7 +25,6 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
-import ec.edu.ucuenca.ucperson.models.Person;
 import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -64,9 +63,7 @@ public class PaymentServiceImpl implements PaymentService {
         try {
             DatosSession datosSession=new DatosSession();
             PaymentStatusEntity paymentStatusEntity = paymentStatusRepository.findByStatusName("PENDIENTE");
-            //validar si se va a buscar con el nombre de la plataforma o con el id
             PlataformPayEntity plataformPayEntity=plataformPayRepository.findByIdPlataformPay(paymentCreate.getPlataformPayId());
-            //validar si se va a llamar con el nombre del origen o con el id directamente
             OriginEntity originEntity=originRepository.findByIdOrigin(paymentCreate.getOriginId());
             BigDecimal originalAmount=paymentCreate.getOriginalAmount();
             BigDecimal zero=BigDecimal.valueOf(0);
