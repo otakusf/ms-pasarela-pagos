@@ -7,6 +7,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PlataformPayDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PlataformPayService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
@@ -16,6 +17,7 @@ import java.util.Date;
 @Service
 @RequiredArgsConstructor
 @Slf4j
+@Transactional
 public class PlataformPayServiceImpl implements PlataformPayService {
 
     private final PlataformPayRepository plataformPayRepository;

@@ -8,6 +8,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
@@ -21,6 +22,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 @Slf4j
+@Transactional
 public class CouponServiceImpl implements CouponService {
 
     private final CouponRepository couponRepository;

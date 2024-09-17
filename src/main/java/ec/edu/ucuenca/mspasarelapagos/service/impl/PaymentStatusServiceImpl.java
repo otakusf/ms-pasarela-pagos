@@ -7,6 +7,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentStatusDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentStatusEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentStatusService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
@@ -16,6 +17,7 @@ import java.util.Date;
 @Service
 @RequiredArgsConstructor
 @Slf4j
+@Transactional
 public class PaymentStatusServiceImpl implements PaymentStatusService {
 
     private final PaymentStatusRepository paymentStatusRepository;

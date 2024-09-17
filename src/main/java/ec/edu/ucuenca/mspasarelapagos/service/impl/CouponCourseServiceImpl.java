@@ -11,6 +11,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponCourseService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
@@ -22,6 +23,7 @@ import java.util.Date;
 @RequiredArgsConstructor
 @Service
 @Slf4j
+@Transactional
 public class CouponCourseServiceImpl implements CouponCourseService {
 
     private final CouponCourseRepository couponCourseRepository;

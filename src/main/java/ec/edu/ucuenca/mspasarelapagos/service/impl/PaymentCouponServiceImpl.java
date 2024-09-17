@@ -16,6 +16,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentCouponService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jvnet.hk2.annotations.Service;
@@ -27,6 +28,7 @@ import java.util.Date;
 
 @Service
 @Slf4j
+@Transactional
 @RequiredArgsConstructor
 public class PaymentCouponServiceImpl implements PaymentCouponService {
 
