@@ -30,6 +30,7 @@ public class BankAccountServiceImpl  implements BankAccountService{
         newAccount.setBankingInstitutionName(dto.getBankingInstitutionName());
         newAccount.setIdentification(dto.getIdentification());
         newAccount.setEmail(dto.getEmail());
+        newAccount.setAccountHolder(dto.getAccountHolder());
         newAccount.setBankAccountType(dto.getBankAccountType());
         newAccount.setFechaCreacion(new Date());
         newAccount.setUsuarioCreacion(datosSession.recuperaUsuario());
@@ -46,6 +47,7 @@ public class BankAccountServiceImpl  implements BankAccountService{
                 updateIfNotNull(dto::getIdentification, existingAccount::setIdentification);
                 updateIfNotNull(dto::getEmail, existingAccount::setEmail);
                 updateIfNotNull(dto::getBankAccountType, existingAccount::setBankAccountType);
+                updateIfNotNull(dto::getAccountHolder, existingAccount::setAccountHolder);
                 return bankAccountRepository.save(existingAccount);
             });
     }

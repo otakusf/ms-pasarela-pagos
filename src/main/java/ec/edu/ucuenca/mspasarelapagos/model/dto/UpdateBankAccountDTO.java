@@ -25,4 +25,7 @@ public class UpdateBankAccountDTO {
     private String email;
 
     private BankAccountType bankAccountType;
+
+    @Size(max = 100, message = "Account holder can be up to 100 characters")
+    private String accountHolder;
 }

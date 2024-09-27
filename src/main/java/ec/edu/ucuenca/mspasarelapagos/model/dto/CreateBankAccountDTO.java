@@ -32,4 +32,8 @@ public class CreateBankAccountDTO {
 
     @NotNull(message = "Bank account type is mandatory")
     private BankAccountType bankAccountType;
+
+    @NotBlank(message = "Account holder is mandatory")
+    @Size(max = 100, message = "Account holder can be up to 100 characters")
+    private String accountHolder;
 }

@@ -45,5 +45,8 @@ public class BankAccountEntity extends Auditoria{
     @Comment("field to sees if the account has not been deleted logically ")
     @Column
     private Boolean active;
-    
+
+    @Comment("Name of the account holder")
+    @Column
+    private String accountHolder;
 }
