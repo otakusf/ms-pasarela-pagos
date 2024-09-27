@@ -2,10 +2,12 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponCourseMapper;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
@@ -14,9 +16,10 @@ import ec.edu.ucuenca.mspasarelapagos.service.CouponCourseService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.jvnet.hk2.annotations.Service;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
 
 import java.util.Date;
 
@@ -29,6 +32,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
     private final CouponCourseRepository couponCourseRepository;
     private final CouponRepository couponRepository;
     private final CouponCourseMapper couponCourseMapper;
+    private final CouponMapper couponMapper;
 
     @Override
     public CouponCourseDto createCouponCourse(CouponCourseCreateDto couponCourse) {
@@ -66,4 +70,19 @@ public class CouponCourseServiceImpl implements CouponCourseService {
         couponCourseEntity.setEstaActivo("S");
         return couponCourseEntity;
     }
+
+//    @Override
+//    public CouponDto validCoupon(Long idCourse, String codeCoupon) {
+//        CouponEntity cuopon=couponRepository.findByCodeAndCouponValid(codeCoupon);
+//        if(cuopon==null){
+//            log.error("ERROR, COUPON NOT FOUND ");
+//            throw new PasarelaPagosException("ERROR, COUPON NOT FOUND ", HttpStatus.NOT_FOUND);
+//        }
+//        CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCoupon_Id(cuopon.getIdCoupon(),idCourse);
+//        if(couponCourseEntity==null){
+//            log.error("ERROR, COUPON NOT FOUND ");
+//            throw new PasarelaPagosException("ERROR, COUPON NOT FOUND ", HttpStatus.NOT_FOUND);
+//        }
+//        return couponMapper.entityTo(cuopon);
+//    }
 }

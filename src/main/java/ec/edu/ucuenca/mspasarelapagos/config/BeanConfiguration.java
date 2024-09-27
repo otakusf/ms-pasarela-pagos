@@ -9,7 +9,6 @@ import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentStatusMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PlataformPayMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDetailDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ResponseAlfrescoDto;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
@@ -82,14 +81,6 @@ public class BeanConfiguration {
             final CouponRepository couponRepository,
             final CouponMapper couponMapper){
         return new CouponServiceImpl(couponRepository,couponMapper);
-    }
-
-    @Bean
-    public CouponCourseServiceImpl couponCourseServiceImpl(
-            final CouponCourseRepository couponCourseRepository,
-            final CouponRepository couponRepository,
-            final CouponCourseMapper couponCourseMapper){
-        return new CouponCourseServiceImpl(couponCourseRepository,couponRepository,couponCourseMapper);
     }
 
     @Bean
