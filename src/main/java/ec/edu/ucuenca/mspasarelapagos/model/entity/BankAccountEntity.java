@@ -22,7 +22,7 @@ public class BankAccountEntity extends Auditoria{
     private Long idBankAccount;
 
     @Comment("Bank Account Number")
-    @Column
+    @Column(unique = true)
     private String bankAccountNumber;
 
     @Comment("Bank Institution Name")

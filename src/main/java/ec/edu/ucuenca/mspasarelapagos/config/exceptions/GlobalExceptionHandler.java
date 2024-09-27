@@ -120,11 +120,17 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(DataIntegrityViolationException ex, WebRequest request) {
+        // Extrae solo el 'Detail' del mensaje de error
+        String detailedMessage = ex.getMostSpecificCause().getMessage();
+        String detail = null;
+        if (detailedMessage.contains("Detail:")) {
+            detail = detailedMessage.substring(detailedMessage.indexOf("Detail:") + 8).trim();
+        }
+
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .httpStatus(HttpStatus.CONFLICT)
-                .ex(ex)
-                .message("Data integrity violation")
-                .data(request.getDescription(false))
+                .message("Error de integridad de datos.")
+                .data(detail)  // Incluye solo el detalle del error
                 .build();
         return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
     }
