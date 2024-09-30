@@ -10,7 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @FeignClient(
         value = "alfresco",
-        url = "~{msAlfrescoUrl}"
+        url = "${msAlfrescoUrl}"
 )
 public interface AlfrescoCom {
 

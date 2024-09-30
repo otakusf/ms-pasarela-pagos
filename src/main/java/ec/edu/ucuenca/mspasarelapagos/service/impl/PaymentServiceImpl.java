@@ -26,7 +26,6 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import jakarta.transaction.Transactional;
-import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.json.JSONObject;
@@ -44,9 +43,10 @@ import java.util.List;
 @RequiredArgsConstructor
 @Slf4j
 @Service
-@AllArgsConstructor
+//@AllArgsConstructor
 @Transactional
 public class PaymentServiceImpl implements PaymentService {
+
 
     @Value("${code_file_alfresco}")
     private String code_file_alfresco;
@@ -86,6 +86,8 @@ public class PaymentServiceImpl implements PaymentService {
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
     }
+
+
 
     @Override
     public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto) {

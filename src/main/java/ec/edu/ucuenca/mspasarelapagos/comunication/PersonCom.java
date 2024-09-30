@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 @FeignClient(
         value = "personas",
-        url = "~{msPersonasUrl}"
+        url = "${msPersonasUrl}"
 )
 public interface PersonCom {
     @GetMapping("naturalPerson/findDetailDTOByIdentification/{identificacion}")

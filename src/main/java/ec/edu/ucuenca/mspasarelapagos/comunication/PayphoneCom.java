@@ -9,7 +9,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PlataformPayDto;
 
 @FeignClient(
     value = "payphone", 
-    url = "~{confimacionPayphone}"
+    url = "${confimacionPayphone}"
 )
 public interface PayphoneCom {
     @PostMapping("/Confirm")
