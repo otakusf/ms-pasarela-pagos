@@ -1,6 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.comunication;
 
-import ec.edu.ucuenca.mspasarelapagos.config.AlfrescoComFeignConfig;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ResponseAlfrescoDto;
 import feign.Headers;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -11,8 +10,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 @FeignClient(
         value = "alfresco",
-        url = "${msAlfrescoUrl}",
-        configuration = AlfrescoComFeignConfig.class
+        url = "~{msAlfrescoUrl}"
 )
 public interface AlfrescoCom {
 

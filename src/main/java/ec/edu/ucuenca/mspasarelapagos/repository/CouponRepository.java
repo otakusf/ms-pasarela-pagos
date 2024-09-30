@@ -9,6 +9,8 @@ import java.util.List;
 
 public interface CouponRepository extends JpaRepository<CouponEntity,Long> {
 
+    CouponEntity findByCode(String code);
+
     @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.status=TRUE and c.idCoupon = :idCoupon")
     CouponEntity findByIdCoupon(@Param("idCoupon") Long idCoupon);
 
