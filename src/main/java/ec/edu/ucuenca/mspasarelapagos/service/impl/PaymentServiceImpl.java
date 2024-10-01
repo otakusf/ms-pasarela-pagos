@@ -43,7 +43,6 @@ import java.util.List;
 @RequiredArgsConstructor
 @Slf4j
 @Service
-//@AllArgsConstructor
 @Transactional
 public class PaymentServiceImpl implements PaymentService {
 

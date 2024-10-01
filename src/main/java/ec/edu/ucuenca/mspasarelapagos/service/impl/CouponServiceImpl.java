@@ -3,8 +3,10 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 import com.aventrix.jnanoid.jnanoid.NanoIdUtils;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponMapper;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.TypeCouponMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.TypeCouponEntity;
@@ -30,27 +32,19 @@ public class CouponServiceImpl implements CouponService {
     private final CouponRepository couponRepository;
     private final CouponMapper couponMapper;
     private final TypeCouponRepository typeCouponRepository;
+    private final TypeCouponMapper typeCouponMapper;
 
     @Override
-    public CouponDto createCoupon(CouponDto coupon) {
+    public CouponDto createCoupon(CouponCreateDto coupon) {
         try {
-            TypeCouponEntity typeCoupon=typeCouponRepository.findByDescription(coupon.getType());
-            CouponEntity couponEntity= couponMapper.toEntity(coupon);
-            DatosSession datosSession=new DatosSession();
-            couponEntity.setCode(generateCodeCoupon());
-            couponEntity.setFechaCreacion(new Date());
-            couponEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
-            couponEntity.setEstaActivo("S");
-            couponEntity.setTypeCoupon(typeCoupon);
-            CouponDto couponNew= couponMapper.entityTo(couponRepository.save(couponEntity));
+            TypeCouponEntity typeCouponEntityNew=typeCouponRepository.findByIdTypeCoupon(coupon.getTypeCoupon());
+            CouponEntity couponEntityNew=setCouponNew(coupon, typeCouponEntityNew);
+            CouponDto couponNew= couponMapper.entityTo(couponRepository.save(couponEntityNew));
             log.info("SUCCESS CREATE COUPON WITH ID: "+couponNew.getIdCoupon());
             return couponNew;
         }catch (MapperException ex){
-            log.error("ERROR MAPPING ENTITY FOR COUPON: "+coupon.getType()+" "+ex.getMessage());
-            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON: " + coupon.getType(), ex);
-        }catch (Exception e){
-            log.error("ERROR, COUPON SERVICE "+e.getMessage());
-            throw new PasarelaPagosException("ERROR, COUPON SERVICE ", HttpStatus.INTERNAL_SERVER_ERROR);
+            log.error("ERROR MAPPING ENTITY FOR COUPON: "+coupon.getTypeCoupon()+" "+ex.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON: " + coupon.getTypeCoupon(), ex);
         }
     }
 
@@ -71,11 +65,11 @@ public class CouponServiceImpl implements CouponService {
     }
 
     @Override
-    public CouponDto updateCoupon(CouponDto coupon) {
+    public CouponDto updateCoupon(CouponCreateDto coupon) {
         try {
             DatosSession datosSession=new DatosSession();
             CouponEntity couponEntity=couponRepository.findByIdCoupon(Long.valueOf(coupon.getIdCoupon()));
-            TypeCouponEntity typeCoupon=typeCouponRepository.findByDescription(coupon.getType());
+            TypeCouponEntity typeCoupon=typeCouponRepository.findByIdTypeCoupon(coupon.getTypeCoupon());
             if (couponEntity==null){
                 log.error("ERROR, COUPON NOT FOUND OR THE COUPON DOES NOT EXIST");
                 throw new PasarelaPagosException("ERROR, COUPON NOT FOUND OR THE COUPON DOES NOT EXIST", HttpStatus.NOT_FOUND);
@@ -89,8 +83,8 @@ public class CouponServiceImpl implements CouponService {
             log.info("SUCCESS UPDATE COUPON WITH ID: "+couponNew.getIdCoupon());
             return couponNew;
         }catch (MapperException e){
-            log.error("ERROR MAPPING ENTITY FOR COUPON: "+coupon.getType());
-            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON: " + coupon.getType(), e);
+            log.error("ERROR MAPPING ENTITY FOR COUPON: "+coupon.getTypeCoupon());
+            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON: " + coupon.getTypeCoupon(), e);
         }
     }
 
@@ -147,7 +141,7 @@ public class CouponServiceImpl implements CouponService {
         return code;
     }
 
-    public CouponEntity setCoupon(CouponEntity couponEntity, CouponDto coupon, TypeCouponEntity typeCoupon, String usuario){
+    public CouponEntity setCoupon(CouponEntity couponEntity, CouponCreateDto coupon, TypeCouponEntity typeCoupon, String usuario){
         couponEntity.setCode(coupon.getCode());
         couponEntity.setTypeCoupon(typeCoupon);
         couponEntity.setDiscountPercentage(coupon.getDiscountPercentage());
@@ -161,5 +155,27 @@ public class CouponServiceImpl implements CouponService {
         couponEntity.setFechaActualizacion(new Date());
         couponEntity.setUsuarioActualizacion(usuario);
         return couponEntity;
+    }
+
+    public CouponEntity setCouponNew(CouponCreateDto coupon, TypeCouponEntity typeCouponEntityNew){
+        try {
+            CouponEntity couponEntity= new CouponEntity();
+            DatosSession datosSession=new DatosSession();
+            couponEntity.setCode(generateCodeCoupon());
+            couponEntity.setTypeCoupon(typeCouponEntityNew);
+            couponEntity.setDiscountPercentage(coupon.getDiscountPercentage());
+            couponEntity.setPersonLimit(coupon.getPersonLimit());
+            couponEntity.setDescription(coupon.getDescription());
+            couponEntity.setValidFrom(coupon.getValidFrom());
+            couponEntity.setValidTo(coupon.getValidTo());
+            couponEntity.setStatus(coupon.getStatus());
+            couponEntity.setFechaCreacion(new Date());
+            couponEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
+            couponEntity.setEstaActivo("S");
+            return couponEntity;
+        }catch (Exception e){
+            log.error("ERROR, COUPON SERVICE "+e.getMessage());
+            throw new PasarelaPagosException("ERROR, COUPON SERVICE ", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 }

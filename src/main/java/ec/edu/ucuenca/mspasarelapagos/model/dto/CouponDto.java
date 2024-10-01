@@ -3,6 +3,7 @@ package ec.edu.ucuenca.mspasarelapagos.model.dto;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
@@ -11,11 +12,13 @@ import java.time.LocalDateTime;
 @Getter
 @Setter
 @AllArgsConstructor
+@NoArgsConstructor
 public class CouponDto {
 
     private Long idCoupon;
     private String code;
-    private String type;
+    @NotNull(message = "THE TYPE COUPON IS REQUIRED")
+    private TypeCouponDto typeCoupon;
     @NotNull(message = "THE DISCOUNT PERCENTAGE IS REQUIRED")
     @DecimalMin(value = "0.00",message = "THE DISCOUNT PERCENTAGE MUST BE NUMBER POSITIVE")
     @Digits(integer = 12, fraction = 2,message = "THE DISCOUNT PERCENTAGE MUST BE DECIMAL WITH 2 DECIMALS")
