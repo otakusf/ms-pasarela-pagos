@@ -44,4 +44,8 @@ public class CouponCourseEntity extends Auditoria implements Serializable {
     @Column(name = "course_id", nullable = false)
     private Long courseId;
 
+    @Comment("Person limit of use coupon")
+    @NotNull
+    @Column(name = "person_limite")
+    private Integer personLimit;
 }

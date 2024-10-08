@@ -5,4 +5,6 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCouponDto;
 public interface PaymentCouponService {
 
     public PaymentCouponDto createPaymentCoupon(Long idPayment,Long idCoupon);
+
+    public boolean validCoupon(Long idPayment, String codeCoupon);
 }

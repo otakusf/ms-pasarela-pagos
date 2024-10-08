@@ -47,11 +47,6 @@ public class CouponEntity extends Auditoria implements Serializable {
     @Column(name = "discount_percentage", precision = 5, scale = 2)
     private BigDecimal discountPercentage;
 
-    @Comment("Person limit of use coupon")
-    @NotNull
-    @Column(name = "person_limite")
-    private Integer personLimit;
-
     @Comment("Description of coupon")
     @Column(length = 100)
     private String description;
@@ -69,4 +64,7 @@ public class CouponEntity extends Auditoria implements Serializable {
     @Comment("Status of coupon (true: active, false: inactive)")
     private Boolean status;
 
+    @Comment("Id Faculty to apply the coupon")
+    @Column(name = "faculty_id")
+    private Long idFaculty;
 }

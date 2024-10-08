@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import com.aventrix.jnanoid.jnanoid.NanoIdUtils;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
@@ -74,7 +75,7 @@ public class PaymentServiceImpl implements PaymentService {
             NaturalPersonDetailDTO person=personCom.searchNaturalPersonByIdentification(identification);
             int hourVigent= paymentCreate.getHourVigent();
             try {
-                paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(identification, person.getPersonId(),paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusHours(hourVigent), datosSession.recuperaUsuario(), paymentCreate.getCourseId())));
+                paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(generatePublicCode(),identification, person.getPersonId(),paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusHours(hourVigent), datosSession.recuperaUsuario(), paymentCreate.getCourseId())));
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
@@ -204,8 +205,16 @@ public class PaymentServiceImpl implements PaymentService {
         }
     }
 
+    public String generatePublicCode(){
+        String code;
+        do {
+            code= NanoIdUtils.randomNanoId(NanoIdUtils.DEFAULT_NUMBER_GENERATOR, NanoIdUtils.DEFAULT_ALPHABET, 15);
+        }while (paymentRepository.findByPublicCode(code)!=null);
+        return code;
+    }
 
-    public PaymentEntity setPaymentNew(String identification, Long personId,PaymentStatusEntity paymentStatusEntity,PlataformPayEntity plataformPayEntity,OriginEntity originEntity,BigDecimal amount,BigDecimal discountAmount,BigDecimal totalAmount,LocalDateTime vigent,String usuario, Long courseId){        PaymentEntity paymentEntity = new PaymentEntity();
+    public PaymentEntity setPaymentNew(String publicCode,String identification, Long personId,PaymentStatusEntity paymentStatusEntity,PlataformPayEntity plataformPayEntity,OriginEntity originEntity,BigDecimal amount,BigDecimal discountAmount,BigDecimal totalAmount,LocalDateTime vigent,String usuario, Long courseId){        PaymentEntity paymentEntity = new PaymentEntity();
+        paymentEntity.setPublicCode(publicCode);
         paymentEntity.setIdPerson(personId);
         paymentEntity.setIdentification(identification);
         paymentEntity.setPaymentStatus(paymentStatusEntity);

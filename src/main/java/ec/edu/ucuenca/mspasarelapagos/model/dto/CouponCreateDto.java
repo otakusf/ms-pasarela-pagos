@@ -35,5 +35,5 @@ public class CouponCreateDto {
     @Future(message = "THE DATE(ValidTo) MUST BE GREATER THAN TODAY")
     private LocalDateTime validTo;
     private Boolean status;
-
+    private Long idFaculty;
 }

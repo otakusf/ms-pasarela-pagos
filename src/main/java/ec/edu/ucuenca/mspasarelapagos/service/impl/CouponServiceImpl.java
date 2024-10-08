@@ -145,7 +145,6 @@ public class CouponServiceImpl implements CouponService {
         couponEntity.setCode(coupon.getCode());
         couponEntity.setTypeCoupon(typeCoupon);
         couponEntity.setDiscountPercentage(coupon.getDiscountPercentage());
-        couponEntity.setPersonLimit(coupon.getPersonLimit());
         couponEntity.setDescription(coupon.getDescription());
         couponEntity.setValidFrom(coupon.getValidFrom());
         couponEntity.setValidTo(coupon.getValidTo());
@@ -154,6 +153,7 @@ public class CouponServiceImpl implements CouponService {
         couponEntity.setUsuarioCreacion(couponEntity.getUsuarioCreacion());
         couponEntity.setFechaActualizacion(new Date());
         couponEntity.setUsuarioActualizacion(usuario);
+        couponEntity.setEstaActivo("S");
         return couponEntity;
     }
 
@@ -164,11 +164,11 @@ public class CouponServiceImpl implements CouponService {
             couponEntity.setCode(generateCodeCoupon());
             couponEntity.setTypeCoupon(typeCouponEntityNew);
             couponEntity.setDiscountPercentage(coupon.getDiscountPercentage());
-            couponEntity.setPersonLimit(coupon.getPersonLimit());
             couponEntity.setDescription(coupon.getDescription());
             couponEntity.setValidFrom(coupon.getValidFrom());
             couponEntity.setValidTo(coupon.getValidTo());
             couponEntity.setStatus(coupon.getStatus());
+            couponEntity.setIdFaculty(coupon.getIdFaculty());
             couponEntity.setFechaCreacion(new Date());
             couponEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
             couponEntity.setEstaActivo("S");

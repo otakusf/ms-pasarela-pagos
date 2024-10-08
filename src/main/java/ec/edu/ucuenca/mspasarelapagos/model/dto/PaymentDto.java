@@ -18,6 +18,8 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class PaymentDto{
     private Long idPayment;
+    @NotNull(message = "THE PUBLIC ID IS REQUIRED")
+    private String publicCode;
     @NotNull(message = "THE ID PERSON IS REQUIRED")
     private String idPerson;
     @NotNull(message = "THE IDENTIFICATION PERSON IS REQUIRED")

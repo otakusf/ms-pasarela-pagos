@@ -45,4 +45,5 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity,Long> {
             nativeQuery = true)
     PaymentEntity findPaymentByIdPersonAndVigent(@Param("idPerson") String idPerson, @Param("idStatus") Long idStatus);
 
+    PaymentEntity findByPublicCode(String publicCode);
 }
