@@ -9,8 +9,11 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -32,31 +35,31 @@ public class PaymentController {
     }
 
 
-    @PostMapping("/completePayment")
+    @PutMapping("/completePayment")
     public ResponseEntity<PaymentDto> completePayment(@RequestBody PaymentCompleteDto paymentCompleteDto) {
         PaymentDto newPayment = paymentService.completePayment(paymentCompleteDto);
         return ResponseEntity.ok().body(newPayment);
     }
 
-    @PostMapping("/allPaymentLastDay/{identification}")
+    @GetMapping("/allPaymentLastDay/{identification}")
     public ResponseEntity<List<PaymentDto>> allPaymentLastDay(@PathVariable String identification) {
         List<PaymentDto> listPayment= paymentService.ListAllPaymentsLastOneDay(identification);
         return ResponseEntity.ok().body(listPayment);
     }
 
-    @PostMapping("/allPaymentLastDayByStatus/{identification}/{nameStatusPayment}")
+    @GetMapping("/allPaymentLastDayByStatus/{identification}/{nameStatusPayment}")
     public ResponseEntity<List<PaymentDto>> allPaymentLastDayByStatus(@PathVariable String identification, @PathVariable String nameStatusPayment) {
         List<PaymentDto> listPayment= paymentService.ListAllPaymentsLastOneDayByStatus( identification, nameStatusPayment);
         return ResponseEntity.ok().body(listPayment);
     }
 
-    @PostMapping("/deletePayment/{idPayment}")
+    @DeleteMapping("/deletePayment/{idPayment}")
     public ResponseEntity<PaymentDto> deletePayment(@PathVariable Long idPayment) {
         PaymentDto newPayment = paymentService.deletePayment(idPayment);
         return ResponseEntity.ok().body(newPayment);
     }
 
-    @PostMapping("/transferPaymentPending")
+    @PutMapping("/transferPaymentPending")
     public ResponseEntity<PaymentDto> TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto) {
         PaymentDto newPayment = paymentService.TransferPaymentPending(paymentTransferPendingDto);
         return ResponseEntity.ok().body(newPayment);

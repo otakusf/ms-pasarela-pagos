@@ -21,6 +21,4 @@ public interface CouponService {
 
     public List<CouponDto> listAllCouponsActive();
 
-    public CouponDto findPrueba(String codeCoupon);
-
 }
