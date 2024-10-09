@@ -27,9 +27,15 @@ public class CouponController {
         return ResponseEntity.ok().body(newCoupon);
     }
 
-    @PostMapping("/findCoupon/{idCoupon}")
-    public ResponseEntity<CouponDto> findCoupon(@PathVariable Long idCoupon) {
-        CouponDto newCoupon = couponService.findCoupon(idCoupon);
+    @PostMapping("/findCouponById/{idCoupon}")
+    public ResponseEntity<CouponDto> findCouponById(@PathVariable Long idCoupon) {
+        CouponDto newCoupon = couponService.findCouponIdCoupon(idCoupon);
+        return ResponseEntity.ok().body(newCoupon);
+    }
+
+    @PostMapping("/findCouponByCode/{codeCoupon}")
+    public ResponseEntity<CouponDto> findCouponByCode(@PathVariable String codeCoupon) {
+        CouponDto newCoupon = couponService.findCouponCodeCoupon(codeCoupon);
         return ResponseEntity.ok().body(newCoupon);
     }
 
@@ -45,9 +51,20 @@ public class CouponController {
         return ResponseEntity.ok().body(newCoupon);
     }
 
+    @PostMapping("/validCoupon/{idPayment}/{codeCoupon}")
+    public boolean validCoupon(@PathVariable Long idPayment,@PathVariable String codeCoupon){
+        return couponService.validCoupon(idPayment, codeCoupon);
+    }
+
     @PostMapping("/listAllCouponsActive/")
     public ResponseEntity<List<CouponDto>> listAllCouponsActive() {
          List<CouponDto> listCoupon = couponService.listAllCouponsActive();
          return ResponseEntity.ok().body(listCoupon);
+    }
+
+    @PostMapping("/findCouponPrueba/{codeCoupon}")
+    public ResponseEntity<CouponDto> findCouponPrueba(@PathVariable String codeCoupon) {
+        CouponDto newCoupon = couponService.findPrueba(codeCoupon);
+        return ResponseEntity.ok().body(newCoupon);
     }
 }

@@ -6,5 +6,4 @@ public interface PaymentCouponService {
 
     public PaymentCouponDto createPaymentCoupon(Long idPayment,Long idCoupon);
 
-    public boolean validCoupon(Long idPayment, String codeCoupon);
 }
