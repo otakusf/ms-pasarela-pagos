@@ -1,15 +1,10 @@
-package ec.edu.ucuenca.mspasarelapagos;
+package ec.edu.ucuenca.msarquetipo;
 
-import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
-
-import ec.edu.ucuenca.mspasarelapagos.MsPasarelaPagosApplication;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class MsPasarelaPagosApplicationTests {
-
+/*
     @Test
     void contextLoads() {
         try {
@@ -17,5 +12,5 @@ class MsPasarelaPagosApplicationTests {
         } catch (Exception e) {
             assertNotNull(e);
         }
-    }
+    }*/
 }

@@ -31,33 +31,40 @@
 			</activation>
 			<properties>
 				<VERSION>0.0.1-SNAPSHOT</VERSION>
+				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
 			</properties>
 		</profile>
 		<profile>
 			<id>pru</id>
 			<properties>
 				<VERSION>0.0.1-test-SNAPSHOT</VERSION>
+				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
 			</properties>
 		</profile>
 		<profile>
 			<id>preprod</id>
 			<properties>
 				<VERSION>0.0.1-preprod-SNAPSHOT</VERSION>
+				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
 			</properties>
 		</profile>
 		<profile>
 			<id>cap</id>
 			<properties>
 				<VERSION>0.0.1-cap-SNAPSHOT</VERSION>
+				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
 			</properties>
 		</profile>
 		<profile>
 			<id>prod</id>
 			<properties>
 				<VERSION>0.0.1-RELEASE</VERSION>
+				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
 			</properties>
 		</profile>
 	</profiles>
+
+
 
 	<dependencies>
 		<dependency>
@@ -142,7 +149,97 @@
 			<artifactId>ucuenca-token-util</artifactId>
 			<version>2.0.1-SNAPSHOT</version>
 		</dependency>
+		<dependency>
+			<groupId>ec.edu.ucuenca</groupId>
+			<artifactId>uc-person-domain</artifactId>
+			<version>${VERSION_UC_PERSON_DOMAIN}</version>
+			<optional>true</optional>
+		</dependency>
 
+		<!-- https://mvnrepository.com/artifact/org.hibernate.orm/hibernate-envers -->
+		<dependency>
+			<groupId>org.hibernate.orm</groupId>
+			<artifactId>hibernate-envers</artifactId>
+			<version>6.1.7.Final</version>
+		</dependency>
+		<dependency>
+			<groupId>ec.edu.ucuenca</groupId>
+			<artifactId>ucuenca_generico_auditoria</artifactId>
+			<version>0.0.3-SNAPSHOT</version>
+		</dependency>
+
+		<dependency>
+			<groupId>ec.edu.ucuenca</groupId>
+			<artifactId>ms_app_ucuenca_modelo</artifactId>
+			<version>0.0.1-SNAPSHOT</version>
+		</dependency>
+		<!-- -->
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-openfeign</artifactId>
+			<version>4.1.1</version>
+		</dependency>
+
+		<dependency>
+			<groupId>io.github.resilience4j</groupId>
+			<artifactId>resilience4j-circuitbreaker</artifactId>
+			<version>2.1.0</version>
+		</dependency>
+
+		<dependency>
+			<groupId>org.springframework.cloud</groupId>
+			<artifactId>spring-cloud-starter-openfeign</artifactId>
+		</dependency>
+
+		<!-- Jersey Client API -->
+		<dependency>
+			<groupId>org.glassfish.jersey.core</groupId>
+			<artifactId>jersey-client</artifactId>
+			<version>3.1.0</version> <!-- Usa la versión más reciente -->
+		</dependency>
+
+		<!-- Jersey Media Multipart -->
+		<dependency>
+			<groupId>org.glassfish.jersey.media</groupId>
+			<artifactId>jersey-media-multipart</artifactId>
+			<version>3.1.0</version> <!-- Usa la versión más reciente -->
+		</dependency>
+
+		<!-- Jersey Core Common -->
+		<dependency>
+			<groupId>org.glassfish.jersey.core</groupId>
+			<artifactId>jersey-common</artifactId>
+			<version>3.1.0</version> <!-- Usa la versión más reciente -->
+		</dependency>
+
+		<!-- Jersey Core Server (if needed for server-side integration) -->
+		<dependency>
+			<groupId>org.glassfish.jersey.core</groupId>
+			<artifactId>jersey-server</artifactId>
+			<version>3.1.0</version> <!-- Usa la versión más reciente -->
+		</dependency>
+
+		<!-- (Optional) Jersey Test Framework for testing -->
+		<dependency>
+			<groupId>org.glassfish.jersey.test-framework</groupId>
+			<artifactId>jersey-test-framework-core</artifactId>
+			<version>3.1.0</version> <!-- Usa la versión más reciente -->
+			<scope>test</scope>
+		</dependency>
+
+		<!-- JSON-java library (org.json) -->
+		<dependency>
+			<groupId>org.json</groupId>
+			<artifactId>json</artifactId>
+			<version>20211205</version> <!-- Usa la versión más reciente -->
+		</dependency>
+
+		<!--JnanoID-->
+		<dependency>
+			<groupId>com.aventrix.jnanoid</groupId>
+			<artifactId>jnanoid</artifactId>
+			<version>2.0.0</version> <!-- Verifica si hay una versión más reciente -->
+		</dependency>
 		<!-- Test -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
