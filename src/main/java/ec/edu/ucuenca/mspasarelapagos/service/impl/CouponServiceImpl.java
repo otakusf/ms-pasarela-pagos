@@ -9,9 +9,9 @@ import ec.edu.ucuenca.mspasarelapagos.comunication.AlumniCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.EnrollmentCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.ApiResDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.TypeCouponEntity;
@@ -152,18 +152,17 @@ public class CouponServiceImpl implements CouponService {
             log.error("ERROR, COUPON NOT FOUND OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, COUPON NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
         } else {
-            //CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCouponId(paymentEntity.getCourseId(),couponEntity.getIdCoupon());
-            //if (couponCourseEntity!=null) {
+            CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCouponId(paymentEntity.getCourseId(),couponEntity);
+            if (couponCourseEntity!=null) {
             boolean validate=validateFirstType(couponDto, paymentEntity);
             boolean validateSecond=validateSecondType(couponDto, paymentEntity);
             if (validate || validateSecond) {
                 return true;
             }
-            /*}
+            }
             log.error("ERROR, COUPON NOT MATCH WITH COURSE ");
-            throw new PasarelaPagosException("ERROR, COUPON NOT MATCH WITH COURSE ", HttpStatus.NOT_FOUND);*/
+            throw new PasarelaPagosException("ERROR, COUPON NOT MATCH WITH COURSE ", HttpStatus.NOT_FOUND);
         }
-        return false;
     }
 
     @Override
@@ -236,8 +235,7 @@ public class CouponServiceImpl implements CouponService {
         }
         if (coupon.getTypeCoupon().getIdTypeCoupon() == 2) {
             //validar Alumni
-            ApiResDto apires=alumniCom.getDataAlumni(paymentEntity.getIdentification(), "noToken");
-            Long idDatosAlumni= alumniMap.entityTo(apires);
+            Long idDatosAlumni= alumniMap.entityTo(alumniCom.getDataAlumni(paymentEntity.getIdentification(), "noToken"));
             if (idDatosAlumni == null) {
                 log.error("ERROR, ALUMNI NOT FOUND ");
                 throw new PasarelaPagosException("ERROR, ALUMNI NOT FOUND ", HttpStatus.NOT_FOUND);
@@ -253,17 +251,17 @@ public class CouponServiceImpl implements CouponService {
         if (coupon.getTypeCoupon().getIdTypeCoupon() == 3) {
             //validar Estudiante por facultad
             if (idFaculty==null || idFaculty!=coupon.getIdFaculty()) {
-                log.error("ERROR, ENROLLMENT NOT FOUND OR NOT MATCH FACULTY");
-                throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND OR NOT MATCH FACULTY", HttpStatus.NOT_FOUND);
+                log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT OR NOT MATCH FACULTY");
+                throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT OR NOT MATCH FACULTY", HttpStatus.NOT_FOUND);
             } else {
                 return true;
             }
         }
         if (coupon.getTypeCoupon().getIdTypeCoupon() == 4) {
             //validar Estudiante general
-            if (enrollmentMap == null) {
-                log.error("ERROR, ENROLLMENT NOT FOUND ");
-                throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND ", HttpStatus.NOT_FOUND);
+            if (idFaculty == null) {
+                log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT");
+                throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT", HttpStatus.NOT_FOUND);
             } else {
                 return true;
             }

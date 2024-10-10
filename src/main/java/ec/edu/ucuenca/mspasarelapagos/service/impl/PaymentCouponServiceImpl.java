@@ -120,7 +120,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     }
 
     private CouponCourseEntity getCouponCourseEntity(CouponEntity couponEntity, PaymentEntity paymentEntity) {
-        CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCouponId(paymentEntity.getCourseId(),couponEntity.getIdCoupon());
+        CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCouponId(paymentEntity.getCourseId(),couponEntity);
         if (couponCourseEntity != null && couponCourseEntity.getPersonLimit() > 0) {
             return couponCourseEntity;
         }

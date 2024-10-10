@@ -13,7 +13,6 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ResponseAlfrescoDto;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
@@ -98,10 +97,11 @@ public class PaymentServiceImpl implements PaymentService {
                 List<PaymentCouponEntity> listPaymentCouponEntity=paymentCouponRepository.listAllPaymentsCouponsByPaymentId(Long.valueOf(paymentEntity.getIdPayment()));
                 BigDecimal additonTotalDiscount=new BigDecimal("0");
                 for (PaymentCouponEntity paymentCouponEntity:listPaymentCouponEntity){
-                    CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCouponId(paymentEntity.getCourseId(),paymentCouponEntity.getCoupon().getIdCoupon());
-                    if (couponCourseEntity.getCourseId().equals(paymentEntity.getCourseId())){
+                    //cambiar por que si deberia validar nuevamente si el cupon es valido desde cupon no desde cupon course
+                    //CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCouponId(paymentEntity.getCourseId(),paymentCouponEntity.getCoupon().getIdCoupon());
+                   /* if (couponCourseEntity.getCourseId().equals(paymentEntity.getCourseId())){
                         additonTotalDiscount=paymentCouponEntity.getDiscountAmount().add(additonTotalDiscount);
-                    }
+                    }*/
                 }
                 additonTotalDiscount=additonTotalDiscount.subtract(paymentEntity.getTotalDiscountAmount());
                 try {
