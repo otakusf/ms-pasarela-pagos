@@ -7,9 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface CouponCourseRepository extends JpaRepository<CouponCourseEntity,Long> {
-        CouponCourseEntity findByCoupon(CouponEntity couponEntity);
-
-        @Query("FROM CouponCourseEntity c WHERE c.courseId = :courseId AND c.coupon = :couponId")
-        CouponCourseEntity findByCourseIdAndCouponId(@Param("courseId") Long courseId,@Param("couponId") Long couponId);
+        @Query("FROM CouponCourseEntity c WHERE c.estaActivo = 'S' AND c.courseId = :courseId AND c.coupon = :coupon")
+        CouponCourseEntity findByCourseIdAndCouponId(@Param("courseId") Long courseId,@Param("coupon") CouponEntity coupon);
         
 }

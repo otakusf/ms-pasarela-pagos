@@ -22,8 +22,5 @@ public class PaymentCouponController {
         return ResponseEntity.ok().body(newPaymentCoupon);
     }
 
-    @PostMapping("/validCoupon/{idPayment}/{codeCoupon}")
-    public boolean validCoupon(Long idPayment, String codeCoupon){
-        return paymentCouponService.validCoupon(idPayment, codeCoupon);
-    }
+
 }

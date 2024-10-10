@@ -2,15 +2,22 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import com.aventrix.jnanoid.jnanoid.NanoIdUtils;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.AlumniMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponMapper;
-import ec.edu.ucuenca.mspasarelapagos.common.mapper.TypeCouponMapper;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.EnrollmentMapper;
+import ec.edu.ucuenca.mspasarelapagos.comunication.AlumniCom;
+import ec.edu.ucuenca.mspasarelapagos.comunication.EnrollmentCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.TypeCouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.TypeCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
 import jakarta.transaction.Transactional;
@@ -32,7 +39,12 @@ public class CouponServiceImpl implements CouponService {
     private final CouponRepository couponRepository;
     private final CouponMapper couponMapper;
     private final TypeCouponRepository typeCouponRepository;
-    private final TypeCouponMapper typeCouponMapper;
+    private final PaymentRepository paymentRepository;
+    private final CouponCourseRepository couponCourseRepository;
+    private final AlumniCom alumniCom;
+    private final EnrollmentCom enrollmentCom;
+    private final EnrollmentMapper enrollmentMap;
+    private final AlumniMapper alumniMap;
 
     @Override
     public CouponDto createCoupon(CouponCreateDto coupon) {
@@ -49,7 +61,7 @@ public class CouponServiceImpl implements CouponService {
     }
 
     @Override
-    public CouponDto findCoupon(Long idCoupon) {
+    public CouponDto findCouponIdCoupon(Long idCoupon) {
         try {
             CouponEntity couponEntity=couponRepository.findByIdCoupon(idCoupon);
             if (couponEntity==null){
@@ -61,6 +73,22 @@ public class CouponServiceImpl implements CouponService {
         }catch (MapperException e){
             log.error("ERROR MAPPING ENTITY FOR COUPON: "+idCoupon);
             throw new MapperException("ERROR MAPPING ENTITY FOR COUPON: " + idCoupon, e);
+        }
+    }
+
+    @Override
+    public CouponDto findCouponCodeCoupon(String codeCoupon) {
+        try {
+            CouponEntity couponEntity=couponRepository.findByCode(codeCoupon);
+            if (couponEntity==null){
+                log.error("ERROR, COUPON NOT FOUND BECAUSE THE COUPON DOES NOT EXIST ");
+                throw new PasarelaPagosException("ERROR, COUPON NOT FOUND BECAUSE THE COUPON DOES NOT EXIST ",HttpStatus.NOT_FOUND);
+            }
+            log.info("SUCCESS FIND COUPON WITH CODE: "+codeCoupon);
+            return couponMapper.entityTo(couponEntity);
+        }catch (MapperException e){
+            log.error("ERROR MAPPING ENTITY FOR COUPON: "+codeCoupon);
+            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON: " + codeCoupon, e);
         }
     }
 
@@ -112,6 +140,28 @@ public class CouponServiceImpl implements CouponService {
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR COUPON: "+idCoupon);
             throw new MapperException("ERROR MAPPING ENTITY FOR COUPON: " + idCoupon, e);
+        }
+    }
+
+    @Override
+    public boolean validCoupon(Long idPayment, String codeCoupon) {
+        PaymentEntity paymentEntity=paymentRepository.findByIdPayment(idPayment);
+        CouponEntity couponEntity=couponRepository.findByCodeAndCouponValid(codeCoupon);
+        CouponDto couponDto=couponMapper.entityTo(couponEntity);
+        if(couponEntity==null){
+            log.error("ERROR, COUPON NOT FOUND OR NOT VIGENT");
+            throw new PasarelaPagosException("ERROR, COUPON NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
+        } else {
+            CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCouponId(paymentEntity.getCourseId(),couponEntity);
+            if (couponCourseEntity!=null) {
+            boolean validate=validateFirstType(couponDto, paymentEntity);
+            boolean validateSecond=validateSecondType(couponDto, paymentEntity);
+            if (validate || validateSecond) {
+                return true;
+            }
+            }
+            log.error("ERROR, COUPON NOT MATCH WITH COURSE ");
+            throw new PasarelaPagosException("ERROR, COUPON NOT MATCH WITH COURSE ", HttpStatus.NOT_FOUND);
         }
     }
 
@@ -177,5 +227,45 @@ public class CouponServiceImpl implements CouponService {
             log.error("ERROR, COUPON SERVICE "+e.getMessage());
             throw new PasarelaPagosException("ERROR, COUPON SERVICE ", HttpStatus.INTERNAL_SERVER_ERROR);
         }
+    }
+
+    private boolean validateFirstType(CouponDto coupon, PaymentEntity paymentEntity){
+        if (coupon.getTypeCoupon().getIdTypeCoupon() == 1) {
+            return true;
+        }
+        if (coupon.getTypeCoupon().getIdTypeCoupon() == 2) {
+            //validar Alumni
+            Long idDatosAlumni= alumniMap.entityTo(alumniCom.getDataAlumni(paymentEntity.getIdentification(), "noToken"));
+            if (idDatosAlumni == null) {
+                log.error("ERROR, ALUMNI NOT FOUND ");
+                throw new PasarelaPagosException("ERROR, ALUMNI NOT FOUND ", HttpStatus.NOT_FOUND);
+            } else {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean validateSecondType(CouponDto coupon, PaymentEntity paymentEntity){
+        Long idFaculty= enrollmentMap.entityTo(enrollmentCom.getDataStudent(paymentEntity.getIdPerson(), "noToken"));
+        if (coupon.getTypeCoupon().getIdTypeCoupon() == 3) {
+            //validar Estudiante por facultad
+            if (idFaculty==null || idFaculty!=coupon.getIdFaculty()) {
+                log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT OR NOT MATCH FACULTY");
+                throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT OR NOT MATCH FACULTY", HttpStatus.NOT_FOUND);
+            } else {
+                return true;
+            }
+        }
+        if (coupon.getTypeCoupon().getIdTypeCoupon() == 4) {
+            //validar Estudiante general
+            if (idFaculty == null) {
+                log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT");
+                throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT", HttpStatus.NOT_FOUND);
+            } else {
+                return true;
+            }
+        }
+        return false;
     }
 }

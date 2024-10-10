@@ -13,7 +13,6 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ResponseAlfrescoDto;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
@@ -65,8 +64,8 @@ public class PaymentServiceImpl implements PaymentService {
         try {
             DatosSession datosSession=new DatosSession();
             PaymentStatusEntity paymentStatusEntity = paymentStatusRepository.findByStatusName("PENDIENTE");
-            PlataformPayEntity plataformPayEntity=plataformPayRepository.findByIdPlataformPay(paymentCreate.getPlataformPayId());
-            OriginEntity originEntity=originRepository.findByIdOrigin(paymentCreate.getOriginId());
+            PlataformPayEntity plataformPayEntity=plataformPayReturn(paymentCreate.getPlataformPayId());
+            OriginEntity originEntity=originReturn(paymentCreate.getOriginId());
             BigDecimal originalAmount=paymentCreate.getOriginalAmount();
             BigDecimal zero=BigDecimal.valueOf(0);
             LocalDateTime now = LocalDateTime.now();
@@ -98,10 +97,11 @@ public class PaymentServiceImpl implements PaymentService {
                 List<PaymentCouponEntity> listPaymentCouponEntity=paymentCouponRepository.listAllPaymentsCouponsByPaymentId(Long.valueOf(paymentEntity.getIdPayment()));
                 BigDecimal additonTotalDiscount=new BigDecimal("0");
                 for (PaymentCouponEntity paymentCouponEntity:listPaymentCouponEntity){
-                    CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCoupon(paymentCouponEntity.getCoupon());
-                    if (couponCourseEntity.getCourseId().equals(paymentEntity.getCourseId())){
+                    //cambiar por que si deberia validar nuevamente si el cupon es valido desde cupon no desde cupon course
+                    //CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCouponId(paymentEntity.getCourseId(),paymentCouponEntity.getCoupon().getIdCoupon());
+                   /* if (couponCourseEntity.getCourseId().equals(paymentEntity.getCourseId())){
                         additonTotalDiscount=paymentCouponEntity.getDiscountAmount().add(additonTotalDiscount);
-                    }
+                    }*/
                 }
                 additonTotalDiscount=additonTotalDiscount.subtract(paymentEntity.getTotalDiscountAmount());
                 try {
@@ -240,4 +240,24 @@ public class PaymentServiceImpl implements PaymentService {
         return paymentRepository.save(paymentEntity);
     }
 
+    public PlataformPayEntity  plataformPayReturn(Long plataformPayId){
+        PlataformPayEntity plataformPayEntity=plataformPayRepository.findByIdPlataformPay(plataformPayId);
+        if (plataformPayEntity==null){
+            log.error("ERROR, PLATAFORM PAY NOT FOUND ");
+            throw new PasarelaPagosException("ERROR, PLATAFORM PAY NOT FOUND ", HttpStatus.NOT_FOUND);
+        }else {
+            return plataformPayEntity;
+        }
+    }
+
+    public OriginEntity originReturn(Long originId){
+        OriginEntity originEntity=originRepository.findByIdOrigin(originId);
+        if (originEntity==null) {
+            log.error("ERROR, ORIGIN NOT FOUND ");
+            throw new PasarelaPagosException("ERROR, ORIGIN NOT FOUND ", HttpStatus.NOT_FOUND);
+        }else {
+            return originEntity;
+        }
+
+    }
 }

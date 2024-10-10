@@ -9,14 +9,16 @@ public interface CouponService {
 
     public CouponDto createCoupon(CouponCreateDto coupon);
 
-    public CouponDto findCoupon(Long idCoupon);
+    public CouponDto findCouponIdCoupon(Long idCoupon);
+
+    public CouponDto findCouponCodeCoupon(String codeCoupon);
 
     public CouponDto updateCoupon(CouponCreateDto coupon);
 
     public CouponDto deleteCoupon(Long idCoupon);
 
+    public boolean validCoupon(Long idPayment, String codeCoupon);
+
     public List<CouponDto> listAllCouponsActive();
-
-
 
 }

@@ -6,8 +6,11 @@ import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,27 +30,39 @@ public class CouponController {
         return ResponseEntity.ok().body(newCoupon);
     }
 
-    @PostMapping("/findCoupon/{idCoupon}")
-    public ResponseEntity<CouponDto> findCoupon(@PathVariable Long idCoupon) {
-        CouponDto newCoupon = couponService.findCoupon(idCoupon);
+    @GetMapping("/findCouponById/{idCoupon}")
+    public ResponseEntity<CouponDto> findCouponById(@PathVariable Long idCoupon) {
+        CouponDto newCoupon = couponService.findCouponIdCoupon(idCoupon);
         return ResponseEntity.ok().body(newCoupon);
     }
 
-    @PostMapping("/updateCoupon/")
+    @GetMapping("/findCouponByCode/{codeCoupon}")
+    public ResponseEntity<CouponDto> findCouponByCode(@PathVariable String codeCoupon) {
+        CouponDto newCoupon = couponService.findCouponCodeCoupon(codeCoupon);
+        return ResponseEntity.ok().body(newCoupon);
+    }
+
+    @PutMapping("/updateCoupon/")
     public ResponseEntity<CouponDto> updateCoupon(@RequestBody CouponCreateDto coupon) {
         CouponDto newCoupon = couponService.updateCoupon(coupon);
         return ResponseEntity.ok().body(newCoupon);
     }
 
-    @PostMapping("/deleteCoupon/{idCoupon}")
+    @DeleteMapping("/deleteCoupon/{idCoupon}")
     public ResponseEntity<CouponDto> deleteCoupon(@PathVariable Long idCoupon) {
         CouponDto newCoupon = couponService.deleteCoupon(idCoupon);
         return ResponseEntity.ok().body(newCoupon);
     }
 
-    @PostMapping("/listAllCouponsActive/")
+    @GetMapping("/validCoupon/{idPayment}/{codeCoupon}")
+    public boolean validCoupon(@PathVariable Long idPayment,@PathVariable String codeCoupon){
+        return couponService.validCoupon(idPayment, codeCoupon);
+    }
+
+    @GetMapping("/listAllCouponsActive/")
     public ResponseEntity<List<CouponDto>> listAllCouponsActive() {
          List<CouponDto> listCoupon = couponService.listAllCouponsActive();
          return ResponseEntity.ok().body(listCoupon);
     }
+
 }
