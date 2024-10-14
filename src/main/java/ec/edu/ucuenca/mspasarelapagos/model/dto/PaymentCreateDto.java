@@ -19,10 +19,6 @@ public class PaymentCreateDto{
     private Long idPayment;
     @NotNull(message = "THE IDENTIFICATION PERSON IS REQUIRED")
     private String identification;
-    @NotNull(message = "THE ID PLATAFORM PAY IS REQUIRED")
-    @Min(value = 0, message = "THE ORIGIN ID MUST BE NUMBER POSITIVE")
-    @Digits(integer = 12, fraction = 0, message = "THE ORIGIN ID MUST BE INTEGER")
-    private Long plataformPayId;
     @NotNull(message = "THE ID ORIGIN IS REQUIRED")
     @Min(value = 0, message = "THE ORIGIN ID MUST BE NUMBER POSITIVE")
     @Digits(integer = 12, fraction = 0, message = "THE ORIGIN ID MUST BE INTEGER")

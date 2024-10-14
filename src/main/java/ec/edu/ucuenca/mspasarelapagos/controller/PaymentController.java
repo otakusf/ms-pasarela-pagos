@@ -41,6 +41,18 @@ public class PaymentController {
         return ResponseEntity.ok().body(newPayment);
     }
 
+    @PutMapping("/changeTypePlataformPay/{idPayment}/{idTypePlataformPay}")
+    public ResponseEntity<PaymentDto> changeTypePlataformPay(@PathVariable Long idPayment, @PathVariable Long idTypePlataformPay) {
+        PaymentDto newPayment = paymentService.changeTypePlataformPay(idPayment, idTypePlataformPay);
+        return ResponseEntity.ok().body(newPayment);
+    }
+
+    @GetMapping("/allPendingPaymentsByIdentification/{identification}")
+    public ResponseEntity<List<PaymentDto>> allPendingPaymentByIdentification(@PathVariable String identification) {
+        List<PaymentDto> listPayment= paymentService.ListAllPaymentPendingByIdentification(identification);
+        return ResponseEntity.ok().body(listPayment);
+    }
+
     @GetMapping("/allPaymentLastDay/{identification}")
     public ResponseEntity<List<PaymentDto>> allPaymentLastDay(@PathVariable String identification) {
         List<PaymentDto> listPayment= paymentService.ListAllPaymentsLastOneDay(identification);

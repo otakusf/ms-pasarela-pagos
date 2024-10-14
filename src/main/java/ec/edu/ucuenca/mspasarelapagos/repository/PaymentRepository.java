@@ -8,6 +8,8 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface PaymentRepository extends JpaRepository<PaymentEntity,Long> {
+    @Query("FROM PaymentEntity p WHERE p.estaActivo = 'S' AND p.PaymentStatus=1 AND p.identification = :identification AND CURRENT_DATE <= p.vigent")
+    List<PaymentEntity> ListAllPaymentsPending(@Param("identification") String identification);
 
     @Query(value = "WITH LastTransactionDay AS (" +
             "    SELECT DATE(fecha_creacion) AS last_day " +

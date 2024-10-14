@@ -43,7 +43,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
         PaymentStatusEntity paymentStatusEntity = getPaymentStatusEntity();
         PaymentEntity paymentEntity = getPaymentEntity(idPayment);
         if (validateStatusPayment(paymentStatusEntity, paymentEntity)){
-            if (paymentCouponRepository.listAllPaymentsCouponsByPaymentId(idPayment).size()==0){
+            if (paymentCouponRepository.findPaymentCouponByIdPayment(idPayment)==null){
                 CouponEntity couponEntity = getCouponEntity(idCoupon);
                 CouponCourseEntity couponCourseEntity = getCouponCourseEntity(couponEntity, paymentEntity);
                 if (couponCourseEntity!=null) {

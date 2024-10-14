@@ -13,7 +13,11 @@ public interface PaymentService {
 
     public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto);
 
+    public PaymentDto changeTypePlataformPay(Long idPayment, Long idTypePlataformPay);
+
     public PaymentDto TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto);
+
+    public List<PaymentDto> ListAllPaymentPendingByIdentification(String identification);
 
     public List<PaymentDto> ListAllPaymentsLastOneDay(String identification);
 

@@ -13,6 +13,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ResponseAlfrescoDto;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
@@ -64,7 +65,6 @@ public class PaymentServiceImpl implements PaymentService {
         try {
             DatosSession datosSession=new DatosSession();
             PaymentStatusEntity paymentStatusEntity = paymentStatusRepository.findByStatusName("PENDIENTE");
-            PlataformPayEntity plataformPayEntity=plataformPayReturn(paymentCreate.getPlataformPayId());
             OriginEntity originEntity=originReturn(paymentCreate.getOriginId());
             BigDecimal originalAmount=paymentCreate.getOriginalAmount();
             BigDecimal zero=BigDecimal.valueOf(0);
@@ -74,7 +74,7 @@ public class PaymentServiceImpl implements PaymentService {
             NaturalPersonDetailDTO person=personCom.searchNaturalPersonByIdentification(identification);
             int hourVigent= paymentCreate.getHourVigent();
             try {
-                paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(generatePublicCode(),identification, person.getPersonId(),paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusHours(hourVigent), datosSession.recuperaUsuario(), paymentCreate.getCourseId())));
+                paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(generatePublicCode(),identification, person.getPersonId(),paymentStatusEntity, originEntity, originalAmount, zero, originalAmount,now.plusHours(hourVigent), datosSession.recuperaUsuario(), paymentCreate.getCourseId())));
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
@@ -86,37 +86,36 @@ public class PaymentServiceImpl implements PaymentService {
         }
     }
 
-
-
     @Override
     public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto) {
-        try {
-            DatosSession datosSession=new DatosSession();
             PaymentEntity paymentEntity=paymentRepository.findByIdPayment(paymentCompleteDto.getIdPayment());
             if (paymentEntity!=null && paymentEntity.getPaymentStatus()==paymentStatusRepository.findByStatusName("PENDIENTE")){
-                List<PaymentCouponEntity> listPaymentCouponEntity=paymentCouponRepository.listAllPaymentsCouponsByPaymentId(Long.valueOf(paymentEntity.getIdPayment()));
-                BigDecimal additonTotalDiscount=new BigDecimal("0");
-                for (PaymentCouponEntity paymentCouponEntity:listPaymentCouponEntity){
-                    //cambiar por que si deberia validar nuevamente si el cupon es valido desde cupon no desde cupon course
-                    //CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCouponId(paymentEntity.getCourseId(),paymentCouponEntity.getCoupon().getIdCoupon());
-                   /* if (couponCourseEntity.getCourseId().equals(paymentEntity.getCourseId())){
-                        additonTotalDiscount=paymentCouponEntity.getDiscountAmount().add(additonTotalDiscount);
-                    }*/
-                }
-                additonTotalDiscount=additonTotalDiscount.subtract(paymentEntity.getTotalDiscountAmount());
-                try {
-                    return paymentMapper.entityTo(paymentRepository.save(updateCanceledPay(additonTotalDiscount,paymentEntity,datosSession.recuperaUsuario())));
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
+                payWithCouponAndWithout(paymentEntity);
             }
+            log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
+            throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT", HttpStatus.NOT_FOUND);
+    }
+
+    @Override
+    public PaymentDto changeTypePlataformPay(Long idPayment, Long idTypePlataformPay){
+        PlataformPayEntity plataformPayEntity=plataformPayReturn(idTypePlataformPay);
+        PaymentEntity paymentEntity=paymentRepository.findByIdPayment(idPayment);
+        if (paymentEntity==null){
             log.error("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST OR NOT VIGENT", HttpStatus.NOT_FOUND);
-        }catch (MapperException e){
-            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
-            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
+        }else {
+            DatosSession datosSession=new DatosSession();
+            paymentEntity.setPlataformPay(plataformPayEntity);
+            paymentEntity.setFechaActualizacion(new Date());
+            try {
+                paymentEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+            return paymentMapper.entityTo(paymentRepository.save(paymentEntity));
         }
     }
+
 
     @Override
     public PaymentDto TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto){
@@ -154,6 +153,20 @@ public class PaymentServiceImpl implements PaymentService {
         }
     }
 
+    @Override
+    public List<PaymentDto> ListAllPaymentPendingByIdentification(String identification){
+        try{
+            List<PaymentEntity> listPaymentEntity=paymentRepository.ListAllPaymentsPending(identification);
+            List<PaymentDto> listPayment= new ArrayList<>();
+            for (PaymentEntity paymentEntity : listPaymentEntity) {
+                listPayment.add(paymentMapper.entityTo(paymentEntity));
+            }
+            return listPayment;
+        }catch (MapperException e){
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
+        }
+    }
     @Override
     public List<PaymentDto> ListAllPaymentsLastOneDay(String identification) {
         try{
@@ -213,12 +226,11 @@ public class PaymentServiceImpl implements PaymentService {
         return code;
     }
 
-    public PaymentEntity setPaymentNew(String publicCode,String identification, Long personId,PaymentStatusEntity paymentStatusEntity,PlataformPayEntity plataformPayEntity,OriginEntity originEntity,BigDecimal amount,BigDecimal discountAmount,BigDecimal totalAmount,LocalDateTime vigent,String usuario, Long courseId){        PaymentEntity paymentEntity = new PaymentEntity();
+    public PaymentEntity setPaymentNew(String publicCode,String identification, Long personId,PaymentStatusEntity paymentStatusEntity,OriginEntity originEntity,BigDecimal amount,BigDecimal discountAmount,BigDecimal totalAmount,LocalDateTime vigent,String usuario, Long courseId){        PaymentEntity paymentEntity = new PaymentEntity();
         paymentEntity.setPublicCode(publicCode);
         paymentEntity.setIdPerson(personId);
         paymentEntity.setIdentification(identification);
         paymentEntity.setPaymentStatus(paymentStatusEntity);
-        paymentEntity.setPlataformPay(plataformPayEntity);
         paymentEntity.setOrigin(originEntity);
         paymentEntity.setOriginalAmount(amount);
         paymentEntity.setTotalDiscountAmount(discountAmount);
@@ -232,7 +244,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     public PaymentEntity updateCanceledPay(BigDecimal discountValue, PaymentEntity paymentEntity, String userUpdate) {
-        paymentEntity.setTotalDiscountAmount(paymentEntity.getTotalDiscountAmount().add(discountValue));
+        paymentEntity.setTotalDiscountAmount(discountValue);
         paymentEntity.setTotalAmount(paymentEntity.getTotalAmount().subtract(discountValue));
         paymentEntity.setPaymentStatus(paymentStatusRepository.findByStatusName("CANCELADO"));
         paymentEntity.setFechaActualizacion(new Date());
@@ -259,5 +271,33 @@ public class PaymentServiceImpl implements PaymentService {
             return originEntity;
         }
 
+    }
+
+    public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity){
+        PaymentCouponEntity paymentCouponEntity=paymentCouponRepository.findPaymentCouponByIdPayment(Long.valueOf(paymentEntity.getIdPayment()));
+        if (paymentCouponEntity!=null){
+            CouponEntity couponEntity=paymentCouponEntity.getCoupon();
+            if (couponEntity.getValidTo().isAfter(LocalDateTime.now()) && !paymentEntity.getPlataformPay().getName().equals("TRANSFERENCIA")){
+                log.error("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED");
+                throw new PasarelaPagosException("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED", HttpStatus.NOT_FOUND);
+            }else {
+                return changeStatusPayment(paymentEntity,paymentCouponEntity);
+            }
+        }else {
+            return changeStatusPayment(paymentEntity,null);
+        }
+    }
+
+    public PaymentDto changeStatusPayment(PaymentEntity paymentEntity, PaymentCouponEntity paymentCouponEntity){
+        DatosSession datosSession=new DatosSession();
+        try {
+            BigDecimal amontDiscount = (paymentCouponEntity == null) ? BigDecimal.valueOf(0L) : paymentCouponEntity.getDiscountAmount();
+            return paymentMapper.entityTo(paymentRepository.save(updateCanceledPay(amontDiscount,paymentEntity,datosSession.recuperaUsuario())));
+        } catch (MapperException e){
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }
