@@ -11,8 +11,11 @@ public interface CouponRepository extends JpaRepository<CouponEntity,Long> {
 
     CouponEntity findByCode(String code);
 
-    @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.status=TRUE and c.idCoupon = :idCoupon")
+    @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.status=TRUE and c.idCoupon = :idCoupon AND CURRENT_DATE >= c.validFrom AND CURRENT_DATE <= c.validTo")
     CouponEntity findByIdCoupon(@Param("idCoupon") Long idCoupon);
+
+    @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.status=TRUE and c.idCoupon = :idCoupon")
+    CouponEntity findByIdCouponWithoutVigent(@Param("idCoupon") Long idCoupon);
 
     @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.status=TRUE")
     List<CouponEntity> findAllActive();

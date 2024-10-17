@@ -22,6 +22,4 @@ public class PaymentCouponController {
         return ResponseEntity.ok().body(newPaymentCoupon);
     }
 
-
-
 }

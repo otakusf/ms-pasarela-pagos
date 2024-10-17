@@ -32,7 +32,7 @@ public class InvoiceDataEntity extends Auditoria implements Serializable {
     @Comment("Invoice Data ID")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_payment")
+    @Column(name = "id_invoice_data")
     private Long idInvoiceData;
     @Comment("Id of the type of identification document")
     @Column(name = "identification_type_id")
@@ -42,10 +42,17 @@ public class InvoiceDataEntity extends Auditoria implements Serializable {
     @Column(name = "identifier_document")
     @NotNull
     private String identifierDocument;
-    @Comment("Full name of the client")
-    @Column(name = "full_client_name")
+    @Comment("First name of the client")
+    @Column(name = "first_name")
     @NotNull
-    private String fullClientName;
+    private String firstName;
+    @Comment("Second name of the client")
+    @Column(name = "second_name")
+    private String secondName;
+    @Comment("Last name of the client")
+    @Column(name = "Last_name")
+    @NotNull
+    private String LastName;
     @Comment("Address of the client")
     @Column(name = "address")
     @NotNull

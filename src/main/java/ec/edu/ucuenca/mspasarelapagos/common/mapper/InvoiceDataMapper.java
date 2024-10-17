@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.common.mapper;
 
+import ec.edu.ucuenca.mspasarelapagos.model.dto.InvoiceDataCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.InvoiceDataDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.InvoiceDataEntity;
 import org.mapstruct.Mapper;
@@ -9,5 +10,5 @@ import org.mapstruct.MappingConstants;
 public interface InvoiceDataMapper {
     InvoiceDataDto entityTo(InvoiceDataEntity invoiceDataEntity);
 
-    InvoiceDataEntity toEntity(InvoiceDataDto invoicesDataDto);
+    InvoiceDataEntity toEntity(InvoiceDataCreateDto invoicesDataDto);
 }

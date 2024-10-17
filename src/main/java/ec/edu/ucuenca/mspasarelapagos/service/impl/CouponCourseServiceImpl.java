@@ -35,8 +35,8 @@ public class CouponCourseServiceImpl implements CouponCourseService {
         try {
             CouponEntity couponEntity= couponRepository.findByIdCoupon(couponCourse.getCouponId());
             if(couponEntity==null){
-                log.error("ERROR, COUPON NOT FOUND ");
-                throw new PasarelaPagosException("ERROR, COUPON NOT FOUND ", HttpStatus.NOT_FOUND);
+                log.error("ERROR, COUPON NOT FOUND OR NOT VIGENT");
+                throw new PasarelaPagosException("ERROR, COUPON NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
             }
             DatosSession datosSession=new DatosSession();
             CouponCourseDto couponCourseNew= null;
