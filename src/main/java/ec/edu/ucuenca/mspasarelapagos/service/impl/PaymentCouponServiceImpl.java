@@ -1,8 +1,10 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentCouponMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
@@ -37,6 +39,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     private final CouponRepository couponRepository;
     private final CouponCourseRepository couponCourseRepository;
     private final PaymentCouponMapper paymentCouponMapper;
+    private final CouponMapper couponMapper;
 
     @Override
     public PaymentCouponDto createPaymentCoupon(Long idPayment, Long idCoupon) {
@@ -59,6 +62,17 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
         }else {
             log.error("THIS PAYMENT IS PAID OR CANCELED");
             throw new PasarelaPagosException("THIS PAYMENT IS PAID OR CANCELED", HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @Override
+    public CouponDto findCoupongByIdPayment(Long idPayment){
+        PaymentCouponEntity paymentCouponEntity=paymentCouponRepository.findPaymentCouponByIdPayment(idPayment);
+        if (paymentCouponEntity!=null){
+            return couponMapper.entityTo(paymentCouponEntity.getCoupon());
+        }else{
+            log.error("COUPON NOT FOUND");
+            throw new PasarelaPagosException("COUPON NOT FOUND", HttpStatus.NOT_FOUND);
         }
     }
 

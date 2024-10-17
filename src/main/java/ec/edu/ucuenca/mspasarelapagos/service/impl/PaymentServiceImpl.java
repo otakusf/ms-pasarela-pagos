@@ -126,7 +126,7 @@ public class PaymentServiceImpl implements PaymentService {
                 if (paymentStatusEntity!=paymentEntity.getPaymentStatus()){
                     JSONObject jsonToSend = new JSONObject();
                     jsonToSend.put("codigoCarpetaPadre", code_file_alfresco);
-                    jsonToSend.put("nombreCarpetaHijo", paymentTransferPendingDto.getIdentification());
+                    jsonToSend.put("nombreCarpetaHijo", paymentEntity.getIdentification());
                     String jsonFile = jsonToSend.toString();
                     MultipartFile multipartFile=paymentTransferPendingDto.getFileImage();
                     ResponseAlfrescoDto responseAlfrescoDto=alfrescoCom.uploadImage(multipartFile,jsonFile);

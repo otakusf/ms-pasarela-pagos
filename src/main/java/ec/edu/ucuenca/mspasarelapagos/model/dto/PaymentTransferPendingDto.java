@@ -16,6 +16,4 @@ public class PaymentTransferPendingDto {
     private MultipartFile fileImage;
     @NotNull(message = "THE ID PAYMENT IS REQUIRED")
     private Long idPayment;
-    @NotNull(message = "THE IDENTIFICATION IS REQUIRED")
-    private String identification;
 }
