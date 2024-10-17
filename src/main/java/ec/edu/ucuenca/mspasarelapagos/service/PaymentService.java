@@ -5,6 +5,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 public interface PaymentService {
@@ -22,6 +23,10 @@ public interface PaymentService {
     public List<PaymentDto> ListAllPaymentsLastOneDay(String identification);
 
     public List<PaymentDto> ListAllPaymentsLastOneDayByStatus(String identification, String nameStatusPayment);
+
+    public List<PaymentDto> ListAllPaymentsByDayRange(LocalDateTime firstDate,LocalDateTime secondDate);
+
+    public List<PaymentDto> ListAllPaymentsByCurrentDay();
 
     public PaymentDto deletePayment(Long idPayment);
 

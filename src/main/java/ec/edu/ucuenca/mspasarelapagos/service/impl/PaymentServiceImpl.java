@@ -181,11 +181,42 @@ public class PaymentServiceImpl implements PaymentService {
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
     }
+
     @Override
     public List<PaymentDto> ListAllPaymentsLastOneDayByStatus(String identification, String nameStatusPayment) {
         try{
             PaymentStatusEntity paymentStatusEntity=paymentStatusRepository.findByStatusName(nameStatusPayment);
             List<PaymentEntity> listPaymentEntity=paymentRepository.ListAllPaymentOneDayByStatus(identification, Long.valueOf(paymentStatusEntity.getIdPaymentStatus()));
+            List<PaymentDto> listPayment= new ArrayList<>();
+            for (PaymentEntity paymentEntity : listPaymentEntity) {
+                listPayment.add(paymentMapper.entityTo(paymentEntity));
+            }
+            return listPayment;
+        }catch (MapperException e){
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
+        }
+    }
+
+    @Override
+    public List<PaymentDto> ListAllPaymentsByDayRange(LocalDateTime firstDate,LocalDateTime secondDate) {
+        try{
+            List<PaymentEntity> listPaymentEntity=paymentRepository.ListAllPaymentsByDayRange(firstDate,secondDate);
+            List<PaymentDto> listPayment= new ArrayList<>();
+            for (PaymentEntity paymentEntity : listPaymentEntity) {
+                listPayment.add(paymentMapper.entityTo(paymentEntity));
+            }
+            return listPayment;
+        }catch (MapperException e){
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
+        }
+    }
+
+    @Override
+    public List<PaymentDto> ListAllPaymentsByCurrentDay(){
+        try{
+            List<PaymentEntity> listPaymentEntity=paymentRepository.ListAllPaymentsByCurrentDay();
             List<PaymentDto> listPayment= new ArrayList<>();
             for (PaymentEntity paymentEntity : listPaymentEntity) {
                 listPayment.add(paymentMapper.entityTo(paymentEntity));
@@ -217,6 +248,7 @@ public class PaymentServiceImpl implements PaymentService {
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
     }
+
 
     public String generatePublicCode(){
         String code;

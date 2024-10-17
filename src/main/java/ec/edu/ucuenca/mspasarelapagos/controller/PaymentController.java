@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Validated
@@ -47,6 +48,12 @@ public class PaymentController {
         return ResponseEntity.ok().body(newPayment);
     }
 
+    @PutMapping("/transferPaymentPending")
+    public ResponseEntity<PaymentDto> TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto) {
+        PaymentDto newPayment = paymentService.TransferPaymentPending(paymentTransferPendingDto);
+        return ResponseEntity.ok().body(newPayment);
+    }
+
     @GetMapping("/allPendingPaymentsByIdentification/{identification}")
     public ResponseEntity<List<PaymentDto>> allPendingPaymentByIdentification(@PathVariable String identification) {
         List<PaymentDto> listPayment= paymentService.ListAllPaymentPendingByIdentification(identification);
@@ -65,15 +72,22 @@ public class PaymentController {
         return ResponseEntity.ok().body(listPayment);
     }
 
+    @GetMapping("/listAllPaymentsByDayRange/{firstDate}/{secondDate}")
+    public ResponseEntity<List<PaymentDto>> allPaymentsByDayRange(@PathVariable LocalDateTime firstDate, @PathVariable  LocalDateTime secondDate) {
+        List<PaymentDto> listPayment= paymentService.ListAllPaymentsByDayRange( firstDate, secondDate);
+        return ResponseEntity.ok().body(listPayment);
+    }
+
+    @GetMapping("/listAllPaymentsByCurrentDay")
+    public ResponseEntity<List<PaymentDto>> allPaymentsByCurrentDay() {
+        List<PaymentDto> listPayment= paymentService.ListAllPaymentsByCurrentDay();
+        return ResponseEntity.ok().body(listPayment);
+    }
+
     @DeleteMapping("/deletePayment/{idPayment}")
     public ResponseEntity<PaymentDto> deletePayment(@PathVariable Long idPayment) {
         PaymentDto newPayment = paymentService.deletePayment(idPayment);
         return ResponseEntity.ok().body(newPayment);
     }
 
-    @PutMapping("/transferPaymentPending")
-    public ResponseEntity<PaymentDto> TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto) {
-        PaymentDto newPayment = paymentService.TransferPaymentPending(paymentTransferPendingDto);
-        return ResponseEntity.ok().body(newPayment);
-    }
 }
