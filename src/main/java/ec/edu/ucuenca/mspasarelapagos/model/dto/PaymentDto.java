@@ -16,7 +16,7 @@ import java.time.LocalDateTime;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public class PaymentDto{
+public class PaymentDto {
     private Long idPayment;
     @NotNull(message = "THE PUBLIC ID IS REQUIRED")
     private String publicCode;
@@ -33,16 +33,16 @@ public class PaymentDto{
     @NotNull(message = "THE ID COURSE IS REQUIRED")
     private Long courseId;
     @NotNull(message = "THE ORIGINAL AMOUNT IS REQUIRED")
-    @DecimalMin(value = "0.00",message = "THE ORIGINAL AMOUNT MUST BE NUMBER POSITIVE")
-    @Digits(integer = 12, fraction = 2,message = "THE ORIGINAL AMOUNT MUST BE A WHOLE NUMBER")
+    @DecimalMin(value = "0.00", message = "THE ORIGINAL AMOUNT MUST BE NUMBER POSITIVE")
+    @Digits(integer = 12, fraction = 2, message = "THE ORIGINAL AMOUNT MUST BE A WHOLE NUMBER")
     private BigDecimal originalAmount;
-    @DecimalMin(value = "0.00",message = "THE TOTAL DISCOUNT AMOUNT LIMIT MUST BE NUMBER POSITIVE")
-    @Digits(integer = 12, fraction = 2,message = "THE TOTAL DISCOUNT AMOUNT MUST BE A WHOLE NUMBER")
+    @DecimalMin(value = "0.00", message = "THE TOTAL DISCOUNT AMOUNT LIMIT MUST BE NUMBER POSITIVE")
+    @Digits(integer = 12, fraction = 2, message = "THE TOTAL DISCOUNT AMOUNT MUST BE A WHOLE NUMBER")
     private BigDecimal totalDiscountAmount;
-    @DecimalMin(value = "0.00",message = "THE TOTAL AMOUNT  MUST BE NUMBER POSITIVE")
-    @Digits(integer = 12, fraction = 2,message = "THE TOTAL AMOUNT MUST BE A WHOLE NUMBER")
+    @DecimalMin(value = "0.00", message = "THE TOTAL AMOUNT  MUST BE NUMBER POSITIVE")
+    @Digits(integer = 12, fraction = 2, message = "THE TOTAL AMOUNT MUST BE A WHOLE NUMBER")
     private BigDecimal totalAmount;
     @Future(message = "THE DATE(VALID) MUST BE GREATER THAN TODAY")
     private LocalDateTime vigent;
-    private String idImage;
+    private String imageId;
 }
