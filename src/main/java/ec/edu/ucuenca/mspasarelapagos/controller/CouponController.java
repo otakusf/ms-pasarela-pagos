@@ -2,6 +2,7 @@ package ec.edu.ucuenca.mspasarelapagos.controller;
 
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponUpdateDto;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -43,7 +44,7 @@ public class CouponController {
     }
 
     @PutMapping("/updateCoupon/")
-    public ResponseEntity<CouponDto> updateCoupon(@RequestBody CouponCreateDto coupon) {
+    public ResponseEntity<CouponDto> updateCoupon(@RequestBody CouponUpdateDto coupon) {
         CouponDto newCoupon = couponService.updateCoupon(coupon);
         return ResponseEntity.ok().body(newCoupon);
     }
