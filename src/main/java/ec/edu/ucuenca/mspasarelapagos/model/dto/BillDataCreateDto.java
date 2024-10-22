@@ -10,8 +10,8 @@ import lombok.Setter;
 @Getter
 @Setter
 @AllArgsConstructor
-public class InvoiceDataCreateDto {
-    private Long idInvoiceData;
+public class BillDataCreateDto {
+    private Long idBillData;
     @NotNull(message = "THE IDENTIFICATION TYPE ID IS REQUIRED")
     private Long identificationTypeId;
     @NotNull(message = "THE IDENTIFIER DOCUMENT IS REQUIRED")

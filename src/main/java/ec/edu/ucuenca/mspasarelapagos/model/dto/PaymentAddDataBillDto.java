@@ -10,9 +10,9 @@ import lombok.Setter;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public class PaymentAddDataInvoicesDto {
+public class PaymentAddDataBillDto {
     @NotNull(message = "THE ID PAYMENT IS REQUIRED")
     private Long idPayment;
-    @NotNull(message = "THE INVOICE DATA ID IS REQUIRED")
-    private Long invoiceDataId;
+    @NotNull(message = "THE BILL DATA ID IS REQUIRED")
+    private Long billDataId;
 }

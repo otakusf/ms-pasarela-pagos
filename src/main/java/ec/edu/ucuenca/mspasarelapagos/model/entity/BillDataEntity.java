@@ -24,16 +24,16 @@ import java.io.Serializable;
 @Setter
 @Getter
 @Entity
-@Table(name = "invoice_data")
+@Table(name = "bill_data")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class InvoiceDataEntity extends Auditoria implements Serializable {
-    @Comment("Invoice Data ID")
+public class BillDataEntity extends Auditoria implements Serializable {
+    @Comment("Bill Data ID")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_invoice_data")
-    private Long idInvoiceData;
+    @Column(name = "id_bill_data")
+    private Long idBillData;
     @Comment("Id of the type of identification document")
     @Column(name = "identification_type_id")
     @NotNull
@@ -65,7 +65,7 @@ public class InvoiceDataEntity extends Auditoria implements Serializable {
     @Column(name = "email")
     @NotNull
     private String email;
-    @Comment("Payment id for invoice data")
+    @Comment("Payment id for bill data")
     @ManyToOne
     @JoinColumn(name = "payment_id")
     private PaymentEntity paymentEntity;
