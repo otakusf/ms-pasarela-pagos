@@ -161,17 +161,17 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public List<PaymentDto> ListAllPaymentPendingByIdentification(String identification) {
-        try {
-            List<PaymentEntity> listPaymentEntity = paymentRepository.ListAllPaymentsPending(identification);
-            List<PaymentDto> listPayment = new ArrayList<>();
-            for (PaymentEntity paymentEntity : listPaymentEntity) {
+        List<PaymentEntity> listPaymentEntity = paymentRepository.ListAllPaymentsPending(identification);
+        List<PaymentDto> listPayment = new ArrayList<>();
+        for (PaymentEntity paymentEntity : listPaymentEntity) {
+            try {
                 listPayment.add(paymentMapper.entityTo(paymentEntity));
+            } catch (MapperException e) {
+                log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
+                throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
             }
-            return listPayment;
-        } catch (MapperException e) {
-            log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
-            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
+        return listPayment;
     }
 
     @Override

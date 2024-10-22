@@ -6,11 +6,14 @@ import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseListDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseUpdateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponCourseService;
+import ec.edu.ucuenca.util.exception.UCuencaException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +21,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 @RequiredArgsConstructor
 @Service
@@ -38,14 +43,8 @@ public class CouponCourseServiceImpl implements CouponCourseService {
                 log.error("ERROR, COUPON NOT FOUND OR NOT VIGENT");
                 throw new PasarelaPagosException("ERROR, COUPON NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
             }
-            DatosSession datosSession=new DatosSession();
             CouponCourseDto couponCourseNew= null;
-            try {
-                couponCourseNew = couponCourseMapper.entityTo(couponCourseRepository.save(setCouponCourse(couponEntity,couponCourse.getCourseId(),couponCourse.getPersonLimit(),datosSession.recuperaUsuario())));
-            } catch (Exception e) {
-                log.error(e.getMessage());
-                throw new RuntimeException(e);
-            }
+            couponCourseNew = couponCourseMapper.entityTo(couponCourseRepository.save(setCouponCourse(couponEntity,couponCourse.getCourseId(),couponCourse.getPersonLimit())));
             log.info("SUCCESS CREATE COUPON COURSE WITH ID: "+couponCourseNew.getIdCouponCourse());
             return couponCourseNew;
         }catch (MapperException exe){
@@ -57,14 +56,71 @@ public class CouponCourseServiceImpl implements CouponCourseService {
         }
     }
 
-    public CouponCourseEntity setCouponCourse(CouponEntity couponEntity, Long idCourse,int personLimit,String usuario){
+    @Override
+    public CouponCourseDto updateCouponCourse(CouponCourseUpdateDto couponCourseUpdate){
+        CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCouponId(couponCourseUpdate.getCourseId(),couponCourseUpdate.getCouponId());
+        if(couponCourseEntity==null){
+            log.error("ERROR, COUPON COURSE NOT FOUND");
+            throw new PasarelaPagosException("ERROR, COUPON COURSE NOT FOUND", HttpStatus.NOT_FOUND);
+        }else{
+            setCouponCourseUpdate(couponCourseEntity, couponCourseUpdate);
+            try {
+                CouponCourseDto couponCourseNew= couponCourseMapper.entityTo(couponCourseRepository.save(couponCourseEntity));
+                log.info("SUCCESS UPDATE COUPON COURSE WITH ID: "+couponCourseNew.getIdCouponCourse());
+                return couponCourseNew;
+            }catch (MapperException exe){
+                log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: "+couponCourseEntity.getIdCouponCourse());
+                throw new MapperException("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourseEntity.getIdCouponCourse(), exe);
+            }catch (DataIntegrityViolationException de){
+                log.error("ERROR DATA INTEGRITY VIOLATION EXCEPTION FOR COUPON COURSE: "+couponCourseUpdate.getCouponId());
+                throw new DataIntegrityViolationException("ERROR DATA INTEGRITY VIOLATION EXCEPTION FOR COUPON COURSE: " + couponCourseEntity.getIdCouponCourse());
+            }
+        }
+    }
+
+    public CouponCourseEntity setCouponCourse(CouponEntity couponEntity, Long idCourse,int personLimit){
         CouponCourseEntity couponCourseEntity=new CouponCourseEntity();
         couponCourseEntity.setCoupon(couponEntity);
         couponCourseEntity.setCourseId(idCourse);
         couponCourseEntity.setPersonLimit(personLimit);
         couponCourseEntity.setFechaCreacion(new Date());
-        couponCourseEntity.setUsuarioCreacion(usuario);
+        try {
+            couponCourseEntity.setUsuarioCreacion(new DatosSession().recuperaUsuario());
+        } catch (UCuencaException e) {
+            throw new RuntimeException(e);
+        }
         couponCourseEntity.setEstaActivo("S");
+        return couponCourseEntity;
+    }
+
+    @Override
+    public List<CouponCourseListDto> listCouponCourseByCoupon(Long idCoupon){
+        List<CouponCourseEntity> listCouponCourse=couponCourseRepository.listCouponCourseByCouponId(idCoupon);
+        List<CouponCourseListDto> listCouponCourseListDto=new ArrayList<>();
+        for (CouponCourseEntity couponCourseEntity : listCouponCourse) {
+            try {
+                listCouponCourseListDto.add(couponCourseMapper.entityCourseTo(couponCourseEntity));
+            } catch (MapperException exe) {
+                log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourseEntity.getIdCouponCourse());
+                throw new MapperException("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourseEntity.getIdCouponCourse(), exe);
+            }
+        }
+        return listCouponCourseListDto;
+    }
+
+    public CouponCourseEntity setCouponCourseUpdate(CouponCourseEntity couponCourseEntity, CouponCourseUpdateDto couponCourse){
+        if (couponCourse.getPersonLimit() != null) {
+            couponCourseEntity.setPersonLimit(couponCourse.getPersonLimit());
+        }
+        if (couponCourse.getCourseIdNew() != null) {
+            couponCourseEntity.setCourseId(couponCourse.getCourseIdNew());
+        }
+        couponCourseEntity.setFechaActualizacion(new Date());
+        try {
+            couponCourseEntity.setUsuarioActualizacion(new DatosSession().recuperaUsuario());
+        } catch (UCuencaException e) {
+            throw new RuntimeException(e);
+        }
         return couponCourseEntity;
     }
 

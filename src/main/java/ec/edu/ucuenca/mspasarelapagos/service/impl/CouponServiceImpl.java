@@ -156,7 +156,7 @@ public class CouponServiceImpl implements CouponService {
             log.error("ERROR, COUPON NOT FOUND OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, COUPON NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
         } else {
-            CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCouponId(paymentEntity.getCourseId(),couponEntity);
+            CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCoupon(paymentEntity.getCourseId(),couponEntity);
             if (couponCourseEntity!=null) {
             boolean validate=validateFirstType(couponDto, paymentEntity);
             boolean validateSecond=validateSecondType(couponDto, paymentEntity);
