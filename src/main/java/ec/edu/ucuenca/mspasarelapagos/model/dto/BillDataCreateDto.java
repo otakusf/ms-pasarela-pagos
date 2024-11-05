@@ -6,29 +6,63 @@ import jakarta.validation.constraints.Pattern;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
-
+/**
+ * Class dto bill data create dto by receive the data of the bill to be created.
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @Getter
 @Setter
 @AllArgsConstructor
 public class BillDataCreateDto {
+    /**
+     * Id of the bill data.
+     */
     private Long idBillData;
+    /**
+     * Id of the identification type.
+     */
     @NotNull(message = "THE IDENTIFICATION TYPE ID IS REQUIRED")
     private Long identificationTypeId;
+    /**
+     * Identifier document of the bill data.
+     */
     @NotNull(message = "THE IDENTIFIER DOCUMENT IS REQUIRED")
     @Pattern(regexp = "\\d{10}|\\d{13}", message = "Identification must be either 10 or 13 digits")
     private String identifierDocument;
+    /**
+     * First name of the bill data.
+     */
     @NotNull(message = "THE FIRST NAME IS REQUIRED")
     private String firstName;
+    /**
+     * Second name of the bill data.
+     */
     private String secondName;
+    /**
+     * Last name of the bill data.
+     */
     @NotNull(message = "THE LAST NAME IS REQUIRED")
     private String lastName;
+    /**
+     * Second last name of the bill data.
+     */
     @NotNull(message = "THE ADDRESS IS REQUIRED")
     private String address;
+    /**
+     * Phone number of the bill data.
+     */
     @NotNull(message = "THE PHONE NUMBER IS REQUIRED")
     private String phoneNumber;
+    /**
+     * Email of the bill data.
+     */
     @NotNull(message = "THE EMAIL IS REQUIRED")
     @Email(message = "Invalid email format")
     private String email;
+    /**
+     * Id of the payment.
+     */
     @NotNull(message = "THE PAYMENT ID IS REQUIRED")
     private Long paymentId;
 }

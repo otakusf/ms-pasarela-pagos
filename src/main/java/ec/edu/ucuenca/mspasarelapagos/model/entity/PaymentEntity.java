@@ -1,14 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.Comment;
 import org.hibernate.envers.Audited;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -53,15 +47,14 @@ public class PaymentEntity extends Auditoria implements Serializable{
     private String identification;
 
     @Comment("Payment status for payment")
-    @ManyToOne
-    @NotNull
-    @JoinColumn(name = "payment_status_id")
-    private PaymentStatusEntity PaymentStatus;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_status")
+    private PaymentStatus paymentStatus;
 
     @Comment("Plataform Pay for payment")
     @ManyToOne
     @JoinColumn(name = "plataform_pay_id")
-    private PlataformPayEntity PlataformPay;
+    private PlataformPayEntity plataformPay;
 
     @Comment("Origin of the payment")
     @ManyToOne
@@ -94,5 +87,8 @@ public class PaymentEntity extends Auditoria implements Serializable{
 
     @Comment("Image ID with proof of payment for transfers that are saved in Alfresco")
     private String imageId;
+
+    @Comment("Date that the payment was made")
+    private LocalDateTime paymentDate;
 
 }

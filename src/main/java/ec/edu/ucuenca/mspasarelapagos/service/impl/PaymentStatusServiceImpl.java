@@ -4,8 +4,6 @@ import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentStatusMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentStatusDto;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentStatusEntity;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentStatusService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;

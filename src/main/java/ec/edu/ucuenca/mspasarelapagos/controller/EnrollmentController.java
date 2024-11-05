@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @RequestMapping("/enrollment")
 public class EnrollmentController {
+
     @PostMapping("/generateEnrollmentSga")
     public void generateEnrollmentSga() {
 

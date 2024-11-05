@@ -13,4 +13,5 @@ import lombok.Setter;
 public class PaymentCompleteDto {
     @NotNull(message = "THE ID PAYMENT IS REQUIRED")
     private Long idPayment;
+    private String publicCode;
 }

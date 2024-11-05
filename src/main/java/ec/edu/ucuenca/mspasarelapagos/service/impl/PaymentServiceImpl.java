@@ -17,13 +17,11 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentStatusEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import jakarta.transaction.Transactional;
@@ -93,7 +91,7 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentCompleteDto.getIdPayment());
         if (paymentEntity != null
                 && paymentEntity.getPaymentStatus() == paymentStatusRepository.findByStatusName("PENDIENTE")) {
-            payWithCouponAndWithout(paymentEntity);
+            payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode());
         }
         log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
         throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
@@ -174,37 +172,6 @@ public class PaymentServiceImpl implements PaymentService {
         return listPayment;
     }
 
-    @Override
-    public List<PaymentDto> ListAllPaymentsLastOneDay(String identification) {
-        try {
-            List<PaymentEntity> listPaymentEntity = paymentRepository.ListAllPaymentOneDay(identification);
-            List<PaymentDto> listPayment = new ArrayList<>();
-            for (PaymentEntity paymentEntity : listPaymentEntity) {
-                listPayment.add(paymentMapper.entityTo(paymentEntity));
-            }
-            return listPayment;
-        } catch (MapperException e) {
-            log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
-            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
-        }
-    }
-
-    @Override
-    public List<PaymentDto> ListAllPaymentsLastOneDayByStatus(String identification, String nameStatusPayment) {
-        try {
-            PaymentStatusEntity paymentStatusEntity = paymentStatusRepository.findByStatusName(nameStatusPayment);
-            List<PaymentEntity> listPaymentEntity = paymentRepository.ListAllPaymentOneDayByStatus(identification,
-                    Long.valueOf(paymentStatusEntity.getIdPaymentStatus()));
-            List<PaymentDto> listPayment = new ArrayList<>();
-            for (PaymentEntity paymentEntity : listPaymentEntity) {
-                listPayment.add(paymentMapper.entityTo(paymentEntity));
-            }
-            return listPayment;
-        } catch (MapperException e) {
-            log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
-            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
-        }
-    }
 
     @Override
     public List<PaymentDto> ListAllPaymentsByDayRange(LocalDateTime firstDate, LocalDateTime secondDate) {
@@ -220,6 +187,7 @@ public class PaymentServiceImpl implements PaymentService {
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
     }
+
 
     @Override
     public List<PaymentDto> ListAllPaymentsByCurrentDay() {
@@ -285,10 +253,12 @@ public class PaymentServiceImpl implements PaymentService {
         return paymentEntity;
     }
 
-    public PaymentEntity updateCanceledPay(BigDecimal discountValue, PaymentEntity paymentEntity, String userUpdate) {
+    public PaymentEntity updateCanceledPay(BigDecimal discountValue, PaymentEntity paymentEntity, String userUpdate, String payphoneTransactionId) {
         paymentEntity.setTotalDiscountAmount(discountValue);
         paymentEntity.setTotalAmount(paymentEntity.getTotalAmount().subtract(discountValue));
         paymentEntity.setPaymentStatus(paymentStatusRepository.findByStatusName("CANCELADO"));
+        paymentEntity.setPaymentDate(LocalDateTime.now());
+        paymentEntity.setPublicCode(payphoneTransactionId);
         paymentEntity.setFechaActualizacion(new Date());
         paymentEntity.setUsuarioActualizacion(userUpdate);
         return paymentRepository.save(paymentEntity);
@@ -315,7 +285,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     }
 
-    public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity) {
+    public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity, String payphoneTransactionId) {
         PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                 .findPaymentCouponByIdPayment(Long.valueOf(paymentEntity.getIdPayment()));
         if (paymentCouponEntity != null) {
@@ -326,20 +296,20 @@ public class PaymentServiceImpl implements PaymentService {
                 throw new PasarelaPagosException("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED",
                         HttpStatus.NOT_FOUND);
             } else {
-                return changeStatusPayment(paymentEntity, paymentCouponEntity);
+                return changeStatusPayment(paymentEntity, paymentCouponEntity, payphoneTransactionId);
             }
         } else {
-            return changeStatusPayment(paymentEntity, null);
+            return changeStatusPayment(paymentEntity, null, payphoneTransactionId);
         }
     }
 
-    public PaymentDto changeStatusPayment(PaymentEntity paymentEntity, PaymentCouponEntity paymentCouponEntity) {
+    public PaymentDto changeStatusPayment(PaymentEntity paymentEntity, PaymentCouponEntity paymentCouponEntity, String payphoneTransactionId) {
         DatosSession datosSession = new DatosSession();
         try {
             BigDecimal amontDiscount = (paymentCouponEntity == null) ? BigDecimal.valueOf(0L)
                     : paymentCouponEntity.getDiscountAmount();
             return paymentMapper.entityTo(paymentRepository
-                    .save(updateCanceledPay(amontDiscount, paymentEntity, datosSession.recuperaUsuario())));
+                    .save(updateCanceledPay(amontDiscount, paymentEntity, datosSession.recuperaUsuario(), payphoneTransactionId)));
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);

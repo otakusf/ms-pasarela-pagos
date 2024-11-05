@@ -10,9 +10,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Mapper implement for the entity Enrollment and its DTO ApiResDto.
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @Component
 public class EnrollmentMapperImpl implements EnrollmentMapper {
 
+    /**
+     * Method to convert the entity Enrollment to the DTO ApiResDto.
+     * @param apiRes ApiResDto object.
+     * @return Long idFaculty of the entity Enrollment.
+     */
     @Override
     public Long entityTo(ApiResDto apiRes) {
         Long idFacultad=null;

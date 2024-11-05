@@ -20,10 +20,6 @@ public interface PaymentService {
 
     public List<PaymentDto> ListAllPaymentPendingByIdentification(String identification);
 
-    public List<PaymentDto> ListAllPaymentsLastOneDay(String identification);
-
-    public List<PaymentDto> ListAllPaymentsLastOneDayByStatus(String identification, String nameStatusPayment);
-
     public List<PaymentDto> ListAllPaymentsByDayRange(LocalDateTime firstDate,LocalDateTime secondDate);
 
     public List<PaymentDto> ListAllPaymentsByCurrentDay();

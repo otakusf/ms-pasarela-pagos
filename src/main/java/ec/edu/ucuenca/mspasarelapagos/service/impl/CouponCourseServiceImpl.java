@@ -96,16 +96,21 @@ public class CouponCourseServiceImpl implements CouponCourseService {
     @Override
     public List<CouponCourseListDto> listCouponCourseByCoupon(Long idCoupon){
         List<CouponCourseEntity> listCouponCourse=couponCourseRepository.listCouponCourseByCouponId(idCoupon);
-        List<CouponCourseListDto> listCouponCourseListDto=new ArrayList<>();
-        for (CouponCourseEntity couponCourseEntity : listCouponCourse) {
-            try {
-                listCouponCourseListDto.add(couponCourseMapper.entityCourseTo(couponCourseEntity));
-            } catch (MapperException exe) {
-                log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourseEntity.getIdCouponCourse());
-                throw new MapperException("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourseEntity.getIdCouponCourse(), exe);
+        if (listCouponCourse==null){
+            log.error("ERROR, COUPON COURSE NOT FOUND WITH ID COPUON: "+idCoupon);
+            throw new PasarelaPagosException("ERROR, COUPON COURSE NOT FOUND WITH ID COUPON: "+idCoupon, HttpStatus.NOT_FOUND);
+        }else {
+            List<CouponCourseListDto> listCouponCourseListDto=new ArrayList<>();
+            for (CouponCourseEntity couponCourseEntity : listCouponCourse) {
+                try {
+                    listCouponCourseListDto.add(couponCourseMapper.entityCourseTo(couponCourseEntity));
+                } catch (MapperException exe) {
+                    log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourseEntity.getIdCouponCourse());
+                    throw new MapperException("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourseEntity.getIdCouponCourse(), exe);
+                }
             }
+            return listCouponCourseListDto;
         }
-        return listCouponCourseListDto;
     }
 
     public CouponCourseEntity setCouponCourseUpdate(CouponCourseEntity couponCourseEntity, CouponCourseUpdateDto couponCourse){

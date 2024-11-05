@@ -9,8 +9,18 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Mapper implement for the entity Alumni and its DTO ApiResDto.
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @Component
 public class AlumniMapperImpl implements AlumniMapper {
+    /**
+     * Method to convert the object response to the entity Alumni
+     * @param apiRes the object response
+     * @return Long with the idDatosAlumni that return in object response
+     */
     @Override
     public Long entityTo(ApiResDto apiRes) {
         if (apiRes.getObjeto()!=null){
