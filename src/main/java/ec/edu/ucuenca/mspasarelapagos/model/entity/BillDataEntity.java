@@ -20,6 +20,11 @@ import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
 
+/**
+ * Class model object bill data entity
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @Audited
 @Setter
 @Getter
@@ -29,42 +34,72 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BillDataEntity extends Auditoria implements Serializable {
+    /**
+     * id bill data
+     */
     @Comment("Bill Data ID")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_bill_data")
     private Long idBillData;
+    /**
+     * id of the type of identification document
+     */
     @Comment("Id of the type of identification document")
     @Column(name = "identification_type_id")
     @NotNull
     private Long identificationTypeId;
+    /**
+     * number of the identification document
+     */
     @Comment("Number of Identifier document")
     @Column(name = "identifier_document")
     @NotNull
     private String identifierDocument;
+    /**
+     * first name of the client
+     */
     @Comment("First name of the client")
     @Column(name = "first_name")
     @NotNull
     private String firstName;
+    /**
+     * second name of the client
+     */
     @Comment("Second name of the client")
     @Column(name = "second_name")
     private String secondName;
+    /**
+     * last name of the client
+     */
     @Comment("Last name of the client")
     @Column(name = "Last_name")
     @NotNull
     private String LastName;
+    /**
+     * second last name of the client
+     */
     @Comment("Address of the client")
     @Column(name = "address")
     @NotNull
     private String address;
+    /**
+     * phone number of the client
+     */
     @Comment("Phone number of the client")
     @Column(name = "phone_number")
     @NotNull
     private String phoneNumber;
+    /**
+     * email of the client
+     */
     @Comment("Email of the client")
     @Column(name = "email")
     @NotNull
     private String email;
+    /**
+     * payment of relation for bill data
+     */
     @Comment("Payment id for bill data")
     @ManyToOne
     @JoinColumn(name = "payment_id")

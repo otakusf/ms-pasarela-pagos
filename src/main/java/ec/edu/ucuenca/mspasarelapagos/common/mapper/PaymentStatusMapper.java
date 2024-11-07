@@ -1,6 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.common.mapper;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentStatusDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;
 

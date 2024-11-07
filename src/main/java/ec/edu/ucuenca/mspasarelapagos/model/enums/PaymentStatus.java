@@ -1,5 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.model.enums;
-
+/**
+ * Class enum for definition payment status
+ * @author mayra.llanos
+ * @version 1.0
+ */
 public enum PaymentStatus {
     PENDING("Pago pendiente"),
     REVIEW("Pago en revisión"),

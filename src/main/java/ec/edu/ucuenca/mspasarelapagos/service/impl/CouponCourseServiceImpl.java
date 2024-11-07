@@ -24,7 +24,11 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
+/**
+ * Class service implement for coupon course
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @RequiredArgsConstructor
 @Service
 @Slf4j
@@ -35,6 +39,11 @@ public class CouponCourseServiceImpl implements CouponCourseService {
     private final CouponRepository couponRepository;
     private final CouponCourseMapper couponCourseMapper;
 
+    /**
+     * Method that creates new Coupon Course
+     * @param couponCourse
+     * @return coupon course
+     */
     @Override
     public CouponCourseDto createCouponCourse(CouponCourseCreateDto couponCourse) {
         try {
@@ -56,6 +65,11 @@ public class CouponCourseServiceImpl implements CouponCourseService {
         }
     }
 
+    /**
+     * Method that update Coupon Course
+     * @param couponCourseUpdate
+     * @return  coupon course
+     */
     @Override
     public CouponCourseDto updateCouponCourse(CouponCourseUpdateDto couponCourseUpdate){
         CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCouponId(couponCourseUpdate.getCourseId(),couponCourseUpdate.getCouponId());
@@ -78,6 +92,13 @@ public class CouponCourseServiceImpl implements CouponCourseService {
         }
     }
 
+    /**
+     * Method for set new Coupon Course
+     * @param couponEntity
+     * @param idCourse
+     * @param personLimit
+     * @return coupon course
+     */
     public CouponCourseEntity setCouponCourse(CouponEntity couponEntity, Long idCourse,int personLimit){
         CouponCourseEntity couponCourseEntity=new CouponCourseEntity();
         couponCourseEntity.setCoupon(couponEntity);
@@ -93,6 +114,11 @@ public class CouponCourseServiceImpl implements CouponCourseService {
         return couponCourseEntity;
     }
 
+    /**
+     * Method that list all Coupon Course by id coupon
+     * @param idCoupon
+     * @return list coupon course
+     */
     @Override
     public List<CouponCourseListDto> listCouponCourseByCoupon(Long idCoupon){
         List<CouponCourseEntity> listCouponCourse=couponCourseRepository.listCouponCourseByCouponId(idCoupon);
@@ -113,6 +139,12 @@ public class CouponCourseServiceImpl implements CouponCourseService {
         }
     }
 
+    /**
+     * Method that set Coupon Course update
+     * @param couponCourseEntity
+     * @param couponCourse
+     * @return coupon course entity
+     */
     public CouponCourseEntity setCouponCourseUpdate(CouponCourseEntity couponCourseEntity, CouponCourseUpdateDto couponCourse){
         if (couponCourse.getPersonLimit() != null) {
             couponCourseEntity.setPersonLimit(couponCourse.getPersonLimit());

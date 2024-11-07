@@ -20,6 +20,11 @@ import org.springframework.stereotype.Service;
 
 import java.util.Date;
 
+/**
+ * Class service implement for bill data
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -29,6 +34,11 @@ public class BillDataServiceImpl implements BillDataService {
     private final BillDataMapper billDataMapper;
     private final PaymentRepository paymentRepository;
 
+    /**
+     * Method that creates new Bill Data by payment
+     * @param billDataDto
+     * @return bill data
+     */
     @Override
     public BillDataDto createBillData(BillDataCreateDto billDataDto) {
         PaymentEntity paymentEntity=paymentRepository.findByIdPayment(billDataDto.getPaymentId());
@@ -46,6 +56,11 @@ public class BillDataServiceImpl implements BillDataService {
         }
     }
 
+    /**
+     * Method that update Bill Data by payment
+     * @param billDataDtoUpdate
+     * @return bill data
+     */
     @Override
     public BillDataDto updateBillData(BillDataCreateDto billDataDtoUpdate){
         PaymentEntity paymentEntity=paymentRepository.findByIdPayment(billDataDtoUpdate.getPaymentId());
@@ -65,6 +80,11 @@ public class BillDataServiceImpl implements BillDataService {
         }
     }
 
+    /**
+     * Method that find Bill Data by id payment
+     * @param idPayment
+     * @return
+     */
     @Override
     public BillDataDto findByIdBillData(Long idPayment){
             PaymentEntity paymentEntity=paymentRepository.findByIdPayment(idPayment);
@@ -88,7 +108,12 @@ public class BillDataServiceImpl implements BillDataService {
             }
     }
 
-
+    /**
+     * Method that set new Bill Data
+     * @param billDataDto
+     * @param paymentEntity
+     * @return bill data entity
+     */
     public BillDataEntity setNewBillData(BillDataCreateDto billDataDto, PaymentEntity paymentEntity) {
         DatosSession datosSession=new DatosSession();
         BillDataEntity billDataEntityNew = billDataMapper.toEntity(billDataDto);
@@ -104,7 +129,13 @@ public class BillDataServiceImpl implements BillDataService {
         return billDataEntityNew;
     }
 
-
+    /**
+     * Method that set Bill Data for update by payment
+     * @param billDataEntity
+     * @param paymentEntity
+     * @param billDataDtoUpdate
+     * @return bill data entity
+     */
     public BillDataEntity setBillUpdate(BillDataEntity billDataEntity, PaymentEntity paymentEntity, BillDataCreateDto billDataDtoUpdate){
         DatosSession datosSession=new DatosSession();
         billDataEntity.setIdentificationTypeId(billDataDtoUpdate.getIdentificationTypeId());

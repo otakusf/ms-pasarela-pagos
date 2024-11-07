@@ -1,5 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.model.enums;
-
+/**
+ * Class enum of definition diferent types of bank accounts
+ * @author jonnathan.valdez
+ * @version 1.0
+ */
 public enum BankAccountType {
     AHORROS("Cuenta de Ahorros"),
     CORRIENTE("Cuenta Corriente"),

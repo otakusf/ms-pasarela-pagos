@@ -1,28 +1,36 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.function.Supplier;
-
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
-import ec.edu.ucuenca.util.exception.UCuencaException;
-import org.springframework.stereotype.Service;
-
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateBankAccountDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateBankAccountDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BankAccountEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.BankAccountRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BankAccountService;
+import ec.edu.ucuenca.util.exception.UCuencaException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+/**
+ * Class service implement for bank account
+ * @author jonnathan.valdez
+ * @version 1.0
+ */
 @Service
 @RequiredArgsConstructor
 public class BankAccountServiceImpl  implements BankAccountService{
     private final BankAccountRepository bankAccountRepository;
 
-     // Crear una nueva cuenta bancaria
+    /**
+     * Method create new Bank Account
+     * @param dto
+     * @return bank account entity
+     * @throws UCuencaException
+     */
     public BankAccountEntity createBankAccount(CreateBankAccountDTO dto) throws UCuencaException {
         DatosSession datosSession=new DatosSession();
         BankAccountEntity newAccount = new BankAccountEntity();
@@ -38,7 +46,12 @@ public class BankAccountServiceImpl  implements BankAccountService{
         return bankAccountRepository.save(newAccount);
     }
 
-    // Actualizar una cuenta bancaria existente
+    /**
+     * Method update Bank Account
+     * @param id
+     * @param dto update bank account
+     * @return BankAccountEntity
+     */
     public Optional<BankAccountEntity> updateBankAccount(Long id, UpdateBankAccountDTO dto) {
         return bankAccountRepository.findById(id)
             .map(existingAccount -> {
@@ -52,7 +65,11 @@ public class BankAccountServiceImpl  implements BankAccountService{
             });
     }
 
-    // Borrado lógico de una cuenta bancaria
+    /**
+     * Method logical remove Bank Account
+     * @param id
+     * @return BankAccountEntity
+     */
     public Optional<BankAccountEntity> deleteBankAccount(Long id) {
         return bankAccountRepository.findById(id)
             .map(existingAccount -> {
@@ -61,11 +78,21 @@ public class BankAccountServiceImpl  implements BankAccountService{
             });
     }
 
+    /**
+     * Method return list all Bank Account active that not logical remove
+     * @return List BankAccountEntity
+     */
     // Listar todas las cuentas bancarias que no han sido eliminadas lógicamente
     public List<BankAccountEntity> getActiveBankAccounts() {
         return bankAccountRepository.findByActiveTrue();
     }
-    
+
+    /**
+     * Method that return object dependent of if this not null
+     * @param getter
+     * @param setter
+     * @param <T>
+     */
     private <T> void updateIfNotNull(Supplier<T> getter, Consumer<T> setter) {
         T value = getter.get();
         if (value != null) {

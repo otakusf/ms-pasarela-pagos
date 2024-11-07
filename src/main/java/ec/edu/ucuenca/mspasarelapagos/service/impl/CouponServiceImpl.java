@@ -33,7 +33,11 @@ import java.util.Date;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-
+/**
+ * Class service implement for coupon
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -50,6 +54,11 @@ public class CouponServiceImpl implements CouponService {
     private final EnrollmentMapper enrollmentMap;
     private final AlumniMapper alumniMap;
 
+    /**
+     * Method to create a new coupon
+     * @param coupon
+     * @return couponDto
+     */
     @Override
     public CouponDto createCoupon(CouponCreateDto coupon) {
         try {
@@ -69,6 +78,11 @@ public class CouponServiceImpl implements CouponService {
         }
     }
 
+    /**
+     * Method to find a coupon by id
+     * @param idCoupon
+     * @return couponDto
+     */
     @Override
     public CouponDto findCouponIdCoupon(Long idCoupon) {
         try {
@@ -85,6 +99,11 @@ public class CouponServiceImpl implements CouponService {
         }
     }
 
+    /**
+     * Method to find a coupon by code coupon
+     * @param codeCoupon
+     * @return CouponDto
+     */
     @Override
     public CouponDto findCouponCodeCoupon(String codeCoupon) {
         try {
@@ -101,6 +120,11 @@ public class CouponServiceImpl implements CouponService {
         }
     }
 
+    /**
+     * Method to update a coupon
+     * @param coupon
+     * @return couponDto
+     */
     @Override
     public CouponDto updateCoupon(CouponUpdateDto coupon) {
         try {
@@ -120,6 +144,11 @@ public class CouponServiceImpl implements CouponService {
     }
 
 
+    /**
+     * Method to logical remove a coupon
+     * @param idCoupon
+     * @return couponDto
+     */
     @Override
     public CouponDto deleteCoupon(Long idCoupon) {
         try {
@@ -147,6 +176,12 @@ public class CouponServiceImpl implements CouponService {
         }
     }
 
+    /**
+     * Method that validate the vigent of coupon
+     * @param idPayment
+     * @param codeCoupon
+     * @return boolean when valid is true or false
+     */
     @Override
     public boolean validCoupon(Long idPayment, String codeCoupon) {
         PaymentEntity paymentEntity=paymentRepository.findByIdPayment(idPayment);
@@ -169,6 +204,10 @@ public class CouponServiceImpl implements CouponService {
         }
     }
 
+    /**
+     * Method that list all coupons active
+     * @return list of couponDto
+     */
     @Override
     public List<CouponDto> listAllCouponsActive() {
         try {
@@ -187,6 +226,10 @@ public class CouponServiceImpl implements CouponService {
         }
     }
 
+    /**
+     * Method generate code coupon
+     * @return string with code coupon
+     */
     public String generateCodeCoupon(){
         String code;
         do {
@@ -195,6 +238,12 @@ public class CouponServiceImpl implements CouponService {
         return code;
     }
 
+    /**
+     * Method to set a coupon for update
+     * @param couponEntity
+     * @param couponUpdate
+     * @return couponEntity
+     */
     public CouponEntity setCoupon(CouponEntity couponEntity,CouponUpdateDto couponUpdate){
         TypeCouponEntity typeCoupon=typeCouponRepository.findByIdTypeCoupon(couponUpdate.getTypeCoupon());
         if ((typeCoupon.getIdTypeCoupon()==3 && couponUpdate.getIdFaculty()==null) || (typeCoupon.getIdTypeCoupon()!=3 && couponUpdate.getIdFaculty()!=null)){
@@ -220,6 +269,12 @@ public class CouponServiceImpl implements CouponService {
         }
     }
 
+    /**
+     * Method to set a new coupon for create
+     * @param coupon
+     * @param typeCouponEntityNew
+     * @return couponEntity
+     */
     public CouponEntity setCouponNew(CouponCreateDto coupon, TypeCouponEntity typeCouponEntityNew){
         try {
             CouponEntity couponEntity= new CouponEntity();
@@ -242,6 +297,12 @@ public class CouponServiceImpl implements CouponService {
         }
     }
 
+    /**
+     * Method to validate the first type of alumni coupon
+     * @param coupon
+     * @param paymentEntity
+     * @return boolean when valid is true or false
+     */
     private boolean validateFirstType(CouponDto coupon, PaymentEntity paymentEntity){
         if (coupon.getTypeCoupon().getIdTypeCoupon() == 1) {
             return true;
@@ -259,6 +320,12 @@ public class CouponServiceImpl implements CouponService {
         return false;
     }
 
+    /**
+     * Method to validate the second type of when is student coupon or student specific faculty
+     * @param coupon
+     * @param paymentEntity
+     * @return boolean when valid is true or false depending on the type of coupon
+     */
     private boolean validateSecondType(CouponDto coupon, PaymentEntity paymentEntity){
         Long idFaculty= enrollmentMap.entityTo(enrollmentCom.getDataStudent(paymentEntity.getIdPerson(), "noToken"));
         if (coupon.getTypeCoupon().getIdTypeCoupon() == 3) {
@@ -282,6 +349,12 @@ public class CouponServiceImpl implements CouponService {
         return false;
     }
 
+    /**
+     * Method that update a value if is not null
+     * @param getter
+     * @param setter
+     * @param <T>
+     */
     private <T> void updateIfNotNull(Supplier<T> getter, Consumer<T> setter) {
         T value = getter.get();
         if (value != null) {

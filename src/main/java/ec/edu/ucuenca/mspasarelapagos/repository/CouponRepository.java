@@ -6,20 +6,48 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
-
+/**
+ * Class repository of CouponEntity
+ * @author mayra.llanos
+ * @version 1.0
+ */
 public interface CouponRepository extends JpaRepository<CouponEntity,Long> {
 
+    /**
+     * Method to find a coupon by code
+     * @param code
+     * @return CouponEntity
+     */
     CouponEntity findByCode(String code);
 
+    /**
+     * Method to find a coupon by idCoupon
+     * @param idCoupon
+     * @return CouponEntity
+     */
     @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.status=TRUE and c.idCoupon = :idCoupon AND CURRENT_DATE >= c.validFrom AND CURRENT_DATE <= c.validTo")
     CouponEntity findByIdCoupon(@Param("idCoupon") Long idCoupon);
 
+    /**
+     * Method to find a coupon by idCoupon, regardless of the validity
+     * @param idCoupon
+     * @return couponEntity
+     */
     @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.status=TRUE and c.idCoupon = :idCoupon")
     CouponEntity findByIdCouponWithoutVigent(@Param("idCoupon") Long idCoupon);
 
+    /**
+     * Method to find all active coupons
+     * @return list of CouponEntity
+     */
     @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.status=TRUE")
     List<CouponEntity> findAllActive();
 
+    /**
+     * Method to find a coupon by code and that is valid
+     * @param code
+     * @return couponEntity
+     */
     @Query("FROM CouponEntity c WHERE c.code = :code AND c.estaActivo = 'S' AND CURRENT_DATE >= c.validFrom AND CURRENT_DATE <= c.validTo AND c.status=TRUE")
     CouponEntity findByCodeAndCouponValid(@Param("code") String code);
 }

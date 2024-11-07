@@ -25,7 +25,7 @@ public class LocationDTO {
      */
     private LocationDTO parent;
     /**
-     * Deparment
+     * Department
      */
     private Integer depth;  
 }

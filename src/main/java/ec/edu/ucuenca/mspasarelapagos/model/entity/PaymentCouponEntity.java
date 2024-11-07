@@ -19,6 +19,11 @@ import org.hibernate.envers.Audited;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
+/**
+ * Class model object payment coupon entity
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @Audited
 @Getter
 @Setter
@@ -27,24 +32,36 @@ import java.math.BigDecimal;
         @UniqueConstraint(columnNames = {"payment_id", "coupon_id"})
 })
 public class PaymentCouponEntity extends Auditoria implements Serializable {
+    /**
+     * id payment coupon
+     */
     @Comment("Payment Coupon ID")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_payment_coupon")
     private Long idPaymentCoupon;
 
+    /**
+     * Payment entity of relation with coupon
+     */
     @Comment("Payment with relation the coupon")
     @ManyToOne
     @NotNull
     @JoinColumn(name = "payment_id", referencedColumnName = "id_payment")
     private PaymentEntity payment;
 
+    /**
+     * Coupon entity of relation with payment
+     */
     @Comment("Coupon with relation the payment")
     @ManyToOne
     @NotNull
     @JoinColumn(name = "coupon_id", referencedColumnName = "id_coupon")
     private CouponEntity coupon;
 
+    /**
+     * Discount amount of the total payment value according to the percentage of the related coupon
+     */
     @Comment("Discount amount of the total payment value according to the percentage of the related coupon")
     @Column(name = "discount_amount", precision = 10, scale = 2)
     @NotNull

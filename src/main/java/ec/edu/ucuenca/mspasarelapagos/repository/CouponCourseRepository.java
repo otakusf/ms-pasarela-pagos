@@ -7,14 +7,35 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
-
+/**
+ * Class repository of coupon course
+ * @author jonnathan.valdez, mayra.llanos
+ * @version 1.0
+ */
 public interface CouponCourseRepository extends JpaRepository<CouponCourseEntity,Long> {
+        /**
+         * Method for find coupon course by course id and coupon
+         * @param courseId
+         * @param coupon
+         * @return
+         */
         @Query("FROM CouponCourseEntity c WHERE c.estaActivo = 'S' AND c.courseId = :courseId AND c.coupon = :coupon")
         CouponCourseEntity findByCourseIdAndCoupon(@Param("courseId") Long courseId,@Param("coupon") CouponEntity coupon);
 
+        /**
+         * Method for find coupon course by course id and coupon id
+         * @param courseId
+         * @param couponId
+         * @return coupon course entity
+         */
         @Query(value = "SELECT * FROM coupon_course WHERE esta_Activo = 'S' AND course_id = :courseId AND coupon_id = :couponId", nativeQuery = true)
         CouponCourseEntity findByCourseIdAndCouponId(@Param("courseId") Long courseId,@Param("couponId") Long couponId);
 
+        /**
+         * Method for return list coupon course by coupon id
+         * @param couponId
+         * @return list coupon course entity
+         */
         @Query(value = "SELECT * FROM coupon_course WHERE esta_Activo = 'S' AND coupon_id = :couponId", nativeQuery = true)
         List<CouponCourseEntity> listCouponCourseByCouponId(@Param("couponId") Long couponId);
 }
