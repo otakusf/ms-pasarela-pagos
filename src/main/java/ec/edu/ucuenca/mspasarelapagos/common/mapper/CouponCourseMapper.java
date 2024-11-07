@@ -8,21 +8,22 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 
+/**
+ * Mapper for the entity coupon course and its DTO ApiResDto.
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface CouponCourseMapper {
-    /*
-    CouponMapper INSTANCE = Mappers.getMapper(CouponMapper.class);
-
-    @Mapping(source = "idCouponCourse", target = "idCouponCourse")
-    @Mapping(source = "coupon", target = "coupon")
-    @Mapping(source = "courseId", target = "courseId")
-
-    CouponCourseDto couponEntityToCouponCourseDto(CouponEntity couponEntity);*/
-
     CouponCourseEntity toEntity(CouponCourseDto couponCourse);
 
     CouponCourseDto entityTo(CouponCourseEntity couponCourseEntity);
 
+    /**
+     * Convert an entity coupon course to coupon course dto.
+     * @param couponCourseEntity the coupon course entity
+     * @return CouponCourseListDto with coupon course dto
+     */
     @Mapping(source = "idCouponCourse", target = "idCouponCourse")
     @Mapping(source = "coupon.idCoupon", target = "couponId")
     @Mapping(source = "courseId", target = "courseId")

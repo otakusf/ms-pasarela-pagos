@@ -16,6 +16,12 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+/**
+ * Class service implement for type coupon
+ * 
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -25,6 +31,12 @@ public class TypeCouponServiceImpl implements TypeCouponService {
     private final TypeCouponRepository typeCouponRepository;
     private final TypeCouponMapper typeCouponMapper;
 
+    /**
+     * Method create new type coupon
+     * 
+     * @param typeCoupon
+     * @return
+     */
     @Override
     public TypeCouponDto createTypeCoupon(TypeCouponDto typeCoupon) {
         try {

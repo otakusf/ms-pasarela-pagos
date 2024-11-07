@@ -13,6 +13,11 @@ import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
 
+/**
+ * Class model object origin entity
+ * @author jonnathan.valdez, mayra.llanos
+ * @version 1.0
+ */
 @Audited
 @Setter
 @Getter
@@ -22,17 +27,26 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 public class OriginEntity extends Auditoria implements Serializable {
+    /**
+     * id origin
+     */
     @Comment("Origin Id")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_origin")
     private Long idOrigin;
 
+    /**
+     * application id of the origin
+     */
     @Comment("Application Id of the origin")
     @Column(name = "application_id", length = 50)
     @NotNull
     private String applicationId;
 
+    /**
+     * name of the origin
+     */
     @Comment("Name of the application origin")
     @NotNull
     @Column(length = 50)

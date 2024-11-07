@@ -7,27 +7,68 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
 
 import java.time.LocalDateTime;
 import java.util.List;
-
+/**
+ * Class service to Payment
+ * @author mayra.llanos
+ * @version 1.0
+ */
 public interface PaymentService {
 
+    /**
+     * Method to create a pending Payment
+     * @param paymentCreate the data transfer object containing the information to create a pending Payment
+     * @return PaymentDto the created pending Payment
+     */
     public PaymentDto createPendingPayment(PaymentCreateDto paymentCreate);
 
+    /**
+     * Method to complete a Payment
+     * @param paymentCompleteDto the data transfer object containing the information to complete a Payment
+     * @return PaymentDto the completed Payment
+     */
     public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto);
 
+    /**
+     * Method to change the type of platform pay for a Payment
+     * @param idPayment the ID of the Payment
+     * @param idTypePlataformPay the ID of the new type of platform pay
+     * @return PaymentDto the updated Payment
+     */
     public PaymentDto changeTypePlataformPay(Long idPayment, Long idTypePlataformPay);
 
+    /**
+     * Method to relate a image to a Payment
+     * @param paymentTransferPendingDto the file to transfer with containing the information to transfer a pending Payment
+     * @return PaymentDto the transferred pending Payment related to the image
+     */
     public PaymentDto TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto);
 
+    /**
+     * Method to list all pending Payments by identification
+     * @param identification the identification to filter pending Payments
+     * @return List<PaymentDto> the list of all pending Payments for the given identification
+     */
     public List<PaymentDto> ListAllPaymentPendingByIdentification(String identification);
 
-    public List<PaymentDto> ListAllPaymentsLastOneDay(String identification);
+    /**
+     * Method to list all Payments by a range of days
+     * @param firstDate the start date of the range
+     * @param secondDate the end date of the range
+     * @return List<PaymentDto> the list of all Payments within the given date range
+     */
+    public List<PaymentDto> ListAllPaymentsByDayRange(LocalDateTime firstDate, LocalDateTime secondDate);
 
-    public List<PaymentDto> ListAllPaymentsLastOneDayByStatus(String identification, String nameStatusPayment);
-
-    public List<PaymentDto> ListAllPaymentsByDayRange(LocalDateTime firstDate,LocalDateTime secondDate);
-
+    /**
+     * Method to list all Payments by the current day
+     * @return List<PaymentDto> the list of all Payments for the current day
+     */
     public List<PaymentDto> ListAllPaymentsByCurrentDay();
 
+    /**
+     * Method to delete a Payment
+     * @param idPayment the ID of the Payment to delete
+     * @return PaymentDto the deleted Payment
+     */
     public PaymentDto deletePayment(Long idPayment);
 
 }
