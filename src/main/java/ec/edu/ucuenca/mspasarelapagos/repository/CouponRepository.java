@@ -7,7 +7,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
-public interface CouponRepository extends JpaRepository<CouponEntity,Long> {
+public interface CouponRepository extends JpaRepository<CouponEntity, Long> {
 
     CouponEntity findByCode(String code);
 
@@ -19,6 +19,9 @@ public interface CouponRepository extends JpaRepository<CouponEntity,Long> {
 
     @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.status=TRUE")
     List<CouponEntity> findAllActive();
+
+    @Query("FROM CouponEntity c WHERE c.estaActivo = 'S'")
+    List<CouponEntity> findAll();
 
     @Query("FROM CouponEntity c WHERE c.code = :code AND c.estaActivo = 'S' AND CURRENT_DATE >= c.validFrom AND CURRENT_DATE <= c.validTo AND c.status=TRUE")
     CouponEntity findByCodeAndCouponValid(@Param("code") String code);

@@ -22,4 +22,6 @@ public interface CouponService {
 
     public List<CouponDto> listAllCouponsActive();
 
+    public List<CouponDto> listAllCoupons();
+
 }

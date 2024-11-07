@@ -29,12 +29,11 @@ public class PaymentController {
 
     private final PaymentService paymentService;
 
-   @PostMapping("/createPendingPayment/")
+    @PostMapping("/createPendingPayment/")
     public ResponseEntity<PaymentDto> createPendingPayment(@Valid @RequestBody PaymentCreateDto payment) {
         PaymentDto newPayment = paymentService.createPendingPayment(payment);
         return ResponseEntity.ok().body(newPayment);
     }
-
 
     @PutMapping("/completePayment")
     public ResponseEntity<PaymentDto> completePayment(@RequestBody PaymentCompleteDto paymentCompleteDto) {
@@ -43,7 +42,8 @@ public class PaymentController {
     }
 
     @PutMapping("/changeTypePlataformPay/{idPayment}/{idTypePlataformPay}")
-    public ResponseEntity<PaymentDto> changeTypePlataformPay(@PathVariable Long idPayment, @PathVariable Long idTypePlataformPay) {
+    public ResponseEntity<PaymentDto> changeTypePlataformPay(@PathVariable Long idPayment,
+            @PathVariable Long idTypePlataformPay) {
         PaymentDto newPayment = paymentService.changeTypePlataformPay(idPayment, idTypePlataformPay);
         return ResponseEntity.ok().body(newPayment);
     }
@@ -56,31 +56,34 @@ public class PaymentController {
 
     @GetMapping("/allPendingPaymentsByIdentification/{identification}")
     public ResponseEntity<List<PaymentDto>> allPendingPaymentByIdentification(@PathVariable String identification) {
-        List<PaymentDto> listPayment= paymentService.ListAllPaymentPendingByIdentification(identification);
+        List<PaymentDto> listPayment = paymentService.ListAllPaymentPendingByIdentification(identification);
         return ResponseEntity.ok().body(listPayment);
     }
 
     @GetMapping("/allPaymentLastDay/{identification}")
     public ResponseEntity<List<PaymentDto>> allPaymentLastDay(@PathVariable String identification) {
-        List<PaymentDto> listPayment= paymentService.ListAllPaymentsLastOneDay(identification);
+        List<PaymentDto> listPayment = paymentService.ListAllPaymentsLastOneDay(identification);
         return ResponseEntity.ok().body(listPayment);
     }
 
     @GetMapping("/allPaymentLastDayByStatus/{identification}/{nameStatusPayment}")
-    public ResponseEntity<List<PaymentDto>> allPaymentLastDayByStatus(@PathVariable String identification, @PathVariable String nameStatusPayment) {
-        List<PaymentDto> listPayment= paymentService.ListAllPaymentsLastOneDayByStatus( identification, nameStatusPayment);
+    public ResponseEntity<List<PaymentDto>> allPaymentLastDayByStatus(@PathVariable String identification,
+            @PathVariable String nameStatusPayment) {
+        List<PaymentDto> listPayment = paymentService.ListAllPaymentsLastOneDayByStatus(identification,
+                nameStatusPayment);
         return ResponseEntity.ok().body(listPayment);
     }
 
     @GetMapping("/listAllPaymentsByDayRange/{firstDate}/{secondDate}")
-    public ResponseEntity<List<PaymentDto>> allPaymentsByDayRange(@PathVariable LocalDateTime firstDate, @PathVariable  LocalDateTime secondDate) {
-        List<PaymentDto> listPayment= paymentService.ListAllPaymentsByDayRange( firstDate, secondDate);
+    public ResponseEntity<List<PaymentDto>> allPaymentsByDayRange(@PathVariable LocalDateTime firstDate,
+            @PathVariable LocalDateTime secondDate) {
+        List<PaymentDto> listPayment = paymentService.ListAllPaymentsByDayRange(firstDate, secondDate);
         return ResponseEntity.ok().body(listPayment);
     }
 
     @GetMapping("/listAllPaymentsByCurrentDay")
     public ResponseEntity<List<PaymentDto>> allPaymentsByCurrentDay() {
-        List<PaymentDto> listPayment= paymentService.ListAllPaymentsByCurrentDay();
+        List<PaymentDto> listPayment = paymentService.ListAllPaymentsByCurrentDay();
         return ResponseEntity.ok().body(listPayment);
     }
 

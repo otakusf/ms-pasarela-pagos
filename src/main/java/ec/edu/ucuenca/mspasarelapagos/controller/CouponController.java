@@ -25,6 +25,12 @@ public class CouponController {
 
     private final CouponService couponService;
 
+    @GetMapping("/all")
+    public ResponseEntity<List<CouponDto>> listAllCoupons() {
+        List<CouponDto> listCoupon = couponService.listAllCoupons();
+        return ResponseEntity.ok().body(listCoupon);
+    }
+
     @PostMapping("/createCoupon/")
     public ResponseEntity<CouponDto> createCoupon(@Valid @RequestBody CouponCreateDto coupon) {
         CouponDto newCoupon = couponService.createCoupon(coupon);
@@ -56,14 +62,14 @@ public class CouponController {
     }
 
     @GetMapping("/validCoupon/{idPayment}/{codeCoupon}")
-    public boolean validCoupon(@PathVariable Long idPayment,@PathVariable String codeCoupon){
+    public boolean validCoupon(@PathVariable Long idPayment, @PathVariable String codeCoupon) {
         return couponService.validCoupon(idPayment, codeCoupon);
     }
 
-    @GetMapping("/listAllCouponsActive/")
+    @GetMapping("/listAllCouponsActive")
     public ResponseEntity<List<CouponDto>> listAllCouponsActive() {
-         List<CouponDto> listCoupon = couponService.listAllCouponsActive();
-         return ResponseEntity.ok().body(listCoupon);
+        List<CouponDto> listCoupon = couponService.listAllCouponsActive();
+        return ResponseEntity.ok().body(listCoupon);
     }
 
 }
