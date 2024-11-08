@@ -1,6 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
-import com.aventrix.jnanoid.jnanoid.NanoIdUtils;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
@@ -19,7 +18,6 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
-import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
@@ -57,7 +55,6 @@ public class PaymentServiceImpl implements PaymentService {
     private final OriginRepository originRepository;
     private final PaymentCouponRepository paymentCouponRepository;
     private final PaymentMapper paymentMapper;
-    private final CouponCourseRepository couponCourseRepository;
     private final AlfrescoCom alfrescoCom;
     private final PersonCom personCom;
 
@@ -81,7 +78,7 @@ public class PaymentServiceImpl implements PaymentService {
             int hourVigent = paymentCreate.getHourVigent();
             try {
                 paymentNew = paymentMapper.entityTo(paymentRepository.save(
-                        setPaymentNew(generatePublicCode(), identification, person.getPersonId(), paymentStatus,
+                        setPaymentNew(identification, person.getPersonId(), paymentStatus,
                                 originEntity, originalAmount, zero, originalAmount, now.plusHours(hourVigent),
                                 datosSession.recuperaUsuario(), paymentCreate.getCourseId())));
             } catch (Exception e) {
@@ -104,8 +101,7 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto) {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentCompleteDto.getIdPayment());
         PaymentStatus paymentStatus=PaymentStatus.PENDING;
-        if (paymentEntity != null
-                && paymentEntity.getPaymentStatus().equals(paymentStatus)) {
+        if (paymentEntity != null && paymentEntity.getPaymentStatus().equals(paymentStatus)) {
             payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode());
         }
         log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
@@ -270,20 +266,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     /**
-     * Method that generate code aleatory the size 15 digits
-     * @return
-     */
-    public String generatePublicCode() {
-        String code;
-        do {
-            code = NanoIdUtils.randomNanoId(NanoIdUtils.DEFAULT_NUMBER_GENERATOR, NanoIdUtils.DEFAULT_ALPHABET, 15);
-        } while (paymentRepository.findByPublicCode(code) != null);
-        return code;
-    }
-
-    /**
      * Method that set new payment
-     * @param publicCode
      * @param identification
      * @param personId
      * @param paymentStatus
@@ -296,11 +279,10 @@ public class PaymentServiceImpl implements PaymentService {
      * @param courseId
      * @return PaymentEntity
      */
-    public PaymentEntity setPaymentNew(String publicCode, String identification, Long personId,
+    public PaymentEntity setPaymentNew(String identification, Long personId,
             PaymentStatus paymentStatus, OriginEntity originEntity, BigDecimal amount,
             BigDecimal discountAmount, BigDecimal totalAmount, LocalDateTime vigent, String usuario, Long courseId) {
         PaymentEntity paymentEntity = new PaymentEntity();
-        paymentEntity.setPublicCode(publicCode);
         paymentEntity.setIdPerson(personId);
         paymentEntity.setIdentification(identification);
         paymentEntity.setPaymentStatus(paymentStatus);
