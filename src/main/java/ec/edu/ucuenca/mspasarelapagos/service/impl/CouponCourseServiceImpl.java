@@ -99,7 +99,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
      * @param personLimit
      * @return coupon course
      */
-    public CouponCourseEntity setCouponCourse(CouponEntity couponEntity, Long idCourse,int personLimit){
+    public CouponCourseEntity setCouponCourse(CouponEntity couponEntity, String idCourse,int personLimit){
         CouponCourseEntity couponCourseEntity=new CouponCourseEntity();
         couponCourseEntity.setCoupon(couponEntity);
         couponCourseEntity.setCourseId(idCourse);
@@ -150,7 +150,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             couponCourseEntity.setPersonLimit(couponCourse.getPersonLimit());
         }
         if (couponCourse.getCourseIdNew() != null) {
-            couponCourseEntity.setCourseId(couponCourse.getCourseIdNew());
+            couponCourseEntity.setCourseId(String.valueOf(couponCourse.getCourseIdNew()));
         }
         couponCourseEntity.setFechaActualizacion(new Date());
         try {

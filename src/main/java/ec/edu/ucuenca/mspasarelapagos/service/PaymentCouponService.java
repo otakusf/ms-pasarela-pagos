@@ -23,4 +23,11 @@ public interface PaymentCouponService {
      * @return CouponDto the found Coupon
      */
     public CouponDto findCoupongByIdPayment(Long idPayment);
+
+    /**
+     * Method to delete logic a PaymentCoupon
+     * @param idPayment
+     * @return
+     */
+    public PaymentCouponDto deletePaymentCoupon(Long idPayment);
 }

@@ -30,12 +30,10 @@ public class CouponCourseCreateDto {
     @Digits(integer = 12, fraction = 0, message = "THE COUPON ID MUST BE INTEGER")
     private Long couponId;
     /**
-     * Id of the course by relation.
+     * Id of the course to relate with coupon.
      */
     @NotNull(message = "THE COURSE IS REQUIRED")
-    @Min(value = 0, message = "THE COURSE ID MUST BE NUMBER POSITIVE")
-    @Digits(integer = 12, fraction = 0, message = "THE COURSE ID MUST BE INTEGER")
-    private Long courseId;
+    private String courseId;
     /**
      * Person limit of the coupon course by course.
      */

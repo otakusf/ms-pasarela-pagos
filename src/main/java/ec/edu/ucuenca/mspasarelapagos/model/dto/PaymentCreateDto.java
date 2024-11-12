@@ -41,9 +41,7 @@ public class PaymentCreateDto{
      * course id for relation with payment
      */
     @NotNull(message = "THE COURSE ID IS REQUIRED")
-    @Min(value = 0, message = "THE COURSE ID MUST BE NUMBER POSITIVE")
-    @Digits(integer = 12, fraction = 0, message = "THE COURSE ID MUST BE INTEGER")
-    private Long courseId;
+    private String courseId;
     /**
      * original amount for new payment or down amount
      */

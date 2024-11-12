@@ -77,10 +77,11 @@ public class PaymentServiceImpl implements PaymentService {
             NaturalPersonDetailDTO person = personCom.searchNaturalPersonByIdentification(identification);
             int hourVigent = paymentCreate.getHourVigent();
             try {
+                PaymentEntity paymentEntity=setPaymentNew(identification, person.getPersonId(), paymentStatus,
+                        originEntity, originalAmount, zero, originalAmount, now.plusHours(hourVigent),
+                        datosSession.recuperaUsuario(), paymentCreate.getCourseId());
                 paymentNew = paymentMapper.entityTo(paymentRepository.save(
-                        setPaymentNew(identification, person.getPersonId(), paymentStatus,
-                                originEntity, originalAmount, zero, originalAmount, now.plusHours(hourVigent),
-                                datosSession.recuperaUsuario(), paymentCreate.getCourseId())));
+                        paymentEntity));
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
@@ -281,7 +282,7 @@ public class PaymentServiceImpl implements PaymentService {
      */
     public PaymentEntity setPaymentNew(String identification, Long personId,
             PaymentStatus paymentStatus, OriginEntity originEntity, BigDecimal amount,
-            BigDecimal discountAmount, BigDecimal totalAmount, LocalDateTime vigent, String usuario, Long courseId) {
+            BigDecimal discountAmount, BigDecimal totalAmount, LocalDateTime vigent, String usuario, String courseId) {
         PaymentEntity paymentEntity = new PaymentEntity();
         paymentEntity.setIdPerson(personId);
         paymentEntity.setIdentification(identification);

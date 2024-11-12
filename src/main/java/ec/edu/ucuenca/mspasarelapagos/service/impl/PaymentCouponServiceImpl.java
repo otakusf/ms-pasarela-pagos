@@ -16,6 +16,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentCouponService;
+import ec.edu.ucuenca.util.exception.UCuencaException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -48,7 +49,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
      * Method that create payment coupon
      * @param idPayment
      * @param idCoupon
-     * @return
+     * @return payment coupon
      */
     @Override
     public PaymentCouponDto createPaymentCoupon(Long idPayment, Long idCoupon) {
@@ -87,6 +88,32 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
         }else{
             log.error("COUPON NOT FOUND");
             throw new PasarelaPagosException("COUPON NOT FOUND", HttpStatus.NOT_FOUND);
+        }
+    }
+
+    /**
+     * Method that delete logic payment coupon
+     * @param idPayment
+     * @return
+     */
+    @Override
+    public PaymentCouponDto deletePaymentCoupon(Long idPayment){
+        DatosSession datosSession=new DatosSession();
+        PaymentCouponEntity paymentCouponEntity=paymentCouponRepository.findPaymentCouponByIdPayment(idPayment);
+        if(paymentCouponEntity!=null){
+            paymentCouponEntity.setEstaActivo("N");
+            paymentCouponEntity.setFechaActualizacion(new Date());
+            try {
+                paymentCouponEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+            } catch (UCuencaException e) {
+                throw new RuntimeException(e);
+            }
+            PaymentCouponDto paymentCouponNew=paymentCouponMapper.entityTo(paymentCouponRepository.save(paymentCouponEntity));
+            log.info("SUCCESS DELETE PAYMENT COUPON WITH ID: "+paymentCouponEntity.getIdPaymentCoupon());
+            return paymentCouponNew;
+        }else{
+            log.error("PAYMENT COUPON NOT FOUND");
+            throw new PasarelaPagosException("PAYMENT COUPON NOT FOUND", HttpStatus.NOT_FOUND);
         }
     }
 

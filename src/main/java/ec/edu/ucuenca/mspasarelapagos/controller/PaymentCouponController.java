@@ -5,6 +5,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCouponDto;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentCouponService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,5 +46,16 @@ public class PaymentCouponController {
     public ResponseEntity<CouponDto> findCouponByPayment(@PathVariable Long idPayment) {
         CouponDto newCoupon = paymentCouponService.findCoupongByIdPayment(idPayment);
         return ResponseEntity.ok().body(newCoupon);
+    }
+
+    /**
+     * Method that delete logic a payment coupon by id payment
+     * @param idPayment
+     * @return payment coupon
+     */
+    @DeleteMapping("/deletePaymentCoupon/{idPayment}")
+    public ResponseEntity<PaymentCouponDto> deletePaymentCoupon(@PathVariable Long idPayment) {
+        PaymentCouponDto newPaymentCoupon=paymentCouponService.deletePaymentCoupon(idPayment);
+        return ResponseEntity.ok().body(newPaymentCoupon);
     }
 }

@@ -20,7 +20,7 @@ public interface CouponCourseRepository extends JpaRepository<CouponCourseEntity
          * @return
          */
         @Query("FROM CouponCourseEntity c WHERE c.estaActivo = 'S' AND c.courseId = :courseId AND c.coupon = :coupon")
-        CouponCourseEntity findByCourseIdAndCoupon(@Param("courseId") Long courseId,@Param("coupon") CouponEntity coupon);
+        CouponCourseEntity findByCourseIdAndCoupon(@Param("courseId") String courseId,@Param("coupon") CouponEntity coupon);
 
         /**
          * Method for find coupon course by course id and coupon id
@@ -29,7 +29,7 @@ public interface CouponCourseRepository extends JpaRepository<CouponCourseEntity
          * @return coupon course entity
          */
         @Query(value = "SELECT * FROM coupon_course WHERE esta_Activo = 'S' AND course_id = :courseId AND coupon_id = :couponId", nativeQuery = true)
-        CouponCourseEntity findByCourseIdAndCouponId(@Param("courseId") Long courseId,@Param("couponId") Long couponId);
+        CouponCourseEntity findByCourseIdAndCouponId(@Param("courseId") String courseId,@Param("couponId") Long couponId);
 
         /**
          * Method for return list coupon course by coupon id

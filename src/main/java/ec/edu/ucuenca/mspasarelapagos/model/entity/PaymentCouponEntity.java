@@ -42,18 +42,18 @@ public class PaymentCouponEntity extends Auditoria implements Serializable {
     private Long idPaymentCoupon;
 
     /**
-     * Payment entity of relation with coupon
+     * Payment entity related with coupon
      */
-    @Comment("Payment with relation the coupon")
+    @Comment("Payment related with coupon")
     @ManyToOne
     @NotNull
     @JoinColumn(name = "payment_id", referencedColumnName = "id_payment")
     private PaymentEntity payment;
 
     /**
-     * Coupon entity of relation with payment
+     * Coupon entity related with payment
      */
-    @Comment("Coupon with relation the payment")
+    @Comment("Coupon related with payment")
     @ManyToOne
     @NotNull
     @JoinColumn(name = "coupon_id", referencedColumnName = "id_coupon")

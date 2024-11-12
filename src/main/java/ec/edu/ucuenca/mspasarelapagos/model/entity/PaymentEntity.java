@@ -52,7 +52,6 @@ public class PaymentEntity extends Auditoria implements Serializable{
      */
     @Comment("Public code for identifier payment")
     @Column(name = "public_code")
-    @NotNull
     private String publicCode;
 
     /**
@@ -62,6 +61,14 @@ public class PaymentEntity extends Auditoria implements Serializable{
     @Column(name = "identification")
     @NotNull
     private String identification;
+
+    /**
+     * id course related with payment
+     */
+    @Comment("Id course related with payment")
+    @Column(name = "course_id")
+    @NotNull
+    private String courseId;
 
     /**
      * payment status
@@ -87,14 +94,6 @@ public class PaymentEntity extends Auditoria implements Serializable{
     @NotNull
     @JoinColumn(name = "origin_id")
     private OriginEntity origin;
-
-    /**
-     * id course relation with payment
-     */
-    @Comment("Id course relation with payment")
-    @Column(name = "course_id")
-    @NotNull
-    private Long courseId;
 
     /**
      * original amount of payment

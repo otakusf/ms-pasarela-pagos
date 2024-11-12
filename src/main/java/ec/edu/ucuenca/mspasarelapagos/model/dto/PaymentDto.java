@@ -61,7 +61,7 @@ public class PaymentDto {
      * id course relation with payment
      */
     @NotNull(message = "THE ID COURSE IS REQUIRED")
-    private Long courseId;
+    private String courseId;
     /**
      * original amount of payment
      */

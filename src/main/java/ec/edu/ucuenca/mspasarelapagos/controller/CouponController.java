@@ -31,6 +31,10 @@ public class CouponController {
 
     private final CouponService couponService;
 
+    /**
+     * Method that lists all coupons actives
+     * @return List of coupons
+     */
     @GetMapping("/all")
     public ResponseEntity<List<CouponDto>> listAllCoupons() {
         List<CouponDto> listCoupon = couponService.listAllCoupons();

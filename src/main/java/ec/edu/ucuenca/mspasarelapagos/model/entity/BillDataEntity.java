@@ -98,7 +98,7 @@ public class BillDataEntity extends Auditoria implements Serializable {
     @NotNull
     private String email;
     /**
-     * payment of relation for bill data
+     * payment related with bill data
      */
     @Comment("Payment id for bill data")
     @ManyToOne

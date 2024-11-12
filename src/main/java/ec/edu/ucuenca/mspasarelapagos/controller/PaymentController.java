@@ -37,7 +37,6 @@ public class PaymentController {
 
     /**
      * Method that creates payment pending by object payment create
-     * 
      * @param payment
      * @return payment
      */
