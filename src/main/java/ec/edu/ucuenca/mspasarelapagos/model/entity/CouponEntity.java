@@ -20,50 +20,82 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * Class dto object response alfresco
+ * @author jhonnathan.valdez, mayra.llanos
+ * @version 1.0
+ */
 @Audited
 @Getter
 @Setter
 @Entity
 @Table(name = "coupon")
 public class CouponEntity extends Auditoria implements Serializable {
+    /**
+     * id coupon
+     */
     @Comment("Coupon ID")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_coupon")
     private Long idCoupon;
 
+    /**
+     * code unique
+     */
     @Comment("Code coupon unique")
     @NotNull
     @Column(unique = true, length = 50)
     private String code;
 
+    /**
+     * type coupon
+     */
     @Comment("Type coupon")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "type_coupon_id", nullable = false)
     @NotNull
     private TypeCouponEntity typeCoupon;
 
+    /**
+     * discount percentage
+     */
     @Comment("Discount percentage of coupon")
     @Column(name = "discount_percentage", precision = 5, scale = 2)
     private BigDecimal discountPercentage;
 
+    /**
+     * description of coupon
+     */
     @Comment("Description of coupon")
     @Column(length = 100)
     private String description;
 
+    /**
+     * date valid from coupon
+     */
     @Comment("Date from which the coupon is valid")
     @Column(name = "valid_from")
     @NotNull
     private LocalDateTime validFrom;
 
+    /**
+     * date valid to coupon
+     */
     @Comment("Date to which the coupon is valid")
     @Column(name = "valid_to")
     @NotNull
     private LocalDateTime validTo;
 
+    /**
+     * status coupon
+     */
     @Comment("Status of coupon (true: active, false: inactive)")
     private Boolean status;
 
+    /**
+     * id faculty to apply the coupon
+     */
     @Comment("Id Faculty to apply the coupon")
     @Column(name = "faculty_id")
     private Long idFaculty;

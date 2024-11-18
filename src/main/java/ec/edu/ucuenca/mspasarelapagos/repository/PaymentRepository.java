@@ -5,45 +5,62 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
-
+/**
+ * Class repository of CouponEntity
+ * @author mayra.llanos
+ * @version 1.0
+ */
 public interface PaymentRepository extends JpaRepository<PaymentEntity,Long> {
+    /**
+     * Method that return list of payments pending find by identification
+     * @param identification
+     * @return List paymentEntity
+     */
+    @Query("FROM PaymentEntity p WHERE p.estaActivo = 'S' AND p.paymentStatus='PENDING' AND p.identification = :identification AND CURRENT_DATE <= p.vigent")
+    List<PaymentEntity> ListAllPaymentsPending(@Param("identification") String identification);
 
-    @Query(value = "WITH LastTransactionDay AS (" +
-            "    SELECT DATE(fecha_creacion) AS last_day " +
-            "    FROM payment " +
-            "    WHERE identification = :identification " +
-            "    ORDER BY fecha_creacion DESC " +
-            "    LIMIT 1 " +
-            ") " +
-            "SELECT * FROM payment " +
-            "WHERE identification = :identification " +
-            "AND esta_activo ='S'"+
-            "AND DATE(fecha_creacion) = (SELECT last_day FROM LastTransactionDay)",
+    /**
+     * Method that return list all payments find by range of days
+     * @param firstDate
+     * @param secondDate
+     * @return paymentEntity
+     */
+    @Query(value = "select * from payment where esta_activo ='S' and CURRENT_DATE<=vigent and fecha_creacion>= :firstDay and fecha_creacion<= :secondDay",
             nativeQuery = true)
-    List<PaymentEntity> ListAllPaymentOneDay(@Param("identification") String identification);
+    List<PaymentEntity> ListAllPaymentsByDayRange(@Param("firstDay") LocalDateTime firstDate,@Param("secondDay") LocalDateTime secondDate);
 
-    @Query(value = "WITH LastTransactionDay AS (" +
-            "    SELECT DATE(fecha_creacion) AS last_day " +
-            "    FROM payment " +
-            "    WHERE identification = :identification " +
-            "    ORDER BY fecha_creacion DESC " +
-            "    LIMIT 1 " +
-            ") " +
-            "SELECT * FROM payment " +
-            "WHERE identification = :identification " +
-            "AND esta_activo ='S'"+
-            "AND PAYMENT_STATUS_ID = :idStatusPayment " +
-            "AND DATE(fecha_creacion) = (SELECT last_day FROM LastTransactionDay)",
-            nativeQuery = true)
-    List<PaymentEntity> ListAllPaymentOneDayByStatus(@Param("identification") String identification, @Param("idStatusPayment") Long idStatusPayment);
-
+    /**
+     * Method that return Payment by idPayment
+     * @param idPayment
+     * @return paymentEntity
+     */
     @Query(value = "SELECT * FROM Payment WHERE id_payment = :idPayment AND esta_activo = 'S' AND CURRENT_DATE <= vigent",nativeQuery = true)
     PaymentEntity findByIdPayment(Long idPayment);
 
-    @Query(value = "SELECT * FROM payment WHERE person_id = :idPerson AND esta_activo = 'S' AND CURRENT_DATE <= vigent and payment_status_id=:idStatus",
+    /**
+     * Method that return Payment find by idPerson
+     * @param idPerson
+     * @param status
+     * @return paymentEntity
+     */
+    @Query(value = "SELECT * FROM payment WHERE person_id = :idPerson AND esta_activo = 'S' AND CURRENT_DATE <= vigent and payment_status=:status",
             nativeQuery = true)
-    PaymentEntity findPaymentByIdPersonAndVigent(@Param("idPerson") String idPerson, @Param("idStatus") Long idStatus);
+    PaymentEntity findPaymentByIdPersonAndVigent(@Param("idPerson") String idPerson, @Param("status") String status);
 
+    /**
+     * Method lists all payments that are active and that are valid
+     * @return paymentEntity
+     */
+    @Query(value = "select * from payment p where esta_activo ='S' and CURRENT_DATE<=vigent and CURRENT_DATE>=fecha_creacion",
+            nativeQuery = true)
+    List<PaymentEntity> ListAllPaymentsByCurrentDay();
+
+    /**
+     * Method that return Payment by publicCode
+     * @param publicCode
+     * @return paymentEntity
+     */
     PaymentEntity findByPublicCode(String publicCode);
 }

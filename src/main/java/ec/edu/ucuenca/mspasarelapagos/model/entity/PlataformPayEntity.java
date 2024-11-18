@@ -13,8 +13,12 @@ import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
 
+/**
+ * Class model object plataform pay
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @Audited
-
 @Setter
 @Getter
 @Entity
@@ -23,17 +27,26 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 public class PlataformPayEntity extends Auditoria implements Serializable {
+    /**
+     * id plataform pay
+     */
     @Comment("Plataform Pay ID")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_plataform_pay")
     private Long idPlataformPay;
 
+    /**
+     * name plataform pay
+     */
     @Comment("Name of the plataform pay")
     @NotNull
     @Column(length = 50)
     private String name;
 
+    /**
+     * description plataform pay
+     */
     @Comment("Description of the plataform pay")
     @Column(length = 50)
     private String description;
