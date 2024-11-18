@@ -18,6 +18,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
+import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
@@ -54,6 +55,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PlataformPayRepository plataformPayRepository;
     private final OriginRepository originRepository;
     private final PaymentCouponRepository paymentCouponRepository;
+    private final BillDataRepository billDataRepository;
     private final PaymentMapper paymentMapper;
     private final AlfrescoCom alfrescoCom;
     private final PersonCom personCom;

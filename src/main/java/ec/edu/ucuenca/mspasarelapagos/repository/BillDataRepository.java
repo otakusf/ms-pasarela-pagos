@@ -16,6 +16,6 @@ public interface BillDataRepository extends JpaRepository<BillDataEntity,Long> {
      * @param idPayment
      * @return BillDataEntity
      */
-    @Query(value = "SELECT * FROM bill_data WHERE payment_id= :idPayment", nativeQuery = true)
+    @Query(value = "SELECT * FROM bill_data WHERE payment_id= :idPayment and esta_activo='S'", nativeQuery = true)
     BillDataEntity findByIdPayment(@Param("idPayment") Long idPayment);
 }

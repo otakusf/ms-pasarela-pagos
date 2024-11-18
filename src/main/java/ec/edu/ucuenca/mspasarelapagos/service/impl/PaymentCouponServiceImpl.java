@@ -78,7 +78,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     /**
      * Method that find coupon by id payment
      * @param idPayment
-     * @return
+     * @return Coupon dto
      */
     @Override
     public CouponDto findCoupongByIdPayment(Long idPayment){
@@ -94,7 +94,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     /**
      * Method that delete logic payment coupon
      * @param idPayment
-     * @return
+     * @return payment coupon
      */
     @Override
     public PaymentCouponDto deletePaymentCoupon(Long idPayment){
@@ -121,7 +121,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
      * Method that calculate tha value discount
      * @param percentageDiscountValue
      * @param totalAmount
-     * @return
+     * @return value discount
      */
     public BigDecimal discountCalculation(BigDecimal percentageDiscountValue, BigDecimal totalAmount) {
         BigDecimal percentageHundred = new BigDecimal("100");
@@ -134,7 +134,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
      * @param couponEntity
      * @param paymentEntity
      * @param couponCourseEntity
-     * @return
+     * @return PaymentCouponDto
      */
     public PaymentCouponDto setPaymentCoupon(CouponEntity couponEntity, PaymentEntity paymentEntity, CouponCourseEntity couponCourseEntity) {
         DatosSession datosSession=new DatosSession();
@@ -161,7 +161,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     /**
      * Method that return payment entity if exist
      * @param idPayment
-     * @return
+     * @return payment entity
      */
     private PaymentEntity getPaymentEntity(Long idPayment) {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(idPayment);
@@ -175,7 +175,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     /**
      * Method that return coupon entity if exist
      * @param idCoupon
-     * @return
+     * @return coupon entity
      */
     private CouponEntity getCouponEntity(Long idCoupon) {
         CouponEntity couponEntity = couponRepository.findByIdCoupon(idCoupon);
@@ -190,7 +190,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
      * Method that return coupon course entity if exist
      * @param couponEntity
      * @param paymentEntity
-     * @return
+     * @return coupon course entity
      */
     private CouponCourseEntity getCouponCourseEntity(CouponEntity couponEntity, PaymentEntity paymentEntity) {
         CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCoupon(paymentEntity.getCourseId(),couponEntity);

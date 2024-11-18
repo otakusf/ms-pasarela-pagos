@@ -147,5 +147,4 @@ public class PaymentController {
         PaymentDto newPayment = paymentService.deletePayment(idPayment);
         return ResponseEntity.ok().body(newPayment);
     }
-
 }
