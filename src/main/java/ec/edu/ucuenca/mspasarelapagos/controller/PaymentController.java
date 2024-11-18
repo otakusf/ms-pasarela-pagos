@@ -18,7 +18,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 /**
@@ -37,6 +39,7 @@ public class PaymentController {
 
     /**
      * Method that creates payment pending by object payment create
+     * 
      * @param payment
      * @return payment
      */
@@ -106,9 +109,18 @@ public class PaymentController {
      * @param secondDate, date finish range
      * @return List Payment, list of payments pending by range of days
      */
-    @GetMapping("/listAllPaymentsByDayRange/{firstDate}/{secondDate}")
-    public ResponseEntity<List<PaymentDto>> allPaymentsByDayRange(@PathVariable LocalDateTime firstDate,
-            @PathVariable LocalDateTime secondDate) {
+    @GetMapping("/listAllPaymentsByDayRange/{firstDateString}/{secondDateString}")
+    public ResponseEntity<List<PaymentDto>> allPaymentsByDayRange(@PathVariable String firstDateString,
+            @PathVariable String secondDateString) {
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        LocalDate localDate = LocalDate.parse(firstDateString, formatter);
+        LocalDateTime firstDate = localDate.atStartOfDay();
+
+        localDate = LocalDate.parse(secondDateString, formatter);
+        LocalDateTime secondDate = localDate.atStartOfDay();
+
         List<PaymentDto> listPayment = paymentService.ListAllPaymentsByDayRange(firstDate, secondDate);
         return ResponseEntity.ok().body(listPayment);
     }
