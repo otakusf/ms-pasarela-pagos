@@ -13,7 +13,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
-
+/**
+ * Class service implement for plataform pay
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -23,6 +27,11 @@ public class PlataformPayServiceImpl implements PlataformPayService {
     private final PlataformPayRepository plataformPayRepository;
     private final PlataformPayMapper plataformPayMapper;
 
+    /**
+     * Method for create new plataform pay
+     * @param plataformPay
+     * @return
+     */
     @Override
     public PlataformPayDto createPlataformPay(PlataformPayDto plataformPay) {
         try {

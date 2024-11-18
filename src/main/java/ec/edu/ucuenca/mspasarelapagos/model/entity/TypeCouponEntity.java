@@ -14,19 +14,29 @@ import org.hibernate.annotations.Comment;
 import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
-
+/**
+ * Class model object type coupon entity
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @Audited
 @Getter
 @Setter
 @Entity
 @Table(name = "type_coupon")
 public class TypeCouponEntity extends Auditoria implements Serializable {
+    /**
+     * id type coupon
+     */
     @Comment("Type Coupon ID")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_type_coupon")
     private Long idTypeCoupon;
 
+    /**
+     * description of type coupon
+     */
     @Comment("description of type coupon")
     @NotNull
     @Column(unique = true, length = 50)

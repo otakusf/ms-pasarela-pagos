@@ -13,7 +13,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
-
+/**
+ * Class service implement for origin
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -23,6 +27,11 @@ public class OriginServiceImpl implements OriginService{
     private final OriginRepository originRepository;
     private final OriginMapper originMapper;
 
+    /**
+     * Method that create origin
+     * @param origin
+     * @return
+     */
     @Override
     public OriginDto createOrigin(OriginDto origin) {
         try {

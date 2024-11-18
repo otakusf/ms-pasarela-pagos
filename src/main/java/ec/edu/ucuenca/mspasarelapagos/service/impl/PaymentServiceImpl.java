@@ -1,6 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
-import com.aventrix.jnanoid.jnanoid.NanoIdUtils;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
@@ -13,16 +12,16 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ResponseAlfrescoDto;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentStatusEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
-import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
+import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import jakarta.transaction.Transactional;
@@ -39,99 +38,126 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
+/**
+ * Class service implement for payment
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @RequiredArgsConstructor
 @Slf4j
 @Service
 @Transactional
 public class PaymentServiceImpl implements PaymentService {
 
-
     @Value("${code_file_alfresco}")
     private String code_file_alfresco;
     private final PaymentRepository paymentRepository;
-    private final PaymentStatusRepository paymentStatusRepository;
     private final PlataformPayRepository plataformPayRepository;
     private final OriginRepository originRepository;
     private final PaymentCouponRepository paymentCouponRepository;
+    private final BillDataRepository billDataRepository;
     private final PaymentMapper paymentMapper;
-    private final CouponCourseRepository couponCourseRepository;
     private final AlfrescoCom alfrescoCom;
     private final PersonCom personCom;
 
+    /**
+     * Method that create a new pending payment for first time
+     * @param paymentCreate
+     * @return paymentDto
+     */
     @Override
     public PaymentDto createPendingPayment(PaymentCreateDto paymentCreate) {
         try {
-            DatosSession datosSession=new DatosSession();
-            PaymentStatusEntity paymentStatusEntity = paymentStatusRepository.findByStatusName("PENDIENTE");
-            PlataformPayEntity plataformPayEntity=plataformPayReturn(paymentCreate.getPlataformPayId());
-            OriginEntity originEntity=originReturn(paymentCreate.getOriginId());
-            BigDecimal originalAmount=paymentCreate.getOriginalAmount();
-            BigDecimal zero=BigDecimal.valueOf(0);
+            DatosSession datosSession = new DatosSession();
+            PaymentStatus paymentStatus = PaymentStatus.PENDING;
+            OriginEntity originEntity = originReturn(paymentCreate.getOriginId());
+            BigDecimal originalAmount = paymentCreate.getOriginalAmount();
+            BigDecimal zero = BigDecimal.valueOf(0);
             LocalDateTime now = LocalDateTime.now();
-            PaymentDto paymentNew= null;
-            String identification=paymentCreate.getIdentification();
-            NaturalPersonDetailDTO person=personCom.searchNaturalPersonByIdentification(identification);
-            int hourVigent= paymentCreate.getHourVigent();
+            PaymentDto paymentNew = null;
+            String identification = paymentCreate.getIdentification();
+            NaturalPersonDetailDTO person = personCom.searchNaturalPersonByIdentification(identification);
+            int hourVigent = paymentCreate.getHourVigent();
             try {
-                paymentNew = paymentMapper.entityTo(paymentRepository.save(setPaymentNew(generatePublicCode(),identification, person.getPersonId(),paymentStatusEntity, plataformPayEntity, originEntity, originalAmount, zero, originalAmount,now.plusHours(hourVigent), datosSession.recuperaUsuario(), paymentCreate.getCourseId())));
+                PaymentEntity paymentEntity=setPaymentNew(identification, person.getPersonId(), paymentStatus,
+                        originEntity, originalAmount, zero, originalAmount, now.plusHours(hourVigent),
+                        datosSession.recuperaUsuario(), paymentCreate.getCourseId());
+                paymentNew = paymentMapper.entityTo(paymentRepository.save(
+                        paymentEntity));
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-            log.info("SUCCESS CREATE PAYMENT WITH ID : "+paymentNew.getIdPayment());
+            log.info("SUCCESS CREATE PAYMENT WITH ID : " + paymentNew.getIdPayment());
             return paymentNew;
-        }catch (MapperException e){
-            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
+        } catch (MapperException e) {
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
     }
 
-
-
+    /**
+     * Method that change status payment by complete payment
+     * @param paymentCompleteDto
+     * @return paymentDto
+     */
     @Override
     public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto) {
-        try {
-            DatosSession datosSession=new DatosSession();
-            PaymentEntity paymentEntity=paymentRepository.findByIdPayment(paymentCompleteDto.getIdPayment());
-            if (paymentEntity!=null && paymentEntity.getPaymentStatus()==paymentStatusRepository.findByStatusName("PENDIENTE")){
-                List<PaymentCouponEntity> listPaymentCouponEntity=paymentCouponRepository.listAllPaymentsCouponsByPaymentId(Long.valueOf(paymentEntity.getIdPayment()));
-                BigDecimal additonTotalDiscount=new BigDecimal("0");
-                for (PaymentCouponEntity paymentCouponEntity:listPaymentCouponEntity){
-                    //cambiar por que si deberia validar nuevamente si el cupon es valido desde cupon no desde cupon course
-                    //CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCouponId(paymentEntity.getCourseId(),paymentCouponEntity.getCoupon().getIdCoupon());
-                   /* if (couponCourseEntity.getCourseId().equals(paymentEntity.getCourseId())){
-                        additonTotalDiscount=paymentCouponEntity.getDiscountAmount().add(additonTotalDiscount);
-                    }*/
-                }
-                additonTotalDiscount=additonTotalDiscount.subtract(paymentEntity.getTotalDiscountAmount());
-                try {
-                    return paymentMapper.entityTo(paymentRepository.save(updateCanceledPay(additonTotalDiscount,paymentEntity,datosSession.recuperaUsuario())));
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            }
+        PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentCompleteDto.getIdPayment());
+        PaymentStatus paymentStatus=PaymentStatus.PENDING;
+        if (paymentEntity != null && paymentEntity.getPaymentStatus().equals(paymentStatus)) {
+            payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode());
+        }
+        log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
+        throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
+                HttpStatus.NOT_FOUND);
+    }
+
+    /**
+     * Method that change type plataform pay
+     * @param idPayment
+     * @param idTypePlataformPay
+     * @return paymentDto
+     */
+    @Override
+    public PaymentDto changeTypePlataformPay(Long idPayment, Long idTypePlataformPay) {
+        PlataformPayEntity plataformPayEntity = plataformPayReturn(idTypePlataformPay);
+        PaymentEntity paymentEntity = paymentRepository.findByIdPayment(idPayment);
+        if (paymentEntity == null) {
             log.error("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
-            throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST OR NOT VIGENT", HttpStatus.NOT_FOUND);
-        }catch (MapperException e){
-            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
-            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
+            throw new PasarelaPagosException(
+                    "ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST OR NOT VIGENT", HttpStatus.NOT_FOUND);
+        } else {
+            DatosSession datosSession = new DatosSession();
+            paymentEntity.setPlataformPay(plataformPayEntity);
+            paymentEntity.setFechaActualizacion(new Date());
+            try {
+                paymentEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+            return paymentMapper.entityTo(paymentRepository.save(paymentEntity));
         }
     }
 
+    /**
+     * Method that upload image transfer payment to alfresco and save id image in payment
+     * @param paymentTransferPendingDto
+     * @return paymentDto
+     */
     @Override
-    public PaymentDto TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto){
+    public PaymentDto TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto) {
         try {
-            PaymentEntity paymentEntity= paymentRepository.findByIdPayment(paymentTransferPendingDto.getIdPayment());
-            PaymentStatusEntity paymentStatusEntity = paymentStatusRepository.findByStatusName("REVISION");
-            if (paymentEntity!=null){
-                if (paymentStatusEntity!=paymentEntity.getPaymentStatus()){
+            PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentTransferPendingDto.getIdPayment());
+            PaymentStatus paymentStatus=PaymentStatus.REVIEW;
+            if (paymentEntity != null) {
+                if (!paymentEntity.getPaymentStatus().equals(paymentStatus)) {
                     JSONObject jsonToSend = new JSONObject();
                     jsonToSend.put("codigoCarpetaPadre", code_file_alfresco);
-                    jsonToSend.put("nombreCarpetaHijo", paymentTransferPendingDto.getIdentification());
+                    jsonToSend.put("nombreCarpetaHijo", paymentEntity.getIdentification());
                     String jsonFile = jsonToSend.toString();
-                    MultipartFile multipartFile=paymentTransferPendingDto.getFileImage();
-                    ResponseAlfrescoDto responseAlfrescoDto=alfrescoCom.uploadImage(multipartFile,jsonFile);
-                    DatosSession datosSession=new DatosSession();
+                    MultipartFile multipartFile = paymentTransferPendingDto.getFileImage();
+                    ResponseAlfrescoDto responseAlfrescoDto = alfrescoCom.uploadImage(multipartFile, jsonFile);
+                    DatosSession datosSession = new DatosSession();
                     paymentEntity.setFechaActualizacion(new Date());
                     try {
                         paymentEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
@@ -139,56 +165,93 @@ public class PaymentServiceImpl implements PaymentService {
                         log.error(e.getMessage());
                         throw new RuntimeException(e);
                     }
+                    System.out.println(responseAlfrescoDto.getId());
                     paymentEntity.setImageId(responseAlfrescoDto.getId());
-                    paymentEntity.setPaymentStatus(paymentStatusEntity);
+                    paymentEntity.setPaymentStatus(paymentStatus);
                     return paymentMapper.entityTo(paymentRepository.save(paymentEntity));
                 }
-                log.error("ERROR, PAYMENT IS IN STATUS REVISION");
-                throw new PasarelaPagosException("ERROR, PAYMENT IS IN STATUS REVISION", HttpStatus.NOT_FOUND);
+                log.error("ERROR, PAYMENT IS NOT IN STATUS REVISION");
+                throw new PasarelaPagosException("ERROR, PAYMENT IS NOT IN STATUS REVISION", HttpStatus.NOT_FOUND);
             }
             log.error("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
-            throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST OR NOT VIGENT", HttpStatus.NOT_FOUND);
+            throw new PasarelaPagosException(
+                    "ERROR, PAYMENT NOT FOUND BECAUSE THE PAYMENT DOES NOT EXIST OR NOT VIGENT", HttpStatus.NOT_FOUND);
         } catch (MapperException e) {
-            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
         }
     }
 
+    /**
+     * Method that list all payments pending by identification of student or client
+     * @param identification
+     * @return  List<PaymentDto>
+     */
     @Override
-    public List<PaymentDto> ListAllPaymentsLastOneDay(String identification) {
-        try{
-            List<PaymentEntity> listPaymentEntity=paymentRepository.ListAllPaymentOneDay(identification);
-            List<PaymentDto> listPayment= new ArrayList<>();
-            for (PaymentEntity paymentEntity : listPaymentEntity) {
+    public List<PaymentDto> ListAllPaymentPendingByIdentification(String identification) {
+        List<PaymentEntity> listPaymentEntity = paymentRepository.ListAllPaymentsPending(identification);
+        List<PaymentDto> listPayment = new ArrayList<>();
+        for (PaymentEntity paymentEntity : listPaymentEntity) {
+            try {
                 listPayment.add(paymentMapper.entityTo(paymentEntity));
+            } catch (MapperException e) {
+                log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
+                throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
             }
-            return listPayment;
-        }catch (MapperException e){
-            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
-            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
+        return listPayment;
     }
+
+    /**
+     * Method that list all vigent payments by range of date
+     * @param firstDate
+     * @param secondDate
+     * @return List<PaymentDto>
+     */
     @Override
-    public List<PaymentDto> ListAllPaymentsLastOneDayByStatus(String identification, String nameStatusPayment) {
-        try{
-            PaymentStatusEntity paymentStatusEntity=paymentStatusRepository.findByStatusName(nameStatusPayment);
-            List<PaymentEntity> listPaymentEntity=paymentRepository.ListAllPaymentOneDayByStatus(identification, Long.valueOf(paymentStatusEntity.getIdPaymentStatus()));
-            List<PaymentDto> listPayment= new ArrayList<>();
+    public List<PaymentDto> ListAllPaymentsByDayRange(LocalDateTime firstDate, LocalDateTime secondDate) {
+        try {
+            List<PaymentEntity> listPaymentEntity = paymentRepository.ListAllPaymentsByDayRange(firstDate, secondDate);
+            List<PaymentDto> listPayment = new ArrayList<>();
             for (PaymentEntity paymentEntity : listPaymentEntity) {
                 listPayment.add(paymentMapper.entityTo(paymentEntity));
             }
             return listPayment;
-        }catch (MapperException e){
-            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
+        } catch (MapperException e) {
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
     }
 
+    /**
+     * Method that list all vigent payments until current day
+     * @return List<PaymentDto>
+     */
+    @Override
+    public List<PaymentDto> ListAllPaymentsByCurrentDay() {
+        try {
+            List<PaymentEntity> listPaymentEntity = paymentRepository.ListAllPaymentsByCurrentDay();
+            List<PaymentDto> listPayment = new ArrayList<>();
+            for (PaymentEntity paymentEntity : listPaymentEntity) {
+                listPayment.add(paymentMapper.entityTo(paymentEntity));
+            }
+            return listPayment;
+        } catch (MapperException e) {
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
+        }
+    }
+
+    /**
+     * Method that logical delete payments by idPayment
+     * @param idPayment
+     * @return PaymentDto
+     */
     @Override
     public PaymentDto deletePayment(Long idPayment) {
         try {
-            DatosSession datosSession=new DatosSession();
-            PaymentEntity paymentEntity=paymentRepository.findByIdPayment(idPayment);
+            DatosSession datosSession = new DatosSession();
+            PaymentEntity paymentEntity = paymentRepository.findByIdPayment(idPayment);
             paymentEntity.setEstaActivo("N");
             paymentEntity.setFechaActualizacion(new Date());
             try {
@@ -196,29 +259,36 @@ public class PaymentServiceImpl implements PaymentService {
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-            PaymentDto paymentNew=paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-            log.info("SUCCESS DELETE PAYMENT WITH ID : "+paymentNew.getIdPayment());
+            PaymentDto paymentNew = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+            log.info("SUCCESS DELETE PAYMENT WITH ID : " + paymentNew.getIdPayment());
             return paymentNew;
-        }catch (MapperException e){
-            log.error("ERROR MAPPING ENTITY FOR PAYMENT: "+e.getMessage());
+        } catch (MapperException e) {
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
     }
 
-    public String generatePublicCode(){
-        String code;
-        do {
-            code= NanoIdUtils.randomNanoId(NanoIdUtils.DEFAULT_NUMBER_GENERATOR, NanoIdUtils.DEFAULT_ALPHABET, 15);
-        }while (paymentRepository.findByPublicCode(code)!=null);
-        return code;
-    }
-
-    public PaymentEntity setPaymentNew(String publicCode,String identification, Long personId,PaymentStatusEntity paymentStatusEntity,PlataformPayEntity plataformPayEntity,OriginEntity originEntity,BigDecimal amount,BigDecimal discountAmount,BigDecimal totalAmount,LocalDateTime vigent,String usuario, Long courseId){        PaymentEntity paymentEntity = new PaymentEntity();
-        paymentEntity.setPublicCode(publicCode);
+    /**
+     * Method that set new payment
+     * @param identification
+     * @param personId
+     * @param paymentStatus
+     * @param originEntity
+     * @param amount
+     * @param discountAmount
+     * @param totalAmount
+     * @param vigent
+     * @param usuario
+     * @param courseId
+     * @return PaymentEntity
+     */
+    public PaymentEntity setPaymentNew(String identification, Long personId,
+            PaymentStatus paymentStatus, OriginEntity originEntity, BigDecimal amount,
+            BigDecimal discountAmount, BigDecimal totalAmount, LocalDateTime vigent, String usuario, String courseId) {
+        PaymentEntity paymentEntity = new PaymentEntity();
         paymentEntity.setIdPerson(personId);
         paymentEntity.setIdentification(identification);
-        paymentEntity.setPaymentStatus(paymentStatusEntity);
-        paymentEntity.setPlataformPay(plataformPayEntity);
+        paymentEntity.setPaymentStatus(paymentStatus);
         paymentEntity.setOrigin(originEntity);
         paymentEntity.setOriginalAmount(amount);
         paymentEntity.setTotalDiscountAmount(discountAmount);
@@ -231,33 +301,100 @@ public class PaymentServiceImpl implements PaymentService {
         return paymentEntity;
     }
 
-    public PaymentEntity updateCanceledPay(BigDecimal discountValue, PaymentEntity paymentEntity, String userUpdate) {
-        paymentEntity.setTotalDiscountAmount(paymentEntity.getTotalDiscountAmount().add(discountValue));
+    /**
+     * Method that update payment to canceled
+     * @param discountValue
+     * @param paymentEntity
+     * @param userUpdate
+     * @param payphoneTransactionId
+     * @return paymentEntity
+     */
+    public PaymentEntity updateCanceledPay(BigDecimal discountValue, PaymentEntity paymentEntity, String userUpdate, String payphoneTransactionId) {
+        PaymentStatus paymentStatus=PaymentStatus.COMPLETED;
+        paymentEntity.setTotalDiscountAmount(discountValue);
         paymentEntity.setTotalAmount(paymentEntity.getTotalAmount().subtract(discountValue));
-        paymentEntity.setPaymentStatus(paymentStatusRepository.findByStatusName("CANCELADO"));
+        paymentEntity.setPaymentStatus(paymentStatus);
+        paymentEntity.setPaymentDate(LocalDateTime.now());
+        paymentEntity.setPublicCode(payphoneTransactionId);
         paymentEntity.setFechaActualizacion(new Date());
         paymentEntity.setUsuarioActualizacion(userUpdate);
         return paymentRepository.save(paymentEntity);
     }
 
-    public PlataformPayEntity  plataformPayReturn(Long plataformPayId){
-        PlataformPayEntity plataformPayEntity=plataformPayRepository.findByIdPlataformPay(plataformPayId);
-        if (plataformPayEntity==null){
+    /**
+     * Method that return plataform pay by id plataform pay
+     * @param plataformPayId
+     * @return PlataformPayEntity
+     */
+    public PlataformPayEntity plataformPayReturn(Long plataformPayId) {
+        PlataformPayEntity plataformPayEntity = plataformPayRepository.findByIdPlataformPay(plataformPayId);
+        if (plataformPayEntity == null) {
             log.error("ERROR, PLATAFORM PAY NOT FOUND ");
             throw new PasarelaPagosException("ERROR, PLATAFORM PAY NOT FOUND ", HttpStatus.NOT_FOUND);
-        }else {
+        } else {
             return plataformPayEntity;
         }
     }
 
-    public OriginEntity originReturn(Long originId){
-        OriginEntity originEntity=originRepository.findByIdOrigin(originId);
-        if (originEntity==null) {
+    /**
+     * Method that return origin by id origin
+     * @param originId
+     * @return originEntity
+     */
+    public OriginEntity originReturn(Long originId) {
+        OriginEntity originEntity = originRepository.findByIdOrigin(originId);
+        if (originEntity == null) {
             log.error("ERROR, ORIGIN NOT FOUND ");
             throw new PasarelaPagosException("ERROR, ORIGIN NOT FOUND ", HttpStatus.NOT_FOUND);
-        }else {
+        } else {
             return originEntity;
         }
 
+    }
+
+    /**
+    * Method that pay with coupon and without coupon
+    * @param paymentEntity
+    * @param payphoneTransactionId
+    * @return PaymentDto
+    */
+    public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity, String payphoneTransactionId) {
+        PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
+                .findPaymentCouponByIdPayment(Long.valueOf(paymentEntity.getIdPayment()));
+        if (paymentCouponEntity != null) {
+            CouponEntity couponEntity = paymentCouponEntity.getCoupon();
+            if (couponEntity.getValidTo().isAfter(LocalDateTime.now())
+                    && !paymentEntity.getPlataformPay().getName().equals("TRANSFERENCIA")) {
+                log.error("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED");
+                throw new PasarelaPagosException("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED",
+                        HttpStatus.NOT_FOUND);
+            } else {
+                return changeStatusPayment(paymentEntity, paymentCouponEntity, payphoneTransactionId);
+            }
+        } else {
+            return changeStatusPayment(paymentEntity, null, payphoneTransactionId);
+        }
+    }
+
+    /**
+     * Method that change status to complete payment
+     * @param paymentEntity
+     * @param paymentCouponEntity
+     * @param payphoneTransactionId
+     * @return
+     */
+    public PaymentDto changeStatusPayment(PaymentEntity paymentEntity, PaymentCouponEntity paymentCouponEntity, String payphoneTransactionId) {
+        DatosSession datosSession = new DatosSession();
+        try {
+            BigDecimal amontDiscount = (paymentCouponEntity == null) ? BigDecimal.valueOf(0L)
+                    : paymentCouponEntity.getDiscountAmount();
+            return paymentMapper.entityTo(paymentRepository
+                    .save(updateCanceledPay(amontDiscount, paymentEntity, datosSession.recuperaUsuario(), payphoneTransactionId)));
+        } catch (MapperException e) {
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 }

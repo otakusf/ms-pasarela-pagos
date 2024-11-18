@@ -1,20 +1,22 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentCouponMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentStatusEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentStatusRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentCouponService;
+import ec.edu.ucuenca.util.exception.UCuencaException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,6 +27,11 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
 
+/**
+ * Class service implement for payment coupon
+ * @author mayra.llanos
+ * @version 1.0
+ */
 @Service
 @Slf4j
 @Transactional
@@ -33,17 +40,23 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
 
     private final PaymentCouponRepository paymentCouponRepository;
     private final PaymentRepository paymentRepository;
-    private final PaymentStatusRepository paymentStatusRepository;
     private final CouponRepository couponRepository;
     private final CouponCourseRepository couponCourseRepository;
     private final PaymentCouponMapper paymentCouponMapper;
+    private final CouponMapper couponMapper;
 
+    /**
+     * Method that create payment coupon
+     * @param idPayment
+     * @param idCoupon
+     * @return payment coupon
+     */
     @Override
     public PaymentCouponDto createPaymentCoupon(Long idPayment, Long idCoupon) {
-        PaymentStatusEntity paymentStatusEntity = getPaymentStatusEntity();
+        PaymentStatus paymentStatus=PaymentStatus.PENDING;
         PaymentEntity paymentEntity = getPaymentEntity(idPayment);
-        if (validateStatusPayment(paymentStatusEntity, paymentEntity)){
-            if (paymentCouponRepository.listAllPaymentsCouponsByPaymentId(idPayment).size()==0){
+        if (paymentStatus.equals(paymentEntity.getPaymentStatus())){
+            if (paymentCouponRepository.findPaymentCouponByIdPayment(idPayment)==null){
                 CouponEntity couponEntity = getCouponEntity(idCoupon);
                 CouponCourseEntity couponCourseEntity = getCouponCourseEntity(couponEntity, paymentEntity);
                 if (couponCourseEntity!=null) {
@@ -62,12 +75,67 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
         }
     }
 
+    /**
+     * Method that find coupon by id payment
+     * @param idPayment
+     * @return Coupon dto
+     */
+    @Override
+    public CouponDto findCoupongByIdPayment(Long idPayment){
+        PaymentCouponEntity paymentCouponEntity=paymentCouponRepository.findPaymentCouponByIdPayment(idPayment);
+        if (paymentCouponEntity!=null){
+            return couponMapper.entityTo(paymentCouponEntity.getCoupon());
+        }else{
+            log.error("COUPON NOT FOUND");
+            throw new PasarelaPagosException("COUPON NOT FOUND", HttpStatus.NOT_FOUND);
+        }
+    }
+
+    /**
+     * Method that delete logic payment coupon
+     * @param idPayment
+     * @return payment coupon
+     */
+    @Override
+    public PaymentCouponDto deletePaymentCoupon(Long idPayment){
+        DatosSession datosSession=new DatosSession();
+        PaymentCouponEntity paymentCouponEntity=paymentCouponRepository.findPaymentCouponByIdPayment(idPayment);
+        if(paymentCouponEntity!=null){
+            paymentCouponEntity.setEstaActivo("N");
+            paymentCouponEntity.setFechaActualizacion(new Date());
+            try {
+                paymentCouponEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+            } catch (UCuencaException e) {
+                throw new RuntimeException(e);
+            }
+            PaymentCouponDto paymentCouponNew=paymentCouponMapper.entityTo(paymentCouponRepository.save(paymentCouponEntity));
+            log.info("SUCCESS DELETE PAYMENT COUPON WITH ID: "+paymentCouponEntity.getIdPaymentCoupon());
+            return paymentCouponNew;
+        }else{
+            log.error("PAYMENT COUPON NOT FOUND");
+            throw new PasarelaPagosException("PAYMENT COUPON NOT FOUND", HttpStatus.NOT_FOUND);
+        }
+    }
+
+    /**
+     * Method that calculate tha value discount
+     * @param percentageDiscountValue
+     * @param totalAmount
+     * @return value discount
+     */
     public BigDecimal discountCalculation(BigDecimal percentageDiscountValue, BigDecimal totalAmount) {
         BigDecimal percentageHundred = new BigDecimal("100");
         BigDecimal percentageDiscount = percentageDiscountValue.divide(percentageHundred);
         return totalAmount.multiply(percentageDiscount).setScale(2, RoundingMode.HALF_UP);
     }
 
+    /**
+     * Method that set new payment coupon
+     * @param couponEntity
+     * @param paymentEntity
+     * @param couponCourseEntity
+     * @return PaymentCouponDto
+     */
     public PaymentCouponDto setPaymentCoupon(CouponEntity couponEntity, PaymentEntity paymentEntity, CouponCourseEntity couponCourseEntity) {
         DatosSession datosSession=new DatosSession();
         PaymentCouponEntity paymentCouponEntityNew = new PaymentCouponEntity();
@@ -90,10 +158,11 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
         return paymentCouponNew;
     }
 
-    private PaymentStatusEntity getPaymentStatusEntity() {
-        return paymentStatusRepository.findByStatusName("PENDIENTE");
-    }
-
+    /**
+     * Method that return payment entity if exist
+     * @param idPayment
+     * @return payment entity
+     */
     private PaymentEntity getPaymentEntity(Long idPayment) {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(idPayment);
         if (paymentEntity == null) {
@@ -103,13 +172,11 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
         return paymentEntity;
     }
 
-    private boolean validateStatusPayment(PaymentStatusEntity paymentStatusEntity, PaymentEntity paymentEntity) {
-        if (paymentStatusEntity.getIdPaymentStatus().equals(paymentEntity.getPaymentStatus().getIdPaymentStatus())) {
-            return true;
-        }
-        return false;
-    }
-
+    /**
+     * Method that return coupon entity if exist
+     * @param idCoupon
+     * @return coupon entity
+     */
     private CouponEntity getCouponEntity(Long idCoupon) {
         CouponEntity couponEntity = couponRepository.findByIdCoupon(idCoupon);
         if (couponEntity == null ) {
@@ -119,8 +186,14 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
         return couponEntity;
     }
 
+    /**
+     * Method that return coupon course entity if exist
+     * @param couponEntity
+     * @param paymentEntity
+     * @return coupon course entity
+     */
     private CouponCourseEntity getCouponCourseEntity(CouponEntity couponEntity, PaymentEntity paymentEntity) {
-        CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCouponId(paymentEntity.getCourseId(),couponEntity);
+        CouponCourseEntity couponCourseEntity=couponCourseRepository.findByCourseIdAndCoupon(paymentEntity.getCourseId(),couponEntity);
         if (couponCourseEntity != null && couponCourseEntity.getPersonLimit() > 0) {
             return couponCourseEntity;
         }
