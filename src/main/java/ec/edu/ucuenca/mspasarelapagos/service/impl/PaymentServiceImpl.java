@@ -105,11 +105,12 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentCompleteDto.getIdPayment());
         PaymentStatus paymentStatus=PaymentStatus.PENDING;
         if (paymentEntity != null && paymentEntity.getPaymentStatus().equals(paymentStatus)) {
-            payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode());
+            return payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode());
+        }else{
+            log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
+            throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
+                    HttpStatus.NOT_FOUND);
         }
-        log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
-        throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
-                HttpStatus.NOT_FOUND);
     }
 
     /**
