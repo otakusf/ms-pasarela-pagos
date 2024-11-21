@@ -2,9 +2,8 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
-
-import org.jvnet.hk2.annotations.Service;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import ec.edu.ucuenca.mspasarelapagos.comunication.EmailCom;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EmailRequestDto;
