@@ -175,6 +175,7 @@ public class PaymentServiceImpl implements PaymentService {
                     System.out.println(responseAlfrescoDto.getId());
                     paymentEntity.setImageId(responseAlfrescoDto.getId());
                     paymentEntity.setPaymentStatus(paymentStatus);
+                    ////////Poner aqui otro de correo 
                     return paymentMapper.entityTo(paymentRepository.save(paymentEntity));
                 }
                 log.error("ERROR, PAYMENT IS NOT IN STATUS REVISION");
@@ -368,6 +369,7 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity, String payphoneTransactionId) {
         PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                 .findPaymentCouponByIdPayment(Long.valueOf(paymentEntity.getIdPayment()));
+        BillDataEntity billNew=billDataRepository.findByIdPayment(paymentEntity.getIdPayment());
         if (paymentCouponEntity != null) {
             CouponEntity couponEntity = paymentCouponEntity.getCoupon();
             if (couponEntity.getValidTo().isAfter(LocalDateTime.now())
@@ -376,15 +378,11 @@ public class PaymentServiceImpl implements PaymentService {
                 throw new PasarelaPagosException("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED",
                         HttpStatus.NOT_FOUND);
             } else {
-                PaymentDto paymentDtoNewWithCoupon=changeStatusPayment(paymentEntity, paymentCouponEntity, payphoneTransactionId);
-                BillDataEntity billNew=billDataRepository.findByIdPayment(paymentEntity.getIdPayment());
-                sendEmailService.sendEmail(billNew.getFirstName(), Collections.singletonList(billNew.getEmail()));
+                PaymentDto paymentDtoNewWithCoupon=changeStatusPayment(paymentEntity, paymentCouponEntity, payphoneTransactionId, billNew);
                 return paymentDtoNewWithCoupon;
             }
         } else {
-            PaymentDto paymentDtoNewWithCoupon=changeStatusPayment(paymentEntity, null, payphoneTransactionId);
-            BillDataEntity billNew=billDataRepository.findByIdPayment(paymentEntity.getIdPayment());
-            sendEmailService.sendEmail(billNew.getFirstName(), Collections.singletonList(billNew.getEmail()));
+            PaymentDto paymentDtoNewWithCoupon=changeStatusPayment(paymentEntity, null, payphoneTransactionId,billNew);
             return paymentDtoNewWithCoupon;
         }
     }
@@ -396,12 +394,18 @@ public class PaymentServiceImpl implements PaymentService {
      * @param payphoneTransactionId
      * @return
      */
-    public PaymentDto changeStatusPayment(PaymentEntity paymentEntity, PaymentCouponEntity paymentCouponEntity, String payphoneTransactionId) {
+    public PaymentDto changeStatusPayment(PaymentEntity paymentEntity, PaymentCouponEntity paymentCouponEntity, String payphoneTransactionId,BillDataEntity billData) {
         DatosSession datosSession = new DatosSession();
         try {
             BigDecimal amontDiscount = (paymentCouponEntity == null) ? BigDecimal.valueOf(0L)
                     : paymentCouponEntity.getDiscountAmount();
-            return paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity, datosSession.recuperaUsuario(), payphoneTransactionId));
+            
+            PaymentDto paymentDto=paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity, datosSession.recuperaUsuario(), payphoneTransactionId));
+            System.out.println("total"+paymentEntity.getTotalAmount());
+            //paymentEntity.getTotalAmount();
+            //paymentEntity.getPaymentStatus();
+            sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount());
+            return paymentDto;
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);

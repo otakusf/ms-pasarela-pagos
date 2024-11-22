@@ -12,10 +12,10 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.EmailRequestDto;
  * @version 1.0
  */
 @FeignClient(
-        value = "apigmail",
+        value = "msApiGmail",
         url = "${msApiGmail}"
 )
 public interface EmailCom {
-    @PostMapping("/api/enviarCorreo")
+    @PostMapping("/enviarCorreo")
     void enviarCorreo(@RequestBody EmailRequestDto emailRequest);
 }
