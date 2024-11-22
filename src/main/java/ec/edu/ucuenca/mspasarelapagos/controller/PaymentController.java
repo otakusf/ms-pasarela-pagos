@@ -106,7 +106,7 @@ public class PaymentController {
      * Method to fetch payment details by paymentId
      * 
      * @param paymentId
-     * @return Payment details 
+     * @return Payment details
      */
     @GetMapping("/id/{paymentId}")
     public ResponseEntity<PaymentDto> paymentDetailsByPaymentId(@PathVariable Long paymentId) {
