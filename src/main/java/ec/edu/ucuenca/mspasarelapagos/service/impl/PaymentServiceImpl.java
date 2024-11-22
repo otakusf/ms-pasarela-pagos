@@ -113,8 +113,9 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto) {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentCompleteDto.getIdPayment());
-        PaymentStatus paymentStatus = PaymentStatus.PENDING;
-        if (paymentEntity != null && paymentEntity.getPaymentStatus().equals(paymentStatus)) {
+        PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
+        PaymentStatus paymentStatusRejected = PaymentStatus.REJECTED;
+        if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(paymentStatus) && !paymentEntity.getPaymentStatus().equals(paymentStatusRejected)) {
             return payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode());// verfica lo de los
                                                                                               // cupones
         } else {
@@ -163,6 +164,7 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentDto TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto) {
         try {
             PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentTransferPendingDto.getIdPayment());
+            BillDataEntity billData = billDataRepository.findByIdPayment(paymentTransferPendingDto.getIdPayment());
             PaymentStatus paymentStatus = PaymentStatus.REVIEW;
             if (paymentEntity != null) {
                 if (!paymentEntity.getPaymentStatus().equals(paymentStatus)) {
@@ -183,8 +185,11 @@ public class PaymentServiceImpl implements PaymentService {
                     System.out.println(responseAlfrescoDto.getId());
                     paymentEntity.setImageId(responseAlfrescoDto.getId());
                     paymentEntity.setPaymentStatus(paymentStatus);
-                    //////// Poner aqui otro de correo
-                    return paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+                    PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+                
+                    sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
+                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount());
+                    return paymentDto;
                 }
                 log.error("ERROR, PAYMENT IS NOT IN STATUS REVISION");
                 throw new PasarelaPagosException("ERROR, PAYMENT IS NOT IN STATUS REVISION", HttpStatus.NOT_FOUND);
@@ -396,10 +401,7 @@ public class PaymentServiceImpl implements PaymentService {
                 throw new PasarelaPagosException("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED",
                         HttpStatus.NOT_FOUND);
             } else {
-                PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, paymentCouponEntity,
-                        payphoneTransactionId);
-                BillDataEntity billNew = billDataRepository.findByIdPayment(paymentEntity.getIdPayment());
-                sendEmailService.sendEmail(billNew.getFirstName(), Collections.singletonList(billNew.getEmail()));
+                PaymentDto paymentDtoNewWithCoupon=changeStatusPayment(paymentEntity, paymentCouponEntity, payphoneTransactionId, billNew);
                 return paymentDtoNewWithCoupon;
             }
         } else {
@@ -429,6 +431,7 @@ public class PaymentServiceImpl implements PaymentService {
             System.out.println("total" + paymentEntity.getTotalAmount());
             // paymentEntity.getTotalAmount();
             // paymentEntity.getPaymentStatus();
+            //Pago copletado
             sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount());
             return paymentDto;

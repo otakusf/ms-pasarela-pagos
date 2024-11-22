@@ -109,8 +109,8 @@ public class PaymentController {
      * @return Payment details 
      */
     @GetMapping("/id/{paymentId}")
-    public ResponseEntity<List<PaymentDto>> paymentDetailsByPaymentId(@PathVariable Integer paymentId) {
-        List<PaymentDto> listPayment = paymentService.(identification);
+    public ResponseEntity<PaymentDto> paymentDetailsByPaymentId(@PathVariable Long paymentId) {
+        PaymentDto listPayment = paymentService.findPaymentById(paymentId);
         return ResponseEntity.ok().body(listPayment);
     }
 
