@@ -6,12 +6,14 @@ import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.BillDataDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDetailDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ResponseAlfrescoDto;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
@@ -24,10 +26,12 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
+import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -36,6 +40,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -61,6 +66,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentMapper paymentMapper;
     private final AlfrescoCom alfrescoCom;
     private final PersonCom personCom;
+    private final SendEmailService sendEmailService;
 
     /**
      * Method that create a new pending payment for first time
@@ -109,11 +115,13 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentCompleteDto.getIdPayment());
         PaymentStatus paymentStatus = PaymentStatus.PENDING;
         if (paymentEntity != null && paymentEntity.getPaymentStatus().equals(paymentStatus)) {
-            payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode());
+            return payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode());// verfica lo de los
+                                                                                              // cupones
+        } else {
+            log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
+            throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
+                    HttpStatus.NOT_FOUND);
         }
-        log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
-        throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
-                HttpStatus.NOT_FOUND);
     }
 
     /**
@@ -386,10 +394,17 @@ public class PaymentServiceImpl implements PaymentService {
                 throw new PasarelaPagosException("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED",
                         HttpStatus.NOT_FOUND);
             } else {
-                return changeStatusPayment(paymentEntity, paymentCouponEntity, payphoneTransactionId);
+                PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, paymentCouponEntity,
+                        payphoneTransactionId);
+                BillDataEntity billNew = billDataRepository.findByIdPayment(paymentEntity.getIdPayment());
+                sendEmailService.sendEmail(billNew.getFirstName(), Collections.singletonList(billNew.getEmail()));
+                return paymentDtoNewWithCoupon;
             }
         } else {
-            return changeStatusPayment(paymentEntity, null, payphoneTransactionId);
+            PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, null, payphoneTransactionId);
+            BillDataEntity billNew = billDataRepository.findByIdPayment(paymentEntity.getIdPayment());
+            sendEmailService.sendEmail(billNew.getFirstName(), Collections.singletonList(billNew.getEmail()));
+            return paymentDtoNewWithCoupon;
         }
     }
 
@@ -407,9 +422,8 @@ public class PaymentServiceImpl implements PaymentService {
         try {
             BigDecimal amontDiscount = (paymentCouponEntity == null) ? BigDecimal.valueOf(0L)
                     : paymentCouponEntity.getDiscountAmount();
-            return paymentMapper.entityTo(paymentRepository
-                    .save(updateCanceledPay(amontDiscount, paymentEntity, datosSession.recuperaUsuario(),
-                            payphoneTransactionId)));
+            return paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
+                    datosSession.recuperaUsuario(), payphoneTransactionId));
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
