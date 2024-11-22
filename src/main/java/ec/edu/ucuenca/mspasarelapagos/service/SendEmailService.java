@@ -1,6 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
+import java.math.BigDecimal;
 import java.util.List;
+
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 
 
 public interface SendEmailService {
@@ -11,5 +14,5 @@ public interface SendEmailService {
      * @param name of the person 
      * @return The corresponding email is sent
      */
-    public String sendEmail(String name, List<String> email) ;
+    public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor); ;
 }

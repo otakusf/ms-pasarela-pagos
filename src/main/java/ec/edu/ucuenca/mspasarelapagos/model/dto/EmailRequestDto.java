@@ -11,9 +11,9 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class EmailRequestDto {
-    private List<FileDto> files;
-    private String issue;
-    private String content;
-    private List<String> addressees;
+
+    private String asunto;
+    private String contenido;
+    private List<String> destinatarios;
 
 }

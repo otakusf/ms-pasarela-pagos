@@ -1,13 +1,12 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
-import java.util.ArrayList;
+import java.math.BigDecimal;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import ec.edu.ucuenca.mspasarelapagos.comunication.EmailCom;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EmailRequestDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.FileDto;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
 
 @Service
@@ -17,7 +16,7 @@ public class SendEmailServiceImpl implements SendEmailService {
     private EmailCom emailCom;
 
     @Override
-    public String sendEmail(String name, List<String> email){
+    public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor) {
         EmailRequestDto emailRequestDto = new EmailRequestDto();
         String contenido = "<table border=\"0\" style=\"border-collapse: collapse; width: 100%; background-color:#002856\">\n" +
         "                      \t<tbody>\n" +
@@ -34,6 +33,12 @@ public class SendEmailServiceImpl implements SendEmailService {
         "                   \t<br/>\n" +
         "                   \t{estimado_tag}\n" +
         "                   \t<br/>\n" +
+        "                   \tEstado del pago:\n" +
+        "                   \t{estado_tag}\n" +
+        "                   \t<br/>\n" +
+        "                   \tValor cancelado:\n" +
+        "                   \t{valor_tag}\n" +
+        "                   \t<br/>\n" +
         "                   \t<p>Nos complace informarle que su pago ha sido generado exitosamente.</p>\n" +
         "                   \t<br/>\n" +
         "                   \t<p>Por favor, no responda a este correo ya que ha sido generado automáticamente.</p>\n" +
@@ -46,27 +51,21 @@ public class SendEmailServiceImpl implements SendEmailService {
 
         // Reemplazar los tags en el contenido
         contenido = contenido.replace("{estimado_tag}", name.toUpperCase());
-
-        // Crear la lista de adjuntos
-        List<FileDto> adjuntos = new ArrayList<>();
-        for (FileDto file : emailRequestDto.getFiles()) {
-            FileDto adjunto = new FileDto();
-            adjunto.setFile(file.getFile());
-            adjunto.setNameFile(file.getNameFile());
-            adjuntos.add(adjunto);
-        }
+        contenido = contenido.replace("{estado_tag}", estado.toString());
+        contenido = contenido.replace("{valor_tag}", valor.toString());
 
         // Crear la solicitud de correo
-        EmailRequestDto correoRequest = new EmailRequestDto();
-        correoRequest.setFiles(adjuntos);
-        correoRequest.setIssue(emailRequestDto.getIssue());
-        correoRequest.setContent(contenido);
-        correoRequest.setAddressees(email);
+        emailRequestDto.setAsunto("Pago generado exitosamente");
+        emailRequestDto.setContenido(contenido);
+        emailRequestDto.setDestinatarios(email);
 
-        // Enviar el correo utilizando el cliente Feign
-        emailCom.enviarCorreo(correoRequest);
-
-        return "Correo enviado exitosamente";
+        try {
+            // Enviar el correo utilizando el cliente Feign
+            emailCom.enviarCorreo(emailRequestDto);
+            return "Correo enviado exitosamente";
+        } catch (Exception e) {
+            System.err.println("Error al enviar el correo: " + e.getMessage());
+            return "Error al enviar el correo: " + e.getMessage();
+        }
     }
-    
 }
