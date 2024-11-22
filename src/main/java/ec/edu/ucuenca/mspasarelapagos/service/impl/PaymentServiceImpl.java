@@ -397,9 +397,7 @@ public class PaymentServiceImpl implements PaymentService {
                         HttpStatus.NOT_FOUND);
             } else {
                 PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, paymentCouponEntity,
-                        payphoneTransactionId);
-                BillDataEntity billNew = billDataRepository.findByIdPayment(paymentEntity.getIdPayment());
-                sendEmailService.sendEmail(billNew.getFirstName(), Collections.singletonList(billNew.getEmail()));
+                        payphoneTransactionId, billNew);
                 return paymentDtoNewWithCoupon;
             }
         } else {
