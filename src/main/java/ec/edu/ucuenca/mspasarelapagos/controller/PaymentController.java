@@ -103,6 +103,18 @@ public class PaymentController {
     }
 
     /**
+     * Method to fetch payment details by paymentId
+     * 
+     * @param paymentId
+     * @return Payment details 
+     */
+    @GetMapping("/id/{paymentId}")
+    public ResponseEntity<List<PaymentDto>> paymentDetailsByPaymentId(@PathVariable Integer paymentId) {
+        List<PaymentDto> listPayment = paymentService.(identification);
+        return ResponseEntity.ok().body(listPayment);
+    }
+
+    /**
      * Method that lists all payments pending by range of days
      * 
      * @param firstDate,  date start range
@@ -146,5 +158,11 @@ public class PaymentController {
     public ResponseEntity<PaymentDto> deletePayment(@PathVariable Long idPayment) {
         PaymentDto newPayment = paymentService.deletePayment(idPayment);
         return ResponseEntity.ok().body(newPayment);
+    }
+
+    @GetMapping("/idpayment/{idPayment}")
+    public ResponseEntity<PaymentDto> fetchPaymentById(@PathVariable Long idPayment) {
+        PaymentDto payment = paymentService.findPaymentById(idPayment);
+        return ResponseEntity.ok().body(payment);
     }
 }
