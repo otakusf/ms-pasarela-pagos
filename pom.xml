@@ -32,6 +32,7 @@
 			<properties>
 				<VERSION>0.0.1-SNAPSHOT</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
+				<spring.profiles.active>development</spring.profiles.active>
 			</properties>
 		</profile>
 		<profile>
@@ -39,6 +40,7 @@
 			<properties>
 				<VERSION>0.0.1-test-SNAPSHOT</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
+				<spring.profiles.active>test</spring.profiles.active>
 			</properties>
 		</profile>
 		<profile>
@@ -46,6 +48,7 @@
 			<properties>
 				<VERSION>0.0.1-preprod-SNAPSHOT</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
+				<spring.profiles.active>maintenance</spring.profiles.active>
 			</properties>
 		</profile>
 		<profile>
@@ -53,6 +56,15 @@
 			<properties>
 				<VERSION>0.0.1-cap-SNAPSHOT</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
+				<spring.profiles.active>training</spring.profiles.active>
+			</properties>
+		</profile>
+		<profile>
+			<id>ser</id>
+			<properties>
+				<VERSION>0.0.1-RELEASE</VERSION>
+				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
+				<spring.profiles.active>services</spring.profiles.active>
 			</properties>
 		</profile>
 		<profile>
@@ -60,6 +72,7 @@
 			<properties>
 				<VERSION>0.0.1-RELEASE</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
+				<spring.profiles.active>production</spring.profiles.active>
 			</properties>
 		</profile>
 	</profiles>
