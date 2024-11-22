@@ -22,7 +22,7 @@ public class SendEmailServiceImpl implements SendEmailService {
             "\t<tbody>\n" +
             "\t<tr>\n" +
             "\t\t<td style=\"width: 100%; text-align: center; padding: 20px;\">\n" +
-            "\t\t\t<h3 style=\"color: #ffffff; font-family: Arial, sans-serif; font-weight: bold;\">UNIVERSIDAD DE CUENCA</h3>\n" +
+            "\t\t\t<h3 style=\"color: #ffffff; font-family: Arial, sans-serif; font-weight: bold;\"> UNIVERSIDAD DE CUENCA</h3>\n" +
             "\t\t</td>\n" +
             "\t</tr>\n" +
             "\t</tbody>\n" +
