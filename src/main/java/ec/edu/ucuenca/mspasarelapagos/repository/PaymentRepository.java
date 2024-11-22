@@ -18,7 +18,7 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity,Long> {
      * @param identification
      * @return List paymentEntity
      */
-    @Query("FROM PaymentEntity p WHERE p.estaActivo = 'S' AND p.paymentStatus='PENDING' AND p.identification = :identification AND CURRENT_DATE <= p.vigent")
+    @Query("FROM PaymentEntity p WHERE p.estaActivo = 'S' AND p.paymentStatus!='COMPLETED' AND p.identification = :identification AND CURRENT_DATE <= p.vigent")
     List<PaymentEntity> ListAllPaymentsPending(@Param("identification") String identification);
 
     /**

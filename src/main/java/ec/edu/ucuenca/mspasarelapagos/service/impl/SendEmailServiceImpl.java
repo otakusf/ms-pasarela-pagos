@@ -18,36 +18,29 @@ public class SendEmailServiceImpl implements SendEmailService {
     @Override
     public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor) {
         EmailRequestDto emailRequestDto = new EmailRequestDto();
-        String contenido = "<table border=\"0\" style=\"border-collapse: collapse; width: 100%; background-color:#002856\">\n" +
-        "                      \t<tbody>\n" +
-        "                      \t<tr>\n" +
-        "                          \t<td style=\"width: 100%; text-align: left;\"></td>\n" +
-        "                      \t</tr>\n" +
-        "                      \t</tbody>\n" +
-        "                   \t</table>\n" +
-        "                  \t \n" +
-        "                   \t<hr/>\n" +
-        "                   \t<br/>\n" +
-        "                   \tEstimado(a):\n" +
-        "                   \t<br/>\n" +
-        "                   \t<br/>\n" +
-        "                   \t{estimado_tag}\n" +
-        "                   \t<br/>\n" +
-        "                   \tEstado del pago:\n" +
-        "                   \t{estado_tag}\n" +
-        "                   \t<br/>\n" +
-        "                   \tValor cancelado:\n" +
-        "                   \t{valor_tag}\n" +
-        "                   \t<br/>\n" +
-        "                   \t<p>Nos complace informarle que su pago ha sido generado exitosamente.</p>\n" +
-        "                   \t<br/>\n" +
-        "                   \t<p>Por favor, no responda a este correo ya que ha sido generado automáticamente.</p>\n" +
-        "                   \t<br>\n" +
-        "\t\t\t\t\t<STRONG>Recuerde: La información adjunta es personal e intransferible, el uso de dicha información es de su responsabilidad</STRONG>\n" +
-        "                   \n" +
-        "                   \t<p><sup><em><strong>Este es un correo generado y enviado automáticamente desde el Sistema de Pagos. Por favor no responda.</strong></em></sup></p>\n" +
-        "                   \t<br>\n" +
-        "                   \t<hr/>";
+        String contenido = "<table border=\"0\" style=\"border-collapse: collapse; width: 100%; background-color:#002856; color: #ffffff; font-family: Arial, sans-serif;\">\n" +
+            "\t<tbody>\n" +
+            "\t<tr>\n" +
+            "\t\t<td style=\"width: 100%; text-align: center; padding: 20px;\">\n" +
+            "\t\t\t<h3 style=\"color: #ffffff; font-family: Arial, sans-serif; font-weight: bold;\">UNIVERSIDAD DE CUENCA</h3>\n" +
+            "\t\t</td>\n" +
+            "\t</tr>\n" +
+            "\t</tbody>\n" +
+            "</table>\n" +
+            "<div style=\"padding: 20px; font-family: Arial, sans-serif; color: #333333;\">\n" +
+            "\t<p>Estimado(a):</p>\n" +
+            "\t<p><strong>{estimado_tag}</strong></p>\n" +
+            "\t<p>Le damos una cordial bienvenida a la comunidad UCUENCA. Nos complace informarle que su pago ha sido registrado exitosamente.</p>\n" +
+            "\t<p>A continuación, se encuentra la información correspondiente:</p>\n" +
+            "\t<p><strong>Estado del pago: </strong>{estado_tag}</p>\n" +
+            "\t<p><strong>Valor establecido: </strong>{valor_tag}</p>\n" +
+            "\t<p><strong>Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.</strong></p>\n" +
+            "\t<p><em>Este es un correo generado y enviado automáticamente. Por favor, no responda a este mensaje.</em></p>\n" +
+            "\t<br>\n" +
+            "\t<p>Atentamente,</p>\n" +
+            "\t<p><strong>Universidad de Cuenca</strong></p>\n" +
+            "</div>\n" +
+            "<hr style=\"border: 0; border-top: 1px solid #cccccc; margin: 20px 0;\">\n";
 
         // Reemplazar los tags en el contenido
         contenido = contenido.replace("{estimado_tag}", name.toUpperCase());
