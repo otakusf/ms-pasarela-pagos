@@ -59,8 +59,6 @@ public class PaymentServiceImpl implements PaymentService {
     private String code_file_alfresco;
     @Value("${administratorEmail}")
     private String administratorEmail;
-    private String[] arrayEmail = administratorEmail.split(",");
-    private List<String> listAdmnistratorEmail= Arrays.asList(arrayEmail);
     private final PaymentRepository paymentRepository;
     private final PlataformPayRepository plataformPayRepository;
     private final OriginRepository originRepository;
@@ -190,6 +188,8 @@ public class PaymentServiceImpl implements PaymentService {
                     sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount());
                     String nameClient = billData.getFirstName()+billData.getLastName();
+                    String[] arrayEmail = administratorEmail.split(",");
+                    List<String> listAdmnistratorEmail= Arrays.asList(arrayEmail);
                     sendEmailService.sendEmailAdministrator(listAdmnistratorEmail,paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(), nameClient);
                     return paymentDto;
                 }
