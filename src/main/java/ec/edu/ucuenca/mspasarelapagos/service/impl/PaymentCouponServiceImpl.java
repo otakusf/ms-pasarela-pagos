@@ -55,23 +55,16 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     public PaymentCouponDto createPaymentCoupon(Long idPayment, Long idCoupon) {
         PaymentStatus paymentStatus=PaymentStatus.PENDING;
         PaymentEntity paymentEntity = getPaymentEntity(idPayment);
-        if (paymentStatus.equals(paymentEntity.getPaymentStatus())){
-            if (paymentCouponRepository.findPaymentCouponByIdPayment(idPayment)==null){
-                CouponEntity couponEntity = getCouponEntity(idCoupon);
-                CouponCourseEntity couponCourseEntity = getCouponCourseEntity(couponEntity, paymentEntity);
-                if (couponCourseEntity!=null) {
-                    return setPaymentCoupon(couponEntity, paymentEntity, couponCourseEntity);
-                }else{
-                    log.error("COUPON COURSE NOT FOUND OR NOT LIMIT PERSON");
-                    throw new PasarelaPagosException("COUPON COURSE NOT FOUND OR NOT LIMIT PERSON", HttpStatus.NOT_FOUND);
-                }
-            }else{
-                log.error("ONLY ONE COUPON PER PAYMENT IS ALLOWED");
-                throw new PasarelaPagosException("ONLY ONE COUPON PER PAYMENT IS ALLOWED", HttpStatus.NOT_FOUND);
-            }
+        PaymentCouponEntity paymentCouponEntity=paymentCouponRepository.findPaymentCouponByIdPayment(idPayment);
+        if (paymentCouponEntity!=null && paymentCouponEntity.getCoupon().getIdCoupon()==idCoupon){
+            return updateActiveCoupon(paymentCouponEntity);
         }else {
-            log.error("THIS PAYMENT IS PAID OR CANCELED");
-            throw new PasarelaPagosException("THIS PAYMENT IS PAID OR CANCELED", HttpStatus.NOT_FOUND);
+            if (paymentStatus.equals(paymentEntity.getPaymentStatus())){
+                return createPaymentWithValidation(idPayment, idCoupon, paymentEntity);
+            }else {
+                log.error("THIS PAYMENT IS PAID OR CANCELED");
+                throw new PasarelaPagosException("THIS PAYMENT IS PAID OR CANCELED", HttpStatus.NOT_FOUND);
+            }
         }
     }
 
@@ -200,4 +193,33 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
         return null;
     }
 
+    private PaymentCouponDto createPaymentWithValidation(Long idPayment, Long idCoupon, PaymentEntity paymentEntity) {
+        if (paymentCouponRepository.findPaymentCouponByIdPayment(idPayment)==null){
+            CouponEntity couponEntity = getCouponEntity(idCoupon);
+            CouponCourseEntity couponCourseEntity = getCouponCourseEntity(couponEntity, paymentEntity);
+            if (couponCourseEntity!=null) {
+                return setPaymentCoupon(couponEntity, paymentEntity, couponCourseEntity);
+            }else{
+                log.error("COUPON COURSE NOT FOUND OR NOT LIMIT PERSON");
+                throw new PasarelaPagosException("COUPON COURSE NOT FOUND OR NOT LIMIT PERSON", HttpStatus.NOT_FOUND);
+            }
+        }else{
+            log.error("ONLY ONE COUPON PER PAYMENT IS ALLOWED");
+            throw new PasarelaPagosException("ONLY ONE COUPON PER PAYMENT IS ALLOWED", HttpStatus.NOT_FOUND);
+        }
+    }
+
+    private PaymentCouponDto updateActiveCoupon(PaymentCouponEntity paymentCouponEntity) {
+        DatosSession datosSession=new DatosSession();
+        paymentCouponEntity.setEstaActivo("Y");
+        paymentCouponEntity.setFechaActualizacion(new Date());
+        try {
+            paymentCouponEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+        } catch (UCuencaException e) {
+            throw new RuntimeException(e);
+        }
+        PaymentCouponDto paymentCouponNew=paymentCouponMapper.entityTo(paymentCouponRepository.save(paymentCouponEntity));
+        log.info("SUCCESS DELETE PAYMENT COUPON WITH ID: "+paymentCouponEntity.getIdPaymentCoupon());
+        return paymentCouponNew;
+    }
 }
