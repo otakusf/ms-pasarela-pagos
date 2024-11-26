@@ -22,7 +22,7 @@ public class SendEmailServiceImpl implements SendEmailService {
             "\t<tbody>\n" +
             "\t<tr>\n" +
             "\t\t<td style=\"width: 100%; text-align: center; padding: 20px;\">\n" +
-            "\t\t\t<h3 style=\"color: #ffffff; font-family: Arial, sans-serif; font-weight: bold;\">UNIVERSIDAD DE CUENCA</h3>\n" +
+            "\t\t\t<h3 style=\"color: #ffffff; font-family: Arial, sans-serif; font-weight: bold;\"> UNIVERSIDAD DE CUENCA</h3>\n" +
             "\t\t</td>\n" +
             "\t</tr>\n" +
             "\t</tbody>\n" +
@@ -33,18 +33,40 @@ public class SendEmailServiceImpl implements SendEmailService {
             "\t<p>Le damos una cordial bienvenida a la comunidad UCUENCA. Nos complace informarle que su pago ha sido registrado exitosamente.</p>\n" +
             "\t<p>A continuación, se encuentra la información correspondiente:</p>\n" +
             "\t<p><strong>Estado del pago: </strong>{estado_tag}</p>\n" +
-            "\t<p><strong>Valor establecido: </strong>{valor_tag}</p>\n" +
+            "\t<p><strong>Valor establecido: ${valor_tag}</strong> </p>\n" +
             "\t<p><strong>Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.</strong></p>\n" +
-            "\t<p><em>Este es un correo generado y enviado automáticamente. Por favor, no responda a este mensaje.</em></p>\n" +
+            "\t<p><em>Este es un correo generado y enviado automáticamente por el sistema pasarela de pagos. Por favor, no responda a este mensaje.</em></p>\n" +
             "\t<br>\n" +
             "\t<p>Atentamente,</p>\n" +
             "\t<p><strong>Universidad de Cuenca</strong></p>\n" +
             "</div>\n" +
             "<hr style=\"border: 0; border-top: 1px solid #cccccc; margin: 20px 0;\">\n";
 
+        String estadoTag;
+        String colorEstado;
+        switch (estado) {
+            case COMPLETED:
+                estadoTag = "APROBADO";
+                colorEstado = "#00854d";
+                break;
+            case REVIEW:
+                estadoTag = "REVISIÓN";
+                colorEstado = "#0A56AE";
+                break;
+            case PENDING:
+                estadoTag = "PENDIENTE";
+                colorEstado = "#525c5a";
+                break;
+            case REJECTED:
+                estadoTag = "RECHAZADO";
+                colorEstado = "#A51008";
+                break;
+            default:
+                return "Error al enviar el correo: Estado de pago no válido";
+        }
         // Reemplazar los tags en el contenido
         contenido = contenido.replace("{estimado_tag}", name.toUpperCase());
-        contenido = contenido.replace("{estado_tag}", estado.toString());
+        contenido = contenido.replace("{estado_tag}", "<span style=\"color:" + colorEstado + ";\">" + estadoTag + "</span>");
         contenido = contenido.replace("{valor_tag}", valor.toString());
 
         // Crear la solicitud de correo
