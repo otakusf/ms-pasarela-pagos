@@ -6,7 +6,6 @@ import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.BillDataDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDetailDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
@@ -31,7 +30,6 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.json.JSONObject;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -40,6 +38,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -58,6 +57,10 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Value("${code_file_alfresco}")
     private String code_file_alfresco;
+    @Value("${administratorEmail}")
+    private String administratorEmail;
+    private String[] arrayEmail = administratorEmail.split(",");
+    private List<String> listAdmnistratorEmail= Arrays.asList(arrayEmail);
     private final PaymentRepository paymentRepository;
     private final PlataformPayRepository plataformPayRepository;
     private final OriginRepository originRepository;
@@ -116,8 +119,7 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
         PaymentStatus paymentStatusRejected = PaymentStatus.REJECTED;
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(paymentStatus) && !paymentEntity.getPaymentStatus().equals(paymentStatusRejected)) {
-            return payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode());// verfica lo de los
-                                                                                              // cupones
+            return payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode());
         } else {
             log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
@@ -182,13 +184,13 @@ public class PaymentServiceImpl implements PaymentService {
                         log.error(e.getMessage());
                         throw new RuntimeException(e);
                     }
-                    System.out.println(responseAlfrescoDto.getId());
                     paymentEntity.setImageId(responseAlfrescoDto.getId());
                     paymentEntity.setPaymentStatus(paymentStatus);
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-                
                     sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount());
+                    String nameClient = billData.getFirstName()+billData.getLastName();
+                    sendEmailService.sendEmailAdministrator(listAdmnistratorEmail,paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(), nameClient);
                     return paymentDto;
                 }
                 log.error("ERROR, PAYMENT IS NOT IN STATUS REVISION");
@@ -428,10 +430,6 @@ public class PaymentServiceImpl implements PaymentService {
 
             PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
                     datosSession.recuperaUsuario(), payphoneTransactionId));
-            System.out.println("total" + paymentEntity.getTotalAmount());
-            // paymentEntity.getTotalAmount();
-            // paymentEntity.getPaymentStatus();
-            //Pago copletado
             sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount());
             return paymentDto;
