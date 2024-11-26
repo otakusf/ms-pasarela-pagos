@@ -193,6 +193,13 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
         return null;
     }
 
+    /**
+     * Method that create payment coupon with validation
+     * @param idPayment
+     * @param idCoupon
+     * @param paymentEntity
+     * @return
+     */
     private PaymentCouponDto createPaymentWithValidation(Long idPayment, Long idCoupon, PaymentEntity paymentEntity) {
         if (paymentCouponRepository.findPaymentCouponByIdPayment(idPayment)==null){
             CouponEntity couponEntity = getCouponEntity(idCoupon);
@@ -209,9 +216,14 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
         }
     }
 
+    /**
+     * Method that update active coupon in create method
+     * @param paymentCouponEntity
+     * @return
+     */
     private PaymentCouponDto updateActiveCoupon(PaymentCouponEntity paymentCouponEntity) {
         DatosSession datosSession=new DatosSession();
-        paymentCouponEntity.setEstaActivo("Y");
+        paymentCouponEntity.setEstaActivo("S");
         paymentCouponEntity.setFechaActualizacion(new Date());
         try {
             paymentCouponEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
