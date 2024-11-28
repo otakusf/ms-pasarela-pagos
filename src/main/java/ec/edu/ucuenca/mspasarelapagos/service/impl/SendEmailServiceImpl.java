@@ -36,6 +36,7 @@ public class SendEmailServiceImpl implements SendEmailService {
             "\t<p><strong>{estimado_tag}</strong></p>\n" +
             "\t<p>Le damos una cordial bienvenida a la comunidad UCUENCA. Nos complace informarle que su pago ha sido registrado exitosamente.</p>\n" +
             "\t<p>A continuación, se encuentra la información correspondiente:</p>\n" +
+                "\t<p><strong>Forma de pago: ${plataformPayment_tag}</strong> </p>\n" +
             "\t<p><strong>Estado del pago: </strong>{estado_tag}</p>\n" +
             "\t<p><strong>Valor establecido: ${valor_tag}</strong> </p>\n" +
             "\t<p><strong>Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.</strong></p>\n" +
@@ -73,6 +74,8 @@ public class SendEmailServiceImpl implements SendEmailService {
         contenido = contenido.replace("{estimado_tag}", name.toUpperCase());
         contenido = contenido.replace("{estado_tag}", "<span style=\"color:" + colorEstado + ";\">" + estadoTag + "</span>");
         contenido = contenido.replace("{valor_tag}", valor.toString());
+        contenido = contenido.replace("{plataformPayment_tag}", plataforPayment.toUpperCase());
+
 
         // Crear la solicitud de correo
         emailRequestDto.setAsunto("Pago generado exitosamente");
@@ -113,6 +116,7 @@ public class SendEmailServiceImpl implements SendEmailService {
                 "\t<p>Estimado(a):</p>\n" +
                 "\t<p>Tiene una revision pendiente por comprobar, por favor, validar la misma:</p>\n" +
                 "\t<p>A continuación, se encuentra la información correspondiente:</p>\n" +
+                "\t<p><strong>Forma de pago: ${plataformPayment_tag}</strong> </p>\n" +
                 "\t<p><strong>Estado del pago: </strong>{estado_tag}</p>\n" +
                 "\t<p><strong>Valor establecido: ${valor_tag}</strong> </p>\n" +
                 "\t<p><strong>Cliente: {name_client_tag}</strong> </p>\n" +
@@ -141,6 +145,7 @@ public class SendEmailServiceImpl implements SendEmailService {
         contenido = contenido.replace("{estado_tag}", "<span style=\"color:" + colorEstado + ";\">" + estadoTag + "</span>");
         contenido = contenido.replace("{valor_tag}", valor.toString());
         contenido = contenido.replace("{link_administrator_tag}",linkAdministrator );
+        contenido = contenido.replace("{plataformPayment_tag}", plataforPayment.toUpperCase());
 
         // Crear la solicitud de correo
         emailRequestDto.setAsunto("Pago en estado Revisión");
