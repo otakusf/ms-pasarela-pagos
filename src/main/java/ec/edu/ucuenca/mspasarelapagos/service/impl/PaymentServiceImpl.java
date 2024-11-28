@@ -186,11 +186,11 @@ public class PaymentServiceImpl implements PaymentService {
                     paymentEntity.setPaymentStatus(paymentStatus);
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
                     sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
-                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount());
+                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(), paymentEntity.getPlataformPay().getName());
                     String nameClient = billData.getFirstName()+" "+billData.getLastName();
                     String[] arrayEmail = administratorEmail.split(",");
                     List<String> listAdmnistratorEmail= Arrays.asList(arrayEmail);
-                    sendEmailService.sendEmailAdministrator(listAdmnistratorEmail,paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(), nameClient);
+                    sendEmailService.sendEmailAdministrator(listAdmnistratorEmail,paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(), nameClient, paymentEntity.getPlataformPay().getName());
                     return paymentDto;
                 }
                 log.error("ERROR, PAYMENT IS NOT IN STATUS REVISION");
@@ -431,7 +431,7 @@ public class PaymentServiceImpl implements PaymentService {
             PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
                     datosSession.recuperaUsuario(), payphoneTransactionId));
             sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
-                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount());
+                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(), paymentEntity.getPlataformPay().getName());
             return paymentDto;
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
