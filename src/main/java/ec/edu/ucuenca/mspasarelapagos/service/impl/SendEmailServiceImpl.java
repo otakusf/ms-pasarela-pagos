@@ -20,7 +20,7 @@ public class SendEmailServiceImpl implements SendEmailService {
     private String linkAdministrator;
 
     @Override
-    public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor) {
+    public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor, String plataforPayment) {
         EmailRequestDto emailRequestDto = new EmailRequestDto();
         String contenido = "<table border=\"0\" style=\"border-collapse: collapse; width: 100%; background-color:#002856; color: #ffffff; font-family: Arial, sans-serif;\">\n" +
             "\t<tbody>\n" +
@@ -98,7 +98,7 @@ public class SendEmailServiceImpl implements SendEmailService {
      * @return
      */
     @Override
-    public String sendEmailAdministrator(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient) {
+    public String sendEmailAdministrator(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient, String plataforPayment) {
         EmailRequestDto emailRequestDto = new EmailRequestDto();
         String contenido = "<table border=\"0\" style=\"border-collapse: collapse; width: 100%; background-color:#002856; color: #ffffff; font-family: Arial, sans-serif;\">\n" +
                 "\t<tbody>\n" +
@@ -116,7 +116,7 @@ public class SendEmailServiceImpl implements SendEmailService {
                 "\t<p><strong>Estado del pago: </strong>{estado_tag}</p>\n" +
                 "\t<p><strong>Valor establecido: ${valor_tag}</strong> </p>\n" +
                 "\t<p><strong>Cliente: {name_client_tag}</strong> </p>\n" +
-                "\t<p>Para revizar las evidencias puede dirigirse <a href=\"{link_administrator_tag}\">aquí</a> .</p>\n" +
+                "\t<p>Para revisar las evidencias puede dirigirse <a href=\"{link_administrator_tag}\">aquí</a> .</p>\n" +
                 "\t<p><strong>Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.</strong></p>\n" +
                 "\t<p><em>Este es un correo generado y enviado automáticamente por el sistema pasarela de pagos. Por favor, no responda a este mensaje.</em></p>\n" +
                 "\t<br>\n" +

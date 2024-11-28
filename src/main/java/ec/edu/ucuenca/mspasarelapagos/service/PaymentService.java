@@ -4,7 +4,6 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneTransactionDTO;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -97,7 +96,7 @@ public interface PaymentService {
     /**
      * Method to delete a Payment
      * 
-     * @param idPayment the ID of the Payment to fetch
+     * @param paymentId the ID of the Payment to fetch
      * @return PaymentDto with payment details
      */
     public PaymentDto findPaymentById(Long paymentId);

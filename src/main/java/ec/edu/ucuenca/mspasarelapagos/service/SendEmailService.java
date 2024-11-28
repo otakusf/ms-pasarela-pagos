@@ -14,7 +14,7 @@ public interface SendEmailService {
      * @param name of the person 
      * @return The corresponding email is sent
      */
-    public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor);
+    public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor, String plataforPayment);
 
     /**
      * Method to send an email to the administrators
@@ -24,5 +24,5 @@ public interface SendEmailService {
      * @param valor
      * @return
      */
-    public String sendEmailAdministrator(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient);
+    public String sendEmailAdministrator(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient, String plataforPayment);
 }
