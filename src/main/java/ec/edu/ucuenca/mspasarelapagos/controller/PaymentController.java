@@ -63,6 +63,19 @@ public class PaymentController {
     }
 
     /**
+     * Method that updates payment review to status reject by object payment
+     * complete
+     *
+     * @param idPayment that will be rejected
+     * @return payment
+     */
+    @PutMapping("/rejectPayment/{idPayment}")
+    public ResponseEntity<PaymentDto> rejectedPayment(@PathVariable Long idPayment) {
+        PaymentDto newPayment = paymentService.rejectPayment(idPayment);
+        return ResponseEntity.ok().body(newPayment);
+    }
+
+    /**
      * Method that updates the type of payment plataform by id payment and id type
      * plataform
      * 
@@ -117,8 +130,8 @@ public class PaymentController {
     /**
      * Method that lists all payments pending by range of days
      * 
-     * @param firstDate,  date start range
-     * @param secondDate, date finish range
+     * @param firstDateString,  date start range
+     * @param secondDateString, date finish range
      * @return List Payment, list of payments pending by range of days
      */
     @GetMapping("/listAllPaymentsByDayRange/{firstDateString}/{secondDateString}")

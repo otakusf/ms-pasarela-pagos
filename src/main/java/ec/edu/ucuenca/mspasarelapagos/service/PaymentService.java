@@ -35,6 +35,14 @@ public interface PaymentService {
     public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto);
 
     /**
+     * Method to complete a Payment
+     *
+     * @param idPayment id of payment that will be rejected
+     * @return PaymentDto the rejected Payment
+     */
+    public PaymentDto rejectPayment(Long idPayment);
+
+    /**
      * Method to change the type of platform pay for a Payment
      * 
      * @param idPayment          the ID of the Payment

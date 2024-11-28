@@ -36,7 +36,7 @@ public class SendEmailServiceImpl implements SendEmailService {
             "\t<p><strong>{estimado_tag}</strong></p>\n" +
             "\t<p>Le damos una cordial bienvenida a la comunidad UCUENCA. Nos complace informarle que su pago ha sido registrado exitosamente.</p>\n" +
             "\t<p>A continuación, se encuentra la información correspondiente:</p>\n" +
-                "\t<p><strong>Forma de pago: ${plataformPayment_tag}</strong> </p>\n" +
+                "\t<p><strong>Forma de pago: </strong>{plataformPayment_tag} </p>\n" +
             "\t<p><strong>Estado del pago: </strong>{estado_tag}</p>\n" +
             "\t<p><strong>Valor establecido: ${valor_tag}</strong> </p>\n" +
             "\t<p><strong>Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.</strong></p>\n" +
@@ -44,7 +44,6 @@ public class SendEmailServiceImpl implements SendEmailService {
             "\t<br>\n" +
             "\t<p>Atentamente,</p>\n" +
             "\t<p><strong>Universidad de Cuenca</strong></p>\n" +
-                "\t<p><strong>Sistema Pasarela de Pagos</strong></p>\n" +
             "</div>\n" +
             "<hr style=\"border: 0; border-top: 1px solid #cccccc; margin: 20px 0;\">\n";
 
@@ -114,19 +113,18 @@ public class SendEmailServiceImpl implements SendEmailService {
                 "</table>\n" +
                 "<div style=\"padding: 20px; font-family: Arial, sans-serif; color: #333333;\">\n" +
                 "\t<p>Estimado(a):</p>\n" +
-                "\t<p>Tiene una revision pendiente por comprobar, por favor, validar la misma:</p>\n" +
+                "\t<p>Tiene una revisión pendiente por comprobar, por favor, validar la misma.</p>\n" +
                 "\t<p>A continuación, se encuentra la información correspondiente:</p>\n" +
-                "\t<p><strong>Forma de pago: ${plataformPayment_tag}</strong> </p>\n" +
+                "\t<p><strong>Cliente: {name_client_tag}</strong> </p>\n" +
+                "\t<p><strong>Forma de pago: </strong>{plataformPayment_tag} </p>\n" +
                 "\t<p><strong>Estado del pago: </strong>{estado_tag}</p>\n" +
                 "\t<p><strong>Valor establecido: ${valor_tag}</strong> </p>\n" +
-                "\t<p><strong>Cliente: {name_client_tag}</strong> </p>\n" +
-                "\t<p>Para revisar las evidencias puede dirigirse <a href=\"{link_administrator_tag}\">aquí</a> .</p>\n" +
+                "\t<p>Para revisar las evidencias presentadas, puede dirigirse <a href=\"{link_administrator_tag}\">aquí</a> .</p>\n" +
                 "\t<p><strong>Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.</strong></p>\n" +
                 "\t<p><em>Este es un correo generado y enviado automáticamente por el sistema pasarela de pagos. Por favor, no responda a este mensaje.</em></p>\n" +
                 "\t<br>\n" +
                 "\t<p>Atentamente,</p>\n" +
                 "\t<p><strong>Universidad de Cuenca</strong></p>\n" +
-                "\t<p>Sistema Pasarela de Pagos</p>\n" +
                 "</div>\n" +
                 "<hr style=\"border: 0; border-top: 1px solid #cccccc; margin: 20px 0;\">\n";
 

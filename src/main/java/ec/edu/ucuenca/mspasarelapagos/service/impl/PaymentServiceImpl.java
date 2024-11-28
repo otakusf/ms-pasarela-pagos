@@ -126,6 +126,36 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     /**
+     * Method that change status payment by rejected payment
+     *
+     * @param idPayment that will be rejected
+     * @return paymentDto
+     */
+    @Override
+    public PaymentDto rejectPayment(Long idPayment) {
+        PaymentEntity paymentEntity = paymentRepository.findByIdPayment(idPayment);
+        BillDataEntity billData = billDataRepository.findByIdPayment(idPayment);
+        if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(PaymentStatus.REJECTED) && !paymentEntity.getPaymentStatus().equals(PaymentStatus.COMPLETED)) {
+            DatosSession datosSession = new DatosSession();
+            paymentEntity.setPaymentStatus(PaymentStatus.REJECTED);
+            paymentEntity.setFechaActualizacion(new Date());
+            try {
+                paymentEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+            PaymentDto paymentDto=paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+            sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
+                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(), paymentEntity.getPlataformPay().getName());
+            return paymentDto;
+        } else {
+            log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
+            throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
+                    HttpStatus.NOT_FOUND);
+        }
+    }
+
+    /**
      * Method that change type plataform pay
      * 
      * @param idPayment
