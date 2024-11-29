@@ -33,6 +33,7 @@ public class CouponController {
 
     /**
      * Method that lists all coupons actives
+     * 
      * @return List of coupons
      */
     @GetMapping("/all")
@@ -48,7 +49,7 @@ public class CouponController {
      * @return Coupon
      */
 
-    @PostMapping("/createCoupon/")
+    @PostMapping("/createCoupon")
     public ResponseEntity<CouponDto> createCoupon(@Valid @RequestBody CouponCreateDto couponCreate) {
         CouponDto newCoupon = couponService.createCoupon(couponCreate);
         return ResponseEntity.ok().body(newCoupon);
