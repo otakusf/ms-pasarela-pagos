@@ -79,6 +79,12 @@ public class PaymentEntity extends Auditoria implements Serializable{
     private PaymentStatus paymentStatus;
 
     /**
+     * observation of status payment
+     */
+    @Comment("Observation of status payment")
+    private String observation;
+
+    /**
      * plataform pay for payment
      */
     @Comment("Plataform Pay for payment")

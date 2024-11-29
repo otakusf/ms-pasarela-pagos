@@ -4,6 +4,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -63,6 +64,19 @@ public class PaymentController {
     }
 
     /**
+     * Method that updates payment review to status reject by object payment
+     * complete
+     *
+     * @param rejectPayment that will be rejected
+     * @return payment
+     */
+    @PutMapping("/rejectPayment/")
+    public ResponseEntity<PaymentDto> rejectedPayment(@RequestBody RejectPaymentDto rejectPayment) {
+        PaymentDto newPayment = paymentService.rejectPayment(rejectPayment);
+        return ResponseEntity.ok().body(newPayment);
+    }
+
+    /**
      * Method that updates the type of payment plataform by id payment and id type
      * plataform
      * 
@@ -117,8 +131,8 @@ public class PaymentController {
     /**
      * Method that lists all payments pending by range of days
      * 
-     * @param firstDate,  date start range
-     * @param secondDate, date finish range
+     * @param firstDateString,  date start range
+     * @param secondDateString, date finish range
      * @return List Payment, list of payments pending by range of days
      */
     @GetMapping("/listAllPaymentsByDayRange/{firstDateString}/{secondDateString}")

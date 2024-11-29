@@ -4,6 +4,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentDto;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -33,6 +34,13 @@ public interface PaymentService {
      * @return PaymentDto the completed Payment
      */
     public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto);
+
+    /**
+     * Method to complete a Payment
+     * @param rejectPayment Object Reject payment id of payment that will be rejected
+     * @return PaymentDto the rejected Payment
+     */
+    public PaymentDto rejectPayment(RejectPaymentDto rejectPayment);
 
     /**
      * Method to change the type of platform pay for a Payment
