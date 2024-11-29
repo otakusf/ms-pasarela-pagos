@@ -52,16 +52,31 @@ public class CouponCourseServiceImpl implements CouponCourseService {
     @Override
     public CouponCourseDto createCouponCourse(CouponCourseCreateDto couponCourse) {
         try {
-            CouponEntity couponEntity = couponRepository.findByIdCoupon(couponCourse.getCouponId());
+            CouponEntity couponEntity = couponRepository
+                    .findByIdCouponWithoutVigentandStatus(couponCourse.getCouponId());
             if (couponEntity == null) {
                 log.error("ERROR, COUPON NOT FOUND OR NOT VIGENT");
                 throw new PasarelaPagosException("ERROR, COUPON NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
             }
-            CouponCourseDto couponCourseNew = null;
-            couponCourseNew = couponCourseMapper.entityTo(couponCourseRepository
-                    .save(setCouponCourse(couponEntity, couponCourse.getCourseId(), couponCourse.getPersonLimit())));
-            log.info("SUCCESS CREATE COUPON COURSE WITH ID: " + couponCourseNew.getIdCouponCourse());
-            return couponCourseNew;
+
+            CouponCourseEntity couponCourseEntity = couponCourseRepository
+                    .findByCourseIdAndCouponIdWithoutActive(couponCourse.getCourseId(), couponCourse.getCouponId());
+
+            System.out.println("Entity");
+            System.out.println(couponCourseEntity);
+
+            if (couponCourseEntity != null) {
+                return updateActiveCouponCourse(couponCourseEntity);
+            } else {
+                CouponCourseDto couponCourseNew = null;
+
+                couponCourseNew = couponCourseMapper.entityTo(couponCourseRepository
+                        .save(setCouponCourse(couponEntity, couponCourse.getCourseId(),
+                                couponCourse.getPersonLimit())));
+                log.info("SUCCESS CREATE COUPON COURSE WITH ID: " + couponCourseNew.getIdCouponCourse());
+                return couponCourseNew;
+            }
+
         } catch (MapperException exe) {
             log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourse.getCouponId());
             throw new MapperException("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourse.getCouponId(), exe);
@@ -209,6 +224,23 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             throw new RuntimeException(e);
         }
         return couponCourseEntity;
+    }
+
+    private CouponCourseDto updateActiveCouponCourse(CouponCourseEntity couponCourseEntity) {
+
+        System.out.println("hallo");
+        DatosSession datosSession = new DatosSession();
+        couponCourseEntity.setEstaActivo("S");
+        couponCourseEntity.setFechaActualizacion(new Date());
+        try {
+            couponCourseEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+        } catch (UCuencaException e) {
+            throw new RuntimeException(e);
+        }
+        CouponCourseDto couponCourseNew = couponCourseMapper
+                .entityTo(couponCourseRepository.save(couponCourseEntity));
+        log.info("SUCCESS UPDATE COUPON COURSE WITH ID: " + couponCourseEntity.getIdCouponCourse());
+        return couponCourseNew;
     }
 
 }
