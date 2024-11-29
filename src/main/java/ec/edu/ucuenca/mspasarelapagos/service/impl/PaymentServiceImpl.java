@@ -11,6 +11,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ResponseAlfrescoDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
@@ -128,25 +129,26 @@ public class PaymentServiceImpl implements PaymentService {
     /**
      * Method that change status payment by rejected payment
      *
-     * @param idPayment that will be rejected
+     * @param rejectPayment that will be rejected and reason like observation
      * @return paymentDto
      */
     @Override
-    public PaymentDto rejectPayment(Long idPayment) {
-        PaymentEntity paymentEntity = paymentRepository.findByIdPayment(idPayment);
-        BillDataEntity billData = billDataRepository.findByIdPayment(idPayment);
+    public PaymentDto rejectPayment(RejectPaymentDto rejectPayment) {
+        PaymentEntity paymentEntity = paymentRepository.findByIdPayment(rejectPayment.getIdPayment());
+        BillDataEntity billData = billDataRepository.findByIdPayment(rejectPayment.getIdPayment());
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(PaymentStatus.REJECTED) && !paymentEntity.getPaymentStatus().equals(PaymentStatus.COMPLETED)) {
             DatosSession datosSession = new DatosSession();
             paymentEntity.setPaymentStatus(PaymentStatus.REJECTED);
             paymentEntity.setFechaActualizacion(new Date());
+            paymentEntity.setObservation(rejectPayment.getObservation());
             try {
                 paymentEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
             PaymentDto paymentDto=paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-            sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
-                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(), paymentEntity.getPlataformPay().getName());
+            sendEmailService.sendEmailReject(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
+                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(), paymentEntity.getPlataformPay().getName(), rejectPayment.getObservation());
             return paymentDto;
         } else {
             log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");

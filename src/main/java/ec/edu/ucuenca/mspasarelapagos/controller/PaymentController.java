@@ -4,6 +4,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -66,12 +67,12 @@ public class PaymentController {
      * Method that updates payment review to status reject by object payment
      * complete
      *
-     * @param idPayment that will be rejected
+     * @param rejectPayment that will be rejected
      * @return payment
      */
-    @PutMapping("/rejectPayment/{idPayment}")
-    public ResponseEntity<PaymentDto> rejectedPayment(@PathVariable Long idPayment) {
-        PaymentDto newPayment = paymentService.rejectPayment(idPayment);
+    @PutMapping("/rejectPayment/")
+    public ResponseEntity<PaymentDto> rejectedPayment(@RequestBody RejectPaymentDto rejectPayment) {
+        PaymentDto newPayment = paymentService.rejectPayment(rejectPayment);
         return ResponseEntity.ok().body(newPayment);
     }
 
