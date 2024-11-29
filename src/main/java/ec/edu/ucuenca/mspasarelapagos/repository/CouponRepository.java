@@ -23,7 +23,10 @@ public interface CouponRepository extends JpaRepository<CouponEntity, Long> {
      * @param idCoupon
      * @return CouponEntity
      */
-    @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.status=TRUE and c.idCoupon = :idCoupon AND CURRENT_DATE >= c.validFrom AND CURRENT_DATE <= c.validTo")
+    // @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.status=TRUE and
+    // c.idCoupon = :idCoupon AND CURRENT_DATE >= c.validFrom AND CURRENT_DATE <=
+    // c.validTo")
+    @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.status=TRUE and c.idCoupon = :idCoupon AND CURRENT_DATE >= FUNCTION('DATE',c.validFrom) AND CURRENT_DATE <= FUNCTION('DATE',c.validTo)")
     CouponEntity findByIdCoupon(@Param("idCoupon") Long idCoupon);
 
     /**
