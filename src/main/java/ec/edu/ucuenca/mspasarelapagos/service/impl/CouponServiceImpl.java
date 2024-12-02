@@ -284,8 +284,12 @@ public class CouponServiceImpl implements CouponService {
             updateIfNotNull(() -> couponUpdate.getCode(), couponEntity::setCode);
             updateIfNotNull(() -> couponUpdate.getDiscountPercentage(), couponEntity::setDiscountPercentage);
             updateIfNotNull(() -> couponUpdate.getDescription(), couponEntity::setDescription);
-            updateIfNotNull(() -> couponUpdate.getValidFrom(), couponEntity::setValidFrom);
-            updateIfNotNull(() -> couponUpdate.getValidTo(), couponEntity::setValidTo);
+
+            // Yes, 5 hours to avoid any issues with timezones
+            updateIfNotNull(() -> couponUpdate.getValidFrom().withHour(5).withMinute(0).withSecond(0).withNano(0),
+                    couponEntity::setValidFrom);
+            updateIfNotNull(() -> couponUpdate.getValidTo().withHour(5).withMinute(0).withSecond(0).withNano(0),
+                    couponEntity::setValidTo);
             updateIfNotNull(() -> couponUpdate.getStatus(), couponEntity::setStatus);
             couponEntity.setIdFaculty(couponUpdate.getIdFaculty());
             couponEntity.setFechaActualizacion(new Date());
@@ -310,12 +314,15 @@ public class CouponServiceImpl implements CouponService {
         try {
             CouponEntity couponEntity = new CouponEntity();
             DatosSession datosSession = new DatosSession();
+
             couponEntity.setCode(generateCodeCoupon());
             couponEntity.setTypeCoupon(typeCouponEntityNew);
             couponEntity.setDiscountPercentage(coupon.getDiscountPercentage());
             couponEntity.setDescription(coupon.getDescription());
-            couponEntity.setValidFrom(coupon.getValidFrom());
-            couponEntity.setValidTo(coupon.getValidTo());
+
+            // Yes, 5 hours to avoid any issues with timezones
+            couponEntity.setValidFrom(coupon.getValidFrom().withHour(5).withMinute(0).withSecond(0).withNano(0));
+            couponEntity.setValidTo(coupon.getValidTo().withHour(5).withMinute(0).withSecond(0).withNano(0));
             couponEntity.setStatus(coupon.getStatus());
             couponEntity.setIdFaculty(coupon.getIdFaculty());
             couponEntity.setFechaCreacion(new Date());
