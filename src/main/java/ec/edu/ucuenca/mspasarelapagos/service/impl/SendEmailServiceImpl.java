@@ -13,39 +13,45 @@ import java.util.List;
 
 @Service
 public class SendEmailServiceImpl implements SendEmailService {
-   
+
     @Autowired
     private EmailCom emailCom;
     @Value("${linkAdministrator}")
     private String linkAdministrator;
 
     @Override
-    public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor, String plataforPayment) {
+    public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
+            String plataforPayment) {
         EmailRequestDto emailRequestDto = new EmailRequestDto();
-        String contenido = "<table border=\"0\" style=\"border-collapse: collapse; width: 100%; background-color:#002856; color: #ffffff; font-family: Arial, sans-serif;\">\n" +
-            "\t<tbody>\n" +
-            "\t<tr>\n" +
-            "\t\t<td style=\"width: 100%; text-align: center; padding: 20px;\">\n" +
-            "\t\t\t<h3 style=\"color: #ffffff; font-family: Arial, sans-serif; font-weight: bold;\"> UNIVERSIDAD DE CUENCA</h3>\n" +
-            "\t\t</td>\n" +
-            "\t</tr>\n" +
-            "\t</tbody>\n" +
-            "</table>\n" +
-            "<div style=\"padding: 20px; font-family: Arial, sans-serif; color: #333333;\">\n" +
-            "\t<p>Estimado(a):</p>\n" +
-            "\t<p><strong>{estimado_tag}</strong></p>\n" +
-            "\t<p>Le damos una cordial bienvenida a la comunidad UCUENCA. Nos complace informarle que su pago ha sido registrado exitosamente.</p>\n" +
-            "\t<p>A continuación, se encuentra la información correspondiente:</p>\n" +
+        String contenido = "<table border=\"0\" style=\"border-collapse: collapse; width: 100%; background-color:#002856; color: #ffffff; font-family: Arial, sans-serif;\">\n"
+                +
+                "\t<tbody>\n" +
+                "\t<tr>\n" +
+                "\t\t<td style=\"width: 100%; text-align: center; padding: 20px;\">\n" +
+                "\t\t\t<h3 style=\"color: #ffffff; font-family: Arial, sans-serif; font-weight: bold;\"> UNIVERSIDAD DE CUENCA</h3>\n"
+                +
+                "\t\t</td>\n" +
+                "\t</tr>\n" +
+                "\t</tbody>\n" +
+                "</table>\n" +
+                "<div style=\"padding: 20px; font-family: Arial, sans-serif; color: #333333;\">\n" +
+                "\t<p>Estimado(a):</p>\n" +
+                "\t<p><strong>{estimado_tag}</strong></p>\n" +
+                "\t<p>Le damos una cordial bienvenida a la comunidad UCUENCA. Nos complace informarle que su pago ha sido registrado exitosamente.</p>\n"
+                +
+                "\t<p>A continuación, se encuentra la información correspondiente:</p>\n" +
                 "\t<p><strong>Forma de pago: </strong>{plataformPayment_tag} </p>\n" +
-            "\t<p><strong>Estado del pago: </strong>{estado_tag}</p>\n" +
-            "\t<p><strong>Valor establecido: ${valor_tag}</strong> </p>\n" +
-            "\t<p><strong>Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.</strong></p>\n" +
-            "\t<p><em>Este es un correo generado y enviado automáticamente por el sistema pasarela de pagos. Por favor, no responda a este mensaje.</em></p>\n" +
-            "\t<br>\n" +
-            "\t<p>Atentamente,</p>\n" +
-            "\t<p><strong>Universidad de Cuenca</strong></p>\n" +
-            "</div>\n" +
-            "<hr style=\"border: 0; border-top: 1px solid #cccccc; margin: 20px 0;\">\n";
+                "\t<p><strong>Estado del pago: </strong>{estado_tag}</p>\n" +
+                "\t<p><strong>Valor establecido: ${valor_tag}</strong> </p>\n" +
+                "\t<p><strong>Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.</strong></p>\n"
+                +
+                "\t<p><em>Este es un correo generado y enviado automáticamente por el sistema pasarela de pagos. Por favor, no responda a este mensaje.</em></p>\n"
+                +
+                "\t<br>\n" +
+                "\t<p>Atentamente,</p>\n" +
+                "\t<p><strong>Universidad de Cuenca</strong></p>\n" +
+                "</div>\n" +
+                "<hr style=\"border: 0; border-top: 1px solid #cccccc; margin: 20px 0;\">\n";
 
         String estadoTag;
         String colorEstado;
@@ -71,10 +77,10 @@ public class SendEmailServiceImpl implements SendEmailService {
         }
         // Reemplazar los tags en el contenido
         contenido = contenido.replace("{estimado_tag}", name.toUpperCase());
-        contenido = contenido.replace("{estado_tag}", "<span style=\"color:" + colorEstado + ";\">" + estadoTag + "</span>");
+        contenido = contenido.replace("{estado_tag}",
+                "<span style=\"color:" + colorEstado + ";\">" + estadoTag + "</span>");
         contenido = contenido.replace("{valor_tag}", valor.toString());
         contenido = contenido.replace("{plataformPayment_tag}", plataforPayment.toUpperCase());
-
 
         // Crear la solicitud de correo
         emailRequestDto.setAsunto("Pago generado exitosamente");
@@ -92,13 +98,16 @@ public class SendEmailServiceImpl implements SendEmailService {
     }
 
     @Override
-    public String sendEmailReject(String name, List<String> email, PaymentStatus estado, BigDecimal valor, String plataforPayment, String observation) {
+    public String sendEmailReject(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
+            String plataforPayment, String observation) {
         EmailRequestDto emailRequestDto = new EmailRequestDto();
-        String contenido = "<table border=\"0\" style=\"border-collapse: collapse; width: 100%; background-color:#002856; color: #ffffff; font-family: Arial, sans-serif;\">\n" +
+        String contenido = "<table border=\"0\" style=\"border-collapse: collapse; width: 100%; background-color:#002856; color: #ffffff; font-family: Arial, sans-serif;\">\n"
+                +
                 "\t<tbody>\n" +
                 "\t<tr>\n" +
                 "\t\t<td style=\"width: 100%; text-align: center; padding: 20px;\">\n" +
-                "\t\t\t<h3 style=\"color: #ffffff; font-family: Arial, sans-serif; font-weight: bold;\"> UNIVERSIDAD DE CUENCA</h3>\n" +
+                "\t\t\t<h3 style=\"color: #ffffff; font-family: Arial, sans-serif; font-weight: bold;\"> UNIVERSIDAD DE CUENCA</h3>\n"
+                +
                 "\t\t</td>\n" +
                 "\t</tr>\n" +
                 "\t</tbody>\n" +
@@ -106,14 +115,17 @@ public class SendEmailServiceImpl implements SendEmailService {
                 "<div style=\"padding: 20px; font-family: Arial, sans-serif; color: #333333;\">\n" +
                 "\t<p>Estimado(a):</p>\n" +
                 "\t<p><strong>{estimado_tag}</strong></p>\n" +
-                "\t<p>Le damos una cordial bienvenida a la comunidad UCUENCA. Le informamos que su pago ha sido rechazado.</p>\n" +
+                "\t<p>Le damos una cordial bienvenida a la comunidad UCUENCA. Le informamos que su pago ha sido rechazado.</p>\n"
+                +
                 "\t<p>A continuación, se encuentra el detalle del mismo:</p>\n" +
                 "\t<p><strong>Forma de pago: </strong>{plataformPayment_tag} </p>\n" +
                 "\t<p><strong>Estado del pago: </strong>{estado_tag}</p>\n" +
                 "\t<p><strong>Valor establecido: ${valor_tag}</strong> </p>\n" +
                 "\t<p><strong>Observaciones de rechazo: {observation_tag}</strong> </p>\n" +
-                "\t<p><strong>Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.</strong></p>\n" +
-                "\t<p><em>Este es un correo generado y enviado automáticamente por el sistema pasarela de pagos. Por favor, no responda a este mensaje.</em></p>\n" +
+                "\t<p><strong>Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.</strong></p>\n"
+                +
+                "\t<p><em>Este es un correo generado y enviado automáticamente por el sistema pasarela de pagos. Por favor, no responda a este mensaje.</em></p>\n"
+                +
                 "\t<br>\n" +
                 "\t<p>Atentamente,</p>\n" +
                 "\t<p><strong>Universidad de Cuenca</strong></p>\n" +
@@ -132,11 +144,11 @@ public class SendEmailServiceImpl implements SendEmailService {
         }
         // Reemplazar los tags en el contenido
         contenido = contenido.replace("{estimado_tag}", name.toUpperCase());
-        contenido = contenido.replace("{estado_tag}", "<span style=\"color:" + colorEstado + ";\">" + estadoTag + "</span>");
+        contenido = contenido.replace("{estado_tag}",
+                "<span style=\"color:" + colorEstado + ";\">" + estadoTag + "</span>");
         contenido = contenido.replace("{valor_tag}", valor.toString());
         contenido = contenido.replace("{plataformPayment_tag}", plataforPayment.toUpperCase());
         contenido = contenido.replace("{observation_tag}", observation);
-
 
         // Crear la solicitud de correo
         emailRequestDto.setAsunto("Pago generado exitosamente");
@@ -154,7 +166,9 @@ public class SendEmailServiceImpl implements SendEmailService {
     }
 
     /**
-     * Method to send an email to the administrators when tha status payment is REVIEW
+     * Method to send an email to the administrators when tha status payment is
+     * REVIEW
+     * 
      * @param email
      * @param estado
      * @param valor
@@ -162,13 +176,16 @@ public class SendEmailServiceImpl implements SendEmailService {
      * @return
      */
     @Override
-    public String sendEmailAdministrator(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient, String plataforPayment) {
+    public String sendEmailAdministrator(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient,
+            String plataforPayment) {
         EmailRequestDto emailRequestDto = new EmailRequestDto();
-        String contenido = "<table border=\"0\" style=\"border-collapse: collapse; width: 100%; background-color:#002856; color: #ffffff; font-family: Arial, sans-serif;\">\n" +
+        String contenido = "<table border=\"0\" style=\"border-collapse: collapse; width: 100%; background-color:#002856; color: #ffffff; font-family: Arial, sans-serif;\">\n"
+                +
                 "\t<tbody>\n" +
                 "\t<tr>\n" +
                 "\t\t<td style=\"width: 100%; text-align: center; padding: 20px;\">\n" +
-                "\t\t\t<h3 style=\"color: #ffffff; font-family: Arial, sans-serif; font-weight: bold;\"> UNIVERSIDAD DE CUENCA</h3>\n" +
+                "\t\t\t<h3 style=\"color: #ffffff; font-family: Arial, sans-serif; font-weight: bold;\"> UNIVERSIDAD DE CUENCA</h3>\n"
+                +
                 "\t\t</td>\n" +
                 "\t</tr>\n" +
                 "\t</tbody>\n" +
@@ -181,9 +198,12 @@ public class SendEmailServiceImpl implements SendEmailService {
                 "\t<p><strong>Forma de pago: </strong>{plataformPayment_tag} </p>\n" +
                 "\t<p><strong>Estado del pago: </strong>{estado_tag}</p>\n" +
                 "\t<p><strong>Valor establecido: ${valor_tag}</strong> </p>\n" +
-                "\t<p>Para revisar las evidencias presentadas, puede dirigirse <a href=\"{link_administrator_tag}\">aquí</a> .</p>\n" +
-                "\t<p><strong>Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.</strong></p>\n" +
-                "\t<p><em>Este es un correo generado y enviado automáticamente por el sistema pasarela de pagos. Por favor, no responda a este mensaje.</em></p>\n" +
+                "\t<p>Para revisar las evidencias presentadas, puede dirigirse <a href=\"{link_administrator_tag}\">aquí</a> .</p>\n"
+                +
+                "\t<p><strong>Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.</strong></p>\n"
+                +
+                "\t<p><em>Este es un correo generado y enviado automáticamente por el sistema pasarela de pagos. Por favor, no responda a este mensaje.</em></p>\n"
+                +
                 "\t<br>\n" +
                 "\t<p>Atentamente,</p>\n" +
                 "\t<p><strong>Universidad de Cuenca</strong></p>\n" +
@@ -202,9 +222,10 @@ public class SendEmailServiceImpl implements SendEmailService {
         }
         // Reemplazar los tags en el contenido
         contenido = contenido.replace("{name_client_tag}", nameClient.toUpperCase());
-        contenido = contenido.replace("{estado_tag}", "<span style=\"color:" + colorEstado + ";\">" + estadoTag + "</span>");
+        contenido = contenido.replace("{estado_tag}",
+                "<span style=\"color:" + colorEstado + ";\">" + estadoTag + "</span>");
         contenido = contenido.replace("{valor_tag}", valor.toString());
-        contenido = contenido.replace("{link_administrator_tag}",linkAdministrator );
+        contenido = contenido.replace("{link_administrator_tag}", linkAdministrator);
         contenido = contenido.replace("{plataformPayment_tag}", plataforPayment.toUpperCase());
 
         // Crear la solicitud de correo

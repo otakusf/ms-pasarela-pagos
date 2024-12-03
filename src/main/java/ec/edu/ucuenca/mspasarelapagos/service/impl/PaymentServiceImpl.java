@@ -117,7 +117,8 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentCompleteDto.getIdPayment());
         PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
         PaymentStatus paymentStatusRejected = PaymentStatus.REJECTED;
-        if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(paymentStatus) && !paymentEntity.getPaymentStatus().equals(paymentStatusRejected)) {
+        if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(paymentStatus)
+                && !paymentEntity.getPaymentStatus().equals(paymentStatusRejected)) {
             return payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode());
         } else {
             log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
@@ -136,7 +137,8 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentDto rejectPayment(RejectPaymentDto rejectPayment) {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(rejectPayment.getIdPayment());
         BillDataEntity billData = billDataRepository.findByIdPayment(rejectPayment.getIdPayment());
-        if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(PaymentStatus.REJECTED) && !paymentEntity.getPaymentStatus().equals(PaymentStatus.COMPLETED)) {
+        if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(PaymentStatus.REJECTED)
+                && !paymentEntity.getPaymentStatus().equals(PaymentStatus.COMPLETED)) {
             DatosSession datosSession = new DatosSession();
             paymentEntity.setPaymentStatus(PaymentStatus.REJECTED);
             paymentEntity.setFechaActualizacion(new Date());
@@ -146,9 +148,10 @@ public class PaymentServiceImpl implements PaymentService {
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-            PaymentDto paymentDto=paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+            PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
             sendEmailService.sendEmailReject(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
-                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(), paymentEntity.getPlataformPay().getName(), rejectPayment.getObservation());
+                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
+                    paymentEntity.getPlataformPay().getName(), rejectPayment.getObservation());
             return paymentDto;
         } else {
             log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
@@ -218,11 +221,13 @@ public class PaymentServiceImpl implements PaymentService {
                     paymentEntity.setPaymentStatus(paymentStatus);
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
                     sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
-                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(), paymentEntity.getPlataformPay().getName());
-                    String nameClient = billData.getFirstName()+" "+billData.getLastName();
+                            paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
+                            paymentEntity.getPlataformPay().getName());
+                    String nameClient = billData.getFirstName() + " " + billData.getLastName();
                     String[] arrayEmail = administratorEmail.split(",");
-                    List<String> listAdmnistratorEmail= Arrays.asList(arrayEmail);
-                    sendEmailService.sendEmailAdministrator(listAdmnistratorEmail,paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(), nameClient, paymentEntity.getPlataformPay().getName());
+                    List<String> listAdmnistratorEmail = Arrays.asList(arrayEmail);
+                    sendEmailService.sendEmailAdministrator(listAdmnistratorEmail, paymentEntity.getPaymentStatus(),
+                            paymentEntity.getTotalAmount(), nameClient, paymentEntity.getPlataformPay().getName());
                     return paymentDto;
                 }
                 log.error("ERROR, PAYMENT IS NOT IN STATUS REVISION");
@@ -429,13 +434,16 @@ public class PaymentServiceImpl implements PaymentService {
         BillDataEntity billNew = billDataRepository.findByIdPayment(paymentEntity.getIdPayment());
         if (paymentCouponEntity != null) {
             CouponEntity couponEntity = paymentCouponEntity.getCoupon();
+            System.out.println(couponEntity.getValidTo());
+            System.out.println(LocalDateTime.now());
             if (couponEntity.getValidTo().isAfter(LocalDateTime.now())
                     && !paymentEntity.getPlataformPay().getName().equals("TRANSFERENCIA")) {
                 log.error("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED");
                 throw new PasarelaPagosException("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED",
                         HttpStatus.NOT_FOUND);
             } else {
-                PaymentDto paymentDtoNewWithCoupon=changeStatusPayment(paymentEntity, paymentCouponEntity, payphoneTransactionId, billNew);
+                PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, paymentCouponEntity,
+                        payphoneTransactionId, billNew);
                 return paymentDtoNewWithCoupon;
             }
         } else {
@@ -463,7 +471,8 @@ public class PaymentServiceImpl implements PaymentService {
             PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
                     datosSession.recuperaUsuario(), payphoneTransactionId));
             sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
-                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(), paymentEntity.getPlataformPay().getName());
+                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
+                    paymentEntity.getPlataformPay().getName());
             return paymentDto;
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
