@@ -17,6 +17,17 @@ public interface SendEmailService {
     public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor, String plataforPayment);
 
     /**
+     * Method to send an email when a payment is rejected
+     * @param email of the person
+     * @param name of the person
+     * @param estado of the payment
+     * @param valor of the payment
+     * @param plataforPayment of the payment
+     * @param observation of the payment
+     * @return The corresponding email is sent
+     */
+    public String sendEmailReject(String name, List<String> email, PaymentStatus estado, BigDecimal valor, String plataforPayment, String observation);
+    /**
      * Method to send an email to the administrators
      * @param nameClient
      * @param email
