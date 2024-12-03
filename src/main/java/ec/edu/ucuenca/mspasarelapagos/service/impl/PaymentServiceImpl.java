@@ -28,6 +28,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
 import jakarta.transaction.Transactional;
+import jdk.vm.ci.meta.Local;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.json.JSONObject;
@@ -439,7 +440,7 @@ public class PaymentServiceImpl implements PaymentService {
             System.out.println(couponEntity.getValidTo().isAfter(LocalDateTime.now()));
             System.out.println(paymentEntity.getPlataformPay().getName().equals("TRANSFERENCIA"));
             System.out.println(paymentEntity.getPlataformPay().getName());
-            if (couponEntity.getValidTo().isAfter(LocalDateTime.now())
+            if (LocalDateTime.now().isAfter(couponEntity.getValidTo())
                     && !paymentEntity.getPlataformPay().getName().equals("TRANSFERENCIA")) {
                 log.error("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED");
                 throw new PasarelaPagosException("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED",
