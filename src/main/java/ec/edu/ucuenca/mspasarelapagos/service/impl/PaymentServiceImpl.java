@@ -436,6 +436,7 @@ public class PaymentServiceImpl implements PaymentService {
             CouponEntity couponEntity = paymentCouponEntity.getCoupon();
             System.out.println(couponEntity.getValidTo());
             System.out.println(LocalDateTime.now());
+            System.out.println(couponEntity.getValidTo().isAfter(LocalDateTime.now()));
             if (couponEntity.getValidTo().isAfter(LocalDateTime.now())
                     && !paymentEntity.getPlataformPay().getName().equals("TRANSFERENCIA")) {
                 log.error("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED");
