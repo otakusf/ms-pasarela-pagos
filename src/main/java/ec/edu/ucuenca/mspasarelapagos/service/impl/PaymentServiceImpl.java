@@ -28,7 +28,6 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
 import jakarta.transaction.Transactional;
-import jdk.vm.ci.meta.Local;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.json.JSONObject;
