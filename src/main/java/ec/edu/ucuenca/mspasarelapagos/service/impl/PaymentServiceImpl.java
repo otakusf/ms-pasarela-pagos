@@ -219,6 +219,17 @@ public class PaymentServiceImpl implements PaymentService {
                     }
                     paymentEntity.setImageId(responseAlfrescoDto.getId());
                     paymentEntity.setPaymentStatus(paymentStatus);
+
+                    PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
+                            .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
+
+                    if (paymentCouponEntity != null) {
+                        BigDecimal discountValue = paymentCouponEntity.getDiscountAmount();
+                        BigDecimal newPrice = paymentEntity.getOriginalAmount().subtract(discountValue);
+                        paymentEntity.setTotalAmount(newPrice);
+                        paymentEntity.setTotalDiscountAmount(discountValue);
+                    }
+
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
                     sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
                             paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
