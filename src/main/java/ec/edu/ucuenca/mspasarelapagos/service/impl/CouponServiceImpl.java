@@ -66,8 +66,10 @@ public class CouponServiceImpl implements CouponService {
     public CouponDto createCoupon(CouponCreateDto coupon) {
         try {
             TypeCouponEntity typeCoupon = typeCouponRepository.findByIdTypeCoupon(coupon.getTypeCoupon());
-            if ((typeCoupon.getIdTypeCoupon() == 3 && coupon.getIdFaculty() == null)
-                    || (typeCoupon.getIdTypeCoupon() != 3 && coupon.getIdFaculty() != null)) {
+            System.out.println(coupon.getTypeCoupon());
+            System.out.println(coupon.getIdFaculty());
+            if ((typeCoupon.getIdTypeCoupon() == 4 && coupon.getIdFaculty() == null)
+                    || (typeCoupon.getIdTypeCoupon() != 4 && coupon.getIdFaculty() != null)) {
                 log.error("ERROR, FACULTY ID FOR THIS TYPE OF COUPON: " + coupon.getTypeCoupon());
                 throw new PasarelaPagosException("ERROR, FACULTY ID FOR THIS TYPE OF COUPON", HttpStatus.BAD_REQUEST);
             } else {
