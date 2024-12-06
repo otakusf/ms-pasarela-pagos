@@ -137,6 +137,12 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentDto rejectPayment(RejectPaymentDto rejectPayment) {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(rejectPayment.getIdPayment());
         BillDataEntity billData = billDataRepository.findByIdPayment(rejectPayment.getIdPayment());
+
+        NaturalPersonDetailDTO personDetailDTO = personCom
+                .searchNaturalPersonByIdentification(paymentEntity.getIdentification());
+
+        System.out.println(personDetailDTO.getFirstNames());
+
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(PaymentStatus.REJECTED)
                 && !paymentEntity.getPaymentStatus().equals(PaymentStatus.COMPLETED)) {
             DatosSession datosSession = new DatosSession();
@@ -149,7 +155,8 @@ public class PaymentServiceImpl implements PaymentService {
                 throw new RuntimeException(e);
             }
             PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-            sendEmailService.sendEmailReject(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
+            sendEmailService.sendEmailReject(personDetailDTO.getFirstNames(),
+                    Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                     paymentEntity.getPlataformPay().getName(), rejectPayment.getObservation());
             return paymentDto;
@@ -220,6 +227,7 @@ public class PaymentServiceImpl implements PaymentService {
                     paymentEntity.setImageId(responseAlfrescoDto.getId());
                     paymentEntity.setPaymentStatus(paymentStatus);
 
+                    // Check if coupon was applied
                     PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                             .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
 
@@ -230,8 +238,14 @@ public class PaymentServiceImpl implements PaymentService {
                         paymentEntity.setTotalDiscountAmount(discountValue);
                     }
 
+                    NaturalPersonDetailDTO personDetailDTO = personCom
+                            .searchNaturalPersonByIdentification(paymentEntity.getIdentification());
+
+                    System.out.println(personDetailDTO.getFirstNames());
+
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-                    sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
+                    sendEmailService.sendEmail(personDetailDTO.getFirstNames(),
+                            Collections.singletonList(billData.getEmail()),
                             paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                             paymentEntity.getPlataformPay().getName());
                     String nameClient = billData.getFirstName() + " " + billData.getLastName();
@@ -442,7 +456,9 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity, String payphoneTransactionId) {
         PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                 .findPaymentCouponByIdPayment(Long.valueOf(paymentEntity.getIdPayment()));
+
         BillDataEntity billNew = billDataRepository.findByIdPayment(paymentEntity.getIdPayment());
+
         if (paymentCouponEntity != null) {
             CouponEntity couponEntity = paymentCouponEntity.getCoupon();
             System.out.println(couponEntity.getValidTo());
@@ -450,6 +466,7 @@ public class PaymentServiceImpl implements PaymentService {
             System.out.println(couponEntity.getValidTo().isAfter(LocalDateTime.now()));
             System.out.println(paymentEntity.getPlataformPay().getName().equals("TRANSFERENCIA"));
             System.out.println(paymentEntity.getPlataformPay().getName());
+
             if (LocalDateTime.now().isAfter(couponEntity.getValidTo())
                     && !paymentEntity.getPlataformPay().getName().equals("TRANSFERENCIA")) {
                 log.error("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED");
@@ -478,13 +495,16 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentDto changeStatusPayment(PaymentEntity paymentEntity, PaymentCouponEntity paymentCouponEntity,
             String payphoneTransactionId, BillDataEntity billData) {
         DatosSession datosSession = new DatosSession();
+        NaturalPersonDetailDTO personDetailDTO = personCom
+                .searchNaturalPersonByIdentification(paymentEntity.getIdentification());
+
         try {
             BigDecimal amontDiscount = (paymentCouponEntity == null) ? BigDecimal.valueOf(0L)
                     : paymentCouponEntity.getDiscountAmount();
 
             PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
                     datosSession.recuperaUsuario(), payphoneTransactionId));
-            sendEmailService.sendEmail(billData.getFirstName(), Collections.singletonList(billData.getEmail()),
+            sendEmailService.sendEmail(personDetailDTO.getFirstNames(), Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                     paymentEntity.getPlataformPay().getName());
             return paymentDto;

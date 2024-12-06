@@ -277,8 +277,8 @@ public class CouponServiceImpl implements CouponService {
      */
     public CouponEntity setCoupon(CouponEntity couponEntity, CouponUpdateDto couponUpdate) {
         TypeCouponEntity typeCoupon = typeCouponRepository.findByIdTypeCoupon(couponUpdate.getTypeCoupon());
-        if ((typeCoupon.getIdTypeCoupon() == 3 && couponUpdate.getIdFaculty() == null)
-                || (typeCoupon.getIdTypeCoupon() != 3 && couponUpdate.getIdFaculty() != null)) {
+        if ((typeCoupon.getIdTypeCoupon() == 4 && couponUpdate.getIdFaculty() == null)
+                || (typeCoupon.getIdTypeCoupon() != 4 && couponUpdate.getIdFaculty() != null)) {
             log.error("ERROR, ID FACULTY FOR THIS TYPE OF COUPON: " + couponUpdate.getTypeCoupon());
             throw new PasarelaPagosException("ERROR, ID FACULTY FOR THIS TYPE OF COUPON", HttpStatus.BAD_REQUEST);
         } else {
@@ -364,7 +364,7 @@ public class CouponServiceImpl implements CouponService {
 
     private boolean validateSecondType(CouponDto coupon, PaymentEntity paymentEntity) {
         Long idFaculty = enrollmentMap.entityTo(enrollmentCom.getDataStudent(paymentEntity.getIdPerson(), "noToken"));
-        if (coupon.getTypeCoupon().getIdTypeCoupon() == 3) {
+        if (coupon.getTypeCoupon().getIdTypeCoupon() == 4) {
             // validar Estudiante por facultad
             if (idFaculty == null || idFaculty != coupon.getIdFaculty()) {
                 log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT OR NOT MATCH FACULTY");
@@ -374,7 +374,7 @@ public class CouponServiceImpl implements CouponService {
                 return true;
             }
         }
-        if (coupon.getTypeCoupon().getIdTypeCoupon() == 4) {
+        if (coupon.getTypeCoupon().getIdTypeCoupon() == 3) {
             // validar Estudiante general
             if (idFaculty == null) {
                 log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT");

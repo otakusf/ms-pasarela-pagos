@@ -1,6 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.comunication.EmailCom;
+import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EmailRequestDto;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
@@ -16,6 +17,7 @@ public class SendEmailServiceImpl implements SendEmailService {
 
     @Autowired
     private EmailCom emailCom;
+
     @Value("${linkAdministrator}")
     private String linkAdministrator;
 
@@ -115,7 +117,7 @@ public class SendEmailServiceImpl implements SendEmailService {
                 "<div style=\"padding: 20px; font-family: Arial, sans-serif; color: #333333;\">\n" +
                 "\t<p>Estimado(a):</p>\n" +
                 "\t<p><strong>{estimado_tag}</strong></p>\n" +
-                "\t<p>Le damos una cordial bienvenida a la comunidad UCUENCA. Le informamos que su pago ha sido rechazado.</p>\n"
+                "\t<p>Le damos un cordial saludo desde UCUENCA. Le informamos que su pago ha sido rechazado.</p>\n"
                 +
                 "\t<p>A continuación, se encuentra el detalle del mismo:</p>\n" +
                 "\t<p><strong>Forma de pago: </strong>{plataformPayment_tag} </p>\n" +
@@ -151,7 +153,7 @@ public class SendEmailServiceImpl implements SendEmailService {
         contenido = contenido.replace("{observation_tag}", observation);
 
         // Crear la solicitud de correo
-        emailRequestDto.setAsunto("Pago generado exitosamente");
+        emailRequestDto.setAsunto("Su pago ha sido rechazado");
         emailRequestDto.setContenido(contenido);
         emailRequestDto.setDestinatarios(email);
 
