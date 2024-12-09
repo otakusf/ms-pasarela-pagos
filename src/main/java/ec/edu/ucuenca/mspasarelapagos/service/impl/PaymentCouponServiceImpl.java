@@ -219,16 +219,32 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     private PaymentCouponDto createPaymentWithValidation(Long idPayment, Long idCoupon, PaymentEntity paymentEntity) {
         if (paymentCouponRepository.findPaymentCouponByIdPayment(idPayment) == null) {
             CouponEntity couponEntity = getCouponEntity(idCoupon);
-            CouponCourseEntity couponCourseEntity = getCouponCourseEntity(couponEntity, paymentEntity);
-            if (couponCourseEntity != null) {
-                return setPaymentCoupon(couponEntity, paymentEntity, couponCourseEntity);
-            } else {
-                log.error("COUPON COURSE NOT FOUND OR NOT LIMIT PERSON");
-                throw new PasarelaPagosException("COUPON COURSE NOT FOUND OR NOT LIMIT PERSON", HttpStatus.NOT_FOUND);
+            // CouponCourseEntity couponCourseEntity = getCouponCourseEntity(couponEntity,
+            // paymentEntity);
+
+            CouponCourseEntity couponCourseEntity = couponCourseRepository
+                    .findByCourseIdAndCoupon(paymentEntity.getCourseId(), couponEntity);
+
+            if (couponCourseEntity == null) {
+                log.error("COUPON-COURSE NOT FOUND");
+                throw new PasarelaPagosException("COUPON-COURSE NOT FOUND", HttpStatus.NOT_FOUND);
             }
+
+            if (couponCourseEntity.getPersonLimit() == 0) {
+                log.error("COUPON LIMIT SURPASSED");
+                throw new PasarelaPagosException("COUPON LIMIT SURPASSED", HttpStatus.CONFLICT);
+            }
+
+            // if (couponCourseEntity != null) {
+            return setPaymentCoupon(couponEntity, paymentEntity, couponCourseEntity);
+            // } else {
+            // log.error("COUPON COURSE NOT FOUND OR NOT LIMIT PERSON");
+            // throw new PasarelaPagosException("COUPON COURSE NOT FOUND OR NOT LIMIT
+            // PERSON", HttpStatus.NOT_FOUND);
+            // }
         } else {
             log.error("ONLY ONE COUPON PER PAYMENT IS ALLOWED");
-            throw new PasarelaPagosException("ONLY ONE COUPON PER PAYMENT IS ALLOWED", HttpStatus.NOT_FOUND);
+            throw new PasarelaPagosException("ONLY ONE COUPON PER PAYMENT IS ALLOWED", HttpStatus.FORBIDDEN);
         }
     }
 

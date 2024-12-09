@@ -215,7 +215,7 @@ public class CouponServiceImpl implements CouponService {
                 }
             }
             log.error("ERROR, COUPON NOT MATCH WITH COURSE ");
-            throw new PasarelaPagosException("ERROR, COUPON NOT MATCH WITH COURSE ", HttpStatus.NOT_FOUND);
+            throw new PasarelaPagosException("ERROR, COUPON NOT MATCH WITH COURSE ", HttpStatus.FORBIDDEN);
         }
     }
 
