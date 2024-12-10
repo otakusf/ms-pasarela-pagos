@@ -123,7 +123,9 @@ public class SendEmailServiceImpl implements SendEmailService {
                 "\t<p><strong>Forma de pago: </strong>{plataformPayment_tag} </p>\n" +
                 "\t<p><strong>Estado del pago: </strong>{estado_tag}</p>\n" +
                 "\t<p><strong>Valor establecido: ${valor_tag}</strong> </p>\n" +
-                "\t<p><strong>Observaciones de rechazo: {observation_tag}</strong> </p>\n" +
+                "\t<p><strong>Observaciones de rechazo:</strong> {observation_tag} </p>\n" +
+                "\t<p>Para poder adquirir su producto/servicio debe realizar el proceso nuevamente.</p>\n"
+                +
                 "\t<p><strong>Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.</strong></p>\n"
                 +
                 "\t<p><em>Este es un correo generado y enviado automáticamente por el sistema pasarela de pagos. Por favor, no responda a este mensaje.</em></p>\n"
