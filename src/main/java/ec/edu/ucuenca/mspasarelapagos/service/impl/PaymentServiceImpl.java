@@ -14,6 +14,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ResponseAlfrescoDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
@@ -21,6 +22,8 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
@@ -64,6 +67,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PlataformPayRepository plataformPayRepository;
     private final OriginRepository originRepository;
     private final PaymentCouponRepository paymentCouponRepository;
+    private final CouponCourseRepository couponCourseRepository;
     private final BillDataRepository billDataRepository;
     private final PaymentMapper paymentMapper;
     private final AlfrescoCom alfrescoCom;
@@ -145,21 +149,47 @@ public class PaymentServiceImpl implements PaymentService {
 
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(PaymentStatus.REJECTED)
                 && !paymentEntity.getPaymentStatus().equals(PaymentStatus.COMPLETED)) {
-            DatosSession datosSession = new DatosSession();
-            paymentEntity.setPaymentStatus(PaymentStatus.REJECTED);
-            paymentEntity.setFechaActualizacion(new Date());
-            paymentEntity.setObservation(rejectPayment.getObservation());
+
             try {
-                paymentEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+                DatosSession datosSession = new DatosSession();
+                paymentEntity.setPaymentStatus(PaymentStatus.REJECTED);
+                paymentEntity.setFechaActualizacion(new Date());
+                paymentEntity.setObservation(rejectPayment.getObservation());
+
+                String username = datosSession.recuperaUsuario();
+
+                paymentEntity.setUsuarioActualizacion(username);
+                PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
+                        .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
+
+                if (paymentCouponEntity != null) {
+                    // paymentCouponEntity.setEstaActivo("N");
+                    // paymentCouponEntity.setFechaActualizacion(new Date());
+                    // paymentCouponEntity.setUsuarioActualizacion(username);
+
+                    // What a horrible line i just wrote. I just want to add one to the limit of the
+                    // coupon since the payment its being rejected
+                    CouponCourseEntity couponCourseEntity = this.couponCourseRepository.findByCourseIdAndCouponId(
+                            paymentEntity.getCourseId(), paymentCouponEntity.getCoupon().getIdCoupon());
+                    couponCourseEntity.setPersonLimit(couponCourseEntity.getPersonLimit() + 1);
+
+                    // The idea is simple, since the payment its rejected, we have to put back the
+                    // coupon as far as I can tell the there is no need to also delete the payment
+                    // coupon relationship howver the lines are above for convinience.
+                    this.paymentCouponRepository.save(paymentCouponEntity);
+                    this.couponCourseRepository.save(couponCourseEntity);
+                }
+
+                PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+                sendEmailService.sendEmailReject(personDetailDTO.getFirstNames(),
+                        Collections.singletonList(billData.getEmail()),
+                        paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
+                        paymentEntity.getPlataformPay().getName(), rejectPayment.getObservation());
+                return paymentDto;
+
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
-            PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-            sendEmailService.sendEmailReject(personDetailDTO.getFirstNames(),
-                    Collections.singletonList(billData.getEmail()),
-                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
-                    paymentEntity.getPlataformPay().getName(), rejectPayment.getObservation());
-            return paymentDto;
         } else {
             log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
