@@ -7,11 +7,14 @@ import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.EnrollmentMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.AlumniCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.EnrollmentCom;
+import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponUpdateDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.StudentDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
@@ -22,6 +25,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.TypeCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
+import feign.FeignException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -52,6 +56,7 @@ public class CouponServiceImpl implements CouponService {
     private final PaymentRepository paymentRepository;
     private final CouponCourseRepository couponCourseRepository;
     private final AlumniCom alumniCom;
+    private final PersonCom personCom;
     private final EnrollmentCom enrollmentCom;
     private final EnrollmentMapper enrollmentMap;
     private final AlumniMapper alumniMap;
@@ -363,27 +368,44 @@ public class CouponServiceImpl implements CouponService {
     }
 
     private boolean validateSecondType(CouponDto coupon, PaymentEntity paymentEntity) {
-        Long idFaculty = enrollmentMap.entityTo(enrollmentCom.getDataStudent(paymentEntity.getIdPerson(), "noToken"));
-        if (coupon.getTypeCoupon().getIdTypeCoupon() == 4) {
-            // validar Estudiante por facultad
-            if (idFaculty == null || idFaculty != coupon.getIdFaculty()) {
-                log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT OR NOT MATCH FACULTY");
-                throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT OR NOT MATCH FACULTY",
-                        HttpStatus.NOT_FOUND);
-            } else {
-                return true;
+
+        try {
+
+            StudentDTO student = personCom.searchStudentByIdentification(paymentEntity.getIdentification());
+
+            // Since we are using the new Person API the idPerson is not the same as the SGA
+            // ids needed. Carefull with that
+            // FIXME: use the SGAId instead of plain studentid
+            Long idFaculty = enrollmentMap
+                    .entityTo(enrollmentCom.getDataStudent(student.getStudentId(), "noToken"));
+
+            if (coupon.getTypeCoupon().getIdTypeCoupon() == 4) {
+                // validar Estudiante por facultad
+                if (idFaculty == null || idFaculty != coupon.getIdFaculty()) {
+                    log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT OR NOT MATCH FACULTY");
+                    throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT OR NOT MATCH FACULTY",
+                            HttpStatus.NOT_FOUND);
+                } else {
+                    return true;
+                }
             }
-        }
-        if (coupon.getTypeCoupon().getIdTypeCoupon() == 3) {
-            // validar Estudiante general
-            if (idFaculty == null) {
-                log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT");
-                throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT", HttpStatus.NOT_FOUND);
-            } else {
-                return true;
+            if (coupon.getTypeCoupon().getIdTypeCoupon() == 3) {
+                // validar Estudiante general
+                if (idFaculty == null) {
+                    log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT");
+                    throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT",
+                            HttpStatus.NOT_FOUND);
+                } else {
+                    return true;
+                }
             }
+
+            return false;
+
+        } catch (FeignException.NotFound e) {
+            // This might happen the personCom resolves on a 404
+            return false;
         }
-        return false;
     }
 
     /**
