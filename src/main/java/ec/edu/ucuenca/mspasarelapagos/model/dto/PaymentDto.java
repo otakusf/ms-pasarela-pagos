@@ -15,6 +15,7 @@ import java.time.LocalDateTime;
 
 /**
  * Class dto object payment
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
@@ -90,4 +91,6 @@ public class PaymentDto {
      * image id upload in alfresco for transfer payment
      */
     private String imageId;
+
+    private String observation;
 }
