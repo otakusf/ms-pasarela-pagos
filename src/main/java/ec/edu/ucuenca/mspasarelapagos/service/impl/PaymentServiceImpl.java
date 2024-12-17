@@ -4,8 +4,10 @@ import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
+import ec.edu.ucuenca.mspasarelapagos.comunication.WebCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CourseOfferDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDetailDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
@@ -76,6 +78,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final AlfrescoCom alfrescoCom;
     private final PersonCom personCom;
     private final SendEmailService sendEmailService;
+    private final WebCom webCom;
 
     /**
      * Method that create a new pending payment for first time
@@ -184,10 +187,12 @@ public class PaymentServiceImpl implements PaymentService {
                 }
 
                 PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+                CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getCourseId());
                 sendEmailService.sendEmailReject(personDetailDTO.getFirstNames(),
                         Collections.singletonList(billData.getEmail()),
                         paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
-                        paymentEntity.getPlataformPay().getName(), rejectPayment.getObservation());
+                        paymentEntity.getPlataformPay().getName(), rejectPayment.getObservation(), paymentEntity.getIdPayment(),
+                        courseOfferDTO.getCrse_title());
                 return paymentDto;
 
             } catch (Exception e) {
@@ -288,15 +293,16 @@ public class PaymentServiceImpl implements PaymentService {
                     System.out.println(personDetailDTO.getFirstNames());
 
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+                    CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getCourseId());
                     sendEmailService.sendEmail(personDetailDTO.getFirstNames(),
                             Collections.singletonList(billData.getEmail()),
                             paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
-                            paymentEntity.getPlataformPay().getName());
+                            paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title());
                     String nameClient = billData.getFirstName() + " " + billData.getLastName();
                     String[] arrayEmail = administratorEmail.split(",");
                     List<String> listAdmnistratorEmail = Arrays.asList(arrayEmail);
                     sendEmailService.sendEmailAdministrator(listAdmnistratorEmail, paymentEntity.getPaymentStatus(),
-                            paymentEntity.getTotalAmount(), nameClient, paymentEntity.getPlataformPay().getName());
+                            paymentEntity.getTotalAmount(), nameClient, paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title());
                     return paymentDto;
                 }
                 log.error("ERROR, PAYMENT IS NOT IN STATUS REVISION");
@@ -548,9 +554,13 @@ public class PaymentServiceImpl implements PaymentService {
 
             PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
                     datosSession.recuperaUsuario(), payphoneTransactionId));
+            CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getCourseId());
             sendEmailService.sendEmail(personDetailDTO.getFirstNames(), Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
-                    paymentEntity.getPlataformPay().getName());
+                    paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title());
+            sendEmailService.sendEmailSuppliers(Collections.singletonList(billData.getEmail()), paymentEntity.getPaymentStatus(),
+                    paymentEntity.getTotalAmount(), personDetailDTO.getFirstNames(), paymentEntity.getPlataformPay().getName(), 
+                    courseOfferDTO.getCrse_title());
             return paymentDto;
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
