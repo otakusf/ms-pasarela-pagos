@@ -19,7 +19,9 @@ public class SendEmailServiceImpl implements SendEmailService {
 
     @Value("${linkAdministrator}")
     private String linkAdministrator;
-
+    /*
+     * HTML template for sending emails, with tags to replace
+     */
     private static final String EMAIL_TEMPLATE = "<table border=\"0\" style=\"border-collapse: collapse; width: 100%; background-color:#002856; color: #ffffff; font-family: Arial, sans-serif;\">\n" +
         "\t<tbody>\n" +
         "\t<tr>\n" +
@@ -46,47 +48,49 @@ public class SendEmailServiceImpl implements SendEmailService {
         "</div>\n" +
         "<hr style=\"border: 0; border-top: 1px solid #cccccc; margin: 20px 0;\">\n";
     
-
-    private String sendEmail(String asunto, String name, List<String> email, PaymentStatus estado, BigDecimal valor,
-                            String plataforPayment, String courseName, String mensajePrincipal, String mensajeAdicional) {
+    /*
+     * Send an email to the user with the payment status
+     */
+    private String sendEmail(String issue, String name, List<String> email, PaymentStatus status, BigDecimal value,
+                            String plataforPayment, String courseName, String mainMessage, String additionalMessage) {
         EmailRequestDto emailRequestDto = new EmailRequestDto();
-        String contenido = EMAIL_TEMPLATE;
+        String content = EMAIL_TEMPLATE;
 
-        String estadoTag;
-        String colorEstado;
-        switch (estado) {
+        String StatusTag;
+        String colorStatus;
+        switch (status) {
             case COMPLETED:
-                estadoTag = "APROBADO";
-                colorEstado = "#00854d";
+                StatusTag = "APROBADO";
+                colorStatus = "#00854d";
                 break;
             case REVIEW:
-                estadoTag = "REVISIÓN";
-                colorEstado = "#0A56AE";
+                StatusTag = "REVISIÓN";
+                colorStatus = "#0A56AE";
                 break;
             case PENDING:
-                estadoTag = "PENDIENTE";
-                colorEstado = "#525c5a";
+                StatusTag = "PENDIENTE";
+                colorStatus = "#525c5a";
                 break;
             case REJECTED:
-                estadoTag = "RECHAZADO";
-                colorEstado = "#A51008";
+                StatusTag = "RECHAZADO";
+                colorStatus = "#A51008";
                 break;
             default:
                 return "Error al enviar el correo: Estado de pago no válido";
         }
 
         // Reemplazar los tags en el contenido
-        contenido = contenido.replace("{estimado_tag}", name.toUpperCase());
-        contenido = contenido.replace("{estado_tag}", "<span style=\"color:" + colorEstado + ";\">" + estadoTag + "</span>");
-        contenido = contenido.replace("{valor_tag}", valor.toString());
-        contenido = contenido.replace("{plataformPayment_tag}", plataforPayment.toUpperCase());
-        contenido = contenido.replace("{course_tag}", courseName);
-        contenido = contenido.replace("{mensaje_principal}", mensajePrincipal);
-        contenido = contenido.replace("{mensaje_adicional}", mensajeAdicional);
+        content = content.replace("{estimado_tag}", name.toUpperCase());
+        content = content.replace("{estado_tag}", "<span style=\"color:" + colorStatus + ";\">" + StatusTag + "</span>");
+        content = content.replace("{valor_tag}", value.toString());
+        content = content.replace("{plataformPayment_tag}", plataforPayment.toUpperCase());
+        content = content.replace("{course_tag}", courseName);
+        content = content.replace("{mensaje_principal}", mainMessage);
+        content = content.replace("{mensaje_adicional}", additionalMessage);
 
         // Crear la solicitud de correo
-        emailRequestDto.setAsunto(asunto);
-        emailRequestDto.setContenido(contenido);
+        emailRequestDto.setAsunto(issue);
+        emailRequestDto.setContenido(content);
         emailRequestDto.setDestinatarios(email);
 
         try {
@@ -98,36 +102,44 @@ public class SendEmailServiceImpl implements SendEmailService {
             return "Error al enviar el correo: " + e.getMessage();
         }
     }
-    
+    /*
+     * Send an email to the user when the payment status is completed 
+     */
     @Override
-    public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
+    public String sendEmail(String name, List<String> email, PaymentStatus status, BigDecimal value,
                             String plataforPayment, String courseName) {
-        String mensajePrincipal = "Le damos una cordial bienvenida a la comunidad UCUENCA. Nos complace informarle que su pago ha sido registrado exitosamente.";
-        String mensajeAdicional = "Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.";
-        return sendEmail("Pago generado exitosamente", name, email, estado, valor, plataforPayment, courseName, mensajePrincipal, mensajeAdicional);
+        String mainMessage = "Le damos una cordial bienvenida a la comunidad UCUENCA. Nos complace informarle que su pago ha sido registrado exitosamente.";
+        String additionalMessage = "Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.";
+        return sendEmail("Pago generado exitosamente", name, email, status, value, plataforPayment, courseName, mainMessage, additionalMessage);
     }
-
+    /*
+     * Send an email to the user when the payment status is rejected
+     */
     @Override
-    public String sendEmailReject(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
+    public String sendEmailReject(String name, List<String> email, PaymentStatus status, BigDecimal value,
                                 String plataforPayment, String observation, Long idPayment, String courseName) {
-        String mensajePrincipal = "Lamentamos informarle que su pago ha sido rechazado.";
-        String mensajeAdicional = "Observaciones de rechazo: " + observation;
-        return sendEmail("Su pago ha sido rechazado", name, email, estado, valor, plataforPayment, courseName, mensajePrincipal, mensajeAdicional);
+        String mainMessage = "Lamentamos informarle que su pago ha sido rechazado.";
+        String additionalMessage = "Observaciones de rechazo: " + observation;
+        return sendEmail("Su pago ha sido rechazado", name, email, status, value, plataforPayment, courseName, mainMessage, additionalMessage);
     }
-
+    /*
+     * Send an email to the user when the payment status is pending
+     */
     @Override
-    public String sendEmailAdministrator(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient,
+    public String sendEmailAdministrator(List<String> email, PaymentStatus status, BigDecimal value, String nameClient,
                                         String plataforPayment, String courseName) {
-        String mensajePrincipal = "Tiene una revisión pendiente por comprobar, por favor, validar la misma.";
-        String mensajeAdicional = "Para revisar las evidencias presentadas, puede dirigirse <a href=\"" + linkAdministrator + "\">aquí</a>.";
-        return sendEmail("Pago en estado Revisión", nameClient, email, estado, valor, plataforPayment, courseName, mensajePrincipal, mensajeAdicional);
+        String mainMessage = "Tiene una revisión pendiente por comprobar, por favor, validar la misma.";
+        String additionalMessage = "Para revisar las evidencias presentadas, puede dirigirse <a href=\"" + linkAdministrator + "\">aquí</a>.";
+        return sendEmail("Pago en estado Revisión", nameClient, email, status, value, plataforPayment, courseName, mainMessage, additionalMessage);
     }
-
+    /*
+     * Send an email to the supplier when the payment status is completed.
+     */
     @Override
-    public String sendEmailSuppliers(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient,
+    public String sendEmailSuppliers(List<String> email, PaymentStatus status, BigDecimal value, String nameClient,
                                     String plataforPayment, String courseName) {
-        String mensajePrincipal = "Se ha acreditado una nueva transacción a su dependencia.";
-        String mensajeAdicional = "Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.";
-        return sendEmail("Pago generado exitosamente a su dependencia", nameClient, email, estado, valor, plataforPayment, courseName, mensajePrincipal, mensajeAdicional);
+        String mainMessage = "Se ha acreditado una nueva transacción a su dependencia.";
+        String additionalMessage = "Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.";
+        return sendEmail("Pago generado exitosamente a su dependencia", nameClient, email, status, value, plataforPayment, courseName, mainMessage, additionalMessage);
     }
 }
