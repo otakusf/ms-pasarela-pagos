@@ -22,6 +22,7 @@ import java.time.LocalDateTime;
 
 /**
  * Class dto object response alfresco
+ * 
  * @author jhonnathan.valdez, mayra.llanos
  * @version 1.0
  */

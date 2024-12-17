@@ -9,8 +9,10 @@ import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+
 /**
  * Class dto create bank account to new created coupon
+ * 
  * @author jonnathan.valdez
  * @version 1.0
  */
@@ -18,6 +20,9 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 public class CreateBankAccountDTO {
+
+    private Long idBankAccount;
+
     /**
      * Bank account number
      */

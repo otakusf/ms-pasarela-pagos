@@ -11,6 +11,7 @@ import lombok.Setter;
 
 /**
  * Class model object bank account
+ * 
  * @author jonnathan.valdez
  * @version 1.0
  */
@@ -19,7 +20,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "bank_account")
-public class BankAccountEntity extends Auditoria{
+public class BankAccountEntity extends Auditoria {
 
     /**
      * Bank Account ID

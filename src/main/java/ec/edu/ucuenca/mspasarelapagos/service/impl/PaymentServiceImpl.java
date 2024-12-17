@@ -19,6 +19,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
@@ -27,6 +28,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentTransferRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
@@ -67,6 +69,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PlataformPayRepository plataformPayRepository;
     private final OriginRepository originRepository;
     private final PaymentCouponRepository paymentCouponRepository;
+    private final PaymentTransferRepository paymentTransferRepository;
     private final CouponCourseRepository couponCourseRepository;
     private final BillDataRepository billDataRepository;
     private final PaymentMapper paymentMapper;
@@ -235,6 +238,17 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public PaymentDto TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto) {
         try {
+
+            PaymentTransferEntity paymentTransfer = paymentTransferRepository
+                    .findPaymentTransferByIdPayment(paymentTransferPendingDto.getIdPayment());
+            // We MUST have the transfer details before setting a transfer as review
+            // otherwise we cannot contrast with the bank.
+            // In other words, if no data, we are in trouble
+            if (paymentTransfer == null) {
+                log.error("ERROR, NO PAYMENT-TRANSFER FOUND");
+                throw new PasarelaPagosException("ERROR, NO PAYMENT-TRANSFER FOUND", HttpStatus.CONFLICT);
+            }
+
             PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentTransferPendingDto.getIdPayment());
             BillDataEntity billData = billDataRepository.findByIdPayment(paymentTransferPendingDto.getIdPayment());
             PaymentStatus paymentStatus = PaymentStatus.REVIEW;
