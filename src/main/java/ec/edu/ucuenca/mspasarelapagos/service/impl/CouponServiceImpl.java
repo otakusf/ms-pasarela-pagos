@@ -371,7 +371,14 @@ public class CouponServiceImpl implements CouponService {
 
         try {
 
-            StudentDTO student = personCom.searchStudentByIdentification(paymentEntity.getIdentification());
+            List<StudentDTO> res = personCom.searchStudentByIdentification(paymentEntity.getIdentification(),
+                    "noToken");
+
+            if (res.size() == 0) {
+                return false;
+            }
+
+            StudentDTO student = res.get(0);
 
             // Since we are using the new Person API the idPerson is not the same as the SGA
             // ids needed. Carefull with that

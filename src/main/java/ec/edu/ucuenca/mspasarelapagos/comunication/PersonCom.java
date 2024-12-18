@@ -3,9 +3,12 @@ package ec.edu.ucuenca.mspasarelapagos.comunication;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDetailDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.StudentDTO;
 
+import java.util.List;
+
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 /**
  * Class PersonCom by generate communication with system Person
@@ -23,8 +26,10 @@ public interface PersonCom {
      * @return NaturalPersonDetailDTO with dto response of endpoint
      */
     @GetMapping("naturalPerson/findDetailDTOByIdentification/{identificacion}")
-    NaturalPersonDetailDTO searchNaturalPersonByIdentification(@PathVariable("identificacion") String identificacion);
+    NaturalPersonDetailDTO searchNaturalPersonByIdentification(@PathVariable("identificacion") String identificacion,
+            @RequestHeader("token") String token);
 
     @GetMapping("student/findByIdentification/{identificacion}")
-    StudentDTO searchStudentByIdentification(@PathVariable("identificacion") String identificacion);
+    List<StudentDTO> searchStudentByIdentification(@PathVariable("identificacion") String identificacion,
+            @RequestHeader("token") String token);
 }

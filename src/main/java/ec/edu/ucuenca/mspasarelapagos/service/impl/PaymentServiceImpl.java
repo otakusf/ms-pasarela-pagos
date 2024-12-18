@@ -97,7 +97,7 @@ public class PaymentServiceImpl implements PaymentService {
             LocalDateTime now = LocalDateTime.now();
             PaymentDto paymentNew = null;
             String identification = paymentCreate.getIdentification();
-            NaturalPersonDetailDTO person = personCom.searchNaturalPersonByIdentification(identification);
+            NaturalPersonDetailDTO person = personCom.searchNaturalPersonByIdentification(identification, "noToken");
             int hourVigent = paymentCreate.getHourVigent();
             try {
                 PaymentEntity paymentEntity = setPaymentNew(identification, person.getPersonId(), paymentStatus,
@@ -149,7 +149,7 @@ public class PaymentServiceImpl implements PaymentService {
         BillDataEntity billData = billDataRepository.findByIdPayment(rejectPayment.getIdPayment());
 
         NaturalPersonDetailDTO personDetailDTO = personCom
-                .searchNaturalPersonByIdentification(paymentEntity.getIdentification());
+                .searchNaturalPersonByIdentification(paymentEntity.getIdentification(), "noToken");
 
         System.out.println(personDetailDTO.getFirstNames());
 
@@ -191,7 +191,8 @@ public class PaymentServiceImpl implements PaymentService {
                 sendEmailService.sendEmailReject(personDetailDTO.getFirstNames(),
                         Collections.singletonList(billData.getEmail()),
                         paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
-                        paymentEntity.getPlataformPay().getName(), rejectPayment.getObservation(), paymentEntity.getIdPayment(),
+                        paymentEntity.getPlataformPay().getName(), rejectPayment.getObservation(),
+                        paymentEntity.getIdPayment(),
                         courseOfferDTO.getCrse_title());
                 return paymentDto;
 
@@ -288,7 +289,7 @@ public class PaymentServiceImpl implements PaymentService {
                     }
 
                     NaturalPersonDetailDTO personDetailDTO = personCom
-                            .searchNaturalPersonByIdentification(paymentEntity.getIdentification());
+                            .searchNaturalPersonByIdentification(paymentEntity.getIdentification(), "noToken");
 
                     System.out.println(personDetailDTO.getFirstNames());
 
@@ -302,7 +303,8 @@ public class PaymentServiceImpl implements PaymentService {
                     String[] arrayEmail = administratorEmail.split(",");
                     List<String> listAdmnistratorEmail = Arrays.asList(arrayEmail);
                     sendEmailService.sendEmailAdministrator(listAdmnistratorEmail, paymentEntity.getPaymentStatus(),
-                            paymentEntity.getTotalAmount(), nameClient, paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title());
+                            paymentEntity.getTotalAmount(), nameClient, paymentEntity.getPlataformPay().getName(),
+                            courseOfferDTO.getCrse_title());
                     return paymentDto;
                 }
                 log.error("ERROR, PAYMENT IS NOT IN STATUS REVISION");
@@ -546,7 +548,7 @@ public class PaymentServiceImpl implements PaymentService {
             String payphoneTransactionId, BillDataEntity billData) {
         DatosSession datosSession = new DatosSession();
         NaturalPersonDetailDTO personDetailDTO = personCom
-                .searchNaturalPersonByIdentification(paymentEntity.getIdentification());
+                .searchNaturalPersonByIdentification(paymentEntity.getIdentification(), "noToken");
 
         try {
             BigDecimal amontDiscount = (paymentCouponEntity == null) ? BigDecimal.valueOf(0L)
@@ -558,8 +560,10 @@ public class PaymentServiceImpl implements PaymentService {
             sendEmailService.sendEmail(personDetailDTO.getFirstNames(), Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                     paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title());
-            sendEmailService.sendEmailSuppliers(Collections.singletonList(billData.getEmail()), paymentEntity.getPaymentStatus(),
-                    paymentEntity.getTotalAmount(), personDetailDTO.getFirstNames(), paymentEntity.getPlataformPay().getName(), 
+            sendEmailService.sendEmailSuppliers(Collections.singletonList(billData.getEmail()),
+                    paymentEntity.getPaymentStatus(),
+                    paymentEntity.getTotalAmount(), personDetailDTO.getFirstNames(),
+                    paymentEntity.getPlataformPay().getName(),
                     courseOfferDTO.getCrse_title());
             return paymentDto;
         } catch (MapperException e) {
