@@ -103,8 +103,15 @@ public class PaymentServiceImpl implements PaymentService {
                 PaymentEntity paymentEntity = setPaymentNew(identification, person.getPersonId(), paymentStatus,
                         originEntity, originalAmount, zero, originalAmount, now.plusHours(hourVigent),
                         datosSession.recuperaUsuario(), paymentCreate.getCourseId());
+
+                // By default all payments take payphone as platform
+                // Dont forget that id=2 is for payphone, the L is just to make it a long :v
+                PlataformPayEntity payphoneEntity = plataformPayRepository.findByIdPlataformPay(2L);
+                paymentEntity.setPlataformPay(payphoneEntity);
+
                 paymentNew = paymentMapper.entityTo(paymentRepository.save(
                         paymentEntity));
+
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
