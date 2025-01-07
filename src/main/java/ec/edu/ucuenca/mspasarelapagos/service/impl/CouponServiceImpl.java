@@ -382,9 +382,8 @@ public class CouponServiceImpl implements CouponService {
 
             // Since we are using the new Person API the idPerson is not the same as the SGA
             // ids needed. Carefull with that
-            // FIXME: use the SGAId instead of plain studentid
             Long idFaculty = enrollmentMap
-                    .entityTo(enrollmentCom.getDataStudent(student.getStudentId(), "noToken"));
+                    .entityTo(enrollmentCom.getDataStudent(student.getPersonSgaId(), "noToken"));
 
             if (coupon.getTypeCoupon().getIdTypeCoupon() == 4) {
                 // validar Estudiante por facultad

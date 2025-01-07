@@ -4,8 +4,11 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneConfirmationResDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneTransactionDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
+import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -37,6 +40,7 @@ import java.util.List;
 public class PaymentController {
 
     private final PaymentService paymentService;
+    private final PayphoneService payphoneService;
 
     /**
      * Method that creates payment pending by object payment create
@@ -179,4 +183,15 @@ public class PaymentController {
         PaymentDto payment = paymentService.findPaymentById(idPayment);
         return ResponseEntity.ok().body(payment);
     }
+
+    @PostMapping("/confirmPayphone")
+    public ResponseEntity<PayphoneConfirmationResDTO> confirmPayphonePayment(
+            @Valid @RequestBody PayphoneTransactionDTO transaction) {
+
+        PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(transaction);
+
+        return ResponseEntity.ok().body(confirmation);
+
+    }
+
 }

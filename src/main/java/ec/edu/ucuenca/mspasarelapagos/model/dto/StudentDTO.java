@@ -14,4 +14,5 @@ public class StudentDTO {
     private String bannerId; // Nullable
     private String institutionalEmail;
     private StudentTypeDTO studentType;
+    private Long personSgaId;
 }

@@ -6,6 +6,7 @@ import lombok.Setter;
 
 /**
  * Class dto object payphone transaction
+ * 
  * @author jonnathan.valdez
  * @version 1.0
  */
@@ -13,12 +14,7 @@ import lombok.Setter;
 @Getter
 @AllArgsConstructor
 public class PayphoneTransactionDTO {
-    /**
-     * Amount of transaction
-     */
-    Double amount;
-    /**
-     * Client transaction id
-     */
     String clientTxId;
+    String ctoken;
+    Long id;
 }
