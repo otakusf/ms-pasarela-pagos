@@ -69,4 +69,8 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
      * @return paymentEntity
      */
     PaymentEntity findByPublicCode(String publicCode);
+
+    @Query(value = "select * from payment p where esta_activo ='S' and course_id=:idCourse", nativeQuery = true)
+    List<PaymentEntity> ListPaymentsByIdCourse(@Param("idCourse") String idCourse);
+
 }

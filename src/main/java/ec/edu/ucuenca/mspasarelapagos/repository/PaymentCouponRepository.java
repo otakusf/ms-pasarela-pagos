@@ -5,6 +5,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+
 /**
  * Class repository of payment coupon
  * 
@@ -25,5 +27,8 @@ public interface PaymentCouponRepository extends JpaRepository<PaymentCouponEnti
     @Query(value = "SELECT * FROM Payment_Coupon WHERE payment_id = :idPayment and coupon_id = :idCoupon", nativeQuery = true)
     PaymentCouponEntity findPaymentCouponByIdPaymentandIdCoupon(@Param("idPayment") Long idPayment,
             @Param("idCoupon") Long idCoupon);
+
+    @Query(value = "SELECT * FROM Payment_Coupon WHERE coupon_id = :idCoupon and esta_activo='S'", nativeQuery = true)
+    List<PaymentCouponEntity> listPaymentCouponByIdCoupon(@Param("idCoupon") Long idCoupon);
 
 }

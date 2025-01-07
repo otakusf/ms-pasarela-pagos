@@ -4,8 +4,10 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+
 /**
  * Class dto coupon course list by return only the required in the list.
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
@@ -31,4 +33,6 @@ public class CouponCourseListDto {
      * limit person by course and coupon
      */
     private Integer personLimit;
+
+    private Boolean couponUsed;
 }

@@ -10,8 +10,12 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseListDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseUpdateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponCourseService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import jakarta.transaction.Transactional;
@@ -41,6 +45,8 @@ public class CouponCourseServiceImpl implements CouponCourseService {
 
     private final CouponCourseRepository couponCourseRepository;
     private final CouponRepository couponRepository;
+    private final PaymentRepository paymentRepository;
+    private final PaymentCouponRepository paymentCouponRepository;
     private final CouponCourseMapper couponCourseMapper;
 
     /**
@@ -100,6 +106,24 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             if (entity == null) {
                 log.error("ERROR, COUPONCOURSE NOT FOUND");
                 throw new PasarelaPagosException("ERROR, COUPONCOURSE", HttpStatus.NOT_FOUND);
+            }
+
+            // Check which course the coupon was used for
+            // First we need to know the payments made for the course
+            List<PaymentEntity> paymentsList = paymentRepository
+                    .ListPaymentsByIdCourse(idCourse);
+
+            // Now we want to know if a relationship exist between the coupon and the
+            // payment
+            for (PaymentEntity payment : paymentsList) {
+                PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
+                        .findPaymentCouponByIdPaymentandIdCoupon(payment.getIdPayment(), idCoupon);
+
+                // If there is at least one relation, we set the used as true and continue
+                if (paymentCouponEntity != null) {
+                    log.error("ERROR, COUPON ALREADY USED");
+                    throw new PasarelaPagosException("ERROR, COUPON ALREADY USED", HttpStatus.CONFLICT);
+                }
             }
 
             entity.setEstaActivo("N");
@@ -191,7 +215,28 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             List<CouponCourseListDto> listCouponCourseListDto = new ArrayList<>();
             for (CouponCourseEntity couponCourseEntity : listCouponCourse) {
                 try {
-                    listCouponCourseListDto.add(couponCourseMapper.entityCourseTo(couponCourseEntity));
+                    CouponCourseListDto couponCourse = couponCourseMapper.entityCourseTo(couponCourseEntity);
+                    couponCourse.setCouponUsed(false);
+
+                    // Check which course the coupon was used for
+                    // First we need to know the payments made for the course
+                    List<PaymentEntity> paymentsList = paymentRepository
+                            .ListPaymentsByIdCourse(couponCourseEntity.getCourseId());
+
+                    // Now we want to know if a relationship exist between the coupon and the
+                    // payment
+                    for (PaymentEntity payment : paymentsList) {
+                        PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
+                                .findPaymentCouponByIdPaymentandIdCoupon(payment.getIdPayment(), idCoupon);
+
+                        // If there is at least one relation, we set the used as true and continue
+                        if (paymentCouponEntity != null) {
+                            couponCourse.setCouponUsed(true);
+                            break;
+                        }
+                    }
+
+                    listCouponCourseListDto.add(couponCourse);
                 } catch (MapperException exe) {
                     log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourseEntity.getIdCouponCourse());
                     throw new MapperException(
