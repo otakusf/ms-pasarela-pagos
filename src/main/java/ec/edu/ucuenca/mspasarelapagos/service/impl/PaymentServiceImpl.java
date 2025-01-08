@@ -44,6 +44,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -94,7 +95,7 @@ public class PaymentServiceImpl implements PaymentService {
             OriginEntity originEntity = originReturn(paymentCreate.getOriginId());
             BigDecimal originalAmount = paymentCreate.getOriginalAmount();
             BigDecimal zero = BigDecimal.valueOf(0);
-            LocalDateTime now = LocalDateTime.now();
+            LocalDateTime now = LocalDate.now().atStartOfDay();
             PaymentDto paymentNew = null;
             String identification = paymentCreate.getIdentification();
             NaturalPersonDetailDTO person = personCom.searchNaturalPersonByIdentification(identification, "noToken");
@@ -520,13 +521,8 @@ public class PaymentServiceImpl implements PaymentService {
 
         if (paymentCouponEntity != null) {
             CouponEntity couponEntity = paymentCouponEntity.getCoupon();
-            System.out.println(couponEntity.getValidTo());
-            System.out.println(LocalDateTime.now());
-            System.out.println(couponEntity.getValidTo().isAfter(LocalDateTime.now()));
-            System.out.println(paymentEntity.getPlataformPay().getName().equals("TRANSFERENCIA"));
-            System.out.println(paymentEntity.getPlataformPay().getName());
 
-            if (LocalDateTime.now().isAfter(couponEntity.getValidTo())
+            if (LocalDate.now().atStartOfDay().isAfter(couponEntity.getValidTo())
                     && !paymentEntity.getPlataformPay().getName().equals("TRANSFERENCIA")) {
                 log.error("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED");
                 throw new PasarelaPagosException("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED",
