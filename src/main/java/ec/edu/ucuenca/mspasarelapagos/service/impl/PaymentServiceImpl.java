@@ -308,13 +308,14 @@ public class PaymentServiceImpl implements PaymentService {
                     sendEmailService.sendEmail(personDetailDTO.getFirstNames(),
                             Collections.singletonList(billData.getEmail()),
                             paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
-                            paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title());
+                            paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
+                            paymentEntity.getIdPayment());
                     String nameClient = billData.getFirstName() + " " + billData.getLastName();
                     String[] arrayEmail = administratorEmail.split(",");
                     List<String> listAdmnistratorEmail = Arrays.asList(arrayEmail);
                     sendEmailService.sendEmailAdministrator(listAdmnistratorEmail, paymentEntity.getPaymentStatus(),
                             paymentEntity.getTotalAmount(), nameClient, paymentEntity.getPlataformPay().getName(),
-                            courseOfferDTO.getCrse_title());
+                            courseOfferDTO.getCrse_title(), paymentEntity.getIdPayment());
                     return paymentDto;
                 }
                 log.error("ERROR, PAYMENT IS NOT IN STATUS REVISION");
@@ -564,12 +565,13 @@ public class PaymentServiceImpl implements PaymentService {
             CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getCourseId());
             sendEmailService.sendEmail(personDetailDTO.getFirstNames(), Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
-                    paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title());
+                    paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title(), paymentEntity.getIdPayment());
             sendEmailService.sendEmailSuppliers(Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(),
                     paymentEntity.getTotalAmount(), personDetailDTO.getFirstNames(),
                     paymentEntity.getPlataformPay().getName(),
-                    courseOfferDTO.getCrse_title());
+                    courseOfferDTO.getCrse_title(),
+                    paymentEntity.getIdPayment());
             return paymentDto;
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());

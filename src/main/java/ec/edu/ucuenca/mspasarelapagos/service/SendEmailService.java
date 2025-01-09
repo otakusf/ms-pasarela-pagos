@@ -14,7 +14,7 @@ public interface SendEmailService {
      * @param name of the person 
      * @return The corresponding email is sent
      */
-    public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor, String plataforPayment, String courseName);
+    public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor, String plataforPayment, String courseName, Long idPayment);
 
     /**
      * Method to send an email when a payment is rejected
@@ -35,7 +35,7 @@ public interface SendEmailService {
      * @param valor
      * @return
      */
-    public String sendEmailAdministrator(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient, String plataforPayment, String courseName);
+    public String sendEmailAdministrator(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient, String plataforPayment, String courseName, Long idPayment);
 
     /**
      * Method to send an email to Suppliers.
@@ -45,5 +45,5 @@ public interface SendEmailService {
      * @param valor
      * @return
      */
-    public String sendEmailSuppliers(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient, String plataforPayment, String courseName);
+    public String sendEmailSuppliers(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient, String plataforPayment, String courseName, Long idPayment);
 }
