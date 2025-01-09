@@ -107,8 +107,10 @@ public class PaymentServiceImpl implements PaymentService {
 
                 // By default all payments take payphone as platform
                 // Dont forget that id=2 is for payphone, the L is just to make it a long :v
-                PlataformPayEntity payphoneEntity = plataformPayRepository.findByIdPlataformPay(2L);
-                paymentEntity.setPlataformPay(payphoneEntity);
+                // UPDATE 09/01/2025: Rouse said no default v:
+                // PlataformPayEntity payphoneEntity =
+                // plataformPayRepository.findByIdPlataformPay(2L);
+                // paymentEntity.setPlataformPay(payphoneEntity);
 
                 paymentNew = paymentMapper.entityTo(paymentRepository.save(
                         paymentEntity));
