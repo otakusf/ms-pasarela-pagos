@@ -37,7 +37,9 @@ public interface PaymentService {
 
     /**
      * Method to complete a Payment
-     * @param rejectPayment Object Reject payment id of payment that will be rejected
+     * 
+     * @param rejectPayment Object Reject payment id of payment that will be
+     *                      rejected
      * @return PaymentDto the rejected Payment
      */
     public PaymentDto rejectPayment(RejectPaymentDto rejectPayment);
@@ -108,5 +110,13 @@ public interface PaymentService {
      * @return PaymentDto with payment details
      */
     public PaymentDto findPaymentById(Long paymentId);
+
+    /**
+     * Method to cancel a Payment, usually by the user
+     * 
+     * @param paymentId the ID of the Payment to cancel
+     * @return PaymentDto with payment details
+     */
+    public PaymentDto cancelPaymentById(Long paymentId);
 
 }

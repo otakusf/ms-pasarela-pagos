@@ -37,6 +37,7 @@ import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -206,7 +207,10 @@ public class PaymentServiceImpl implements PaymentService {
                         paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                         paymentEntity.getPlataformPay().getName(), rejectPayment.getObservation(),
                         paymentEntity.getIdPayment(),
-                        courseOfferDTO.getCrse_title());
+                        courseOfferDTO.getCrse_title(),
+                        paymentEntity.getIdentification(),
+                        LocalDate.now(),
+                        courseOfferDTO.getCrn());
                 return paymentDto;
 
             } catch (Exception e) {
@@ -312,13 +316,19 @@ public class PaymentServiceImpl implements PaymentService {
                             Collections.singletonList(billData.getEmail()),
                             paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                             paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
-                            paymentEntity.getIdPayment());
+                            paymentEntity.getIdPayment(),
+                            paymentEntity.getIdentification(),
+                            LocalDate.now(),
+                            courseOfferDTO.getCrn());
                     String nameClient = billData.getFirstName() + " " + billData.getLastName();
                     String[] arrayEmail = administratorEmail.split(",");
                     List<String> listAdmnistratorEmail = Arrays.asList(arrayEmail);
                     sendEmailService.sendEmailAdministrator(listAdmnistratorEmail, paymentEntity.getPaymentStatus(),
                             paymentEntity.getTotalAmount(), nameClient, paymentEntity.getPlataformPay().getName(),
-                            courseOfferDTO.getCrse_title(), paymentEntity.getIdPayment());
+                            courseOfferDTO.getCrse_title(), paymentEntity.getIdPayment(),
+                            paymentEntity.getIdentification(),
+                            LocalDate.now(),
+                            courseOfferDTO.getCrn());
                     return paymentDto;
                 }
                 log.error("ERROR, PAYMENT IS NOT IN STATUS REVISION");
@@ -571,13 +581,19 @@ public class PaymentServiceImpl implements PaymentService {
             sendEmailService.sendEmail(personDetailDTO.getFirstNames(), Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                     paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
-                    paymentEntity.getIdPayment());
+                    paymentEntity.getIdPayment(),
+                    paymentEntity.getIdentification(),
+                    LocalDate.now(),
+                    courseOfferDTO.getCrn());
             sendEmailService.sendEmailSuppliers(Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(),
                     paymentEntity.getTotalAmount(), personDetailDTO.getFirstNames(),
                     paymentEntity.getPlataformPay().getName(),
                     courseOfferDTO.getCrse_title(),
-                    paymentEntity.getIdPayment());
+                    paymentEntity.getIdPayment(),
+                    paymentEntity.getIdentification(),
+                    LocalDate.now(),
+                    courseOfferDTO.getCrn());
             return paymentDto;
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
@@ -588,7 +604,6 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     /**
-     * Method that logical delete payments by idPayment
      * 
      * @param idPayment
      * @return PaymentDto
@@ -605,4 +620,45 @@ public class PaymentServiceImpl implements PaymentService {
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
     }
+
+    @Override
+    public PaymentDto cancelPaymentById(Long paymentId) {
+        try {
+            PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentId);
+            if (paymentEntity == null) {
+                log.info("ERROR, PAYMENT NOT FOUND OR NOT VIGENT");
+                throw new PasarelaPagosException(
+                        "ERROR, PAYMENT NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
+            }
+
+            if (paymentEntity.getPaymentStatus() != PaymentStatus.PENDING) {
+                log.info("ERROR, PAYMENT IS NOT PENDING");
+                throw new PasarelaPagosException(
+                        "ERROR, PAYMENT Is NOT PENDING", HttpStatus.BAD_REQUEST);
+            }
+
+            PaymentCouponEntity paymentCouponEntity = paymentCouponRepository.findPaymentCouponByIdPayment(paymentId);
+
+            // If the payment had a coupon applied we have to remove it
+            if (paymentCouponEntity != null) {
+                paymentCouponEntity.setEstaActivo("N");
+                CouponCourseEntity couponCourseEntity = couponCourseRepository.findByCourseIdAndCouponId(
+                        paymentEntity.getCourseId(), paymentCouponEntity.getCoupon().getIdCoupon());
+                couponCourseEntity.setPersonLimit(couponCourseEntity.getPersonLimit() + 1);
+
+                paymentCouponRepository.save(paymentCouponEntity);
+                couponCourseRepository.save(couponCourseEntity);
+            }
+
+            paymentEntity.setPaymentStatus(PaymentStatus.CANCELED);
+            paymentEntity = paymentRepository.save(paymentEntity);
+
+            return paymentMapper.entityTo(paymentEntity);
+
+        } catch (MapperException e) {
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
+        }
+    }
+
 }

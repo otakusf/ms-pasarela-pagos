@@ -184,6 +184,14 @@ public class PaymentController {
         return ResponseEntity.ok().body(payment);
     }
 
+    @PutMapping("/cancelPayment/{idPayment}")
+    public ResponseEntity<PaymentDto> cancelPayphonePayment(@PathVariable Long idPayment) {
+
+        PaymentDto paymentDto = paymentService.cancelPaymentById(idPayment);
+
+        return ResponseEntity.ok().body(paymentDto);
+    }
+
     @PostMapping("/confirmPayphone")
     public ResponseEntity<PayphoneConfirmationResDTO> confirmPayphonePayment(
             @Valid @RequestBody PayphoneTransactionDTO transaction) {

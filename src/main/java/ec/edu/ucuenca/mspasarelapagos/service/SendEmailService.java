@@ -3,47 +3,60 @@ package ec.edu.ucuenca.mspasarelapagos.service;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
-
 public interface SendEmailService {
-   
+
     /**
      * Method to send an email when a payment is completed
+     * 
      * @param email of the person
-     * @param name of the person 
+     * @param name  of the person
      * @return The corresponding email is sent
      */
-    public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor, String plataforPayment, String courseName, Long idPayment);
+    public String sendEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
+            String plataforPayment, String courseName, Long idPayment, String identification, LocalDate date,
+            String productCode);
 
     /**
      * Method to send an email when a payment is rejected
-     * @param email of the person
-     * @param name of the person
-     * @param estado of the payment
-     * @param valor of the payment
+     * 
+     * @param email           of the person
+     * @param name            of the person
+     * @param estado          of the payment
+     * @param valor           of the payment
      * @param plataforPayment of the payment
-     * @param observation of the payment
+     * @param observation     of the payment
      * @return The corresponding email is sent
      */
-    public String sendEmailReject(String name, List<String> email, PaymentStatus estado, BigDecimal valor, String plataforPayment, String observation, Long idPayment, String courseName);
+    public String sendEmailReject(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
+            String plataforPayment, String observation, Long idPayment, String courseName, String identification,
+            LocalDate date, String productCode);
+
     /**
      * Method to send an email to the administrators
+     * 
      * @param nameClient
      * @param email
      * @param estado
      * @param valor
      * @return
      */
-    public String sendEmailAdministrator(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient, String plataforPayment, String courseName, Long idPayment);
+    public String sendEmailAdministrator(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient,
+            String plataforPayment, String courseName, Long idPayment, String clientIdenfification, LocalDate date,
+            String productCode);
 
     /**
      * Method to send an email to Suppliers.
+     * 
      * @param nameClient
      * @param email
      * @param estado
      * @param valor
      * @return
      */
-    public String sendEmailSuppliers(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient, String plataforPayment, String courseName, Long idPayment);
+    public String sendEmailSuppliers(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient,
+            String plataforPayment, String courseName, Long idPayment, String clientIdenfification, LocalDate date,
+            String productCode);
 }
