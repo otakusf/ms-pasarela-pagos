@@ -63,6 +63,9 @@ public class PaymentDto {
      */
     @NotNull(message = "THE ID COURSE IS REQUIRED")
     private String courseId;
+
+    private String notificationEmail;
+
     /**
      * original amount of payment
      */

@@ -101,9 +101,12 @@ public class PaymentServiceImpl implements PaymentService {
             NaturalPersonDetailDTO person = personCom.searchNaturalPersonByIdentification(identification, "noToken");
             int hourVigent = paymentCreate.getHourVigent();
             try {
+
+                // Creating a new payment is not that smooth with a mapper, so manual it is
                 PaymentEntity paymentEntity = setPaymentNew(identification, person.getPersonId(), paymentStatus,
                         originEntity, originalAmount, zero, originalAmount, now.plusHours(hourVigent),
-                        datosSession.recuperaUsuario(), paymentCreate.getCourseId());
+                        datosSession.recuperaUsuario(), paymentCreate.getCourseId(),
+                        paymentCreate.getNotificationEmail());
 
                 // By default all payments take payphone as platform
                 // Dont forget that id=2 is for payphone, the L is just to make it a long :v
@@ -437,7 +440,8 @@ public class PaymentServiceImpl implements PaymentService {
      */
     public PaymentEntity setPaymentNew(String identification, Long personId,
             PaymentStatus paymentStatus, OriginEntity originEntity, BigDecimal amount,
-            BigDecimal discountAmount, BigDecimal totalAmount, LocalDateTime vigent, String usuario, String courseId) {
+            BigDecimal discountAmount, BigDecimal totalAmount, LocalDateTime vigent, String usuario, String courseId,
+            String notificationEmail) {
         PaymentEntity paymentEntity = new PaymentEntity();
         paymentEntity.setIdPerson(personId);
         paymentEntity.setIdentification(identification);
@@ -450,6 +454,7 @@ public class PaymentServiceImpl implements PaymentService {
         paymentEntity.setFechaCreacion(new Date());
         paymentEntity.setUsuarioCreacion(usuario);
         paymentEntity.setCourseId(courseId);
+        paymentEntity.setNotificationEmail(notificationEmail);
         paymentEntity.setEstaActivo("S");
         return paymentEntity;
     }
@@ -565,7 +570,8 @@ public class PaymentServiceImpl implements PaymentService {
             CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getCourseId());
             sendEmailService.sendEmail(personDetailDTO.getFirstNames(), Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
-                    paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title(), paymentEntity.getIdPayment());
+                    paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
+                    paymentEntity.getIdPayment());
             sendEmailService.sendEmailSuppliers(Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(),
                     paymentEntity.getTotalAmount(), personDetailDTO.getFirstNames(),

@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 
 /**
  * Class model object payment entity
+ * 
  * @author jonnathan.valdez, mayra.llanos
  * @version 1.0
  */
@@ -29,7 +30,7 @@ import java.time.LocalDateTime;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class PaymentEntity extends Auditoria implements Serializable{
+public class PaymentEntity extends Auditoria implements Serializable {
     /**
      * id payment
      */
@@ -70,6 +71,11 @@ public class PaymentEntity extends Auditoria implements Serializable{
     @NotNull
     private String courseId;
 
+    @Comment("Email to send updates about the payment")
+    @Column(name = "notification_email")
+    @NotNull
+    private String notificationEmail;
+
     /**
      * payment status
      */
@@ -105,7 +111,7 @@ public class PaymentEntity extends Auditoria implements Serializable{
      * original amount of payment
      */
     @Comment("Original amount of the payment without discounts")
-    @Column(name = "original_amount",precision = 10, scale = 2)
+    @Column(name = "original_amount", precision = 10, scale = 2)
     @NotNull
     private BigDecimal originalAmount;
 

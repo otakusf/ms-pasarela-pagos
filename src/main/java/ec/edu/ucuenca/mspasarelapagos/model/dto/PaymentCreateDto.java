@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 
 /**
  * Class dto object natural person
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
@@ -20,7 +21,7 @@ import java.math.BigDecimal;
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor
-public class PaymentCreateDto{
+public class PaymentCreateDto {
     /**
      * id payment for new payment
      */
@@ -42,18 +43,22 @@ public class PaymentCreateDto{
      */
     @NotNull(message = "THE COURSE ID IS REQUIRED")
     private String courseId;
+
+    @NotNull(message = "NOTIFICATION EMAIL IS REQUIRED")
+    private String notificationEmail;
+
     /**
      * original amount for new payment or down amount
      */
     @NotNull(message = "THE ORIGINAL AMOUNT IS REQUIRED")
-    @DecimalMin(value = "0.00",message = "THE ORIGINAL AMOUNT LIMIT MUST BE NUMBER POSITIVE")
-    @Digits(integer = 12, fraction = 2,message = "THE ORIGINAL AMOUNT MUST BE A WHOLE NUMBER")
+    @DecimalMin(value = "0.00", message = "THE ORIGINAL AMOUNT LIMIT MUST BE NUMBER POSITIVE")
+    @Digits(integer = 12, fraction = 2, message = "THE ORIGINAL AMOUNT MUST BE A WHOLE NUMBER")
     private BigDecimal originalAmount;
     /**
      * number of hours that adds to the date vigent for new payment
      */
     @NotNull(message = "THE HOURS VIGENT IS REQUIRED")
     @Digits(integer = 12, fraction = 0, message = "THE HOUR VIGENT MUST BE INTEGER")
-    @Min(value = 0,message = "THE HOUR VIGENT MUST BE NUMBER POSITIVE")
+    @Min(value = 0, message = "THE HOUR VIGENT MUST BE NUMBER POSITIVE")
     private Integer hourVigent;
 }
