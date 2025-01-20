@@ -133,7 +133,17 @@ public class SendEmailServiceImpl implements SendEmailService {
             String productCode) {
         String mainMessage = "Le damos una cordial bienvenida a la comunidad UCUENCA. Nos complace informarle que su pago ha sido registrado exitosamente.";
         String additionalMessage = "Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.";
-        return sendEmail("Pago generado exitosamente", name, email, status, value, plataforPayment, courseName,
+        return sendEmail("Pago registrado exitosamente", name, email, status, value, plataforPayment, courseName,
+                mainMessage, additionalMessage, idPayment.toString(), identification, date, productCode);
+    }
+
+    @Override
+    public String sendCompleteEmail(String name, List<String> email, PaymentStatus status, BigDecimal value,
+            String plataforPayment, String courseName, Long idPayment, String identification, LocalDate date,
+            String productCode) {
+        String mainMessage = "Le damos una cordial bienvenida a la comunidad UCUENCA. Nos complace informarle que su pago ha sido completado exitosamente.";
+        String additionalMessage = "Recuerde: La información adjunta es personal e intransferible. Por favor, no la comparta con terceros.";
+        return sendEmail("Pago completado exitosamente", name, email, status, value, plataforPayment, courseName,
                 mainMessage, additionalMessage, idPayment.toString(), identification, date, productCode);
     }
 

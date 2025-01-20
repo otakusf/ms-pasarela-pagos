@@ -21,7 +21,7 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
      * @param identification
      * @return List paymentEntity
      */
-    @Query("FROM PaymentEntity p WHERE p.estaActivo = 'S' AND p.paymentStatus!='COMPLETED' AND p.paymentStatus!='REJECTED' AND p.identification = :identification AND CURRENT_DATE <= p.vigent")
+    @Query("FROM PaymentEntity p WHERE p.estaActivo = 'S' AND p.paymentStatus!='COMPLETED' AND p.paymentStatus!='REJECTED' AND p.paymentStatus!='CANCELED' AND p.identification = :identification AND CURRENT_DATE <= p.vigent")
     List<PaymentEntity> ListAllPaymentsPending(@Param("identification") String identification);
 
     /**
@@ -33,6 +33,10 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
      */
     @Query(value = "select * from payment where esta_activo ='S' and CURRENT_DATE<=DATE(vigent) and DATE(fecha_creacion)>= DATE(:firstDay) and DATE(fecha_creacion)<= DATE(:secondDay)", nativeQuery = true)
     List<PaymentEntity> ListAllPaymentsByDayRange(@Param("firstDay") LocalDateTime firstDate,
+            @Param("secondDay") LocalDateTime secondDate);
+
+    @Query(value = "select * from payment where esta_activo ='S' and payment_status != 'CANCELED' and CURRENT_DATE<=DATE(vigent) and DATE(fecha_creacion)>= DATE(:firstDay) and DATE(fecha_creacion)<= DATE(:secondDay)", nativeQuery = true)
+    List<PaymentEntity> ListAllPaymentsByDayRangeNoCanceled(@Param("firstDay") LocalDateTime firstDate,
             @Param("secondDay") LocalDateTime secondDate);
 
     /**

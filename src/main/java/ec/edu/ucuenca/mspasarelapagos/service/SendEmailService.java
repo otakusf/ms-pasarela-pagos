@@ -19,6 +19,10 @@ public interface SendEmailService {
             String plataforPayment, String courseName, Long idPayment, String identification, LocalDate date,
             String productCode);
 
+    public String sendCompleteEmail(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
+            String plataforPayment, String courseName, Long idPayment, String identification, LocalDate date,
+            String productCode);
+
     /**
      * Method to send an email when a payment is rejected
      * 

@@ -194,8 +194,9 @@ public class PaymentServiceImpl implements PaymentService {
                     couponCourseEntity.setPersonLimit(couponCourseEntity.getPersonLimit() + 1);
 
                     // The idea is simple, since the payment its rejected, we have to put back the
-                    // coupon as far as I can tell the there is no need to also delete the payment
-                    // coupon relationship howver the lines are above for convinience.
+                    // coupon, as far as I can tell the there is no need to also delete the payment
+                    // coupon relationship howver the lines are above for convinience in case that
+                    // is needed.
                     this.paymentCouponRepository.save(paymentCouponEntity);
                     this.couponCourseRepository.save(couponCourseEntity);
                 }
@@ -374,7 +375,8 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public List<PaymentDto> ListAllPaymentsByDayRange(LocalDateTime firstDate, LocalDateTime secondDate) {
         try {
-            List<PaymentEntity> listPaymentEntity = paymentRepository.ListAllPaymentsByDayRange(firstDate, secondDate);
+            List<PaymentEntity> listPaymentEntity = paymentRepository.ListAllPaymentsByDayRangeNoCanceled(firstDate,
+                    secondDate);
             List<PaymentDto> listPayment = new ArrayList<>();
             for (PaymentEntity paymentEntity : listPaymentEntity) {
                 listPayment.add(paymentMapper.entityTo(paymentEntity));
@@ -482,7 +484,11 @@ public class PaymentServiceImpl implements PaymentService {
             String payphoneTransactionId) {
         PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
         paymentEntity.setTotalDiscountAmount(discountValue);
-        paymentEntity.setTotalAmount(paymentEntity.getTotalAmount().subtract(discountValue));
+
+        // When a payment is in review, the discount from a coupon was already processed
+        // so no need to add the discount again
+        if (!paymentEntity.getPaymentStatus().equals(PaymentStatus.REVIEW))
+            paymentEntity.setTotalAmount(paymentEntity.getTotalAmount().subtract(discountValue));
         paymentEntity.setPaymentStatus(paymentStatus);
         paymentEntity.setPaymentDate(LocalDateTime.now());
         paymentEntity.setPublicCode(payphoneTransactionId);
@@ -572,13 +578,15 @@ public class PaymentServiceImpl implements PaymentService {
                 .searchNaturalPersonByIdentification(paymentEntity.getIdentification(), "noToken");
 
         try {
+
             BigDecimal amontDiscount = (paymentCouponEntity == null) ? BigDecimal.valueOf(0L)
                     : paymentCouponEntity.getDiscountAmount();
 
             PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
                     datosSession.recuperaUsuario(), payphoneTransactionId));
             CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getCourseId());
-            sendEmailService.sendEmail(personDetailDTO.getFirstNames(), Collections.singletonList(billData.getEmail()),
+            sendEmailService.sendCompleteEmail(personDetailDTO.getFirstNames(),
+                    Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                     paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
                     paymentEntity.getIdPayment(),
