@@ -313,7 +313,7 @@ public class PaymentServiceImpl implements PaymentService {
 
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
                     CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getCourseId());
-                    sendEmailService.sendEmail(personDetailDTO.getFirstNames(),
+                    sendEmailService.sendEmail(personDetailDTO.getFirstNames() + " " + personDetailDTO.getLastNames(),
                             Collections.singletonList(billData.getEmail()),
                             paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                             paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
@@ -585,7 +585,7 @@ public class PaymentServiceImpl implements PaymentService {
             PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
                     datosSession.recuperaUsuario(), payphoneTransactionId));
             CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getCourseId());
-            sendEmailService.sendCompleteEmail(personDetailDTO.getFirstNames(),
+            sendEmailService.sendCompleteEmail(personDetailDTO.getFirstNames() + " " + personDetailDTO.getLastNames(),
                     Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                     paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
@@ -595,7 +595,8 @@ public class PaymentServiceImpl implements PaymentService {
                     courseOfferDTO.getCrn());
             sendEmailService.sendEmailSuppliers(Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(),
-                    paymentEntity.getTotalAmount(), personDetailDTO.getFirstNames(),
+                    paymentEntity.getTotalAmount(),
+                    personDetailDTO.getFirstNames() + " " + personDetailDTO.getLastNames(),
                     paymentEntity.getPlataformPay().getName(),
                     courseOfferDTO.getCrse_title(),
                     paymentEntity.getIdPayment(),
