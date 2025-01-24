@@ -29,15 +29,15 @@ public interface CouponCourseRepository extends JpaRepository<CouponCourseEntity
     /**
      * Method for find coupon course by course id and coupon id
      * 
-     * @param courseId
+     * @param productId
      * @param couponId
      * @return coupon course entity
      */
-    @Query(value = "SELECT * FROM coupon_course WHERE esta_Activo = 'S' AND course_id = :courseId AND coupon_id = :couponId", nativeQuery = true)
-    CouponCourseEntity findByCourseIdAndCouponId(@Param("courseId") String courseId, @Param("couponId") Long couponId);
+    @Query(value = "SELECT * FROM coupon_course WHERE esta_Activo = 'S' AND product_id = :productId AND coupon_id = :couponId", nativeQuery = true)
+    CouponCourseEntity findByCourseIdAndCouponId(@Param("productId") String productId, @Param("couponId") Long couponId);
 
-    @Query(value = "SELECT * FROM coupon_course WHERE course_id = :courseId AND coupon_id = :couponId", nativeQuery = true)
-    CouponCourseEntity findByCourseIdAndCouponIdWithoutActive(@Param("courseId") String courseId,
+    @Query(value = "SELECT * FROM coupon_course WHERE product_id = :productId AND coupon_id = :couponId", nativeQuery = true)
+    CouponCourseEntity findByCourseIdAndCouponIdWithoutActive(@Param("productId") String productId,
             @Param("couponId") Long couponId);
 
     /**

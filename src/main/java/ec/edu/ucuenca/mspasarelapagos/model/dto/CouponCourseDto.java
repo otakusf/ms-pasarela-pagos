@@ -33,8 +33,8 @@ public class CouponCourseDto {
     /**
      * id course related with coupon
      */
-    @NotNull(message = "THE COURSE IS REQUIRED")
-    private String courseId;
+    @NotNull(message = "THE PRODUCT IS REQUIRED")
+    private String produtId;
     /**
      * person limit of the coupon course by course.
      */

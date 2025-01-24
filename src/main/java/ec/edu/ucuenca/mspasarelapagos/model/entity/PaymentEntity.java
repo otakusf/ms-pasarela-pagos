@@ -66,10 +66,18 @@ public class PaymentEntity extends Auditoria implements Serializable {
     /**
      * id course related with payment
      */
-    @Comment("Id course related with payment")
-    @Column(name = "course_id")
+    @Comment("Id product related with payment")
+    @Column(name = "product_id")
     @NotNull
-    private String courseId;
+    private String productId;
+
+    /**
+     * name by course related with payment
+     */
+    @Comment("Name product related with payment")
+    @Column(name = "product_name")
+    @NotNull
+    private String productName;
 
     @Comment("Email to send updates about the payment")
     @Column(name = "notification_email")
@@ -148,5 +156,13 @@ public class PaymentEntity extends Auditoria implements Serializable {
      */
     @Comment("Date that the payment was made")
     private LocalDateTime paymentDate;
+
+    /**
+     * Payment order associated with this payment
+     */
+    @Comment("Payment order associated with this payment")
+    @ManyToOne
+    @JoinColumn(name = "payment_order_id")
+    private PaymentOrderEntity paymentOrder;
 
 }

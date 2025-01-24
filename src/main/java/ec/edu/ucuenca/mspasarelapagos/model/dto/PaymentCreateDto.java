@@ -41,8 +41,11 @@ public class PaymentCreateDto {
     /**
      * course id for relation with payment
      */
-    @NotNull(message = "THE COURSE ID IS REQUIRED")
-    private String courseId;
+    @NotNull(message = "THE PRODUCT ID IS REQUIRED")
+    private String productId;
+
+    @NotNull(message = "THE COURSE NAME IS REQUIRED")
+    private String productName;
 
     @NotNull(message = "NOTIFICATION EMAIL IS REQUIRED")
     private String notificationEmail;

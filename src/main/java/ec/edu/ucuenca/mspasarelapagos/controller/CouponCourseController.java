@@ -44,10 +44,10 @@ public class CouponCourseController {
         return ResponseEntity.ok().body(newCouponCourse);
     }
 
-    @DeleteMapping("/deleteCouponCourse/{idCoupon}/{idCourse}")
+    @DeleteMapping("/deleteCouponCourse/{idCoupon}/{idProduct}")
     public ResponseEntity<CouponCourseDto> deleteCouponCourse(@PathVariable Long idCoupon,
-            @PathVariable String idCourse) {
-        CouponCourseDto oldCouponCourse = couponCourseService.deleteCouponCourse(idCoupon, idCourse);
+            @PathVariable String idProduct) {
+        CouponCourseDto oldCouponCourse = couponCourseService.deleteCouponCourse(idCoupon, idProduct);
         return ResponseEntity.ok().body(oldCouponCourse);
     }
 

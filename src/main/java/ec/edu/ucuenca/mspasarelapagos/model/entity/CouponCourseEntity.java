@@ -44,9 +44,9 @@ public class CouponCourseEntity extends Auditoria implements Serializable {
     /**
      * coupon related with course
      */
-    @Comment("Coupon related with course")
+    @Comment("Coupon related with product")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn (name = "coupon_id", nullable = false)
+    @JoinColumn (name = "product_id", nullable = false)
     @NotNull
     private CouponEntity coupon;
 

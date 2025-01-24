@@ -1,20 +1,14 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentDataInformationMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.WebCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.CourseOfferDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDetailDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.ResponseAlfrescoDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
@@ -81,6 +75,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PersonCom personCom;
     private final SendEmailService sendEmailService;
     private final WebCom webCom;
+    private final PaymentDataInformationMapper paymentDataInformationMapper;
 
     /**
      * Method that create a new pending payment for first time
@@ -106,7 +101,7 @@ public class PaymentServiceImpl implements PaymentService {
                 // Creating a new payment is not that smooth with a mapper, so manual it is
                 PaymentEntity paymentEntity = setPaymentNew(identification, person.getPersonId(), paymentStatus,
                         originEntity, originalAmount, zero, originalAmount, now.plusHours(hourVigent),
-                        datosSession.recuperaUsuario(), paymentCreate.getCourseId(),
+                        datosSession.recuperaUsuario(), paymentCreate.getProductId(), paymentCreate.getProductName(),
                         paymentCreate.getNotificationEmail());
 
                 // By default all payments take payphone as platform
@@ -187,10 +182,10 @@ public class PaymentServiceImpl implements PaymentService {
                     // paymentCouponEntity.setFechaActualizacion(new Date());
                     // paymentCouponEntity.setUsuarioActualizacion(username);
 
-                    // What a horrible line i just wrote. I just want to add one to the limit of the
-                    // coupon since the payment its being rejected
+                    // What a horrible line I just wrote. I just want to add one to the limit of the
+                    // coupon since the payment is being rejected
                     CouponCourseEntity couponCourseEntity = this.couponCourseRepository.findByCourseIdAndCouponId(
-                            paymentEntity.getCourseId(), paymentCouponEntity.getCoupon().getIdCoupon());
+                            paymentEntity.getProductId(), paymentCouponEntity.getCoupon().getIdCoupon());
                     couponCourseEntity.setPersonLimit(couponCourseEntity.getPersonLimit() + 1);
 
                     // The idea is simple, since the payment its rejected, we have to put back the
@@ -202,7 +197,7 @@ public class PaymentServiceImpl implements PaymentService {
                 }
 
                 PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-                CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getCourseId());
+                CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getProductId());
                 sendEmailService.sendEmailReject(personDetailDTO.getFirstNames(),
                         Collections.singletonList(billData.getEmail()),
                         paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
@@ -312,7 +307,7 @@ public class PaymentServiceImpl implements PaymentService {
                     System.out.println(personDetailDTO.getFirstNames());
 
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-                    CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getCourseId());
+                    CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getProductId());
                     sendEmailService.sendEmail(personDetailDTO.getFirstNames() + " " + personDetailDTO.getLastNames(),
                             Collections.singletonList(billData.getEmail()),
                             paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
@@ -447,13 +442,14 @@ public class PaymentServiceImpl implements PaymentService {
      * @param totalAmount
      * @param vigent
      * @param usuario
-     * @param courseId
+     * @param productId
+     * @param productName
      * @return PaymentEntity
      */
     public PaymentEntity setPaymentNew(String identification, Long personId,
             PaymentStatus paymentStatus, OriginEntity originEntity, BigDecimal amount,
-            BigDecimal discountAmount, BigDecimal totalAmount, LocalDateTime vigent, String usuario, String courseId,
-            String notificationEmail) {
+            BigDecimal discountAmount, BigDecimal totalAmount, LocalDateTime vigent, String usuario, String productId,
+            String productName ,String notificationEmail) {
         PaymentEntity paymentEntity = new PaymentEntity();
         paymentEntity.setIdPerson(personId);
         paymentEntity.setIdentification(identification);
@@ -465,7 +461,8 @@ public class PaymentServiceImpl implements PaymentService {
         paymentEntity.setVigent(vigent);
         paymentEntity.setFechaCreacion(new Date());
         paymentEntity.setUsuarioCreacion(usuario);
-        paymentEntity.setCourseId(courseId);
+        paymentEntity.setProductId(productId);
+        paymentEntity.setProductName(productName);
         paymentEntity.setNotificationEmail(notificationEmail);
         paymentEntity.setEstaActivo("S");
         return paymentEntity;
@@ -584,7 +581,7 @@ public class PaymentServiceImpl implements PaymentService {
 
             PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
                     datosSession.recuperaUsuario(), payphoneTransactionId));
-            CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getCourseId());
+            CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getProductId());
             sendEmailService.sendCompleteEmail(personDetailDTO.getFirstNames() + " " + personDetailDTO.getLastNames(),
                     Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
@@ -652,7 +649,7 @@ public class PaymentServiceImpl implements PaymentService {
             if (paymentCouponEntity != null) {
                 paymentCouponEntity.setEstaActivo("N");
                 CouponCourseEntity couponCourseEntity = couponCourseRepository.findByCourseIdAndCouponId(
-                        paymentEntity.getCourseId(), paymentCouponEntity.getCoupon().getIdCoupon());
+                        paymentEntity.getProductId(), paymentCouponEntity.getCoupon().getIdCoupon());
                 couponCourseEntity.setPersonLimit(couponCourseEntity.getPersonLimit() + 1);
 
                 paymentCouponRepository.save(paymentCouponEntity);
@@ -668,6 +665,11 @@ public class PaymentServiceImpl implements PaymentService {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
+    }
+
+    @Override
+    public List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentification(String identification) {
+        return paymentDataInformationMapper.toPaymentDataInformationDTOList(paymentRepository.findPendingPaymentsByIdentification(identification));
     }
 
 }

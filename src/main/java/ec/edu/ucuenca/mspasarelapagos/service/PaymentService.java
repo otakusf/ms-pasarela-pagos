@@ -1,10 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -118,5 +114,7 @@ public interface PaymentService {
      * @return PaymentDto with payment details
      */
     public PaymentDto cancelPaymentById(Long paymentId);
+
+    List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentification(String identification);
 
 }

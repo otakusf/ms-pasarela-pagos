@@ -27,7 +27,7 @@ public interface CouponCourseService {
     /**
      * Method logical delete a CouponCourse
      */
-    public CouponCourseDto deleteCouponCourse(long idCoupon, String idCourse);
+    public CouponCourseDto deleteCouponCourse(long idCoupon, String idProduct);
 
     /**
      * Method to update a CouponCourse

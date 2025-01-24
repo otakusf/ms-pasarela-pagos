@@ -1,0 +1,93 @@
+package ec.edu.ucuenca.mspasarelapagos.model.entity;
+
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+import org.hibernate.annotations.Comment;
+import org.hibernate.envers.Audited;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+/**
+ * Class model object payment order entity
+ *
+ * @author jonnathan.valdez
+ * @version 1.0
+ */
+@EqualsAndHashCode(callSuper = true)
+@Audited
+@Setter
+@Getter
+@Entity
+@Table(name = "payment_order")
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class PaymentOrderEntity extends Auditoria implements Serializable {
+
+    /**
+     * Payment Order ID
+     */
+    @Comment("Payment Order ID")
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_payment_order")
+    private Long idPaymentOrder;
+
+    /**
+     * Public code for the payment order
+     */
+    @Comment("Public code for identifier payment order")
+    @Column(name = "public_code", unique = true)
+    @NotNull
+    private String publicCode;
+
+    /**
+     * Identification of the person related to the payment order
+     */
+    @Comment("Person identification related to the payment order")
+    @Column(name = "identification")
+    @NotNull
+    private String identification;
+
+    /**
+     * Total amount of the payment order
+     */
+    @Comment("Total amount of the payment order")
+    @Column(name = "total_amount", precision = 10, scale = 2)
+    @NotNull
+    private BigDecimal totalAmount;
+
+    /**
+     * Status of the payment order
+     */
+    @Comment("Status of the payment order")
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_order_status")
+    private PaymentOrderStatus paymentOrderStatus;
+
+    /**
+     * Date until which the payment order is valid
+     */
+    @Comment("Date until which the payment order is valid")
+    @NotNull
+    private LocalDateTime validUntil;
+
+    /**
+     * List of payments associated with this payment order
+     */
+    @Comment("List of payments associated with this payment order")
+    @OneToMany(mappedBy = "paymentOrder", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<PaymentEntity> payments;
+
+    /**
+     * Observation for the payment order
+     */
+    @Comment("Observation for the payment order")
+    private String observation;
+}

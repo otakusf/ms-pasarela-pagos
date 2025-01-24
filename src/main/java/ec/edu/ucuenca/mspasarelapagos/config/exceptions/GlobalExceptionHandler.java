@@ -258,4 +258,26 @@ public class GlobalExceptionHandler {
                 .build();
         return new ResponseEntity<>(errorResponse, ex.getStatus());
     }
+    @ExceptionHandler(NoPendingPaymentsException.class)
+    public ResponseEntity<ErrorResponse> handleNoPendingPaymentsException(NoPendingPaymentsException ex, WebRequest request) {
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .httpStatus(HttpStatus.NOT_FOUND)
+                .message(ex.getMessage())
+                .data(request.getDescription(false))
+                .build();
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    /**
+     * Maneja la excepción cuando no se encuentra información de la persona.
+     */
+    @ExceptionHandler(PersonNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handlePersonNotFoundException(PersonNotFoundException ex, WebRequest request) {
+        ErrorResponse errorResponse = ErrorResponse.builder()
+                .httpStatus(HttpStatus.NOT_FOUND)
+                .message(ex.getMessage())
+                .data(request.getDescription(false))
+                .build();
+        return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
 }

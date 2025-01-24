@@ -66,7 +66,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             }
 
             CouponCourseEntity couponCourseEntity = couponCourseRepository
-                    .findByCourseIdAndCouponIdWithoutActive(couponCourse.getCourseId(), couponCourse.getCouponId());
+                    .findByCourseIdAndCouponIdWithoutActive(couponCourse.getProductId(), couponCourse.getCouponId());
 
             System.out.println("Entity");
             System.out.println(couponCourseEntity);
@@ -77,7 +77,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
                 CouponCourseDto couponCourseNew = null;
 
                 couponCourseNew = couponCourseMapper.entityTo(couponCourseRepository
-                        .save(setCouponCourse(couponEntity, couponCourse.getCourseId(),
+                        .save(setCouponCourse(couponEntity, couponCourse.getProductId(),
                                 couponCourse.getPersonLimit())));
                 log.info("SUCCESS CREATE COUPON COURSE WITH ID: " + couponCourseNew.getIdCouponCourse());
                 return couponCourseNew;
@@ -96,13 +96,14 @@ public class CouponCourseServiceImpl implements CouponCourseService {
     /**
      * Method to logically delete a couponCourse
      * 
-     * @param couponCourse
+     * @param idCoupon
+     * @param  idProduct
      * @return coupon course
      */
     @Override
-    public CouponCourseDto deleteCouponCourse(long idCoupon, String idCourse) {
+    public CouponCourseDto deleteCouponCourse(long idCoupon, String idProduct) {
         try {
-            CouponCourseEntity entity = couponCourseRepository.findByCourseIdAndCouponId(idCourse, idCoupon);
+            CouponCourseEntity entity = couponCourseRepository.findByCourseIdAndCouponId(idProduct, idCoupon);
             if (entity == null) {
                 log.error("ERROR, COUPONCOURSE NOT FOUND");
                 throw new PasarelaPagosException("ERROR, COUPONCOURSE", HttpStatus.NOT_FOUND);
@@ -111,7 +112,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             // Check which course the coupon was used for
             // First we need to know the payments made for the course
             List<PaymentEntity> paymentsList = paymentRepository
-                    .ListPaymentsByIdCourse(idCourse);
+                    .ListPaymentsByIdCourse(idProduct);
 
             // Now we want to know if a relationship exist between the coupon and the
             // payment
@@ -133,12 +134,12 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             log.info("SUCCESS DELETE COUPONCOURSE WITH ID: " + entity.getIdCouponCourse());
             return dto;
         } catch (MapperException exe) {
-            log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: " + idCoupon + " - " + idCourse);
-            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON COURSE: " + idCoupon + " - " + idCourse, exe);
+            log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: " + idCoupon + " - " + idProduct);
+            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON COURSE: " + idCoupon + " - " + idProduct, exe);
         } catch (DataIntegrityViolationException de) {
-            log.error("ERROR DATA INTEGRITY VIOLATION EXCEPTION FOR COUPON COURSE: " + idCoupon + " - " + idCourse);
+            log.error("ERROR DATA INTEGRITY VIOLATION EXCEPTION FOR COUPON COURSE: " + idCoupon + " - " + idProduct);
             throw new DataIntegrityViolationException(
-                    "ERROR DATA INTEGRITY VIOLATION EXCEPTION FOR COUPON COURSE: " + +idCoupon + " - " + idCourse);
+                    "ERROR DATA INTEGRITY VIOLATION EXCEPTION FOR COUPON COURSE: " + +idCoupon + " - " + idProduct);
         }
     }
 
