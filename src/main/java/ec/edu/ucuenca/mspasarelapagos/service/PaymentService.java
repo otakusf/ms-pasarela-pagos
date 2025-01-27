@@ -1,6 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -116,5 +117,7 @@ public interface PaymentService {
     public PaymentDto cancelPaymentById(Long paymentId);
 
     List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentification(String identification);
+
+    List<PaymentEntity> findPaymentsByPublicCode(List<String> publicCodes);
 
 }

@@ -3,32 +3,36 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PersonDataInformationMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.NoPendingPaymentsException;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PersonNotFoundException;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePaymentOrderDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDataInformationDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PendingPaymentsDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonDataInformationDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ClientSessionEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.IdentificationTypeDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.service.ClientSessionService;
 import ec.edu.ucuenca.mspasarelapagos.service.PacificoBankService;
+import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class PacificoBankServiceImpl implements PacificoBankService {
     private final PersonCom personCom;
     private final PaymentService paymentService;
     private final PersonDataInformationMapper personDataInformationMapper;
     private final ClientSessionService clientSessionService;
+    private final PaymentOrderService paymentOrderService;
 
     @Override
     public PendingPaymentsDTO getPendingPayments(String identification, IdentificationTypeDTO type) {
@@ -72,9 +76,86 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     }
 
     @Override
-    public PaymentOrderEntity createPaymentOrder(CreatePaymentOrderDTO paymentOrderEntity) {
+    public PaymentOrderStatusDTO createPaymentOrder(CreatePaymentOrderDTO paymentOrderDTO) {
+        // Validar la sesión del cliente
+        var clientSession = clientSessionService.isSessionValid(paymentOrderDTO.getSessionId());
 
-        return null;
+        // Validar los IDs de pago
+        validatePaymentIds(clientSession, paymentOrderDTO.getPaymentIds());
+
+        // Obtener los pagos correspondientes
+        var payments = paymentService.findPaymentsByPublicCode(paymentOrderDTO.getPaymentIds());
+
+        // Completar los pagos
+        completePayments(payments);
+
+        // Crear la orden de pago
+        var orderEntity = createOrderFromPayments(payments, clientSession.getIdClientSession(), paymentOrderDTO.getIdentification());
+
+        // Retornar el estado de la orden
+        return new PaymentOrderStatusDTO(orderEntity.getPublicCode(), orderEntity.getPaymentOrderStatus());
+    }
+
+    private void completePayments(List<PaymentEntity> payments) {
+        payments.forEach(payment -> {
+            try {
+                var paymentComplete = new PaymentCompleteDto(payment.getIdPayment(), payment.getPublicCode());
+                paymentService.completePayment(paymentComplete);
+            } catch (Exception e) {
+                log.error("Error completing payment with ID: {}", payment.getIdPayment(), e);
+                throw new PasarelaPagosException(
+                        "Error completing payment with ID: " + payment.getPublicCode(),
+                        HttpStatus.INTERNAL_SERVER_ERROR
+                );
+            }
+        });
+    }
+
+    private void validatePaymentIds(ClientSessionEntity clientSessionEntity, List<String> paymentIds) {
+        if (!clientSessionEntity.getPendingIdPayments().containsAll(paymentIds)) {
+            throw new IllegalArgumentException("The selected pending payments do not belong to the session ID");
+        }
+    }
+
+    private PaymentOrderEntity createOrderFromPayments(List<PaymentEntity> payments, String id, String identification) {
+        // Calcular el monto total de los pagos
+        BigDecimal totalAmount = calculateTotalAmount(payments);
+
+        // Obtener la fecha más antigua de los pagos
+        LocalDateTime oldestDate = findOldestPaymentDate(payments)
+                .orElseThrow(() -> new IllegalStateException("No valid payment date found in the payments list"));
+
+        // Crear y configurar la entidad PaymentOrderEntity
+        PaymentOrderEntity paymentOrder = buildPaymentOrder(id, identification, payments, totalAmount, oldestDate);
+
+        // Guardar y retornar la orden de pago
+        return paymentOrderService.createPaymentOrder(paymentOrder);
+    }
+
+    private BigDecimal calculateTotalAmount(List<PaymentEntity> payments) {
+        return payments.stream()
+                .map(PaymentEntity::getTotalAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private Optional<LocalDateTime> findOldestPaymentDate(List<PaymentEntity> payments) {
+        return payments.stream()
+                .map(PaymentEntity::getPaymentDate)
+                .filter(Objects::nonNull) // Filtrar fechas nulas
+                .min(LocalDateTime::compareTo);
+    }
+
+    private PaymentOrderEntity buildPaymentOrder(String id, String identification, List<PaymentEntity> payments,
+                                                 BigDecimal totalAmount, LocalDateTime oldestDate) {
+        PaymentOrderEntity paymentOrder = new PaymentOrderEntity();
+        paymentOrder.setPublicCode(id);
+        paymentOrder.setIdentification(identification);
+        paymentOrder.setPayments(payments);
+        paymentOrder.setTotalAmount(totalAmount);
+        paymentOrder.setValidUntil(oldestDate);
+        paymentOrder.setPaymentOrderStatus(PaymentOrderStatus.PENDING);
+        paymentOrder.setObservation("Orden de pago creado por el Banco del Pacífico");
+        return paymentOrder;
     }
 
     /**

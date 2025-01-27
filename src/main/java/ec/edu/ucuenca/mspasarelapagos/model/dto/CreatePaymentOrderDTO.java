@@ -21,4 +21,7 @@ public class CreatePaymentOrderDTO {
     @NotNull(message = "Payment IDs cannot be null")
     @NotEmpty(message = "Payment IDs cannot be empty")
     private List<String> paymentIds;
+
+    @NotNull(message = "Identification cannot be null")
+    private String identification;
 }

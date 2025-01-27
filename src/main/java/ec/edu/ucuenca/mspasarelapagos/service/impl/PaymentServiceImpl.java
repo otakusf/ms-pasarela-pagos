@@ -672,4 +672,9 @@ public class PaymentServiceImpl implements PaymentService {
         return paymentDataInformationMapper.toPaymentDataInformationDTOList(paymentRepository.findPendingPaymentsByIdentification(identification));
     }
 
+    @Override
+    public List<PaymentEntity> findPaymentsByPublicCode(List<String> publicCodes) {
+        return paymentRepository.findByPublicCodeIn(publicCodes);
+    }
+
 }

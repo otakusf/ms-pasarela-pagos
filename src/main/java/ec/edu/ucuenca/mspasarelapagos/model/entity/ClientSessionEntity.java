@@ -1,9 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,7 +18,9 @@ import java.util.List;
 @Setter
 @Getter
 @Entity
-@Table(name = "client_session")
+@Table(name = "client_session", indexes = {
+        @Index(name = "idx_id_client_session", columnList = "id_client_session")
+})
 @NoArgsConstructor
 @AllArgsConstructor
 public class ClientSessionEntity {
@@ -37,5 +36,4 @@ public class ClientSessionEntity {
      */
     @Column(name = "pending_id_payment")
     private List<String> pendingIdPayments;
-
 }
