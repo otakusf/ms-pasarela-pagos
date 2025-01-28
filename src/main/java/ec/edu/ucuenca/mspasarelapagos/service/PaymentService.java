@@ -120,4 +120,6 @@ public interface PaymentService {
 
     List<PaymentEntity> findPaymentsByPublicCode(List<String> publicCodes);
 
+    void ReversePaymentByID(String publicCodePayment);
+
 }

@@ -11,7 +11,8 @@ public enum PaymentStatus {
     REVIEW("Pago en revisión"),
     REJECTED("Pago rechazado"),
     CANCELED("Pago cancelado por el usuario"),
-    COMPLETED("Pago completado");
+    COMPLETED("Pago completado"),
+    REVERSED("Pago reversado");
 
     private final String description;
 

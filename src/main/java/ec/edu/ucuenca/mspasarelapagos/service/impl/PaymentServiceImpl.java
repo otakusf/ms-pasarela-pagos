@@ -677,4 +677,35 @@ public class PaymentServiceImpl implements PaymentService {
         return paymentRepository.findByPublicCodeIn(publicCodes);
     }
 
+    @Override
+    public void ReversePaymentByID(String publicCodePayment) {
+        PaymentEntity paymentEntity = paymentRepository.findByPublicCode(publicCodePayment);
+        if (paymentEntity == null) {
+            log.info("ERROR, PAYMENT NOT FOUND OR NOT VIGENT");
+            throw new PasarelaPagosException(
+                    "ERROR, PAYMENT NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
+        }
+
+        if (paymentEntity.getPaymentStatus() != PaymentStatus.COMPLETED) {
+            log.info("ERROR, PAYMENT IS NOT COMPLETED");
+            throw new PasarelaPagosException(
+                    "ERROR, PAYMENT Is NOT COMPLETED", HttpStatus.BAD_REQUEST);
+        }
+        PaymentCouponEntity paymentCouponEntity = paymentCouponRepository.findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
+
+        // If the payment had a coupon applied we have to remove it
+        if (paymentCouponEntity != null) {
+            paymentCouponEntity.setEstaActivo("N");
+            CouponCourseEntity couponCourseEntity = couponCourseRepository.findByCourseIdAndCouponId(
+                    paymentEntity.getProductId(), paymentCouponEntity.getCoupon().getIdCoupon());
+            couponCourseEntity.setPersonLimit(couponCourseEntity.getPersonLimit() + 1);
+
+            paymentCouponRepository.save(paymentCouponEntity);
+            couponCourseRepository.save(couponCourseEntity);
+        }
+        paymentEntity.setPaymentStatus(PaymentStatus.REVERSED);
+        //TODO cancelar la matricula o informar al dueño del pago que el pago ha sido reversado para que realice la acción correspondiente
+        paymentRepository.save(paymentEntity);
+    }
+
 }

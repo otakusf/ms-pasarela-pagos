@@ -20,10 +20,16 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     @Override
-    public PaymentOrderStatusDTO getPaymentOrderByPublicCode(String publicCode) {
+    public PaymentOrderStatusDTO getStatusPaymentOrderByPublicCode(String publicCode) {
         return paymentOrderRepository.findByPublicCode(publicCode)
                 .map(order -> new PaymentOrderStatusDTO(order.getPublicCode(), order.getPaymentOrderStatus()))
                 .orElseThrow(() -> new EntityNotFoundException("Payment Order not found with publicCode: " + publicCode));
+    }
+
+    @Override
+    public PaymentOrderEntity getPaymentOrderByPublicCode(String paymentOrderId) {
+        return paymentOrderRepository.findByPublicCode(paymentOrderId)
+                .orElseThrow(() -> new EntityNotFoundException("Payment Order not found with publicCode: " + paymentOrderId));
     }
 
 }

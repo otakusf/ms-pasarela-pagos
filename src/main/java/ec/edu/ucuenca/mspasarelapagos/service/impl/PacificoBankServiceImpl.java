@@ -98,11 +98,22 @@ public class PacificoBankServiceImpl implements PacificoBankService {
 
     @Override
     public PaymentOrderStatusDTO getPaymentOrderStatus(String paymentOrderId) {
-        return paymentOrderService.getPaymentOrderByPublicCode(paymentOrderId);
+        return paymentOrderService.getStatusPaymentOrderByPublicCode(paymentOrderId);
     }
 
     @Override
     public PaymentOrderStatusDTO reversePaymentOrder(String paymentOrderId) {
+        PaymentOrderEntity paymentOrder = paymentOrderService.getPaymentOrderByPublicCode(paymentOrderId);
+        if (paymentOrder.getPaymentOrderStatus() != PaymentOrderStatus.COMPLETED) {
+            throw new PasarelaPagosException(
+                    String.format("La orden de pago con ID '%s' no puede ser reversada porque su estado actual es '%s'. El estado requerido es 'COMPLETED'.",
+                            paymentOrderId, paymentOrder.getPaymentOrderStatus()),
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+        for(PaymentEntity payment : paymentOrder.getPayments()) {
+
+        }
         return null;
     }
 
