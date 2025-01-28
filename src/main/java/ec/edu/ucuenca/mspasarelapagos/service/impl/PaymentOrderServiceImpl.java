@@ -1,8 +1,10 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -16,4 +18,12 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     public PaymentOrderEntity createPaymentOrder(PaymentOrderEntity paymentOrderEntity) {
         return paymentOrderRepository.save(paymentOrderEntity);
     }
+
+    @Override
+    public PaymentOrderStatusDTO getPaymentOrderByPublicCode(String publicCode) {
+        return paymentOrderRepository.findByPublicCode(publicCode)
+                .map(order -> new PaymentOrderStatusDTO(order.getPublicCode(), order.getPaymentOrderStatus()))
+                .orElseThrow(() -> new EntityNotFoundException("Payment Order not found with publicCode: " + publicCode));
+    }
+
 }

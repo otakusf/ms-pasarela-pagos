@@ -96,6 +96,16 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         return new PaymentOrderStatusDTO(orderEntity.getPublicCode(), orderEntity.getPaymentOrderStatus());
     }
 
+    @Override
+    public PaymentOrderStatusDTO getPaymentOrderStatus(String paymentOrderId) {
+        return paymentOrderService.getPaymentOrderByPublicCode(paymentOrderId);
+    }
+
+    @Override
+    public PaymentOrderStatusDTO reversePaymentOrder(String paymentOrderId) {
+        return null;
+    }
+
     private void completePayments(List<PaymentEntity> payments) {
         payments.forEach(payment -> {
             try {
@@ -155,6 +165,8 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         paymentOrder.setValidUntil(oldestDate);
         paymentOrder.setPaymentOrderStatus(PaymentOrderStatus.PENDING);
         paymentOrder.setObservation("Orden de pago creado por el Banco del Pacífico");
+        paymentOrder.setFechaCreacion(new Date());
+        paymentOrder.setUsuarioCreacion("Banco del Pacífico");
         return paymentOrder;
     }
 
@@ -164,8 +176,17 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     private List<PaymentDataInformationDTO> getPendingPaymentsByType(String identification, IdentificationTypeDTO type) {
         return switch (type) {
             case IDENTIFICACION -> paymentService.listAllPaymentsPendingByIdentification(identification);
-            case BANNER_ID -> paymentService.listAllPaymentsPendingByIdentification(identification);
-            default -> throw new IllegalArgumentException("Invalid IdentificationType: " + type);
+            case BANNER_ID -> {
+                BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification);
+                if (bannerData == null) {
+                    throw new PersonNotFoundException("Person not found for the given banner ID: " + identification);
+                }
+                String personIdentification = bannerData.getIdentification();
+                if (personIdentification == null || personIdentification.isEmpty()) {
+                    throw new PersonNotFoundException("Person found, but identification is missing for banner ID: " + identification);
+                }
+                yield paymentService.listAllPaymentsPendingByIdentification(personIdentification);
+            }
         };
     }
 
@@ -173,8 +194,23 @@ public class PacificoBankServiceImpl implements PacificoBankService {
      * Obtiene la información de la persona según el tipo de identificación.
      */
     private PersonDataInformationDTO getPersonDataInformation(String identification, IdentificationTypeDTO type) {
-        return Optional.ofNullable(personCom.searchNaturalPersonByIdentification(identification, "noToken"))
-                .map(personDataInformationMapper::getPersonDataInformation)
-                .orElseThrow(() -> new PersonNotFoundException("Person not found for the given identification"));
+        return switch (type) {
+            case IDENTIFICACION -> Optional.ofNullable(personCom.searchNaturalPersonByIdentification(identification, "noToken"))
+                    .map(personDataInformationMapper::getPersonDataInformation)
+                    .orElseThrow(() -> new PersonNotFoundException("Person not found for the given identification: " + identification));
+            case BANNER_ID -> {
+                BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification);
+                if (bannerData == null) {
+                    throw new PersonNotFoundException("Person not found for the given banner ID: " + identification);
+                }
+                String personIdentification = bannerData.getIdentification();
+                if (personIdentification == null || personIdentification.isEmpty()) {
+                    throw new PersonNotFoundException("Person found, but identification is missing for banner ID: " + identification);
+                }
+                yield Optional.ofNullable(personCom.searchNaturalPersonByIdentification(personIdentification, "noToken"))
+                        .map(personDataInformationMapper::getPersonDataInformation)
+                        .orElseThrow(() -> new PersonNotFoundException("Person not found for the given identification derived from banner ID: " + identification));
+            }
+        };
     }
 }

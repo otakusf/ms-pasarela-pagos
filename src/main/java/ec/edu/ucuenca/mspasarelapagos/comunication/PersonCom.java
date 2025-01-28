@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.comunication;
 
+import ec.edu.ucuenca.mspasarelapagos.model.dto.BannerDataInformationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDetailDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.StudentDTO;
 
@@ -32,4 +33,7 @@ public interface PersonCom {
     @GetMapping("student/findByIdentification/{identificacion}")
     List<StudentDTO> searchStudentByIdentification(@PathVariable("identificacion") String identificacion,
             @RequestHeader("token") String token);
+
+    @GetMapping("naturalPerson/findByBannerId/{bannerId}")
+    BannerDataInformationDTO searchNaturalPersonByBannerId(@PathVariable("bannerId") String bannerId);
 }

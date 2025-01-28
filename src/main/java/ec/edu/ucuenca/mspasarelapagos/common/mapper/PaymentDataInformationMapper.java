@@ -13,7 +13,7 @@ public interface PaymentDataInformationMapper {
 
     PaymentDataInformationMapper INSTANCE = Mappers.getMapper(PaymentDataInformationMapper.class);
 
-    @Mapping(source = "idPayment", target = "paymentId")
+    @Mapping(source = "publicCode", target = "paymentId")
     @Mapping(source = "totalAmount", target = "amount")
     @Mapping(source = "vigent", target = "maxPaymentDate")
     @Mapping(source = "productName", target = "reasonPayment")
