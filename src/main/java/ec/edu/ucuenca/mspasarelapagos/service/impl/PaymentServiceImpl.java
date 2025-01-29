@@ -19,7 +19,6 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
@@ -155,7 +154,7 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public PaymentDto rejectPayment(RejectPaymentDto rejectPayment) {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(rejectPayment.getIdPayment());
-        BillDataEntity billData = billDataRepository.findByIdPayment(rejectPayment.getIdPayment());
+        BillDataEntity billData = billDataRepository.findByIdPaymentOrder(rejectPayment.getIdPayment());
 
         NaturalPersonDetailDTO personDetailDTO = personCom
                 .searchNaturalPersonByIdentification(paymentEntity.getIdentification(), "noToken");
@@ -269,7 +268,7 @@ public class PaymentServiceImpl implements PaymentService {
             }
 
             PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentTransferPendingDto.getIdPayment());
-            BillDataEntity billData = billDataRepository.findByIdPayment(paymentTransferPendingDto.getIdPayment());
+            BillDataEntity billData = billDataRepository.findByIdPaymentOrder(paymentTransferPendingDto.getIdPayment());
             PaymentStatus paymentStatus = PaymentStatus.REVIEW;
             if (paymentEntity != null) {
                 if (!paymentEntity.getPaymentStatus().equals(paymentStatus)) {
@@ -538,7 +537,7 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                 .findPaymentCouponByIdPayment(Long.valueOf(paymentEntity.getIdPayment()));
 
-        BillDataEntity billNew = billDataRepository.findByIdPayment(paymentEntity.getIdPayment());
+        BillDataEntity billNew = billDataRepository.findByIdPaymentOrder(paymentEntity.getIdPayment());
 
         if (paymentCouponEntity != null) {
             CouponEntity couponEntity = paymentCouponEntity.getCoupon();
@@ -678,7 +677,7 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public void ReversePaymentByID(String publicCodePayment) {
+    public void reversePaymentByID(String publicCodePayment) {
         PaymentEntity paymentEntity = paymentRepository.findByPublicCode(publicCodePayment);
         if (paymentEntity == null) {
             log.info("ERROR, PAYMENT NOT FOUND OR NOT VIGENT");

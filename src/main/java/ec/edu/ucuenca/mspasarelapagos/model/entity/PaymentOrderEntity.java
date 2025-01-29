@@ -90,4 +90,15 @@ public class PaymentOrderEntity extends Auditoria implements Serializable {
      */
     @Comment("Observation for the payment order")
     private String observation;
+
+
+    /**
+     * Date that the order payment was completed
+     */
+    @Comment("Date that the order payment was completed")
+    private LocalDateTime dateCompleted;
+
+    @OneToOne(mappedBy = "paymentOrder", cascade = CascadeType.ALL, fetch = FetchType.LAZY, optional = false)
+    @Comment("Bill data associated with this payment order")
+    private BillDataEntity billData;
 }

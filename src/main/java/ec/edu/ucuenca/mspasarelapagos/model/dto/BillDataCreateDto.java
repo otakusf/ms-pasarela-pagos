@@ -64,5 +64,5 @@ public class BillDataCreateDto {
      * Id of the payment.
      */
     @NotNull(message = "THE PAYMENT ID IS REQUIRED")
-    private Long paymentId;
+    private Long paymentOrderId;
 }

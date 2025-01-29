@@ -11,5 +11,5 @@ public interface PacificoBankService {
     PendingPaymentsDTO getPendingPayments(String identification, IdentificationTypeDTO indentificationType);
     PaymentOrderStatusDTO createPaymentOrder(CreatePaymentOrderDTO paymentOrderEntity);
     PaymentOrderStatusDTO getPaymentOrderStatus(String paymentOrderId);
-    PaymentOrderStatusDTO reversePaymentOrder(String paymentOrderId);
+    PaymentOrderStatusDTO reversePaymentOrder(String paymentOrderId, String observation);
 }

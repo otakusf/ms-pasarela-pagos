@@ -11,10 +11,9 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.IdentificationTypeDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
-import ec.edu.ucuenca.mspasarelapagos.service.ClientSessionService;
-import ec.edu.ucuenca.mspasarelapagos.service.PacificoBankService;
-import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
-import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
+import ec.edu.ucuenca.mspasarelapagos.service.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -33,6 +32,8 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     private final PersonDataInformationMapper personDataInformationMapper;
     private final ClientSessionService clientSessionService;
     private final PaymentOrderService paymentOrderService;
+    private final PaymentOrderRepository paymentOrderRepository;
+    private final SendEmailService sendEmailService;
 
     @Override
     public PendingPaymentsDTO getPendingPayments(String identification, IdentificationTypeDTO type) {
@@ -86,6 +87,9 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         // Obtener los pagos correspondientes
         var payments = paymentService.findPaymentsByPublicCode(paymentOrderDTO.getPaymentIds());
 
+        //Cambiar la plataforma de pago
+        changePlataformPay(payments);
+
         // Completar los pagos
         completePayments(payments);
 
@@ -102,8 +106,11 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     }
 
     @Override
-    public PaymentOrderStatusDTO reversePaymentOrder(String paymentOrderId) {
+    public PaymentOrderStatusDTO reversePaymentOrder(String paymentOrderId, String observation) {
+        // Obtener la orden de pago
         PaymentOrderEntity paymentOrder = paymentOrderService.getPaymentOrderByPublicCode(paymentOrderId);
+
+        // Validar que la orden esté en estado COMPLETED antes de permitir la reversión
         if (paymentOrder.getPaymentOrderStatus() != PaymentOrderStatus.COMPLETED) {
             throw new PasarelaPagosException(
                     String.format("La orden de pago con ID '%s' no puede ser reversada porque su estado actual es '%s'. El estado requerido es 'COMPLETED'.",
@@ -111,11 +118,69 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                     HttpStatus.BAD_REQUEST
             );
         }
-        for(PaymentEntity payment : paymentOrder.getPayments()) {
 
+        // Validar si han pasado más de 48 horas desde la finalización de la orden
+        LocalDateTime limiteReversion = paymentOrder.getDateCompleted().plusHours(48);
+        if (limiteReversion.isBefore(LocalDateTime.now())) {
+            throw new PasarelaPagosException(
+                    String.format("La orden de pago con ID '%s' no puede ser reversada porque han pasado más de 48 horas desde su finalización.",
+                            paymentOrderId),
+                    HttpStatus.BAD_REQUEST
+            );
         }
-        return null;
+
+        // Intentar reversar los pagos asociados a la orden
+        for (PaymentEntity payment : paymentOrder.getPayments()) {
+            try {
+                paymentService.reversePaymentByID(payment.getPublicCode());
+            } catch (Exception e) {
+                log.error("Error al reversar el pago con ID '{}', asociado a la orden de pago '{}'", payment.getPublicCode(), paymentOrderId, e);
+                throw new PasarelaPagosException(
+                        String.format("No se pudo reversar la orden de pago con ID '%s' porque ocurrió un error al reversar el pago con ID '%s'.",
+                                paymentOrderId, payment.getPublicCode()),
+                        HttpStatus.INTERNAL_SERVER_ERROR
+                );
+            }
+        }
+        NaturalPersonDetailDTO personDetailDTO = personCom
+                .searchNaturalPersonByIdentification(paymentOrder.getPayments().get(0).getIdentification(), "noToken");
+        sendEmailService.sendEmailReversed(
+                personDetailDTO.getFirstNames() + " " + personDetailDTO.getLastNames(),
+                List.of(personDetailDTO.getEmail()),
+                PaymentStatus.REVERSED,
+                paymentOrder.getTotalAmount(),
+                "Banco del Pacífico",
+                observation,
+                paymentOrder.getPayments(),
+                paymentOrder.getIdentification(),
+                LocalDateTime.now().toLocalDate()
+        );
+
+        // Cambiar el estado de la orden de pago a REVERSED y registrar la fecha de cancelación
+        paymentOrder.setPaymentOrderStatus(PaymentOrderStatus.REVERSED);
+        paymentOrder.setFechaActualizacion(new Date());
+        paymentOrder.setUsuarioCreacion("BANCO PACÍFICO");
+        paymentOrderRepository.save(paymentOrder);
+
+        log.info("La orden de pago con ID '{}' ha sido reversada exitosamente.", paymentOrderId);
+
+        return new PaymentOrderStatusDTO(paymentOrder.getPublicCode(), paymentOrder.getPaymentOrderStatus());
     }
+
+    private void changePlataformPay(List<PaymentEntity> payments) {
+        payments.forEach(payment -> {
+            try {
+                paymentService.changeTypePlataformPay(payment.getIdPayment(), 3L);
+            }catch (Exception e) {
+                    log.error("Error changing plataform pay with ID: {}", payment.getIdPayment(), e);
+                    throw new PasarelaPagosException(
+                            "Error changing plataform pay with ID: " + payment.getPublicCode(),
+                            HttpStatus.INTERNAL_SERVER_ERROR
+                    );
+            }
+        });
+    }
+
 
     private void completePayments(List<PaymentEntity> payments) {
         payments.forEach(payment -> {
@@ -133,7 +198,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     }
 
     private void validatePaymentIds(ClientSessionEntity clientSessionEntity, List<String> paymentIds) {
-        if (!clientSessionEntity.getPendingIdPayments().containsAll(paymentIds)) {
+        if (!new HashSet<>(clientSessionEntity.getPendingIdPayments()).containsAll(paymentIds)) {
             throw new IllegalArgumentException("The selected pending payments do not belong to the session ID");
         }
     }
@@ -174,10 +239,11 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         paymentOrder.setPayments(payments);
         paymentOrder.setTotalAmount(totalAmount);
         paymentOrder.setValidUntil(oldestDate);
-        paymentOrder.setPaymentOrderStatus(PaymentOrderStatus.PENDING);
+        paymentOrder.setPaymentOrderStatus(PaymentOrderStatus.COMPLETED);
         paymentOrder.setObservation("Orden de pago creado por el Banco del Pacífico");
         paymentOrder.setFechaCreacion(new Date());
         paymentOrder.setUsuarioCreacion("Banco del Pacífico");
+        paymentOrder.setDateCompleted(LocalDateTime.now());
         return paymentOrder;
     }
 

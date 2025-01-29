@@ -25,8 +25,8 @@ public interface BillDataService {
 
     /**
      * Method to find BillData by ID
-     * @param idPayment the ID of the BillData to find
+     * @param idPaymentOrder the ID of the BillData to find
      * @return BillDataDto the found BillData
      */
-    public BillDataDto findByIdBillData(Long idPayment);
+    public BillDataDto findByIdBillData(Long idPaymentOrder);
 }

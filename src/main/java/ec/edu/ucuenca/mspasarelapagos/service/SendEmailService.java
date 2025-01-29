@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 
 import java.math.BigDecimal;
@@ -37,6 +38,10 @@ public interface SendEmailService {
     public String sendEmailReject(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
             String plataforPayment, String observation, Long idPayment, String courseName, String identification,
             LocalDate date, String productCode);
+
+    String sendEmailReversed(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
+                             String plataforPayment, String observation, List<PaymentEntity> payments,
+                             String identification, LocalDate date);
 
     /**
      * Method to send an email to the administrators
