@@ -15,7 +15,7 @@ import lombok.Setter;
  * @author jonnathan.valdez
  * @version 1.0
  */
-@Audited
+
 @Getter
 @Setter
 @Entity

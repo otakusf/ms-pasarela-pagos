@@ -50,7 +50,7 @@ public class BillDataServiceImpl implements BillDataService {
                 try {
                     return billDataMapper.entityTo(billDataRepository.save(setNewBillData(billDataDto, paymentOrderEntity.get())));
                 } catch (MapperException e) {
-                    log.error("ERROR MAPPING ENTITY FOR BILL DATA WITH THIS PAYMENT: "+billDataDto.getPaymentOrderId());
+                    log.error("ERROR MAPPING ENTITY FOR BILL DATA WITH THIS PAYMENT: {}", billDataDto.getPaymentOrderId());
                     throw new MapperException("ERROR MAPPING ENTITY FOR BILL DATA  WITH THIS PAYMENT:"+billDataDto.getPaymentOrderId() , e);
                 }
         }
@@ -66,7 +66,7 @@ public class BillDataServiceImpl implements BillDataService {
         Optional<PaymentOrderEntity> paymentOrderEntity=paymentOrderRepository.findById(billDataDtoUpdate.getPaymentOrderId());
         BillDataEntity billDataEntity=billDataRepository.findByIdPaymentOrder(billDataDtoUpdate.getPaymentOrderId());
         if (paymentOrderEntity.isEmpty()){
-            log.error("ERROR CREATING BILL DATA  WITH THIS PAYMENT: "+billDataDtoUpdate.getPaymentOrderId());
+            log.error("ERROR CREATING BILL DATA  WITH THIS PAYMENT: {}", billDataDtoUpdate.getPaymentOrderId());
             throw new PasarelaPagosException("ERROR CREATING BILL DATA  WITH THIS PAYMENT: "+billDataDtoUpdate.getPaymentOrderId(),HttpStatus.NOT_FOUND);
         }else {
             setBillUpdate(billDataEntity, paymentOrderEntity.get(), billDataDtoUpdate);
@@ -82,7 +82,7 @@ public class BillDataServiceImpl implements BillDataService {
     /**
      * Method that find Bill Data by id payment
      * @param idPaymentOrder
-     * @return
+     * @return billDataEntity
      */
     @Override
     public BillDataDto findByIdBillData(Long idPaymentOrder){
@@ -129,12 +129,12 @@ public class BillDataServiceImpl implements BillDataService {
 
     /**
      * Method that set Bill Data for update by payment
+     *
      * @param billDataEntity
      * @param paymentOrderEntity
      * @param billDataDtoUpdate
-     * @return bill data entity
      */
-    public BillDataEntity setBillUpdate(BillDataEntity billDataEntity, PaymentOrderEntity paymentOrderEntity, BillDataCreateDto billDataDtoUpdate){
+    public void setBillUpdate(BillDataEntity billDataEntity, PaymentOrderEntity paymentOrderEntity, BillDataCreateDto billDataDtoUpdate){
         DatosSession datosSession=new DatosSession();
         billDataEntity.setIdentificationTypeId(billDataDtoUpdate.getIdentificationTypeId());
         billDataEntity.setIdentifierDocument(billDataDtoUpdate.getIdentifierDocument());
@@ -151,6 +151,5 @@ public class BillDataServiceImpl implements BillDataService {
         } catch (UCuencaException e) {
             throw new RuntimeException(e);
         }
-        return billDataEntity;
     }
 }

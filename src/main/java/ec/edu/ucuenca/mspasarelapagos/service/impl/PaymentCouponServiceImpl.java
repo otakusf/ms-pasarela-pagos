@@ -201,7 +201,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
      */
     private CouponCourseEntity getCouponCourseEntity(CouponEntity couponEntity, PaymentEntity paymentEntity) {
         CouponCourseEntity couponCourseEntity = couponCourseRepository
-                .findByCourseIdAndCoupon(paymentEntity.getCourseId(), couponEntity);
+                .findByCourseIdAndCoupon(paymentEntity.getProductId(), couponEntity);
         if (couponCourseEntity != null && couponCourseEntity.getPersonLimit() > 0) {
             return couponCourseEntity;
         }
@@ -223,7 +223,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
             // paymentEntity);
 
             CouponCourseEntity couponCourseEntity = couponCourseRepository
-                    .findByCourseIdAndCoupon(paymentEntity.getCourseId(), couponEntity);
+                    .findByCourseIdAndCoupon(paymentEntity.getProductId(), couponEntity);
 
             if (couponCourseEntity == null) {
                 log.error("COUPON-COURSE NOT FOUND");

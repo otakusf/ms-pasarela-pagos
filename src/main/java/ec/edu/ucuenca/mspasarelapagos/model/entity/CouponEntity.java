@@ -26,7 +26,7 @@ import java.time.LocalDateTime;
  * @author jhonnathan.valdez, mayra.llanos
  * @version 1.0
  */
-@Audited
+
 @Getter
 @Setter
 @Entity

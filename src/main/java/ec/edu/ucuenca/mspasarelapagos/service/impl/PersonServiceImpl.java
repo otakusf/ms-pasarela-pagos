@@ -1,0 +1,42 @@
+package ec.edu.ucuenca.mspasarelapagos.service.impl;
+
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.PersonDataInformationMapper;
+import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PersonNotFoundException;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.BannerDataInformationDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonDataInformationDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.IdentificationTypeDTO;
+import ec.edu.ucuenca.mspasarelapagos.service.PersonService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class PersonServiceImpl implements PersonService {
+    private final PersonCom personCom;
+    private final PersonDataInformationMapper personDataInformationMapper;
+
+    @Override
+    public PersonDataInformationDTO getPersonDataInformation(String identification, IdentificationTypeDTO type) {
+        return switch (type) {
+            case IDENTIFICACION -> Optional.ofNullable(personCom.searchNaturalPersonByIdentification(identification, "noToken"))
+                    .map(personDataInformationMapper::getPersonDataInformation)
+                    .orElseThrow(() -> new PersonNotFoundException("Person not found for the given identification: " + identification));
+            case BANNER_ID -> {
+                BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification);
+                if (bannerData == null) {
+                    throw new PersonNotFoundException("Person not found for the given banner ID: " + identification);
+                }
+                String personIdentification = bannerData.getIdentification();
+                if (personIdentification == null || personIdentification.isEmpty()) {
+                    throw new PersonNotFoundException("Person found, but identification is missing for banner ID: " + identification);
+                }
+                yield Optional.ofNullable(personCom.searchNaturalPersonByIdentification(personIdentification, "noToken"))
+                        .map(personDataInformationMapper::getPersonDataInformation)
+                        .orElseThrow(() -> new PersonNotFoundException("Person not found for the given identification derived from banner ID: " + identification));
+            }
+        };
+    }
+}

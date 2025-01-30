@@ -20,7 +20,7 @@ import java.util.List;
  * @version 1.0
  */
 @EqualsAndHashCode(callSuper = true)
-@Audited
+
 @Setter
 @Getter
 @Entity

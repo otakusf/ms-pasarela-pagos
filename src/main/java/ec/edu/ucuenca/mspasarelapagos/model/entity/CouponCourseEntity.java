@@ -24,7 +24,7 @@ import java.io.Serializable;
  * @author mayra.llanos
  * @version 1.0
  */
-@Audited
+
 @Getter
 @Setter
 @Entity
@@ -46,7 +46,7 @@ public class CouponCourseEntity extends Auditoria implements Serializable {
      */
     @Comment("Coupon related with product")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn (name = "product_id", nullable = false)
+    @JoinColumn(name = "coupon_id", nullable = false)
     @NotNull
     private CouponEntity coupon;
 

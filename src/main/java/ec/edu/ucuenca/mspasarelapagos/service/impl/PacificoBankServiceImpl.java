@@ -34,6 +34,8 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     private final PaymentOrderService paymentOrderService;
     private final PaymentOrderRepository paymentOrderRepository;
     private final SendEmailService sendEmailService;
+    private final BillDataService billDataService;
+    private final PersonService personService;
 
     @Override
     public PendingPaymentsDTO getPendingPayments(String identification, IdentificationTypeDTO type) {
@@ -46,7 +48,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         List<PaymentDataInformationDTO> payments = getPendingPaymentsByType(identification, type);
 
         // Obtener información de la persona
-        PersonDataInformationDTO personDataInformation = getPersonDataInformation(identification, type);
+        PersonDataInformationDTO personDataInformation = personService.getPersonDataInformation(identification, type);
 
         // Si no hay pagos pendientes, lanzar una excepción
         if (payments.isEmpty()) {
@@ -64,13 +66,8 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                 .map(PaymentDataInformationDTO::getPaymentId)
                 .toList();
 
-        // Crear una nueva sesión
-        ClientSessionEntity session = new ClientSessionEntity();
-        session.setIdClientSession(sessionId.toString());
-        session.setPendingIdPayments(pendingIdPayments);
-
         // Guardar la sesión en la base de datos
-        clientSessionService.createSession(session);
+        clientSessionService.createSession(sessionId.toString(), pendingIdPayments);
 
         // Retornar el DTO con la información
         return new PendingPaymentsDTO(sessionId.toString(), personDataInformation, payments);
@@ -94,10 +91,13 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         completePayments(payments);
 
         // Crear la orden de pago
-        var orderEntity = createOrderFromPayments(payments, clientSession.getIdClientSession(), paymentOrderDTO.getIdentification());
+        var paymentOrderEntity = createOrderFromPayments(payments, clientSession.getIdClientSession(), paymentOrderDTO.getIdentification());
+
+        // Crear los datos de la factura
+        createBillData(paymentOrderDTO.getIdentification(), paymentOrderEntity);
 
         // Retornar el estado de la orden
-        return new PaymentOrderStatusDTO(orderEntity.getPublicCode(), orderEntity.getPaymentOrderStatus());
+        return new PaymentOrderStatusDTO(paymentOrderEntity.getPublicCode(), paymentOrderEntity.getPaymentOrderStatus());
     }
 
     @Override
@@ -179,6 +179,24 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                     );
             }
         });
+    }
+
+    private void createBillData(String indetification,PaymentOrderEntity paymentOrderEntity){
+        NaturalPersonDetailDTO personDetailDTO = personCom
+                .searchNaturalPersonByIdentification(indetification, "noToken");
+
+        // Crear los datos de la factura
+        BillDataCreateDto billDataCreateDto = new BillDataCreateDto();
+        billDataCreateDto.setIdentificationTypeId(Long.valueOf(personDetailDTO.getIdentificationTypeId()));
+        billDataCreateDto.setIdentifierDocument(personDetailDTO.getIdentification());
+        billDataCreateDto.setFirstName(personDetailDTO.getFirstNames().split(" ")[0]);
+        billDataCreateDto.setLastName(personDetailDTO.getLastNames().split(" ")[0]);
+        billDataCreateDto.setAddress(personDetailDTO.getMainAddressLine());
+        billDataCreateDto.setPhoneNumber(personDetailDTO.getPhoneNumber());
+        billDataCreateDto.setEmail(personDetailDTO.getEmail());
+        billDataCreateDto.setPaymentOrderId(paymentOrderEntity.getIdPaymentOrder());
+
+        billDataService.createBillData(billDataCreateDto);
     }
 
 
@@ -263,30 +281,6 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                     throw new PersonNotFoundException("Person found, but identification is missing for banner ID: " + identification);
                 }
                 yield paymentService.listAllPaymentsPendingByIdentification(personIdentification);
-            }
-        };
-    }
-
-    /**
-     * Obtiene la información de la persona según el tipo de identificación.
-     */
-    private PersonDataInformationDTO getPersonDataInformation(String identification, IdentificationTypeDTO type) {
-        return switch (type) {
-            case IDENTIFICACION -> Optional.ofNullable(personCom.searchNaturalPersonByIdentification(identification, "noToken"))
-                    .map(personDataInformationMapper::getPersonDataInformation)
-                    .orElseThrow(() -> new PersonNotFoundException("Person not found for the given identification: " + identification));
-            case BANNER_ID -> {
-                BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification);
-                if (bannerData == null) {
-                    throw new PersonNotFoundException("Person not found for the given banner ID: " + identification);
-                }
-                String personIdentification = bannerData.getIdentification();
-                if (personIdentification == null || personIdentification.isEmpty()) {
-                    throw new PersonNotFoundException("Person found, but identification is missing for banner ID: " + identification);
-                }
-                yield Optional.ofNullable(personCom.searchNaturalPersonByIdentification(personIdentification, "noToken"))
-                        .map(personDataInformationMapper::getPersonDataInformation)
-                        .orElseThrow(() -> new PersonNotFoundException("Person not found for the given identification derived from banner ID: " + identification));
             }
         };
     }

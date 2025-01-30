@@ -7,6 +7,8 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class ClientSessionServiceImpl implements ClientSessionService {
@@ -20,8 +22,11 @@ public class ClientSessionServiceImpl implements ClientSessionService {
     }
 
     @Override
-    public void createSession(ClientSessionEntity clientSessionEntity) {
-        // Guardar la sesión en la base de datos
-        clientSessionRepository.save(clientSessionEntity);
+    public void createSession(String idClientSession, List<String> pendingIdPayments) {
+        // Crear una nueva sesión
+        ClientSessionEntity session = new ClientSessionEntity();
+        session.setIdClientSession(idClientSession);
+        session.setPendingIdPayments(pendingIdPayments);
+        clientSessionRepository.save(session);
     }
 }

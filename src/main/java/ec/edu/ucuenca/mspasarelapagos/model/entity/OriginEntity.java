@@ -18,7 +18,7 @@ import java.io.Serializable;
  * @author jonnathan.valdez, mayra.llanos
  * @version 1.0
  */
-@Audited
+
 @Setter
 @Getter
 @Entity
