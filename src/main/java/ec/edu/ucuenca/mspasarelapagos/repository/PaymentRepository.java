@@ -85,10 +85,12 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
      * @return List of PaymentEntity
      */
     @Query("SELECT p FROM PaymentEntity p " +
+            "LEFT JOIN p.paymentOrder po " +
             "WHERE p.estaActivo = 'S' " +
             "AND p.paymentStatus = ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.PENDING " +
             "AND p.identification = :identification " +
-            "AND (p.paymentOrder IS NULL OR p.paymentOrder.paymentOrderStatus != ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus.PENDING)")
+            "AND p.vigent >= CURRENT_DATE " +
+            "AND (p.paymentOrder IS NULL OR po.paymentOrderStatus <> ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus.COMPLETED)")
     List<PaymentEntity> findPendingPaymentsByIdentification(@Param("identification") String identification);
 
     @Query("SELECT p FROM PaymentEntity p WHERE p.publicCode IN :publicCodes")
