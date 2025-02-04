@@ -40,11 +40,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Class service implement for payment
@@ -668,7 +665,15 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentification(String identification) {
-        return paymentDataInformationMapper.toPaymentDataInformationDTOList(paymentRepository.findPendingPaymentsByIdentification(identification));
+        return paymentRepository.findPendingPaymentsByIdentification(identification).stream()
+                .peek(payment -> {
+                    if (payment.getPublicCode() == null || payment.getPublicCode().isEmpty()) {
+                        payment.setPublicCode(UUID.randomUUID().toString());
+                    }
+                    paymentRepository.save(payment);
+                })
+                .map(paymentDataInformationMapper::toPaymentDataInformationDTO)
+                .collect(Collectors.toList());
     }
 
     @Override

@@ -6,8 +6,12 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PendingPaymentsDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.IdentificationTypeDTO;
 import ec.edu.ucuenca.mspasarelapagos.service.PacificoBankService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -19,20 +23,21 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/pacificoBank")
+@Validated
 public class PacificoBankController {
     private final PacificoBankService pacificoBankService;
 
     @GetMapping("/pending-payments")
     public ResponseEntity<PendingPaymentsDTO> getPendingPayments(
-            @RequestParam String identification,
-            @RequestParam IdentificationTypeDTO identificationType) {
+            @RequestParam @NotBlank String identification,
+            @RequestParam @NotNull IdentificationTypeDTO identificationType) {
         PendingPaymentsDTO response = pacificoBankService.getPendingPayments(identification, identificationType);
         return ResponseEntity.ok(response);
     }
 
     @PostMapping("/create-payment-order")
     public ResponseEntity<PaymentOrderStatusDTO> createPaymentOrder(
-            @RequestBody CreatePaymentOrderDTO paymentOrderEntity) {
+            @RequestBody @Valid CreatePaymentOrderDTO paymentOrderEntity) {
         PaymentOrderStatusDTO response = pacificoBankService.createPaymentOrder(paymentOrderEntity);
         return ResponseEntity.ok(response);
     }

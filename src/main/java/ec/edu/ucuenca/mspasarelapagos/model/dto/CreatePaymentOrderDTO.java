@@ -16,6 +16,8 @@ import java.util.List;
 @NoArgsConstructor
 public class CreatePaymentOrderDTO {
     @UUID(message = "Invalid ID format")
+    @NotNull(message = "Payment IDs cannot be null")
+    @NotEmpty(message = "Payment IDs cannot be empty")
     private String sessionId;
 
     @NotNull(message = "Payment IDs cannot be null")
