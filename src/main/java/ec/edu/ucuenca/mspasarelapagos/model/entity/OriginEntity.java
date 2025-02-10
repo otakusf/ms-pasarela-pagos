@@ -51,4 +51,20 @@ public class OriginEntity extends Auditoria implements Serializable {
     @NotNull
     @Column(length = 50)
     private String name;
+
+    /**
+     * email of the origin
+     */
+    @Comment("Email that will be used to send notifications")
+    @NotNull
+    @Column(length = 50)
+    private String email;
+
+    /**
+     * name of person in charge of the origin
+     */
+    @Comment("Name of the person in charge of the origin")
+    @NotNull
+    @Column(length = 50)
+    private String personInCharge;
 }

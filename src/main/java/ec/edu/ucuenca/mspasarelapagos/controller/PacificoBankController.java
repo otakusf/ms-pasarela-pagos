@@ -1,7 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePaymentOrderDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePaymentOrderPacificoBankDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PendingPaymentsDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.IdentificationTypeDTO;
@@ -37,7 +37,7 @@ public class PacificoBankController {
 
     @PostMapping("/create-payment-order")
     public ResponseEntity<PaymentOrderStatusDTO> createPaymentOrder(
-            @RequestBody @Valid CreatePaymentOrderDTO paymentOrderEntity) {
+            @RequestBody @Valid CreatePaymentOrderPacificoBankDTO paymentOrderEntity) {
         PaymentOrderStatusDTO response = pacificoBankService.createPaymentOrder(paymentOrderEntity);
         return ResponseEntity.ok(response);
     }

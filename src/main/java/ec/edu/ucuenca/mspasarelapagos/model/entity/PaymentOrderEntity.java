@@ -1,12 +1,12 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import org.hibernate.annotations.Comment;
-import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -83,6 +83,7 @@ public class PaymentOrderEntity extends Auditoria implements Serializable {
      */
     @Comment("List of payments associated with this payment order")
     @OneToMany(mappedBy = "paymentOrder", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference
     private List<PaymentEntity> payments;
 
     /**
@@ -101,4 +102,10 @@ public class PaymentOrderEntity extends Auditoria implements Serializable {
     @OneToOne(mappedBy = "paymentOrder", cascade = CascadeType.ALL, fetch = FetchType.LAZY, optional = false)
     @Comment("Bill data associated with this payment order")
     private BillDataEntity billData;
+
+    @Comment("Email to send updates about the payment")
+    @Column(name = "notification_email")
+    @NotNull
+    private String notificationEmail;
+
 }

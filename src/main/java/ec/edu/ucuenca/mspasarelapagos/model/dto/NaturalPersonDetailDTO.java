@@ -31,11 +31,19 @@ public class NaturalPersonDetailDTO {
     /**
      * First name of the person
      */
-    private String firstNames;
+    private String firstName;
     /**
-     * Last name of the person
+     * Second name of the person
      */
-    private String lastNames;
+    private String secondName;
+    /**
+     * First Last name of the person
+     */
+    private String firstLastName;
+    /**
+     * Second Last name of the person
+     */
+    private String secondLastName;
     /**
      * Phone number of person
      */

@@ -34,6 +34,6 @@ public interface PersonCom {
     List<StudentDTO> searchStudentByIdentification(@PathVariable("identificacion") String identificacion,
             @RequestHeader("token") String token);
 
-    @GetMapping("naturalPerson/findByBannerId/{bannerId}")
+    @GetMapping("naturalPerson/findByBannerIdBasicDTO/{bannerId}")
     BannerDataInformationDTO searchNaturalPersonByBannerId(@PathVariable("bannerId") String bannerId);
 }

@@ -97,8 +97,7 @@ public class PaymentServiceImpl implements PaymentService {
                 // Creating a new payment is not that smooth with a mapper, so manual it is
                 PaymentEntity paymentEntity = setPaymentNew(identification, person.getPersonId(), paymentStatus,
                         originEntity, originalAmount, zero, originalAmount, now.plusHours(hourVigent),
-                        datosSession.recuperaUsuario(), paymentCreate.getProductId(), paymentCreate.getProductName(),
-                        paymentCreate.getNotificationEmail());
+                        datosSession.recuperaUsuario(), paymentCreate.getProductId(), paymentCreate.getProductName());
 
                 // By default all payments take payphone as platform
                 // Dont forget that id=2 is for payphone, the L is just to make it a long :v
@@ -156,7 +155,7 @@ public class PaymentServiceImpl implements PaymentService {
         NaturalPersonDetailDTO personDetailDTO = personCom
                 .searchNaturalPersonByIdentification(paymentEntity.getIdentification(), "noToken");
 
-        System.out.println(personDetailDTO.getFirstNames());
+        System.out.println(personDetailDTO.getFirstName()+" "+personDetailDTO.getSecondName());
 
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(PaymentStatus.REJECTED)
                 && !paymentEntity.getPaymentStatus().equals(PaymentStatus.COMPLETED)) {
@@ -194,7 +193,7 @@ public class PaymentServiceImpl implements PaymentService {
 
                 PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
                 CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getProductId());
-                sendEmailService.sendEmailReject(personDetailDTO.getFirstNames(),
+                sendEmailService.sendEmailReject(personDetailDTO.getFirstName() + " " + personDetailDTO.getSecondName(),
                         Collections.singletonList(billData.getEmail()),
                         paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                         paymentEntity.getPlataformPay().getName(), rejectPayment.getObservation(),
@@ -247,34 +246,15 @@ public class PaymentServiceImpl implements PaymentService {
      * Method that upload image transfer payment to alfresco and save id image in
      * payment
      * 
-     * @param paymentTransferPendingDto
+     * @param paymentEntity
      * @return paymentDto
      */
     @Override
-    public PaymentDto TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto) {
+    public PaymentDto TransferPaymentPending(PaymentEntity paymentEntity, String email, String nameClient) {
         try {
-
-            PaymentTransferEntity paymentTransfer = paymentTransferRepository
-                    .findPaymentTransferByIdPayment(paymentTransferPendingDto.getIdPayment());
-            // We MUST have the transfer details before setting a transfer as review
-            // otherwise we cannot contrast with the bank.
-            // In other words, if no data, we are in trouble
-            if (paymentTransfer == null) {
-                log.error("ERROR, NO PAYMENT-TRANSFER FOUND");
-                throw new PasarelaPagosException("ERROR, NO PAYMENT-TRANSFER FOUND", HttpStatus.CONFLICT);
-            }
-
-            PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentTransferPendingDto.getIdPayment());
-            BillDataEntity billData = billDataRepository.findByIdPaymentOrder(paymentTransferPendingDto.getIdPayment());
             PaymentStatus paymentStatus = PaymentStatus.REVIEW;
             if (paymentEntity != null) {
                 if (!paymentEntity.getPaymentStatus().equals(paymentStatus)) {
-                    JSONObject jsonToSend = new JSONObject();
-                    jsonToSend.put("codigoCarpetaPadre", code_file_alfresco);
-                    jsonToSend.put("nombreCarpetaHijo", paymentEntity.getIdentification());
-                    String jsonFile = jsonToSend.toString();
-                    MultipartFile multipartFile = paymentTransferPendingDto.getFileImage();
-                    ResponseAlfrescoDto responseAlfrescoDto = alfrescoCom.uploadImage(multipartFile, jsonFile);
                     DatosSession datosSession = new DatosSession();
                     paymentEntity.setFechaActualizacion(new Date());
                     try {
@@ -283,7 +263,6 @@ public class PaymentServiceImpl implements PaymentService {
                         log.error(e.getMessage());
                         throw new RuntimeException(e);
                     }
-                    paymentEntity.setImageId(responseAlfrescoDto.getId());
                     paymentEntity.setPaymentStatus(paymentStatus);
 
                     // Check if coupon was applied
@@ -300,19 +279,19 @@ public class PaymentServiceImpl implements PaymentService {
                     NaturalPersonDetailDTO personDetailDTO = personCom
                             .searchNaturalPersonByIdentification(paymentEntity.getIdentification(), "noToken");
 
-                    System.out.println(personDetailDTO.getFirstNames());
+                    System.out.println(personDetailDTO.getFirstName() + " " + personDetailDTO.getSecondName());
 
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
                     CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getProductId());
-                    sendEmailService.sendEmail(personDetailDTO.getFirstNames() + " " + personDetailDTO.getLastNames(),
-                            Collections.singletonList(billData.getEmail()),
+                    sendEmailService.sendEmail(personDetailDTO.getFirstName() + " " + personDetailDTO.getSecondName() + " " + personDetailDTO.getFirstLastName() + " " + personDetailDTO.getSecondLastName(),
+                            Collections.singletonList(email),
                             paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                             paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
                             paymentEntity.getIdPayment(),
                             paymentEntity.getIdentification(),
                             LocalDate.now(),
                             courseOfferDTO.getCrn());
-                    String nameClient = billData.getFirstName() + " " + billData.getLastName();
+
                     String[] arrayEmail = administratorEmail.split(",");
                     List<String> listAdmnistratorEmail = Arrays.asList(arrayEmail);
                     sendEmailService.sendEmailAdministrator(listAdmnistratorEmail, paymentEntity.getPaymentStatus(),
@@ -445,7 +424,7 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentEntity setPaymentNew(String identification, Long personId,
             PaymentStatus paymentStatus, OriginEntity originEntity, BigDecimal amount,
             BigDecimal discountAmount, BigDecimal totalAmount, LocalDateTime vigent, String usuario, String productId,
-            String productName ,String notificationEmail) {
+            String productName) {
         PaymentEntity paymentEntity = new PaymentEntity();
         paymentEntity.setIdPerson(personId);
         paymentEntity.setIdentification(identification);
@@ -459,7 +438,6 @@ public class PaymentServiceImpl implements PaymentService {
         paymentEntity.setUsuarioCreacion(usuario);
         paymentEntity.setProductId(productId);
         paymentEntity.setProductName(productName);
-        paymentEntity.setNotificationEmail(notificationEmail);
         paymentEntity.setEstaActivo("S");
         return paymentEntity;
     }
@@ -578,7 +556,7 @@ public class PaymentServiceImpl implements PaymentService {
             PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
                     datosSession.recuperaUsuario(), payphoneTransactionId));
             CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getProductId());
-            sendEmailService.sendCompleteEmail(personDetailDTO.getFirstNames() + " " + personDetailDTO.getLastNames(),
+            sendEmailService.sendCompleteEmail(personDetailDTO.getFirstName() + " " + personDetailDTO.getSecondName() + " " + personDetailDTO.getFirstLastName() + " " + personDetailDTO.getSecondLastName(),
                     Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                     paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
@@ -589,7 +567,7 @@ public class PaymentServiceImpl implements PaymentService {
             sendEmailService.sendEmailSuppliers(Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(),
                     paymentEntity.getTotalAmount(),
-                    personDetailDTO.getFirstNames() + " " + personDetailDTO.getLastNames(),
+                    personDetailDTO.getFirstName() + " " + personDetailDTO.getSecondName() + " " + personDetailDTO.getFirstLastName() + " " + personDetailDTO.getSecondLastName(),
                     paymentEntity.getPlataformPay().getName(),
                     courseOfferDTO.getCrse_title(),
                     paymentEntity.getIdPayment(),
@@ -710,6 +688,11 @@ public class PaymentServiceImpl implements PaymentService {
         paymentEntity.setPaymentStatus(PaymentStatus.REVERSED);
         //TODO cancelar la matricula o informar al dueño del pago que el pago ha sido reversado para que realice la acción correspondiente
         paymentRepository.save(paymentEntity);
+    }
+
+    @Override
+    public List<PaymentEntity> findPaymentsByIDs(List<Long> paymentIds) {
+        return paymentRepository.findByIdPaymentIn(paymentIds);
     }
 
 }

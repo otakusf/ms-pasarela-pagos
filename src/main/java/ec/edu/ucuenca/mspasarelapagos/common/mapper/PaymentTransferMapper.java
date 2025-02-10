@@ -30,6 +30,6 @@ public interface PaymentTransferMapper {
      * @return payment coupon dto converted
      */
     @Mapping(source = "bank.idBankAccount", target = "bankAccountId")
-    @Mapping(source = "payment.idPayment", target = "paymentId")
+    @Mapping(source = "paymentOrder.idPaymentOrder", target = "paymentOrderId")
     PaymentTransferDto entityTo(PaymentTransferEntity paymentTransferEntity);
 }

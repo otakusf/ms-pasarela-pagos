@@ -47,9 +47,6 @@ public class PaymentCreateDto {
     @NotNull(message = "THE COURSE NAME IS REQUIRED")
     private String productName;
 
-    @NotNull(message = "NOTIFICATION EMAIL IS REQUIRED")
-    private String notificationEmail;
-
     /**
      * original amount for new payment or down amount
      */

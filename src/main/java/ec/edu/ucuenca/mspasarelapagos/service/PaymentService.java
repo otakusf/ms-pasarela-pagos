@@ -53,11 +53,11 @@ public interface PaymentService {
     /**
      * Method to relate a image to a Payment
      * 
-     * @param paymentTransferPendingDto the file to transfer with containing the
+     * @param paymentEntity the file to transfer with containing the
      *                                  information to transfer a pending Payment
      * @return PaymentDto the transferred pending Payment related to the image
      */
-    public PaymentDto TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto);
+    public PaymentDto TransferPaymentPending(PaymentEntity paymentEntity, String email, String nameClient);
 
     /**
      * Method to list all pending Payments by identification
@@ -121,5 +121,7 @@ public interface PaymentService {
     List<PaymentEntity> findPaymentsByPublicCode(List<String> publicCodes);
 
     void reversePaymentByID(String publicCodePayment);
+
+    List<PaymentEntity> findPaymentsByIDs(List<Long> paymentIds);
 
 }

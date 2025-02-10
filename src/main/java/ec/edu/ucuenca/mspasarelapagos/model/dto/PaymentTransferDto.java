@@ -20,7 +20,7 @@ public class PaymentTransferDto {
      * ID of the related payment.
      */
     @NotNull(message = "Payment ID cannot be null")
-    private Long paymentId;
+    private Long paymentOrderId;
 
     /**
      * ID of the bank account where the payment was made.

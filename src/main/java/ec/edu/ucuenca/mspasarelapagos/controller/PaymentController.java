@@ -102,11 +102,11 @@ public class PaymentController {
      * @param paymentTransferPendingDto
      * @return
      */
-    @PutMapping("/transferPaymentPending")
-    public ResponseEntity<PaymentDto> TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto) {
-        PaymentDto newPayment = paymentService.TransferPaymentPending(paymentTransferPendingDto);
-        return ResponseEntity.ok().body(newPayment);
-    }
+//    @PutMapping("/transferPaymentPending")
+//    public ResponseEntity<PaymentDto> TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto) {
+//        PaymentDto newPayment = paymentService.TransferPaymentPending(paymentTransferPendingDto);
+//        return ResponseEntity.ok().body(newPayment);
+//    }
 
     /**
      * Method that lists all payments pending by identification
