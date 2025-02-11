@@ -5,6 +5,10 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 
 public interface PaymentOrderService {
     PaymentOrderEntity createPaymentOrder(PaymentOrderEntity paymentOrderEntity);
+
     PaymentOrderStatusDTO getStatusPaymentOrderByPublicCode(String publicCode);
-    PaymentOrderEntity getPaymentOrderByPublicCode(String paymentOrderId);
+
+    PaymentOrderEntity getPaymentOrderByPublicCode(String publicCode);
+
+    PaymentOrderEntity getPaymentOrderById(Long paymentOrderId);
 }

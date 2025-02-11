@@ -21,9 +21,11 @@ public class PersonServiceImpl implements PersonService {
     @Override
     public PersonDataInformationDTO getPersonDataInformation(String identification, IdentificationTypeDTO type) {
         return switch (type) {
-            case IDENTIFICACION -> Optional.ofNullable(personCom.searchNaturalPersonByIdentification(identification, "noToken"))
-                    .map(personDataInformationMapper::getPersonDataInformation)
-                    .orElseThrow(() -> new PersonNotFoundException("Person not found for the given identification: " + identification));
+            case IDENTIFICACION ->
+                Optional.ofNullable(personCom.searchNaturalPersonDetailByIdentification(identification, "noToken"))
+                        .map(personDataInformationMapper::getPersonDataInformation)
+                        .orElseThrow(() -> new PersonNotFoundException(
+                                "Person not found for the given identification: " + identification));
             case BANNER_ID -> {
                 BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification);
                 if (bannerData == null) {
@@ -31,11 +33,16 @@ public class PersonServiceImpl implements PersonService {
                 }
                 String personIdentification = bannerData.getIdentification();
                 if (personIdentification == null || personIdentification.isEmpty()) {
-                    throw new PersonNotFoundException("Person found, but identification is missing for banner ID: " + identification);
+                    throw new PersonNotFoundException(
+                            "Person found, but identification is missing for banner ID: " + identification);
                 }
-                yield Optional.ofNullable(personCom.searchNaturalPersonByIdentification(personIdentification, "noToken"))
+                yield Optional
+                        .ofNullable(
+                                personCom.searchNaturalPersonDetailByIdentification(personIdentification, "noToken"))
                         .map(personDataInformationMapper::getPersonDataInformation)
-                        .orElseThrow(() -> new PersonNotFoundException("Person not found for the given identification derived from banner ID: " + identification));
+                        .orElseThrow(() -> new PersonNotFoundException(
+                                "Person not found for the given identification derived from banner ID: "
+                                        + identification));
             }
         };
     }

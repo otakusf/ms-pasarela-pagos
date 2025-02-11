@@ -1,0 +1,23 @@
+package ec.edu.ucuenca.mspasarelapagos.comunication;
+
+import ec.edu.ucuenca.mspasarelapagos.model.dto.BannerResDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
+
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+/**
+ * Class AlumniCom by generate communication with system Alumni
+ * 
+ * @author mayra.llanos
+ * @version 1.0
+ */
+@FeignClient(value = "banner", url = "${msBannerUrl}")
+public interface BannerCom {
+    /**
+     * 
+     */
+    @PostMapping("SZWSCEDU/integracionEducacionContinua")
+    public BannerResDto postContinuingEducationEnrollment(@RequestBody EnrollmentBannerDto enrollmentBannerDto);
+}

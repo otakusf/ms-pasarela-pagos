@@ -10,9 +10,10 @@ import org.mapstruct.factory.Mappers;
 public interface PersonDataInformationMapper {
     // Instancia del mapper
     PersonDataInformationMapper INSTANCE = Mappers.getMapper(PersonDataInformationMapper.class);
+
     // Definir el mapeo
-    @Mapping(source = "firstNames", target = "names")
-    @Mapping(source = "lastNames", target = "lastNames")
+    @Mapping(source = "firstName", target = "names")
+    @Mapping(source = "firstLastName", target = "lastNames")
     @Mapping(source = "identification", target = "identification")
     PersonDataInformationDTO getPersonDataInformation(NaturalPersonDetailDTO naturalPersonDetailDTO);
 }

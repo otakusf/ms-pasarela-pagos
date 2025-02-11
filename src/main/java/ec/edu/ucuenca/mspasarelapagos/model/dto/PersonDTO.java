@@ -1,5 +1,8 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+
+import java.time.LocalDate;
 import java.util.List;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -14,7 +17,9 @@ public class PersonDTO {
     private String email;
     private String phoneNumber; // Nullable
     private String cellphoneNumber; // Nullable
-    private String birthDate; // Date format yyyy-MM-dd
+                                    //
+    @JsonFormat(pattern = "yyyy-MM-dd") // Matches the format in your JSON
+    private LocalDate birthDate;
     private LocationDTO birthPlace;
     private String mainAddressLine;
     private String secondaryAddressLine; // Nullable

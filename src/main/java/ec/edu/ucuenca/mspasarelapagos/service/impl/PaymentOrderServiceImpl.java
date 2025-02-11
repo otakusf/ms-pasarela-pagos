@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final PaymentOrderRepository paymentOrderRepository;
 
-
     @Override
     public PaymentOrderEntity createPaymentOrder(PaymentOrderEntity paymentOrderEntity) {
         return paymentOrderRepository.save(paymentOrderEntity);
@@ -23,13 +22,22 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     public PaymentOrderStatusDTO getStatusPaymentOrderByPublicCode(String publicCode) {
         return paymentOrderRepository.findByPublicCode(publicCode)
                 .map(order -> new PaymentOrderStatusDTO(order.getPublicCode(), order.getPaymentOrderStatus()))
-                .orElseThrow(() -> new EntityNotFoundException("Payment Order not found with publicCode: " + publicCode));
+                .orElseThrow(
+                        () -> new EntityNotFoundException("Payment Order not found with publicCode: " + publicCode));
     }
 
     @Override
     public PaymentOrderEntity getPaymentOrderByPublicCode(String paymentOrderId) {
         return paymentOrderRepository.findByPublicCode(paymentOrderId)
-                .orElseThrow(() -> new EntityNotFoundException("Payment Order not found with publicCode: " + paymentOrderId));
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Payment Order not found with publicCode: " + paymentOrderId));
+    }
+
+    @Override
+    public PaymentOrderEntity getPaymentOrderById(Long paymentOrderId) {
+        return paymentOrderRepository.findById(paymentOrderId)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Payment Order not found with publicCode: " + paymentOrderId));
     }
 
 }

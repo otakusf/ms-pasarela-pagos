@@ -90,7 +90,8 @@ public class PaymentServiceImpl implements PaymentService {
             LocalDateTime now = LocalDate.now().atStartOfDay();
             PaymentDto paymentNew = null;
             String identification = paymentCreate.getIdentification();
-            NaturalPersonDetailDTO person = personCom.searchNaturalPersonByIdentification(identification, "noToken");
+            NaturalPersonDetailDTO person = personCom.searchNaturalPersonDetailByIdentification(identification,
+                    "noToken");
             int hourVigent = paymentCreate.getHourVigent();
             try {
 
@@ -154,9 +155,7 @@ public class PaymentServiceImpl implements PaymentService {
         BillDataEntity billData = billDataRepository.findByIdPaymentOrder(rejectPayment.getIdPayment());
 
         NaturalPersonDetailDTO personDetailDTO = personCom
-                .searchNaturalPersonByIdentification(paymentEntity.getIdentification(), "noToken");
-
-        System.out.println(personDetailDTO.getFirstNames());
+                .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), "noToken");
 
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(PaymentStatus.REJECTED)
                 && !paymentEntity.getPaymentStatus().equals(PaymentStatus.COMPLETED)) {
@@ -298,13 +297,11 @@ public class PaymentServiceImpl implements PaymentService {
                     }
 
                     NaturalPersonDetailDTO personDetailDTO = personCom
-                            .searchNaturalPersonByIdentification(paymentEntity.getIdentification(), "noToken");
-
-                    System.out.println(personDetailDTO.getFirstNames());
+                            .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), "noToken");
 
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
                     CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getProductId());
-                    sendEmailService.sendEmail(personDetailDTO.getFirstNames() + " " + personDetailDTO.getLastNames(),
+                    sendEmailService.sendEmail(personDetailDTO.getNames(),
                             Collections.singletonList(billData.getEmail()),
                             paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                             paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
@@ -445,7 +442,7 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentEntity setPaymentNew(String identification, Long personId,
             PaymentStatus paymentStatus, OriginEntity originEntity, BigDecimal amount,
             BigDecimal discountAmount, BigDecimal totalAmount, LocalDateTime vigent, String usuario, String productId,
-            String productName ,String notificationEmail) {
+            String productName, String notificationEmail) {
         PaymentEntity paymentEntity = new PaymentEntity();
         paymentEntity.setIdPerson(personId);
         paymentEntity.setIdentification(identification);
@@ -568,7 +565,7 @@ public class PaymentServiceImpl implements PaymentService {
             String payphoneTransactionId, BillDataEntity billData) {
         DatosSession datosSession = new DatosSession();
         NaturalPersonDetailDTO personDetailDTO = personCom
-                .searchNaturalPersonByIdentification(paymentEntity.getIdentification(), "noToken");
+                .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), "noToken");
 
         try {
 
@@ -578,7 +575,7 @@ public class PaymentServiceImpl implements PaymentService {
             PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
                     datosSession.recuperaUsuario(), payphoneTransactionId));
             CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getProductId());
-            sendEmailService.sendCompleteEmail(personDetailDTO.getFirstNames() + " " + personDetailDTO.getLastNames(),
+            sendEmailService.sendCompleteEmail(personDetailDTO.getNames(),
                     Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                     paymentEntity.getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
@@ -695,7 +692,8 @@ public class PaymentServiceImpl implements PaymentService {
             throw new PasarelaPagosException(
                     "ERROR, PAYMENT Is NOT COMPLETED", HttpStatus.BAD_REQUEST);
         }
-        PaymentCouponEntity paymentCouponEntity = paymentCouponRepository.findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
+        PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
+                .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
 
         // If the payment had a coupon applied we have to remove it
         if (paymentCouponEntity != null) {
@@ -708,7 +706,8 @@ public class PaymentServiceImpl implements PaymentService {
             couponCourseRepository.save(couponCourseEntity);
         }
         paymentEntity.setPaymentStatus(PaymentStatus.REVERSED);
-        //TODO cancelar la matricula o informar al dueño del pago que el pago ha sido reversado para que realice la acción correspondiente
+        // TODO cancelar la matricula o informar al dueño del pago que el pago ha sido
+        // reversado para que realice la acción correspondiente
         paymentRepository.save(paymentEntity);
     }
 

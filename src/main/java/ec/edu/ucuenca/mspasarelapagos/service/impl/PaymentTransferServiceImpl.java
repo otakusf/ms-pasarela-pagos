@@ -13,6 +13,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCountryCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.BankAccountRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;

@@ -23,6 +23,7 @@ import java.util.List;
 
 /**
  * Class payment controller by different process crud by payment
+ * 
  * @author jonnathan.valdez
  * @version 1.0.0
  */
@@ -36,31 +37,29 @@ public class BankAccountController {
 
     /**
      * Method that creates a bank account
+     * 
      * @param dto, object bank account
      * @return bank account
      * @throws UCuencaException
      */
     @PostMapping
     public ResponseEntity<CreateBankAccountDTO> createBankAccount(
-        @Valid
-        @RequestBody CreateBankAccountDTO dto
-    ) throws UCuencaException {
+            @Valid @RequestBody CreateBankAccountDTO dto) throws UCuencaException {
         BankAccountEntity createdAccount = bankAccountService.createBankAccount(dto);
         return new ResponseEntity<>(bankAccountMapper.entityTo(createdAccount), HttpStatus.CREATED);
     }
 
     /**
      * Method that updates a bank account
+     * 
      * @param id
      * @param dto
      * @return bank account
      */
     @PutMapping("/{id}")
     public ResponseEntity<CreateBankAccountDTO> updateBankAccount(
-        @Valid
-        @PathVariable Long id,
-        @RequestBody UpdateBankAccountDTO dto
-    ) {
+            @Valid @PathVariable Long id,
+            @RequestBody UpdateBankAccountDTO dto) {
         return bankAccountService.updateBankAccount(id, dto)
                 .map(updatedAccount -> new ResponseEntity<>(bankAccountMapper.entityTo(updatedAccount), HttpStatus.OK))
                 .orElse(new ResponseEntity<>(HttpStatus.NOT_FOUND));
@@ -68,6 +67,7 @@ public class BankAccountController {
 
     /**
      * Method that deletes a bank account
+     * 
      * @param id
      * @return
      */
@@ -80,6 +80,7 @@ public class BankAccountController {
 
     /**
      * Method that gets all active bank accounts
+     * 
      * @return list of bank accounts active
      */
     @GetMapping

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Class BillDataService controller by different process crud by bill data
+ * 
  * @author mayra.llanos
  * @version 1.0.0
  */
@@ -28,6 +29,7 @@ public class BillDataController {
 
     /**
      * Method to creates data of bill by object create payment
+     * 
      * @param billDataCreateDto object with atributes necesary by create data bill
      * @return BillDataDto
      */
@@ -39,6 +41,7 @@ public class BillDataController {
 
     /**
      * Method to updates data of bill by object create payment
+     * 
      * @param billDataCreateDto with atributes necesary by update data bill
      * @return BillDataDto
      */
@@ -50,12 +53,13 @@ public class BillDataController {
 
     /**
      * Method to searches data of bill by id payment
+     * 
      * @param idPayment
      * @return BillDataDto with data of bill
      */
     @GetMapping("/findBillDataByIdPayment/{idPayment}")
     public ResponseEntity<BillDataDto> findBillData(@Valid @PathVariable Long idPayment) {
-        BillDataDto newBillsData = billDataService.findByIdBillData(idPayment);
+        BillDataDto newBillsData = billDataService.findByIdPaymentOrder(idPayment);
         return ResponseEntity.ok().body(newBillsData);
     }
 }

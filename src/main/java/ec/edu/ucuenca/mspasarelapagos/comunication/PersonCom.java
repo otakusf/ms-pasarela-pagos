@@ -1,7 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.comunication;
 
 import ec.edu.ucuenca.mspasarelapagos.model.dto.BannerDataInformationDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDetailDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonIdentificationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.StudentDTO;
 
 import java.util.List;
@@ -27,7 +29,12 @@ public interface PersonCom {
      * @return NaturalPersonDetailDTO with dto response of endpoint
      */
     @GetMapping("naturalPerson/findDetailDTOByIdentification/{identificacion}")
-    NaturalPersonDetailDTO searchNaturalPersonByIdentification(@PathVariable("identificacion") String identificacion,
+    NaturalPersonDetailDTO searchNaturalPersonDetailByIdentification(
+            @PathVariable("identificacion") String identificacion,
+            @RequestHeader("token") String token);
+
+    @GetMapping("naturalPerson/findByIdentification/{identificacion}")
+    NaturalPersonDTO searchNaturalPersonByIdentification(@PathVariable("identificacion") String identificacion,
             @RequestHeader("token") String token);
 
     @GetMapping("student/findByIdentification/{identificacion}")
@@ -36,4 +43,8 @@ public interface PersonCom {
 
     @GetMapping("naturalPerson/findByBannerId/{bannerId}")
     BannerDataInformationDTO searchNaturalPersonByBannerId(@PathVariable("bannerId") String bannerId);
+
+    @GetMapping("identificationType/findById/{typeId}")
+    PersonIdentificationDTO searchIdentificationTypeById(@PathVariable("typeId") Long identificationTypeId);
+
 }
