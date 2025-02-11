@@ -1,12 +1,13 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+
 /**
  * Class dto bill data dto by return the bill to be created.
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
@@ -61,5 +62,5 @@ public class BillDataDto {
      * Payment entity of the bill data.
      */
     @NotNull(message = "THE PAYMENT ID IS REQUIRED")
-    private PaymentEntity paymentEntity;
+    private PaymentOrderDto paymentOrderDto;
 }

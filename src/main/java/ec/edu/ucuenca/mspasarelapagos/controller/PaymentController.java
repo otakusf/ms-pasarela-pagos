@@ -3,10 +3,8 @@ package ec.edu.ucuenca.mspasarelapagos.controller;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferPendingDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneConfirmationResDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneTransactionDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
 import jakarta.validation.Valid;
@@ -66,47 +64,6 @@ public class PaymentController {
         PaymentDto newPayment = paymentService.completePayment(paymentCompleteDto);
         return ResponseEntity.ok().body(newPayment);
     }
-
-//    /**
-//     * Method that updates payment review to status reject by object payment
-//     * complete
-//     *
-//     * @param rejectPayment that will be rejected
-//     * @return payment
-//     */
-//    @PutMapping("/rejectPayment/")
-//    public ResponseEntity<PaymentDto> rejectedPayment(@RequestBody RejectPaymentDto rejectPayment) {
-//        PaymentDto newPayment = paymentService.rejectPayment(rejectPayment);
-//        return ResponseEntity.ok().body(newPayment);
-//    }
-
-//    /**
-//     * Method that updates the type of payment plataform by id payment and id type
-//     * plataform
-//     *
-//     * @param idPayment,          id payment to update
-//     * @param idTypePlataformPay, id type plataform for update
-//     * @return payment
-//     */
-//    @PutMapping("/changeTypePlataformPay/{idPayment}/{idTypePlataformPay}")
-//    public ResponseEntity<PaymentDto> changeTypePlataformPay(@PathVariable Long idPayment,
-//            @PathVariable Long idTypePlataformPay) {
-//        PaymentDto newPayment = paymentService.changeTypePlataformPay(idPayment, idTypePlataformPay);
-//        return ResponseEntity.ok().body(newPayment);
-//    }
-
-    /**
-     * Method that upload to alfresco the image of type payment transfer and update
-     * the id imagen in payment
-     * 
-     * @param paymentTransferPendingDto
-     * @return
-     */
-//    @PutMapping("/transferPaymentPending")
-//    public ResponseEntity<PaymentDto> TransferPaymentPending(PaymentTransferPendingDto paymentTransferPendingDto) {
-//        PaymentDto newPayment = paymentService.TransferPaymentPending(paymentTransferPendingDto);
-//        return ResponseEntity.ok().body(newPayment);
-//    }
 
     /**
      * Method that lists all payments pending by identification

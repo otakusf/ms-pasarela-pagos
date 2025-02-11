@@ -67,8 +67,6 @@ public class PaymentDto {
     @NotNull(message = "THE PRODUCT NAME IS REQUIRED")
     private String productName;
 
-    private String notificationEmail;
-
     /**
      * original amount of payment
      */
@@ -96,7 +94,6 @@ public class PaymentDto {
     /**
      * image id upload in alfresco for transfer payment
      */
-    private String imageId;
 
     private String observation;
 }

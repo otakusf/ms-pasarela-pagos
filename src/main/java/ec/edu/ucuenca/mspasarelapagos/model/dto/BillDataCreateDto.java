@@ -7,8 +7,10 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 /**
  * Class dto bill data create dto by receive the data of the bill to be created.
+ * 
  * @author mayra.llanos
  * @version 1.0
  */

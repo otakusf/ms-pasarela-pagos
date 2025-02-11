@@ -20,30 +20,31 @@ public class PaymentOrderController {
     private final PaymentOrderService paymentOrderService;
 
     @GetMapping("/findContinuingEducationPaymentOrder/{identification}")
-    public ResponseEntity<List<PaymentOrderDto>> findContinuingEducationPaymentOrder(@PathVariable String identification) {
+    public ResponseEntity<List<PaymentOrderDto>> findContinuingEducationPaymentOrder(
+            @PathVariable String identification) {
         List<PaymentOrderDto> paymentOrder = paymentOrderService.findPaymentOrderByContinuingEducation(identification);
         return ResponseEntity.ok(paymentOrder);
     }
 
     @PostMapping("/createPaymentOrder")
     public ResponseEntity<PaymentOrderDto> createPaymentOrder(
-            @Valid @RequestBody CreatePayentOrderDTO paymentOrder
-    ) {
+            @Valid @RequestBody CreatePayentOrderDTO paymentOrder) {
         PaymentOrderDto newPaymentOrder = paymentOrderService.createPaymentOrder(paymentOrder);
         return ResponseEntity.ok().body(newPaymentOrder);
     }
 
     /**
-     * Method that updates the type of payment plataform by id payment order and id type
+     * Method that updates the type of payment plataform by id payment order and id
+     * type
      * plataform
      *
-     * @param idPaymentOrder,          id payment to update
+     * @param idPaymentOrder,     id payment to update
      * @param idTypePlataformPay, id type plataform for update
      * @return payment
      */
     @PutMapping("/changeTypePlataformPay/{idPaymentOrder}/{idTypePlataformPay}")
     public ResponseEntity<PaymentOrderDto> changeTypePlataformPay(@PathVariable Long idPaymentOrder,
-                                                                  @PathVariable Long idTypePlataformPay) {
+            @PathVariable Long idTypePlataformPay) {
         PaymentOrderDto newPayment = paymentOrderService.changeTypePlataformPay(idPaymentOrder, idTypePlataformPay);
         return ResponseEntity.ok().body(newPayment);
     }
@@ -57,8 +58,7 @@ public class PaymentOrderController {
      */
     @PutMapping("/transferPaymentPending")
     public ResponseEntity<PaymentOrderDto> TransferPaymentPending(
-            PaymentOrderTransferPendingDto paymentTransferPendingDto
-    ) {
+            PaymentOrderTransferPendingDto paymentTransferPendingDto) {
         PaymentOrderDto newPayment = paymentOrderService.paymentOrderTransferPending(paymentTransferPendingDto);
         return ResponseEntity.ok().body(newPayment);
     }
