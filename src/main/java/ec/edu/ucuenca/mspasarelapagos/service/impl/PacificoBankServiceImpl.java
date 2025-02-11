@@ -19,7 +19,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -74,7 +73,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     }
 
     @Override
-    public PaymentOrderStatusDTO createPaymentOrder(CreatePaymentOrderDTO paymentOrderDTO) {
+    public PaymentOrderStatusDTO createPaymentOrder(CreatePaymentOrderPacificoBankDTO paymentOrderDTO) {
         // Validar la sesión del cliente
         var clientSession = clientSessionService.isSessionValid(paymentOrderDTO.getSessionId());
 
@@ -87,15 +86,18 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         // Cambiar la plataforma de pago
         changePlataformPay(payments);
 
-        // Completar los pagos
-        completePayments(payments);
+        NaturalPersonDetailDTO personDetailDTO = personCom
+                .searchNaturalPersonDetailByIdentification(paymentOrderDTO.getIdentification(), "noToken");
 
         // Crear la orden de pago
         var paymentOrderEntity = createOrderFromPayments(payments, clientSession.getIdClientSession(),
-                paymentOrderDTO.getIdentification());
+                paymentOrderDTO.getIdentification(), personDetailDTO.getEmail());
 
         // Crear los datos de la factura
-        createBillData(paymentOrderDTO.getIdentification(), paymentOrderEntity);
+        createBillData(personDetailDTO, paymentOrderEntity);
+
+        // Completar los pagos
+        completePayments(payments);
 
         // Retornar el estado de la orden
         return new PaymentOrderStatusDTO(paymentOrderEntity.getPublicCode(),
@@ -149,7 +151,8 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                 .searchNaturalPersonDetailByIdentification(paymentOrder.getPayments().get(0).getIdentification(),
                         "noToken");
         sendEmailService.sendEmailReversed(
-                personDetailDTO.getNames(),
+                personDetailDTO.getFirstName() + " " + personDetailDTO.getSecondName() + " "
+                        + personDetailDTO.getFirstLastName() + " " + personDetailDTO.getSecondLastName(),
                 List.of(personDetailDTO.getEmail()),
                 PaymentStatus.REVERSED,
                 paymentOrder.getTotalAmount(),
@@ -174,7 +177,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     private void changePlataformPay(List<PaymentEntity> payments) {
         payments.forEach(payment -> {
             try {
-                paymentService.changeTypePlataformPay(payment.getIdPayment(), 3L);
+                paymentOrderService.changeTypePlataformPay(payment.getIdPayment(), 3L);
             } catch (Exception e) {
                 log.error("Error changing plataform pay with ID: {}", payment.getIdPayment(), e);
                 throw new PasarelaPagosException(
@@ -184,10 +187,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         });
     }
 
-    private void createBillData(String indetification, PaymentOrderEntity paymentOrderEntity) {
-        NaturalPersonDetailDTO personDetailDTO = personCom
-                .searchNaturalPersonDetailByIdentification(indetification, "noToken");
-
+    private void createBillData(NaturalPersonDetailDTO personDetailDTO, PaymentOrderEntity paymentOrderEntity) {
         // Crear los datos de la factura
         BillDataCreateDto billDataCreateDto = new BillDataCreateDto();
         billDataCreateDto.setIdentificationTypeId(Long.valueOf(personDetailDTO.getIdentificationTypeId()));
@@ -222,48 +222,10 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         }
     }
 
-    private PaymentOrderEntity createOrderFromPayments(List<PaymentEntity> payments, String id, String identification) {
-        // Calcular el monto total de los pagos
-        BigDecimal totalAmount = calculateTotalAmount(payments);
-
-        // Obtener la fecha más antigua de los pagos
-        LocalDateTime oldestDate = findOldestPaymentDate(payments)
-                .orElseThrow(() -> new IllegalStateException("No valid payment date found in the payments list"));
-
-        // Crear y configurar la entidad PaymentOrderEntity
-        PaymentOrderEntity paymentOrder = buildPaymentOrder(id, identification, payments, totalAmount, oldestDate);
-
+    private PaymentOrderEntity createOrderFromPayments(List<PaymentEntity> payments, String id, String identification,
+            String emailNotification) {
         // Guardar y retornar la orden de pago
-        return paymentOrderService.createPaymentOrder(paymentOrder);
-    }
-
-    private BigDecimal calculateTotalAmount(List<PaymentEntity> payments) {
-        return payments.stream()
-                .map(PaymentEntity::getTotalAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
-    private Optional<LocalDateTime> findOldestPaymentDate(List<PaymentEntity> payments) {
-        return payments.stream()
-                .map(PaymentEntity::getPaymentDate)
-                .filter(Objects::nonNull) // Filtrar fechas nulas
-                .min(LocalDateTime::compareTo);
-    }
-
-    private PaymentOrderEntity buildPaymentOrder(String id, String identification, List<PaymentEntity> payments,
-            BigDecimal totalAmount, LocalDateTime oldestDate) {
-        PaymentOrderEntity paymentOrder = new PaymentOrderEntity();
-        paymentOrder.setPublicCode(id);
-        paymentOrder.setIdentification(identification);
-        paymentOrder.setPayments(payments);
-        paymentOrder.setTotalAmount(totalAmount);
-        paymentOrder.setValidUntil(oldestDate);
-        paymentOrder.setPaymentOrderStatus(PaymentOrderStatus.COMPLETED);
-        paymentOrder.setObservation("Orden de pago creado por el Banco del Pacífico");
-        paymentOrder.setFechaCreacion(new Date());
-        paymentOrder.setUsuarioCreacion("Banco del Pacífico");
-        paymentOrder.setDateCompleted(LocalDateTime.now());
-        return paymentOrder;
+        return paymentOrderService.createPaymentOrderPacificoBank(payments, id, identification, emailNotification);
     }
 
     /**

@@ -1,21 +1,132 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
+import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentOrderMapper;
+import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
+import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
+import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
+import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.*;
 
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final PaymentOrderRepository paymentOrderRepository;
+    private final PaymentRepository paymentRepository;
+    private final PaymentService paymentService;
+    private final PaymentTransferRepository paymentTransferRepository;
+    private final BillDataRepository billDataRepository;
+    private final AlfrescoCom alfrescoCom;
+    private final PlataformPayRepository plataformPayRepository;
+    private final PaymentOrderMapper paymentOrderMapper;
+    private final PersonCom personCom;
+
+    @Value("${code_file_alfresco}")
+    private String code_file_alfresco;
 
     @Override
-    public PaymentOrderEntity createPaymentOrder(PaymentOrderEntity paymentOrderEntity) {
-        return paymentOrderRepository.save(paymentOrderEntity);
+    @Transactional
+    public PaymentOrderDto createPaymentOrder(CreatePayentOrderDTO paymentOrder) {
+        return paymentOrderMapper.entityToDto(createPaymentOrderInternal(
+                paymentRepository.findAllById(paymentOrder.getPaymentIds()),
+                UUID.randomUUID().toString(),
+                paymentOrder.getIdentification(),
+                PaymentOrderStatus.PENDING,
+                "Orden de pago creada por el sistema para Educación Continua",
+                paymentOrder.getNotificationEmail()
+        ));
+    }
+
+    @Override
+    @Transactional
+    public PaymentOrderEntity createPaymentOrderPacificoBank(List<PaymentEntity> payments, String id,
+                                                             String identification, String notificationEmail) {
+        return createPaymentOrderInternal(payments, id, identification,PaymentOrderStatus.COMPLETED,
+                "Pago realizado por Pacifico Bank", notificationEmail);
+    }
+
+
+    private PaymentOrderEntity createPaymentOrderInternal(List<PaymentEntity> payments, String publicCode,
+                                                          String identification, PaymentOrderStatus status,
+                                                          String observation, String notificationEmail
+    ) {
+        if (payments.isEmpty()) {
+            throw new IllegalStateException("The payments list is empty.");
+        }
+
+        // Calcular el monto total de los pagos
+        BigDecimal totalAmount = calculateTotalAmount(payments);
+
+        // Obtener la fecha más antigua de los pagos
+        LocalDateTime oldestDate = findOldestPaymentDate(payments)
+                .orElseThrow(() -> new IllegalStateException("No valid payment date found in the payments list"));
+
+        // Crear y configurar la entidad PaymentOrderEntity
+        PaymentOrderEntity paymentOrderEntity = buildPaymentOrder(publicCode, identification, payments,
+                totalAmount, oldestDate, status, observation, notificationEmail);
+
+        // Guardar la orden de pago junto con los pagos (cascade si está configurado)
+        paymentOrderEntity = paymentOrderRepository.save(paymentOrderEntity);
+
+        // Asignar la orden de pago a cada PaymentEntity y evitar múltiples escrituras
+        PaymentOrderEntity finalPaymentOrderEntity = paymentOrderEntity;
+        payments.forEach(payment -> payment.setPaymentOrder(finalPaymentOrderEntity));
+        paymentRepository.saveAll(payments); // Guardar todos los payments en una sola operación
+
+        return paymentOrderEntity;
+    }
+
+
+    private Optional<LocalDateTime> findOldestPaymentDate(List<PaymentEntity> payments) {
+        return payments.stream()
+                .map(PaymentEntity::getVigent)
+                .filter(Objects::nonNull) // Filtrar fechas nulas
+                .min(LocalDateTime::compareTo);
+    }
+
+    private BigDecimal calculateTotalAmount(List<PaymentEntity> payments) {
+        return payments.stream()
+                .map(PaymentEntity::getTotalAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    private PaymentOrderEntity buildPaymentOrder(String id, String identification, List<PaymentEntity> payments,
+                                                 BigDecimal totalAmount, LocalDateTime oldestDate,
+                                                 PaymentOrderStatus status, String observation,
+                                                 String notificationEmail) {
+        PaymentOrderEntity paymentOrder = new PaymentOrderEntity();
+        paymentOrder.setPublicCode(id);
+        paymentOrder.setIdentification(identification);
+        paymentOrder.setPayments(payments);
+        paymentOrder.setTotalAmount(totalAmount);
+        paymentOrder.setValidUntil(oldestDate);
+        paymentOrder.setPaymentOrderStatus(status);
+        paymentOrder.setObservation(observation);
+        paymentOrder.setFechaCreacion(new Date());
+        paymentOrder.setUsuarioCreacion("usuarioSinAuditoria");
+        paymentOrder.setDateCompleted(LocalDateTime.now());
+        paymentOrder.setNotificationEmail(notificationEmail);
+        return paymentOrder;
     }
 
     @Override
@@ -38,6 +149,222 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         return paymentOrderRepository.findById(paymentOrderId)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Payment Order not found with publicCode: " + paymentOrderId));
+    }
+
+    @Override
+    public List<PaymentOrderDto> findPaymentOrderByContinuingEducation(String identification) {
+        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findAllWithPaymentsOnlyContinuingEducation(identification));
+    }
+
+    @Override
+    @Transactional
+    public PaymentOrderDto paymentOrderTransferPending(PaymentOrderTransferPendingDto dto) {
+        PaymentTransferEntity paymentTransfer = paymentTransferRepository
+                .findPaymentTransferByIdPayment(dto.getIdPaymentOrder())
+                .orElseThrow(() -> {
+                    log.error("Payment Transfer not found with idPaymentOrder: {}", dto.getIdPaymentOrder());
+                    return new EntityNotFoundException("Payment Transfer not found with idPaymentOrder: " + dto.getIdPaymentOrder());
+                });
+
+        PaymentOrderEntity paymentOrder = paymentTransfer.getPaymentOrder();
+        if (paymentOrder == null) {
+            log.error("Payment Order not found for Payment Transfer ID: {}", dto.getIdPaymentOrder());
+            throw new EntityNotFoundException("Payment Order not found for Payment Transfer ID: " + dto.getIdPaymentOrder());
+        }
+
+        BillDataEntity billData = Optional.ofNullable(billDataRepository.findByIdPaymentOrder(dto.getIdPaymentOrder()))
+                .orElseThrow(() -> {
+                    log.error("Bill Data not found for Payment Order ID: {}", dto.getIdPaymentOrder());
+                    return new EntityNotFoundException("Bill Data not found for Payment Order ID: " + dto.getIdPaymentOrder());
+                });
+
+        // Verificar si el estado ya es "REVIEW"
+        if (!paymentOrder.getPaymentOrderStatus().equals(PaymentOrderStatus.REVIEW)) {
+            actualizarEstadoYSubirImagen(paymentOrder, paymentTransfer, dto);
+        }
+
+        // Procesar pagos asociados al pedido
+        if (paymentOrder.getPayments() != null && !paymentOrder.getPayments().isEmpty()) {
+            procesarPagos(paymentOrder, billData);
+        }
+
+        return paymentOrderMapper.entityToDto(paymentOrder);
+    }
+
+    @Override
+    public PaymentOrderDto changeTypePlataformPay(Long idPaymentOrder, Long idTypePlataformPay) {
+        PlataformPayEntity plataformPayEntity = plataformPayReturn(idTypePlataformPay);
+        PaymentOrderEntity paymentOrderEntity = paymentOrderRepository.findById(idPaymentOrder)
+                .orElseThrow(() -> {
+                    log.error("ERROR, PAYMENT ORDER NOT FOUND ");
+                    return new PasarelaPagosException("ERROR, PAYMENT ORDER NOT FOUND ", HttpStatus.NOT_FOUND);
+                });
+        DatosSession datosSession = new DatosSession();
+        paymentOrderEntity.setFechaActualizacion(new Date());
+        paymentOrderEntity.setPlataformPay(plataformPayEntity);
+        try {
+            paymentOrderEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+        return paymentOrderMapper.entityToDto(paymentOrderEntity);
+    }
+
+    @Override
+    public PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto) {
+        //find payment order
+        PaymentOrderEntity paymentOrderEntity = paymentOrderRepository.findById(paymentCompleteDto.getIdPaymentOrder())
+                .orElseThrow(() -> {
+                    log.error("ERROR, PAYMENT ORDER NOT FOUND ");
+                    return new PasarelaPagosException("ERROR, PAYMENT ORDER NOT FOUND ", HttpStatus.NOT_FOUND);
+                });
+        if(paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.COMPLETED)){
+            log.error("ERROR, PAYMENT ORDER ALREADY COMPLETED ");
+            throw new PasarelaPagosException("ERROR, PAYMENT ORDER ALREADY COMPLETED ", HttpStatus.BAD_REQUEST);
+        }
+        //find bill data
+        BillDataEntity billDataEntity = billDataRepository.findByIdPaymentOrder(paymentCompleteDto.getIdPaymentOrder());
+        if (billDataEntity == null) {
+            log.error("ERROR, BILL DATA NOT FOUND ");
+            throw new PasarelaPagosException("ERROR, BILL DATA NOT FOUND ", HttpStatus.NOT_FOUND);
+        }
+        // Completar los pagos
+        completePayments(paymentOrderEntity.getPayments());
+        paymentOrderEntity.setFechaActualizacion(new Date());
+        paymentOrderEntity.setUsuarioActualizacion(obtenerUsuarioSesion());
+        paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.COMPLETED);
+        paymentOrderRepository.save(paymentOrderEntity);
+        return paymentOrderMapper.entityToDto(paymentOrderEntity);
+    }
+
+    @Transactional
+    @Override
+    public PaymentOrderDto rejectPaymentOrder(RejectPaymentOrderDto rejectPayment) {
+        PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(rejectPayment.getIdPaymentOrder());
+
+        validatePaymentOrderStatus(paymentOrderEntity);
+        updateAndRejectPaymentOrder(paymentOrderEntity, rejectPayment, paymentOrderEntity.getBillData().getEmail());
+
+        return paymentOrderMapper.entityToDto(paymentOrderEntity);
+    }
+
+    @Override
+    public PaymentOrderDto cancelPaymentOrder(Long idPaymentOrder) {
+        return null;
+    }
+
+    private PaymentOrderEntity findPaymentOrderOrThrow(Long idPaymentOrder) {
+        return paymentOrderRepository.findById(idPaymentOrder)
+                .orElseThrow(() -> {
+                    log.error("ERROR, PAYMENT ORDER NOT FOUND");
+                    return new PasarelaPagosException("ERROR, PAYMENT ORDER NOT FOUND", HttpStatus.NOT_FOUND);
+                });
+    }
+
+    private void validatePaymentOrderStatus(PaymentOrderEntity paymentOrderEntity) {
+        if (paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.REVIEW)) {
+            log.error("ERROR, PAYMENT ORDER ALREADY IN REVIEW");
+            throw new PasarelaPagosException("ERROR, PAYMENT ORDER ALREADY IN REVIEW", HttpStatus.BAD_REQUEST);
+        }
+
+        if (paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.COMPLETED)) {
+            log.error("ERROR, PAYMENT ORDER IS COMPLETED");
+            throw new PasarelaPagosException("ERROR, PAYMENT ORDER IS COMPLETED", HttpStatus.BAD_REQUEST);
+        }
+    }
+
+    private void updateAndRejectPaymentOrder(PaymentOrderEntity paymentOrderEntity, RejectPaymentOrderDto rejectPayment, String email) {
+        paymentOrderEntity.setFechaActualizacion(new Date());
+        paymentOrderEntity.setUsuarioActualizacion(obtenerUsuarioSesion());
+        paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.REJECTED);
+        paymentOrderRepository.save(paymentOrderEntity);
+
+        for (PaymentEntity paymentEntity : paymentOrderEntity.getPayments()) {
+            paymentService.rejectPayment(paymentEntity, rejectPayment.getObservation(), obtenerUsuarioSesion(), email);
+        }
+    }
+
+
+    private void completePayments(List<PaymentEntity> payments) {
+        payments.forEach(payment -> {
+            try {
+                var paymentComplete = new PaymentCompleteDto(payment.getIdPayment(), payment.getPublicCode());
+                paymentService.completePayment(paymentComplete);
+            } catch (Exception e) {
+                log.error("Error completing payment with ID: {}", payment.getIdPayment(), e);
+                throw new PasarelaPagosException(
+                        "Error completing payment with ID: " + payment.getPublicCode(),
+                        HttpStatus.INTERNAL_SERVER_ERROR
+                );
+            }
+        });
+    }
+
+    /**
+     * Method that return plataform pay by id plataform pay
+     *
+     * @param plataformPayId
+     * @return PlataformPayEntity
+     */
+    public PlataformPayEntity plataformPayReturn(Long plataformPayId) {
+        PlataformPayEntity plataformPayEntity = plataformPayRepository.findByIdPlataformPay(plataformPayId);
+        if (plataformPayEntity == null) {
+            log.error("ERROR, PLATAFORM PAY NOT FOUND ");
+            throw new PasarelaPagosException("ERROR, PLATAFORM PAY NOT FOUND ", HttpStatus.NOT_FOUND);
+        } else {
+            return plataformPayEntity;
+        }
+    }
+
+    /**
+     * Método auxiliar para actualizar el estado del pago y subir la imagen a Alfresco.
+     */
+    private void actualizarEstadoYSubirImagen(PaymentOrderEntity paymentOrder, PaymentTransferEntity paymentTransfer, PaymentOrderTransferPendingDto dto) {
+        try {
+            JSONObject jsonToSend = new JSONObject();
+            jsonToSend.put("codigoCarpetaPadre", code_file_alfresco);
+            jsonToSend.put("nombreCarpetaHijo", paymentOrder.getIdentification());
+
+            MultipartFile multipartFile = dto.getFileImage();
+            ResponseAlfrescoDto responseAlfrescoDto = alfrescoCom.uploadImage(multipartFile, jsonToSend.toString());
+
+            // Actualizar datos en la orden de pago
+            paymentOrder.setFechaActualizacion(new Date());
+            paymentOrder.setUsuarioActualizacion(obtenerUsuarioSesion());
+
+            // Asociar imagen y cambiar estado
+            paymentTransfer.setImageId(responseAlfrescoDto.getId());
+            paymentOrder.setPaymentOrderStatus(PaymentOrderStatus.REVIEW);
+        } catch (Exception e) {
+            log.error("Error al actualizar estado y subir imagen: {}", e.getMessage(), e);
+            throw new RuntimeException("Error al actualizar estado y subir imagen", e);
+        }
+    }
+
+    /**
+     * Método auxiliar para procesar pagos de la orden.
+     */
+    private void procesarPagos(PaymentOrderEntity paymentOrder, BillDataEntity billData) {
+        for (PaymentEntity payment : paymentOrder.getPayments()) {
+            paymentService.TransferPaymentPending(
+                    payment,
+                    billData.getEmail(),
+                    billData.getFirstName() + " " + billData.getLastName()
+            );
+        }
+    }
+
+    /**
+     * Método auxiliar para obtener el usuario de sesión.
+     */
+    private String obtenerUsuarioSesion() {
+        try {
+            DatosSession datosSession = new DatosSession();
+            return datosSession.recuperaUsuario();
+        } catch (Exception e) {
+            log.error("Error al recuperar usuario de sesión: {}", e.getMessage(), e);
+            throw new RuntimeException("Error al recuperar usuario de sesión", e);
+        }
     }
 
 }

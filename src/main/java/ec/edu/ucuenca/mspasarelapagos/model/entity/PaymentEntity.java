@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -79,10 +80,6 @@ public class PaymentEntity extends Auditoria implements Serializable {
     @NotNull
     private String productName;
 
-    @Comment("Email to send updates about the payment")
-    @Column(name = "notification_email")
-    @NotNull
-    private String notificationEmail;
 
     /**
      * payment status
@@ -97,14 +94,6 @@ public class PaymentEntity extends Auditoria implements Serializable {
      */
     @Comment("Observation of status payment")
     private String observation;
-
-    /**
-     * plataform pay for payment
-     */
-    @Comment("Plataform Pay for payment")
-    @ManyToOne
-    @JoinColumn(name = "plataform_pay_id")
-    private PlataformPayEntity plataformPay;
 
     /**
      * origin of payment
@@ -146,12 +135,6 @@ public class PaymentEntity extends Auditoria implements Serializable {
     private LocalDateTime vigent;
 
     /**
-     * image id with proof of payment for transfers that are saved in alfresco
-     */
-    @Comment("Image ID with proof of payment for transfers that are saved in Alfresco")
-    private String imageId;
-
-    /**
      * payment date
      */
     @Comment("Date that the payment was made")
@@ -163,6 +146,8 @@ public class PaymentEntity extends Auditoria implements Serializable {
     @Comment("Payment order associated with this payment")
     @ManyToOne
     @JoinColumn(name = "payment_order_id")
+    @JsonBackReference
     private PaymentOrderEntity paymentOrder;
+
 
 }

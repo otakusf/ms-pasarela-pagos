@@ -23,6 +23,7 @@ import java.util.Optional;
 
 /**
  * Class service implement for bill data
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
@@ -37,83 +38,100 @@ public class BillDataServiceImpl implements BillDataService {
 
     /**
      * Method that creates new Bill Data by payment
+     * 
      * @param billDataDto
      * @return bill data
      */
     @Override
     public BillDataDto createBillData(BillDataCreateDto billDataDto) {
-        Optional<PaymentOrderEntity> paymentOrderEntity=paymentOrderRepository.findById(billDataDto.getPaymentOrderId());
-        if (paymentOrderEntity.isEmpty()){
-            log.error("ERROR PAYMENT DON'T EXIST WITH THIS PAYMENT: "+billDataDto.getPaymentOrderId());
-            throw new PasarelaPagosException("ERROR, PAYMENT DON'T EXIST WITH THIS PAYMENT: "+billDataDto.getPaymentOrderId(), HttpStatus.NOT_FOUND);
-        }else {
-                try {
-                    return billDataMapper.entityTo(billDataRepository.save(setNewBillData(billDataDto, paymentOrderEntity.get())));
-                } catch (MapperException e) {
-                    log.error("ERROR MAPPING ENTITY FOR BILL DATA WITH THIS PAYMENT: {}", billDataDto.getPaymentOrderId());
-                    throw new MapperException("ERROR MAPPING ENTITY FOR BILL DATA  WITH THIS PAYMENT:"+billDataDto.getPaymentOrderId() , e);
-                }
+        Optional<PaymentOrderEntity> paymentOrderEntity = paymentOrderRepository
+                .findById(billDataDto.getPaymentOrderId());
+        if (paymentOrderEntity.isEmpty()) {
+            log.error("ERROR PAYMENT DON'T EXIST WITH THIS PAYMENT: " + billDataDto.getPaymentOrderId());
+            throw new PasarelaPagosException(
+                    "ERROR, PAYMENT DON'T EXIST WITH THIS PAYMENT: " + billDataDto.getPaymentOrderId(),
+                    HttpStatus.NOT_FOUND);
+        } else {
+            try {
+                return billDataMapper
+                        .entityTo(billDataRepository.save(setNewBillData(billDataDto, paymentOrderEntity.get())));
+            } catch (MapperException e) {
+                log.error("ERROR MAPPING ENTITY FOR BILL DATA WITH THIS PAYMENT: {}", billDataDto.getPaymentOrderId());
+                throw new MapperException(
+                        "ERROR MAPPING ENTITY FOR BILL DATA  WITH THIS PAYMENT:" + billDataDto.getPaymentOrderId(), e);
+            }
         }
     }
 
     /**
      * Method that update Bill Data by payment
+     * 
      * @param billDataDtoUpdate
      * @return bill data
      */
     @Override
-    public BillDataDto updateBillData(BillDataCreateDto billDataDtoUpdate){
-        Optional<PaymentOrderEntity> paymentOrderEntity=paymentOrderRepository.findById(billDataDtoUpdate.getPaymentOrderId());
-        BillDataEntity billDataEntity=billDataRepository.findByIdPaymentOrder(billDataDtoUpdate.getPaymentOrderId());
-        if (paymentOrderEntity.isEmpty()){
+    public BillDataDto updateBillData(BillDataCreateDto billDataDtoUpdate) {
+        Optional<PaymentOrderEntity> paymentOrderEntity = paymentOrderRepository
+                .findById(billDataDtoUpdate.getPaymentOrderId());
+        BillDataEntity billDataEntity = billDataRepository.findByIdPaymentOrder(billDataDtoUpdate.getPaymentOrderId());
+        if (paymentOrderEntity.isEmpty()) {
             log.error("ERROR CREATING BILL DATA  WITH THIS PAYMENT: {}", billDataDtoUpdate.getPaymentOrderId());
-            throw new PasarelaPagosException("ERROR CREATING BILL DATA  WITH THIS PAYMENT: "+billDataDtoUpdate.getPaymentOrderId(),HttpStatus.NOT_FOUND);
-        }else {
+            throw new PasarelaPagosException(
+                    "ERROR CREATING BILL DATA  WITH THIS PAYMENT: " + billDataDtoUpdate.getPaymentOrderId(),
+                    HttpStatus.NOT_FOUND);
+        } else {
             setBillUpdate(billDataEntity, paymentOrderEntity.get(), billDataDtoUpdate);
             try {
                 return billDataMapper.entityTo(billDataRepository.save(billDataEntity));
             } catch (MapperException e) {
-                log.error("ERROR MAPPING ENTITY FOR BILL DATA  WITH THIS PAYMENT: "+billDataDtoUpdate.getPaymentOrderId());
-                throw new MapperException("ERROR MAPPING ENTITY FOR BILL DATA  WITH THIS PAYMENT:"+billDataDtoUpdate.getPaymentOrderId(), e);
+                log.error("ERROR MAPPING ENTITY FOR BILL DATA  WITH THIS PAYMENT: "
+                        + billDataDtoUpdate.getPaymentOrderId());
+                throw new MapperException("ERROR MAPPING ENTITY FOR BILL DATA  WITH THIS PAYMENT:"
+                        + billDataDtoUpdate.getPaymentOrderId(), e);
             }
         }
     }
 
     /**
      * Method that find Bill Data by id payment
+     * 
      * @param idPaymentOrder
      * @return billDataEntity
      */
     @Override
-    public BillDataDto findByIdBillData(Long idPaymentOrder){
-            Optional<PaymentOrderEntity> paymentEntity=paymentOrderRepository.findById(idPaymentOrder);
-            if (paymentEntity.isEmpty()){
-                log.error("ERROR PAYMENT DON'T EXIST WITH THIS PAYMENT: "+idPaymentOrder);
-                throw new PasarelaPagosException("ERROR PAYMENT DON'T EXIST WITH THIS PAYMENT: "+idPaymentOrder,HttpStatus.NOT_FOUND);
-            }else {
-                BillDataEntity billDataEntity=billDataRepository.findByIdPaymentOrder(idPaymentOrder);
-                if (billDataEntity==null){
-                    log.error("ERROR, BILL DATA DOESN'T EXIST WITH THIS PAYMENT: " + idPaymentOrder);
-                    throw new PasarelaPagosException("ERROR, BILL DATA DOESN'T EXIST WITH THIS PAYMENT: "+idPaymentOrder,HttpStatus.NOT_FOUND);
-                }else {
-                    try {
-                        return billDataMapper.entityTo(billDataEntity);
-                    } catch (MapperException e) {
-                        log.error("ERROR MAPPING ENTITY FOR BILL DATA  WITH THIS PAYMENT: "+idPaymentOrder);
-                        throw new MapperException("ERROR MAPPING ENTITY FOR BILL DATA  WITH THIS PAYMENT:"+idPaymentOrder, e);
-                    }
+    public BillDataDto findByIdPaymentOrder(Long idPaymentOrder) {
+        Optional<PaymentOrderEntity> paymentEntity = paymentOrderRepository.findById(idPaymentOrder);
+        if (paymentEntity.isEmpty()) {
+            log.error("ERROR PAYMENT DON'T EXIST WITH THIS PAYMENT: " + idPaymentOrder);
+            throw new PasarelaPagosException("ERROR PAYMENT DON'T EXIST WITH THIS PAYMENT: " + idPaymentOrder,
+                    HttpStatus.NOT_FOUND);
+        } else {
+            BillDataEntity billDataEntity = billDataRepository.findByIdPaymentOrder(idPaymentOrder);
+            if (billDataEntity == null) {
+                log.error("ERROR, BILL DATA DOESN'T EXIST WITH THIS PAYMENT: " + idPaymentOrder);
+                throw new PasarelaPagosException("ERROR, BILL DATA DOESN'T EXIST WITH THIS PAYMENT: " + idPaymentOrder,
+                        HttpStatus.NOT_FOUND);
+            } else {
+                try {
+                    return billDataMapper.entityTo(billDataEntity);
+                } catch (MapperException e) {
+                    log.error("ERROR MAPPING ENTITY FOR BILL DATA  WITH THIS PAYMENT: " + idPaymentOrder);
+                    throw new MapperException("ERROR MAPPING ENTITY FOR BILL DATA  WITH THIS PAYMENT:" + idPaymentOrder,
+                            e);
                 }
             }
+        }
     }
 
     /**
      * Method that set new Bill Data
+     * 
      * @param billDataDto
      * @param paymentOrderEntity
      * @return bill data entity
      */
     public BillDataEntity setNewBillData(BillDataCreateDto billDataDto, PaymentOrderEntity paymentOrderEntity) {
-        DatosSession datosSession=new DatosSession();
+        DatosSession datosSession = new DatosSession();
         BillDataEntity billDataEntityNew = billDataMapper.toEntity(billDataDto);
         billDataEntityNew.setFechaCreacion(new Date());
         billDataEntityNew.setEstaActivo("S");
@@ -134,8 +152,9 @@ public class BillDataServiceImpl implements BillDataService {
      * @param paymentOrderEntity
      * @param billDataDtoUpdate
      */
-    public void setBillUpdate(BillDataEntity billDataEntity, PaymentOrderEntity paymentOrderEntity, BillDataCreateDto billDataDtoUpdate){
-        DatosSession datosSession=new DatosSession();
+    public void setBillUpdate(BillDataEntity billDataEntity, PaymentOrderEntity paymentOrderEntity,
+            BillDataCreateDto billDataDtoUpdate) {
+        DatosSession datosSession = new DatosSession();
         billDataEntity.setIdentificationTypeId(billDataDtoUpdate.getIdentificationTypeId());
         billDataEntity.setIdentifierDocument(billDataDtoUpdate.getIdentifierDocument());
         billDataEntity.setFirstName(billDataDtoUpdate.getFirstName());

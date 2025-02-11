@@ -14,7 +14,7 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class CreatePaymentOrderDTO {
+public class CreatePaymentOrderPacificoBankDTO {
     @UUID(message = "Invalid ID format")
     @NotNull(message = "Payment IDs cannot be null")
     @NotEmpty(message = "Payment IDs cannot be empty")

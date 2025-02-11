@@ -95,4 +95,13 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
 
     @Query("SELECT p FROM PaymentEntity p WHERE p.publicCode IN :publicCodes")
     List<PaymentEntity> findByPublicCodeIn(@Param("publicCodes") List<String> publicCodes);
+
+    /**
+     * Busca los PaymentEntity cuyo id está en una lista de ids.
+     *
+     * @param ids Lista de IDs de los PaymentEntity.
+     * @return Lista de PaymentEntity encontrados.
+     */
+    @Query("SELECT p FROM PaymentEntity p WHERE p.idPayment IN :ids")
+    List<PaymentEntity> findByIdPaymentIn(@Param("ids") List<Long> ids);
 }

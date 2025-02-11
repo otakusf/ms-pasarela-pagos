@@ -7,19 +7,9 @@ import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.BankAccountEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCountryCode;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
-import ec.edu.ucuenca.mspasarelapagos.repository.BankAccountRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentTransferRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentCouponService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
@@ -32,6 +22,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
+import java.util.Optional;
 
 /**
  * Class service implement for payment coupon
@@ -46,57 +37,68 @@ import java.util.Date;
 public class PaymentTransferServiceImpl implements PaymentTransferService {
 
     private final PaymentTransferRepository paymentTransferRepository;
-    private final PaymentRepository paymentRepository;
+    private final PaymentOrderRepository paymentOrderRepository;
     private final BankAccountRepository bankRepository;
     private final PaymentTransferMapper paymentTransferMapper;
 
     /**
      * Method that create payment coupon
-     * 
-     * @param idPayment
-     * @param idCoupon
+     *
      * @return payment coupon
      */
     @Override
+    @Transactional
     public PaymentTransferDto createPaymentTransfer(PaymentTransferDto paymentTransferDto) {
-
+        // Convertir DTO a entidad
         PaymentTransferEntity paymentTransferEntity = paymentTransferMapper.toEntity(paymentTransferDto);
-        PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentTransferDto.getPaymentId());
 
-        if (paymentEntity == null) {
-            log.error("400: PAYMENT NOT FOUND");
-            throw new PasarelaPagosException("PAYMENT NOT FOUND", HttpStatus.BAD_REQUEST);
-        }
+        // Buscar la orden de pago
+        PaymentOrderEntity paymentOrderEntity = paymentOrderRepository.findById(paymentTransferDto.getPaymentOrderId())
+                .orElseThrow(() -> {
+                    log.error("400: PAYMENT ORDER NOT FOUND");
+                    return new PasarelaPagosException("PAYMENT ORDER NOT FOUND", HttpStatus.BAD_REQUEST);
+                });
 
-        // Id 1 is for transfers, if the platform is not a transfer then we should
-        // reject the request
-        if (paymentEntity.getPlataformPay().getIdPlataformPay() != 1) {
+        // Verificar que la plataforma de pago sea "TRANSFER" (id = 1)
+        if (!isTransferPayment(paymentOrderEntity)) {
             log.error("400: PAYMENT PLATFORM NOT TRANSFER");
             throw new PasarelaPagosException("PAYMENT PLATFORM NOT TRANSFER", HttpStatus.BAD_REQUEST);
         }
 
-        BankAccountEntity bankEntity = bankRepository.findById(paymentTransferDto.getBankAccountId()).orElse(null);
-
-        if (bankEntity == null) {
-            log.error("400: BANK-ACCOUNT NOT FOUND");
-            throw new PasarelaPagosException("BANK-ACCOUNT NOT FOUND", HttpStatus.BAD_REQUEST);
-        }
+        // Buscar la cuenta bancaria
+        BankAccountEntity bankEntity = bankRepository.findById(paymentTransferDto.getBankAccountId())
+                .orElseThrow(() -> {
+                    log.error("400: BANK ACCOUNT NOT FOUND");
+                    return new PasarelaPagosException("BANK ACCOUNT NOT FOUND", HttpStatus.BAD_REQUEST);
+                });
 
         try {
             DatosSession datosSession = new DatosSession();
 
+            // Configurar datos de creación
             paymentTransferEntity.setFechaCreacion(new Date());
             paymentTransferEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
-            paymentTransferEntity.setPayment(paymentEntity);
+            paymentTransferEntity.setPaymentOrder(paymentOrderEntity);
             paymentTransferEntity.setBank(bankEntity);
+
+            // Guardar en la base de datos
             paymentTransferEntity = paymentTransferRepository.save(paymentTransferEntity);
 
             return paymentTransferMapper.entityTo(paymentTransferEntity);
         } catch (UCuencaException e) {
-            log.error("UCUENCA EXCEPTION... yeah, that");
+            log.error("UCUENCA EXCEPTION: {}", e.getMessage(), e);
             throw new PasarelaPagosException("UCUENCA EXCEPTION", HttpStatus.FORBIDDEN);
         }
+    }
 
+    /**
+     * Método auxiliar para verificar si el primer pago en la orden de pago
+     * pertenece a la plataforma "TRANSFER" (id = 1).
+     */
+    private boolean isTransferPayment(PaymentOrderEntity paymentOrder) {
+        return paymentOrder.getPayments() != null &&
+                !paymentOrder.getPayments().isEmpty() &&
+                paymentOrder.getIdPaymentOrder() == 1;
     }
 
     /**
@@ -107,14 +109,11 @@ public class PaymentTransferServiceImpl implements PaymentTransferService {
      */
     @Override
     public PaymentTransferDto findPaymentTransferByIdPayment(Long idPayment) {
-        PaymentTransferEntity paymentTransferEntity = paymentTransferRepository
-                .findPaymentTransferByIdPayment(idPayment);
-        if (paymentTransferEntity == null) {
-            log.error("404: PAYMENT-TRANSFER NOT FOUND");
-            throw new PasarelaPagosException("PAYMENT-TRANSFER NOT FOUND", HttpStatus.NOT_FOUND);
-        }
-
-        return paymentTransferMapper.entityTo(paymentTransferEntity);
+        return paymentTransferRepository.findPaymentTransferByIdPayment(idPayment)
+                .map(paymentTransferMapper::entityTo)
+                .orElseThrow(() -> {
+                    log.error("404: PAYMENT-TRANSFER NOT FOUND for idPayment: {}", idPayment);
+                    return new PasarelaPagosException("PAYMENT-TRANSFER NOT FOUND", HttpStatus.NOT_FOUND);
+                });
     }
-
 }

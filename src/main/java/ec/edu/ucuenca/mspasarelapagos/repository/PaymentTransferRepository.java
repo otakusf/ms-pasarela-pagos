@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
+
 /**
  * Class repository of payment coupon
  * 
@@ -17,10 +19,10 @@ public interface PaymentTransferRepository extends JpaRepository<PaymentTransfer
     /**
      * Method to find a payment coupon by payment id
      * 
-     * @param idPayment
+     * @param idPaymentOrder
      * @return PaymentCouponEntity
      */
-    @Query(value = "SELECT * FROM payment_transfer WHERE payment_id = :idPayment and esta_activo='S'", nativeQuery = true)
-    PaymentTransferEntity findPaymentTransferByIdPayment(@Param("idPayment") Long idPayment);
+    @Query(value = "SELECT * FROM payment_transfer WHERE payment_order_id = :idPaymentOrder AND esta_activo = 'S'", nativeQuery = true)
+    Optional<PaymentTransferEntity> findPaymentTransferByIdPayment(@Param("idPaymentOrder") Long idPaymentOrder);
 
 }

@@ -30,7 +30,7 @@ import java.time.LocalDateTime;
 @Setter
 @Entity
 @Table(name = "payment_transfer", uniqueConstraints = {
-        @UniqueConstraint(columnNames = { "payment_id" })
+        @UniqueConstraint(columnNames = { "payment_order_id" })
 })
 public class PaymentTransferEntity extends Auditoria implements Serializable {
     /**
@@ -43,13 +43,13 @@ public class PaymentTransferEntity extends Auditoria implements Serializable {
     private Long idPaymentTransfer;
 
     /**
-     * related payment entity
+     * Related payment order entity
      */
-    @Comment("Related payment")
+    @Comment("Related payment order")
     @ManyToOne
     @NotNull
-    @JoinColumn(name = "payment_id", referencedColumnName = "id_payment")
-    private PaymentEntity payment;
+    @JoinColumn(name = "payment_order_id", referencedColumnName = "id_payment_order")
+    private PaymentOrderEntity paymentOrder;
 
     /**
      * Account where the payment was made
@@ -80,4 +80,10 @@ public class PaymentTransferEntity extends Auditoria implements Serializable {
     @Column(name = "valid_from")
     @NotNull
     private LocalDateTime transferDate;
+
+    /**
+     * image id with proof of payment for transfers that are saved in alfresco
+     */
+    @Comment("Image ID with proof of payment for transfers that are saved in Alfresco")
+    private String imageId;
 }

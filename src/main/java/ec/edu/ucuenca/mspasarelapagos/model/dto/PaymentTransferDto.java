@@ -20,7 +20,7 @@ public class PaymentTransferDto {
      * ID of the related payment.
      */
     @NotNull(message = "Payment ID cannot be null")
-    private Long paymentId;
+    private Long paymentOrderId;
 
     /**
      * ID of the bank account where the payment was made.
@@ -46,4 +46,6 @@ public class PaymentTransferDto {
     @NotNull(message = "Transfer date cannot be null")
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
     private LocalDateTime transferDate;
+
+    private String imageId;
 }
