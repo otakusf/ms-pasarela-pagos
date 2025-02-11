@@ -53,14 +53,4 @@ public class BillDataDto {
      */
     @NotNull(message = "THE PHONE NUMBER IS REQUIRED")
     private String phoneNumber;
-    /**
-     * Email of the bill data.
-     */
-    @NotNull(message = "THE EMAIL IS REQUIRED")
-    private String email;
-    /**
-     * Payment entity of the bill data.
-     */
-    @NotNull(message = "THE PAYMENT ID IS REQUIRED")
-    private PaymentOrderDto paymentOrderDto;
 }

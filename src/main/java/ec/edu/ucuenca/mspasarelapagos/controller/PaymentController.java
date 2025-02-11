@@ -46,7 +46,7 @@ public class PaymentController {
      * @param payment
      * @return payment
      */
-    @PostMapping("/createPendingPayment/")
+    @PostMapping("/createPendingPayment")
     public ResponseEntity<PaymentDto> createPendingPayment(@Valid @RequestBody PaymentCreateDto payment) {
         PaymentDto newPayment = paymentService.createPendingPayment(payment);
         return ResponseEntity.ok().body(newPayment);

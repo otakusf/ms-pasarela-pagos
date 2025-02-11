@@ -21,6 +21,7 @@ import java.io.Serializable;
 
 /**
  * Class model object coupon course entity
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
@@ -29,7 +30,7 @@ import java.io.Serializable;
 @Setter
 @Entity
 @Table(name = "coupon_course", uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"coupon_id", "course_id"})
+        @UniqueConstraint(columnNames = { "coupon_id", "product_id" })
 })
 public class CouponCourseEntity extends Auditoria implements Serializable {
     /**
@@ -55,8 +56,8 @@ public class CouponCourseEntity extends Auditoria implements Serializable {
      */
     @Comment("Course ID related with coupon")
     @NotNull
-    @Column(name = "course_id", nullable = false)
-    private String courseId;
+    @Column(name = "product_id", nullable = false)
+    private String productId;
 
     /**
      * person limit of coupon by course

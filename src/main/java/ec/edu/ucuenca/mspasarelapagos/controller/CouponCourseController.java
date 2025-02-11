@@ -38,7 +38,7 @@ public class CouponCourseController {
      * @param couponCourse that object coupon course create
      * @return coupon course
      */
-    @PostMapping("/createCouponCourse/")
+    @PostMapping("/createCouponCourse")
     public ResponseEntity<CouponCourseDto> createCouponCourse(@Valid @RequestBody CouponCourseCreateDto couponCourse) {
         CouponCourseDto newCouponCourse = couponCourseService.createCouponCourse(couponCourse);
         return ResponseEntity.ok().body(newCouponCourse);

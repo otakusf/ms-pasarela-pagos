@@ -15,32 +15,31 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrderEntity
      * Busca una PaymentOrderEntity por su publicCode.
      *
      * @param publicCode el código público de la orden de pago.
-     * @return un Optional que contiene la PaymentOrderEntity si se encuentra, o vacío si no existe.
+     * @return un Optional que contiene la PaymentOrderEntity si se encuentra, o
+     *         vacío si no existe.
      */
     Optional<PaymentOrderEntity> findByPublicCode(String publicCode);
 
-
-    @Query("""
-        SELECT po FROM PaymentOrderEntity po
-        WHERE po.paymentOrderStatus IN :statuses
-        AND po.identification = :identification
-        AND po.idPaymentOrder IN (
-            SELECT p.paymentOrder.idPaymentOrder FROM PaymentEntity p
-            WHERE p.origin.id = 1
-            GROUP BY p.paymentOrder.idPaymentOrder
-            HAVING COUNT(DISTINCT p.origin.id) = 1
-        )
-    """)
+    @Query("SELECT po FROM PaymentOrderEntity po " +
+            "WHERE po.paymentOrderStatus IN :statuses " +
+            "AND po.identification = :identification " +
+            "AND po.idPaymentOrder IN (" +
+            "SELECT p.paymentOrder.idPaymentOrder " +
+            "FROM PaymentEntity p " +
+            "WHERE p.origin.id = 1 " +
+            "GROUP BY p.paymentOrder.idPaymentOrder " +
+            "HAVING COUNT(DISTINCT p.origin.id) = 1" +
+            ")")
     List<PaymentOrderEntity> findAllWithPaymentsOnlyContinuingEducation(
             @Param("identification") String identification,
-            @Param("statuses") List<String> statuses
-    );
+            @Param("statuses") List<PaymentOrderStatus> statuses);
 
     @Query("SELECT po FROM PaymentOrderEntity po WHERE po.identification = :identification")
     List<PaymentOrderEntity> findByIdentification(@Param("identification") String identification);
 
     @Query("SELECT po FROM PaymentOrderEntity po WHERE po.identification = :identification AND po.paymentOrderStatus = :status")
-    List<PaymentOrderEntity> findByIdentificationAndStatus(@Param("identification") String identification, @Param("status") PaymentOrderStatus status);
+    List<PaymentOrderEntity> findByIdentificationAndStatus(@Param("identification") String identification,
+            @Param("status") PaymentOrderStatus status);
 
     @Query("SELECT po FROM PaymentOrderEntity po WHERE po.paymentOrderStatus = :status")
     List<PaymentOrderEntity> findByStatus(@Param("status") PaymentOrderStatus status);
@@ -49,19 +48,26 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrderEntity
     List<PaymentOrderEntity> findByDateRange(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
 
     @Query("SELECT po FROM PaymentOrderEntity po WHERE po.fechaCreacion BETWEEN :start AND :end AND po.paymentOrderStatus = :status")
-    List<PaymentOrderEntity> findByDateRangeAndStatus(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end, @Param("status") PaymentOrderStatus status);
+    List<PaymentOrderEntity> findByDateRangeAndStatus(@Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end, @Param("status") PaymentOrderStatus status);
 
     @Query("SELECT po FROM PaymentOrderEntity po WHERE po.fechaCreacion BETWEEN :start AND :end AND po.identification = :identification")
-    List<PaymentOrderEntity> findByDateRangeAndIdentification(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end, @Param("identification") String identification);
+    List<PaymentOrderEntity> findByDateRangeAndIdentification(@Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end, @Param("identification") String identification);
 
     @Query("SELECT po FROM PaymentOrderEntity po WHERE po.fechaCreacion BETWEEN :start AND :end AND po.identification = :identification AND po.paymentOrderStatus = :status")
-    List<PaymentOrderEntity> findByDateRangeIdentificationAndStatus(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end, @Param("identification") String identification, @Param("status") PaymentOrderStatus status);
+    List<PaymentOrderEntity> findByDateRangeIdentificationAndStatus(@Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end, @Param("identification") String identification,
+            @Param("status") PaymentOrderStatus status);
 
     @Query("SELECT po FROM PaymentOrderEntity po WHERE po.fechaCreacion BETWEEN :start AND :end AND po.paymentOrderStatus = :status AND po.plataformPay.id = :idTypePlataformPay")
-    List<PaymentOrderEntity> findByDateRangeStatusAndPlataformPay(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end, @Param("status") PaymentOrderStatus status, @Param("idTypePlataformPay") Long idTypePlataformPay);
+    List<PaymentOrderEntity> findByDateRangeStatusAndPlataformPay(@Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end, @Param("status") PaymentOrderStatus status,
+            @Param("idTypePlataformPay") Long idTypePlataformPay);
 
     @Query("SELECT po FROM PaymentOrderEntity po WHERE po.fechaCreacion BETWEEN :start AND :end AND po.identification = :identification AND po.paymentOrderStatus = :status AND po.plataformPay.id = :idTypePlataformPay")
-    List<PaymentOrderEntity> findByDateRangeIdentificationStatusAndPlataformPay(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end, @Param("identification") String identification, @Param("status") PaymentOrderStatus status, @Param("idTypePlataformPay") Long idTypePlataformPay);
-
+    List<PaymentOrderEntity> findByDateRangeIdentificationStatusAndPlataformPay(@Param("start") LocalDateTime start,
+            @Param("end") LocalDateTime end, @Param("identification") String identification,
+            @Param("status") PaymentOrderStatus status, @Param("idTypePlataformPay") Long idTypePlataformPay);
 
 }

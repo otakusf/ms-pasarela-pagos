@@ -53,23 +53,20 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                 paymentOrder.getIdentification(),
                 PaymentOrderStatus.PENDING,
                 "Orden de pago creada por el sistema para Educación Continua",
-                paymentOrder.getNotificationEmail()
-        ));
+                paymentOrder.getNotificationEmail()));
     }
 
     @Override
     @Transactional
     public PaymentOrderEntity createPaymentOrderPacificoBank(List<PaymentEntity> payments, String id,
-                                                             String identification, String notificationEmail) {
-        return createPaymentOrderInternal(payments, id, identification,PaymentOrderStatus.COMPLETED,
+            String identification, String notificationEmail) {
+        return createPaymentOrderInternal(payments, id, identification, PaymentOrderStatus.COMPLETED,
                 "Pago realizado por Pacifico Bank", notificationEmail);
     }
 
-
     private PaymentOrderEntity createPaymentOrderInternal(List<PaymentEntity> payments, String publicCode,
-                                                          String identification, PaymentOrderStatus status,
-                                                          String observation, String notificationEmail
-    ) {
+            String identification, PaymentOrderStatus status,
+            String observation, String notificationEmail) {
         if (payments.isEmpty()) {
             throw new IllegalStateException("The payments list is empty.");
         }
@@ -96,7 +93,6 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         return paymentOrderEntity;
     }
 
-
     private Optional<LocalDateTime> findOldestPaymentDate(List<PaymentEntity> payments) {
         return payments.stream()
                 .map(PaymentEntity::getVigent)
@@ -111,9 +107,9 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     private PaymentOrderEntity buildPaymentOrder(String id, String identification, List<PaymentEntity> payments,
-                                                 BigDecimal totalAmount, LocalDateTime oldestDate,
-                                                 PaymentOrderStatus status, String observation,
-                                                 String notificationEmail) {
+            BigDecimal totalAmount, LocalDateTime oldestDate,
+            PaymentOrderStatus status, String observation,
+            String notificationEmail) {
         PaymentOrderEntity paymentOrder = new PaymentOrderEntity();
         paymentOrder.setPublicCode(id);
         paymentOrder.setIdentification(identification);
@@ -151,21 +147,18 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                         "Payment Order not found with publicCode: " + paymentOrderId));
     }
 
-    private static final List<String> CONTINUING_EDUCATION_STATUSES = List.of(
-            PaymentOrderStatus.PENDING.name(),
-            PaymentOrderStatus.REVIEW.name(),
-            PaymentOrderStatus.ON_APPEAL.name(),
-            PaymentOrderStatus.APPEAL_UNDER_REVIEW.name()
-    );
+    private static final List<PaymentOrderStatus> CONTINUING_EDUCATION_STATUSES = List.of(
+            PaymentOrderStatus.PENDING,
+            PaymentOrderStatus.REVIEW,
+            PaymentOrderStatus.ON_APPEAL,
+            PaymentOrderStatus.APPEAL_UNDER_REVIEW);
 
     @Override
     public List<PaymentOrderDto> findPaymentOrderByContinuingEducation(String identification) {
         List<PaymentOrderEntity> paymentOrders = paymentOrderRepository.findAllWithPaymentsOnlyContinuingEducation(
-                identification, CONTINUING_EDUCATION_STATUSES
-        );
+                identification, CONTINUING_EDUCATION_STATUSES);
         return paymentOrderMapper.entitiesToDtos(paymentOrders);
     }
-
 
     @Override
     @Transactional
@@ -174,19 +167,22 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                 .findPaymentTransferByIdPayment(dto.getIdPaymentOrder())
                 .orElseThrow(() -> {
                     log.error("Payment Transfer not found with idPaymentOrder: {}", dto.getIdPaymentOrder());
-                    return new EntityNotFoundException("Payment Transfer not found with idPaymentOrder: " + dto.getIdPaymentOrder());
+                    return new EntityNotFoundException(
+                            "Payment Transfer not found with idPaymentOrder: " + dto.getIdPaymentOrder());
                 });
 
         PaymentOrderEntity paymentOrder = paymentTransfer.getPaymentOrder();
         if (paymentOrder == null) {
             log.error("Payment Order not found for Payment Transfer ID: {}", dto.getIdPaymentOrder());
-            throw new EntityNotFoundException("Payment Order not found for Payment Transfer ID: " + dto.getIdPaymentOrder());
+            throw new EntityNotFoundException(
+                    "Payment Order not found for Payment Transfer ID: " + dto.getIdPaymentOrder());
         }
 
         BillDataEntity billData = Optional.ofNullable(billDataRepository.findByIdPaymentOrder(dto.getIdPaymentOrder()))
                 .orElseThrow(() -> {
                     log.error("Bill Data not found for Payment Order ID: {}", dto.getIdPaymentOrder());
-                    return new EntityNotFoundException("Bill Data not found for Payment Order ID: " + dto.getIdPaymentOrder());
+                    return new EntityNotFoundException(
+                            "Bill Data not found for Payment Order ID: " + dto.getIdPaymentOrder());
                 });
 
         // Verificar si el estado ya es "REVIEW"
@@ -209,6 +205,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         DatosSession datosSession = new DatosSession();
         paymentOrderEntity.setFechaActualizacion(new Date());
         paymentOrderEntity.setPlataformPay(plataformPayEntity);
+
+        paymentOrderRepository.save(paymentOrderEntity);
         try {
             paymentOrderEntity.setUsuarioActualizacion(datosSession.recuperaUsuario());
         } catch (Exception e) {
@@ -219,13 +217,13 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
     @Override
     public PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto) {
-        //find payment order
+        // find payment order
         PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(paymentCompleteDto.getIdPaymentOrder());
-        if(paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.COMPLETED)){
+        if (paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.COMPLETED)) {
             log.error("ERROR, PAYMENT ORDER ALREADY COMPLETED ");
             throw new PasarelaPagosException("ERROR, PAYMENT ORDER ALREADY COMPLETED ", HttpStatus.BAD_REQUEST);
         }
-        //find bill data
+        // find bill data
         BillDataEntity billDataEntity = billDataRepository.findByIdPaymentOrder(paymentCompleteDto.getIdPaymentOrder());
         if (billDataEntity == null) {
             log.error("ERROR, BILL DATA NOT FOUND ");
@@ -274,8 +272,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     @Override
-    public List<PaymentOrderDto> listAllPaymentOrderByIdentificationAndStatus(String identification, PaymentOrderStatus status) {
-        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByIdentificationAndStatus(identification, status));
+    public List<PaymentOrderDto> listAllPaymentOrderByIdentificationAndStatus(String identification,
+            PaymentOrderStatus status) {
+        return paymentOrderMapper
+                .entitiesToDtos(paymentOrderRepository.findByIdentificationAndStatus(identification, status));
     }
 
     @Override
@@ -289,31 +289,40 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     @Override
-    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(LocalDateTime start, LocalDateTime end, PaymentOrderStatus status) {
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(LocalDateTime start, LocalDateTime end,
+            PaymentOrderStatus status) {
         return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRangeAndStatus(start, end, status));
     }
 
     @Override
-    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentification(LocalDateTime start, LocalDateTime end, String identification) {
-        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRangeAndIdentification(start, end, identification));
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentification(LocalDateTime start, LocalDateTime end,
+            String identification) {
+        return paymentOrderMapper
+                .entitiesToDtos(paymentOrderRepository.findByDateRangeAndIdentification(start, end, identification));
     }
 
     @Override
-    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatus(LocalDateTime start, LocalDateTime end, String identification, PaymentOrderStatus status) {
-        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRangeIdentificationAndStatus(start, end, identification, status));
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatus(LocalDateTime start,
+            LocalDateTime end, String identification, PaymentOrderStatus status) {
+        return paymentOrderMapper.entitiesToDtos(
+                paymentOrderRepository.findByDateRangeIdentificationAndStatus(start, end, identification, status));
     }
 
     @Override
-    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatusAndTypePlataformPay(LocalDateTime start, LocalDateTime end, PaymentOrderStatus status, Long idTypePlataformPay) {
-        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRangeStatusAndPlataformPay(start, end, status, idTypePlataformPay));
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatusAndTypePlataformPay(LocalDateTime start,
+            LocalDateTime end, PaymentOrderStatus status, Long idTypePlataformPay) {
+        return paymentOrderMapper.entitiesToDtos(
+                paymentOrderRepository.findByDateRangeStatusAndPlataformPay(start, end, status, idTypePlataformPay));
     }
 
     @Override
-    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(LocalDateTime start, LocalDateTime end, String identification, PaymentOrderStatus status, Long idTypePlataformPay) {
-        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRangeIdentificationStatusAndPlataformPay(start, end, identification, status, idTypePlataformPay));
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(
+            LocalDateTime start, LocalDateTime end, String identification, PaymentOrderStatus status,
+            Long idTypePlataformPay) {
+        return paymentOrderMapper
+                .entitiesToDtos(paymentOrderRepository.findByDateRangeIdentificationStatusAndPlataformPay(start, end,
+                        identification, status, idTypePlataformPay));
     }
-
-
 
     @Override
     public PaymentOrderDto onAppelPaymentOrder(OnAppelPaymentOrderDto onAppelPaymentOrderDto) {
@@ -340,7 +349,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         }
     }
 
-    private void updateAndRejectPaymentOrder(PaymentOrderEntity paymentOrderEntity, RejectPaymentOrderDto rejectPayment, String email) {
+    private void updateAndRejectPaymentOrder(PaymentOrderEntity paymentOrderEntity, RejectPaymentOrderDto rejectPayment,
+            String email) {
         paymentOrderEntity.setFechaActualizacion(new Date());
         paymentOrderEntity.setUsuarioActualizacion(obtenerUsuarioSesion());
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.REJECTED);
@@ -351,7 +361,6 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         }
     }
 
-
     private void completePayments(List<PaymentEntity> payments) {
         payments.forEach(payment -> {
             try {
@@ -361,8 +370,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                 log.error("Error completing payment with ID: {}", payment.getIdPayment(), e);
                 throw new PasarelaPagosException(
                         "Error completing payment with ID: " + payment.getPublicCode(),
-                        HttpStatus.INTERNAL_SERVER_ERROR
-                );
+                        HttpStatus.INTERNAL_SERVER_ERROR);
             }
         });
     }
@@ -384,9 +392,11 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     /**
-     * Método auxiliar para actualizar el estado del pago y subir la imagen a Alfresco.
+     * Método auxiliar para actualizar el estado del pago y subir la imagen a
+     * Alfresco.
      */
-    private void actualizarEstadoYSubirImagen(PaymentOrderEntity paymentOrder, PaymentTransferEntity paymentTransfer, PaymentOrderTransferPendingDto dto) {
+    private void actualizarEstadoYSubirImagen(PaymentOrderEntity paymentOrder, PaymentTransferEntity paymentTransfer,
+            PaymentOrderTransferPendingDto dto) {
         try {
             JSONObject jsonToSend = new JSONObject();
             jsonToSend.put("codigoCarpetaPadre", code_file_alfresco);
@@ -416,8 +426,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             paymentService.TransferPaymentPending(
                     payment,
                     billData.getEmail(),
-                    billData.getFirstName() + " " + billData.getLastName()
-            );
+                    billData.getFirstName() + " " + billData.getLastName());
         }
     }
 
