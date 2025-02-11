@@ -57,7 +57,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         // Ordenar los pagos pendientes por fecha (más antiguos primero)
         payments.sort(Comparator.comparing(PaymentDataInformationDTO::getMaxPaymentDate));
 
-        //ID de sesión
+        // ID de sesión
         UUID sessionId = UUID.randomUUID();
 
         // Sacar los id de los pagos pendientes de la lista
@@ -83,11 +83,11 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         // Obtener los pagos correspondientes
         var payments = paymentService.findPaymentsByPublicCode(paymentOrderDTO.getPaymentIds());
 
-        //Cambiar la plataforma de pago
+        // Cambiar la plataforma de pago
         changePlataformPay(payments);
 
         NaturalPersonDetailDTO personDetailDTO = personCom
-                .searchNaturalPersonByIdentification(paymentOrderDTO.getIdentification(), "noToken");
+                .searchNaturalPersonDetailByIdentification(paymentOrderDTO.getIdentification(), "noToken");
 
         // Crear la orden de pago
         var paymentOrderEntity = createOrderFromPayments(payments, clientSession.getIdClientSession(),
@@ -100,7 +100,8 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         completePayments(payments);
 
         // Retornar el estado de la orden
-        return new PaymentOrderStatusDTO(paymentOrderEntity.getPublicCode(), paymentOrderEntity.getPaymentOrderStatus());
+        return new PaymentOrderStatusDTO(paymentOrderEntity.getPublicCode(),
+                paymentOrderEntity.getPaymentOrderStatus());
     }
 
     @Override
@@ -116,20 +117,20 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         // Validar que la orden esté en estado COMPLETED antes de permitir la reversión
         if (paymentOrder.getPaymentOrderStatus() != PaymentOrderStatus.COMPLETED) {
             throw new PasarelaPagosException(
-                    String.format("La orden de pago con ID '%s' no puede ser reversada porque su estado actual es '%s'. El estado requerido es 'COMPLETED'.",
+                    String.format(
+                            "La orden de pago con ID '%s' no puede ser reversada porque su estado actual es '%s'. El estado requerido es 'COMPLETED'.",
                             paymentOrderId, paymentOrder.getPaymentOrderStatus()),
-                    HttpStatus.BAD_REQUEST
-            );
+                    HttpStatus.BAD_REQUEST);
         }
 
         // Validar si han pasado más de 48 horas desde la finalización de la orden
         LocalDateTime limiteReversion = paymentOrder.getDateCompleted().plusHours(48);
         if (limiteReversion.isBefore(LocalDateTime.now())) {
             throw new PasarelaPagosException(
-                    String.format("La orden de pago con ID '%s' no puede ser reversada porque han pasado más de 48 horas desde su finalización.",
+                    String.format(
+                            "La orden de pago con ID '%s' no puede ser reversada porque han pasado más de 48 horas desde su finalización.",
                             paymentOrderId),
-                    HttpStatus.BAD_REQUEST
-            );
+                    HttpStatus.BAD_REQUEST);
         }
 
         // Intentar reversar los pagos asociados a la orden
@@ -137,18 +138,21 @@ public class PacificoBankServiceImpl implements PacificoBankService {
             try {
                 paymentService.reversePaymentByID(payment.getPublicCode());
             } catch (Exception e) {
-                log.error("Error al reversar el pago con ID '{}', asociado a la orden de pago '{}'", payment.getPublicCode(), paymentOrderId, e);
+                log.error("Error al reversar el pago con ID '{}', asociado a la orden de pago '{}'",
+                        payment.getPublicCode(), paymentOrderId, e);
                 throw new PasarelaPagosException(
-                        String.format("No se pudo reversar la orden de pago con ID '%s' porque ocurrió un error al reversar el pago con ID '%s'.",
+                        String.format(
+                                "No se pudo reversar la orden de pago con ID '%s' porque ocurrió un error al reversar el pago con ID '%s'.",
                                 paymentOrderId, payment.getPublicCode()),
-                        HttpStatus.INTERNAL_SERVER_ERROR
-                );
+                        HttpStatus.INTERNAL_SERVER_ERROR);
             }
         }
         NaturalPersonDetailDTO personDetailDTO = personCom
-                .searchNaturalPersonByIdentification(paymentOrder.getPayments().get(0).getIdentification(), "noToken");
+                .searchNaturalPersonDetailByIdentification(paymentOrder.getPayments().get(0).getIdentification(),
+                        "noToken");
         sendEmailService.sendEmailReversed(
-                personDetailDTO.getFirstName() + " " + personDetailDTO.getSecondName() + " " + personDetailDTO.getFirstLastName() + " " + personDetailDTO.getSecondLastName(),
+                personDetailDTO.getFirstName() + " " + personDetailDTO.getSecondName() + " "
+                        + personDetailDTO.getFirstLastName() + " " + personDetailDTO.getSecondLastName(),
                 List.of(personDetailDTO.getEmail()),
                 PaymentStatus.REVERSED,
                 paymentOrder.getTotalAmount(),
@@ -156,10 +160,10 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                 observation,
                 paymentOrder.getPayments(),
                 paymentOrder.getIdentification(),
-                LocalDateTime.now().toLocalDate()
-        );
+                LocalDateTime.now().toLocalDate());
 
-        // Cambiar el estado de la orden de pago a REVERSED y registrar la fecha de cancelación
+        // Cambiar el estado de la orden de pago a REVERSED y registrar la fecha de
+        // cancelación
         paymentOrder.setPaymentOrderStatus(PaymentOrderStatus.REVERSED);
         paymentOrder.setFechaActualizacion(new Date());
         paymentOrder.setUsuarioCreacion("BANCO PACÍFICO");
@@ -174,17 +178,16 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         payments.forEach(payment -> {
             try {
                 paymentOrderService.changeTypePlataformPay(payment.getIdPayment(), 3L);
-            }catch (Exception e) {
-                    log.error("Error changing plataform pay with ID: {}", payment.getIdPayment(), e);
-                    throw new PasarelaPagosException(
-                            "Error changing plataform pay with ID: " + payment.getPublicCode(),
-                            HttpStatus.INTERNAL_SERVER_ERROR
-                    );
+            } catch (Exception e) {
+                log.error("Error changing plataform pay with ID: {}", payment.getIdPayment(), e);
+                throw new PasarelaPagosException(
+                        "Error changing plataform pay with ID: " + payment.getPublicCode(),
+                        HttpStatus.INTERNAL_SERVER_ERROR);
             }
         });
     }
 
-    private void createBillData(NaturalPersonDetailDTO personDetailDTO,PaymentOrderEntity paymentOrderEntity){
+    private void createBillData(NaturalPersonDetailDTO personDetailDTO, PaymentOrderEntity paymentOrderEntity) {
         // Crear los datos de la factura
         BillDataCreateDto billDataCreateDto = new BillDataCreateDto();
         billDataCreateDto.setIdentificationTypeId(Long.valueOf(personDetailDTO.getIdentificationTypeId()));
@@ -199,7 +202,6 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         billDataService.createBillData(billDataCreateDto);
     }
 
-
     private void completePayments(List<PaymentEntity> payments) {
         payments.forEach(payment -> {
             try {
@@ -209,8 +211,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                 log.error("Error completing payment with ID: {}", payment.getIdPayment(), e);
                 throw new PasarelaPagosException(
                         "Error completing payment with ID: " + payment.getPublicCode(),
-                        HttpStatus.INTERNAL_SERVER_ERROR
-                );
+                        HttpStatus.INTERNAL_SERVER_ERROR);
             }
         });
     }
@@ -221,7 +222,8 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         }
     }
 
-    private PaymentOrderEntity createOrderFromPayments(List<PaymentEntity> payments, String id, String identification, String emailNotification) {
+    private PaymentOrderEntity createOrderFromPayments(List<PaymentEntity> payments, String id, String identification,
+            String emailNotification) {
         // Guardar y retornar la orden de pago
         return paymentOrderService.createPaymentOrderPacificoBank(payments, id, identification, emailNotification);
     }
@@ -229,7 +231,8 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     /**
      * Obtiene los pagos pendientes según el tipo de identificación.
      */
-    private List<PaymentDataInformationDTO> getPendingPaymentsByType(String identification, IdentificationTypeDTO type) {
+    private List<PaymentDataInformationDTO> getPendingPaymentsByType(String identification,
+            IdentificationTypeDTO type) {
         return switch (type) {
             case IDENTIFICACION -> paymentService.listAllPaymentsPendingByIdentification(identification);
             case BANNER_ID -> {
@@ -239,7 +242,8 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                 }
                 String personIdentification = bannerData.getIdentification();
                 if (personIdentification == null || personIdentification.isEmpty()) {
-                    throw new PersonNotFoundException("Person found, but identification is missing for banner ID: " + identification);
+                    throw new PersonNotFoundException(
+                            "Person found, but identification is missing for banner ID: " + identification);
                 }
                 yield paymentService.listAllPaymentsPendingByIdentification(personIdentification);
             }

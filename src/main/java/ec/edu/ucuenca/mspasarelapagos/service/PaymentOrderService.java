@@ -10,14 +10,26 @@ import java.util.List;
 
 public interface PaymentOrderService {
     PaymentOrderDto createPaymentOrder(CreatePayentOrderDTO paymentOrder);
-    PaymentOrderEntity createPaymentOrderPacificoBank(List<PaymentEntity> payments, String id, String identification, String notificationEmail);
+
+    PaymentOrderEntity createPaymentOrderPacificoBank(List<PaymentEntity> payments, String id, String identification,
+            String notificationEmail);
+
     PaymentOrderStatusDTO getStatusPaymentOrderByPublicCode(String publicCode);
-    PaymentOrderEntity getPaymentOrderByPublicCode(String paymentOrderId);
+
+    PaymentOrderEntity getPaymentOrderByPublicCode(String publicCode);
+
+    PaymentOrderEntity getPaymentOrderById(Long paymentOrderId);
+
     List<PaymentOrderDto> findPaymentOrderByContinuingEducation(String identification);
+
     PaymentOrderDto paymentOrderTransferPending(PaymentOrderTransferPendingDto paymentOrderTransferPendingDto);
+
     PaymentOrderDto changeTypePlataformPay(Long idPaymentOrder, Long idTypePlataformPay);
+
     PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto);
+
     PaymentOrderDto rejectPaymentOrder(RejectPaymentOrderDto rejectPayment);
+
     PaymentOrderDto cancelPaymentOrder(Long idPaymentOrder);
     PaymentOrderDto onAppelPaymentOrder(OnAppelPaymentOrderDto onAppelPaymentOrderDto);
     List<PaymentOrderDto> listAllPaymentOrderByIdentification(String identification);

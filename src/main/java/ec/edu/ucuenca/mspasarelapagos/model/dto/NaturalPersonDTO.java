@@ -9,8 +9,11 @@ import lombok.Getter;
 @NoArgsConstructor
 public class NaturalPersonDTO {
     private PersonDTO person;
-    private String firstNames; // Mandatory
-    private String lastNames; // Mandatory
+    private String names; // Mandatory
+    private String firstName; // Mandatory
+    private String secondName; // Mandatory
+    private String firstLastName; // Mandatory
+    private String secondLastName; // Mandatory
     private GenderDTO gender;
     private MaritalStatusDTO maritalStatus;
     private BloodTypeDTO bloodType;

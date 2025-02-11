@@ -44,7 +44,6 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     @Value("${code_file_alfresco}")
     private String code_file_alfresco;
 
-
     @Override
     @Transactional
     public PaymentOrderDto createPaymentOrder(CreatePayentOrderDTO paymentOrder) {
@@ -134,13 +133,22 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     public PaymentOrderStatusDTO getStatusPaymentOrderByPublicCode(String publicCode) {
         return paymentOrderRepository.findByPublicCode(publicCode)
                 .map(order -> new PaymentOrderStatusDTO(order.getPublicCode(), order.getPaymentOrderStatus()))
-                .orElseThrow(() -> new EntityNotFoundException("Payment Order not found with publicCode: " + publicCode));
+                .orElseThrow(
+                        () -> new EntityNotFoundException("Payment Order not found with publicCode: " + publicCode));
     }
 
     @Override
     public PaymentOrderEntity getPaymentOrderByPublicCode(String paymentOrderId) {
         return paymentOrderRepository.findByPublicCode(paymentOrderId)
-                .orElseThrow(() -> new EntityNotFoundException("Payment Order not found with publicCode: " + paymentOrderId));
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Payment Order not found with publicCode: " + paymentOrderId));
+    }
+
+    @Override
+    public PaymentOrderEntity getPaymentOrderById(Long paymentOrderId) {
+        return paymentOrderRepository.findById(paymentOrderId)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Payment Order not found with publicCode: " + paymentOrderId));
     }
 
     private static final List<String> CONTINUING_EDUCATION_STATUSES = List.of(

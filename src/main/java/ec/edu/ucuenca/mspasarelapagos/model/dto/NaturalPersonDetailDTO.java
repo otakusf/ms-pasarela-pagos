@@ -1,10 +1,16 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
+import java.time.LocalDate;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
 /**
  * Class dto object natural person
+ * 
  * @author jonnathan.valdez
  * @version 1.0
  */
@@ -40,10 +46,9 @@ public class NaturalPersonDetailDTO {
      * First Last name of the person
      */
     private String firstLastName;
-    /**
-     * Second Last name of the person
-     */
     private String secondLastName;
+
+    private String names;
     /**
      * Phone number of person
      */
@@ -76,4 +81,7 @@ public class NaturalPersonDetailDTO {
      * Email address
      */
     private String email;
+
+    @JsonFormat(pattern = "yyyy-MM-dd") // Matches the format in your JSON
+    private LocalDate birthDate;
 }

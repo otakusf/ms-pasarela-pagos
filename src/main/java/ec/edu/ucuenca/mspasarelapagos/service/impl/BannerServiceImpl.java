@@ -1,0 +1,146 @@
+package ec.edu.ucuenca.mspasarelapagos.service.impl;
+
+import java.util.stream.Collectors;
+
+import org.jvnet.hk2.annotations.Service;
+import org.springframework.http.HttpStatus;
+
+import ec.edu.ucuenca.mspasarelapagos.comunication.BannerCom;
+import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.BannerResDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.BillDataDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.LocationDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonIdentificationDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCampusCode;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCountryCode;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerLvlCode;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerNationCode;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerProgramCode;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerSexCode;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
+import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
+import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
+import ec.edu.ucuenca.util.exception.UCuencaException;
+import lombok.RequiredArgsConstructor;
+
+/**
+ * Class service for BannerIntegration
+ * 
+ * @author david.penafiel
+ * @version 1.0
+ */
+@Service
+@RequiredArgsConstructor
+public class BannerServiceImpl implements BannerService {
+
+    private final PaymentOrderService paymentOrderService;
+    private final BillDataService billDataService;
+    private final PersonCom personCom;
+    private final BannerCom bannerCom;
+
+    public BannerResDto continuingEducationEnrollment(Long paymentOrderId) throws UCuencaException {
+
+        PaymentOrderEntity order = paymentOrderService.getPaymentOrderById(paymentOrderId);
+
+        if (order.getPaymentOrderStatus() != PaymentOrderStatus.COMPLETED) {
+            throw new PasarelaPagosException("ORDER NOT COMPLETED", HttpStatus.CONFLICT);
+        }
+
+        // Continuing education orders must have only one payment per order
+        if (order.getPayments().size() != 1) {
+            throw new PasarelaPagosException("MALFORMED ORDER", HttpStatus.CONFLICT);
+        }
+
+        // Building the object is kind of a pain in the ass, sorry for the ugly code
+
+        PaymentEntity payment = order.getPayments().get(0);
+
+        NaturalPersonDTO person = personCom.searchNaturalPersonByIdentification(order.getIdentification(),
+                "noToken");
+
+        // I.... I really hate this line
+        PersonIdentificationDTO identificationDTO = person.getPerson().getPersonIdentifications().stream()
+                .filter(identification -> identification.isMain()).collect(Collectors.toList()).get(0);
+
+        // The city is the lowest location in the hierarchy
+        LocationDTO city = person.getPerson().getAddressLocation();
+        LocationDTO country = person.getPerson().getAddressLocation();
+
+        // The country will be the highest parent
+        while (country.getParent() != null) {
+            country = country.getParent();
+        }
+
+        BillDataDto billData = billDataService.findByIdPaymentOrder(paymentOrderId);
+
+        // Identification type for billData
+        PersonIdentificationDTO billDataIdentificationType = personCom
+                .searchIdentificationTypeById(billData.getIdentificationTypeId());
+
+        String discountDetail = "";
+        String payDiscountAmount = "";
+
+        if (payment.getOriginalAmount() != payment.getTotalAmount()) {
+            discountDetail = BannerPayDetailCode.DWEC.getCode();
+            payDiscountAmount = payment.getTotalDiscountAmount().toString();
+        }
+
+        EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
+                .firstName(person.getFirstName())
+                .middleName(person.getSecondName() == null ? person.getSecondName() : "")
+                .firstLastName(person.getFirstName())
+                .secondLastName(person.getSecondLastName() == null ? person.getSecondLastName() : "")
+                .persMainStreet(person.getPerson().getMainAddressLine())
+                // If the city and country have the same id, that means that we have only the
+                // country
+                .persAddressCity(city.getLocationId() == country.getLocationId() ? "No Disponible" : city.getName())
+                // We need the banner code declared in the enum.... this is just getting
+                // worstjust getting worst
+                .persAddressCountry(
+                        city.getLocationId() == country.getLocationId() ? BannerCountryCode.NO_DISPONIBLE.getCode()
+                                : BannerCountryCode.fromCountry(city.getName()).getCode())
+                .persAddressNation(BannerNationCode.fromCountry(country.getName()).getCode())
+                .cellPhoneNumber(person.getPerson().getCellphoneNumber())
+                .birthdate(person.getPerson().getBirthDate())
+                .sexCode(BannerSexCode.fromDescription(person.getSex().getDescription()).getCode())
+                .emailAddress(person.getPerson().getEmail())
+                .documentCode(identificationDTO.getCode())
+                .documentNumber(identificationDTO.getIdentification())
+                .tutorFirstLastName(billData.getLastName())
+                .tutorSecondLastName("")
+                .tutorFirstName(billData.getFirstName())
+                .tutorMiddleName(billData.getSecondName())
+                .tutorDocumentCode(billDataIdentificationType.getCode())
+                .tutorDocumentNumber(billData.getIdentifierDocument())
+                .billPhoneNumber(billData.getPhoneNumber())
+                .billMainStreet(billData.getAddress())
+                .billAddressNation(BannerNationCode.EC.getCode())
+                .billEmailAddress(billData.getEmail())
+                // Yes, this is hardcoded for continuing education
+                .admissionTypeCode("AG")
+                .studentTypeCode("N")
+                .residenceCode("L")
+                // FIXME: Change this to a process to get the course entryTerm
+                .entryTermCode("202464")
+                .levelCode(BannerLvlCode.EC.getCode())
+                .campusCode(BannerCampusCode.CEN.toString())
+                .program(BannerProgramCode.ECECPGENE01.toString())
+                .crnCourse(payment.getProductId())
+                .payDetailCode(BannerPayDetailCode.PAPH.getCode())
+                .payAmount(order.getTotalAmount().toString())
+                .payOrigin("Q")
+                .payDiscountDetail(discountDetail)
+                .payDiscountAmount(payDiscountAmount)
+                .build();
+
+        return bannerCom.postContinuingEducationEnrollment(enrollmentBannerDto);
+    }
+
+}

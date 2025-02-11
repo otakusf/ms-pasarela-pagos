@@ -18,18 +18,22 @@ public interface PersonDataInformationMapper {
     PersonDataInformationDTO getPersonDataInformation(NaturalPersonDetailDTO naturalPersonDetailDTO);
 
     default String combineNames(String firstName, String secondName) {
-        if (firstName == null && secondName == null) return "";
-        if (firstName == null) return secondName;
-        if (secondName == null) return firstName;
+        if (firstName == null && secondName == null)
+            return "";
+        if (firstName == null)
+            return secondName;
+        if (secondName == null)
+            return firstName;
         return firstName + " " + secondName;
     }
 
     default String combineLastNames(String firstLastName, String secondLastName) {
-        if (firstLastName == null && secondLastName == null) return "";
-        if (firstLastName == null) return secondLastName;
-        if (secondLastName == null) return firstLastName;
+        if (firstLastName == null && secondLastName == null)
+            return "";
+        if (firstLastName == null)
+            return secondLastName;
+        if (secondLastName == null)
+            return firstLastName;
         return firstLastName + " " + secondLastName;
     }
 }
-
-
