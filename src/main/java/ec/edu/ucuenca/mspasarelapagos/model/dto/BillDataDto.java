@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -53,4 +54,13 @@ public class BillDataDto {
      */
     @NotNull(message = "THE PHONE NUMBER IS REQUIRED")
     private String phoneNumber;
+
+    /**
+     * Email of the bill data.
+     */
+    @NotNull(message = "THE EMAIL IS REQUIRED")
+    @Email
+    private String email;
+
+
 }

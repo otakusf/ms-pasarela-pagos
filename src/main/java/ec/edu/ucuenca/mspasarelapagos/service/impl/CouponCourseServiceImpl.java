@@ -187,7 +187,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
     public CouponCourseEntity setCouponCourse(CouponEntity couponEntity, String idCourse, int personLimit) {
         CouponCourseEntity couponCourseEntity = new CouponCourseEntity();
         couponCourseEntity.setCoupon(couponEntity);
-        couponCourseEntity.setCourseId(idCourse);
+        couponCourseEntity.setProductId(idCourse);
         couponCourseEntity.setPersonLimit(personLimit);
         couponCourseEntity.setFechaCreacion(new Date());
         try {
@@ -222,7 +222,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
                     // Check which course the coupon was used for
                     // First we need to know the payments made for the course
                     List<PaymentEntity> paymentsList = paymentRepository
-                            .ListPaymentsByIdCourse(couponCourseEntity.getCourseId());
+                            .ListPaymentsByIdCourse(couponCourseEntity.getProductId());
 
                     // Now we want to know if a relationship exist between the coupon and the
                     // payment
@@ -261,7 +261,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             couponCourseEntity.setPersonLimit(couponCourse.getPersonLimit());
         }
         if (couponCourse.getCourseIdNew() != null) {
-            couponCourseEntity.setCourseId(String.valueOf(couponCourse.getCourseIdNew()));
+            couponCourseEntity.setProductId(String.valueOf(couponCourse.getCourseIdNew()));
         }
         couponCourseEntity.setFechaActualizacion(new Date());
         try {

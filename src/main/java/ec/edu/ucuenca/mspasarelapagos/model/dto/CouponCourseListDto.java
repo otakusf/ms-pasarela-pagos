@@ -28,7 +28,7 @@ public class CouponCourseListDto {
     /**
      * id of course
      */
-    private String courseId;
+    private String productId;
     /**
      * limit person by course and coupon
      */
