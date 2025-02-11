@@ -151,10 +151,21 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                         "Payment Order not found with publicCode: " + paymentOrderId));
     }
 
+    private static final List<String> CONTINUING_EDUCATION_STATUSES = List.of(
+            PaymentOrderStatus.PENDING.name(),
+            PaymentOrderStatus.REVIEW.name(),
+            PaymentOrderStatus.ON_APPEAL.name(),
+            PaymentOrderStatus.APPEAL_UNDER_REVIEW.name()
+    );
+
     @Override
     public List<PaymentOrderDto> findPaymentOrderByContinuingEducation(String identification) {
-        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findAllWithPaymentsOnlyContinuingEducation(identification));
+        List<PaymentOrderEntity> paymentOrders = paymentOrderRepository.findAllWithPaymentsOnlyContinuingEducation(
+                identification, CONTINUING_EDUCATION_STATUSES
+        );
+        return paymentOrderMapper.entitiesToDtos(paymentOrders);
     }
+
 
     @Override
     @Transactional
@@ -194,11 +205,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     @Override
     public PaymentOrderDto changeTypePlataformPay(Long idPaymentOrder, Long idTypePlataformPay) {
         PlataformPayEntity plataformPayEntity = plataformPayReturn(idTypePlataformPay);
-        PaymentOrderEntity paymentOrderEntity = paymentOrderRepository.findById(idPaymentOrder)
-                .orElseThrow(() -> {
-                    log.error("ERROR, PAYMENT ORDER NOT FOUND ");
-                    return new PasarelaPagosException("ERROR, PAYMENT ORDER NOT FOUND ", HttpStatus.NOT_FOUND);
-                });
+        PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(idPaymentOrder);
         DatosSession datosSession = new DatosSession();
         paymentOrderEntity.setFechaActualizacion(new Date());
         paymentOrderEntity.setPlataformPay(plataformPayEntity);
@@ -213,11 +220,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     @Override
     public PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto) {
         //find payment order
-        PaymentOrderEntity paymentOrderEntity = paymentOrderRepository.findById(paymentCompleteDto.getIdPaymentOrder())
-                .orElseThrow(() -> {
-                    log.error("ERROR, PAYMENT ORDER NOT FOUND ");
-                    return new PasarelaPagosException("ERROR, PAYMENT ORDER NOT FOUND ", HttpStatus.NOT_FOUND);
-                });
+        PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(paymentCompleteDto.getIdPaymentOrder());
         if(paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.COMPLETED)){
             log.error("ERROR, PAYMENT ORDER ALREADY COMPLETED ");
             throw new PasarelaPagosException("ERROR, PAYMENT ORDER ALREADY COMPLETED ", HttpStatus.BAD_REQUEST);
@@ -248,8 +251,72 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         return paymentOrderMapper.entityToDto(paymentOrderEntity);
     }
 
+    @Transactional
     @Override
     public PaymentOrderDto cancelPaymentOrder(Long idPaymentOrder) {
+        PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(idPaymentOrder);
+
+        paymentOrderEntity.setFechaActualizacion(new Date());
+        paymentOrderEntity.setUsuarioActualizacion(obtenerUsuarioSesion());
+        paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.CANCELED);
+        paymentOrderRepository.save(paymentOrderEntity);
+
+        // Cancelar los pagos en paralelo
+        paymentOrderEntity.getPayments().parallelStream()
+                .forEach(paymentEntity -> paymentService.cancelPaymentById(paymentEntity.getIdPayment()));
+
+        return paymentOrderMapper.entityToDto(paymentOrderEntity);
+    }
+
+    @Override
+    public List<PaymentOrderDto> listAllPaymentOrderByIdentification(String identification) {
+        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByIdentification(identification));
+    }
+
+    @Override
+    public List<PaymentOrderDto> listAllPaymentOrderByIdentificationAndStatus(String identification, PaymentOrderStatus status) {
+        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByIdentificationAndStatus(identification, status));
+    }
+
+    @Override
+    public List<PaymentOrderDto> listAllPaymentOrderByStatus(PaymentOrderStatus status) {
+        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByStatus(status));
+    }
+
+    @Override
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRange(LocalDateTime start, LocalDateTime end) {
+        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRange(start, end));
+    }
+
+    @Override
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(LocalDateTime start, LocalDateTime end, PaymentOrderStatus status) {
+        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRangeAndStatus(start, end, status));
+    }
+
+    @Override
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentification(LocalDateTime start, LocalDateTime end, String identification) {
+        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRangeAndIdentification(start, end, identification));
+    }
+
+    @Override
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatus(LocalDateTime start, LocalDateTime end, String identification, PaymentOrderStatus status) {
+        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRangeIdentificationAndStatus(start, end, identification, status));
+    }
+
+    @Override
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatusAndTypePlataformPay(LocalDateTime start, LocalDateTime end, PaymentOrderStatus status, Long idTypePlataformPay) {
+        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRangeStatusAndPlataformPay(start, end, status, idTypePlataformPay));
+    }
+
+    @Override
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(LocalDateTime start, LocalDateTime end, String identification, PaymentOrderStatus status, Long idTypePlataformPay) {
+        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRangeIdentificationStatusAndPlataformPay(start, end, identification, status, idTypePlataformPay));
+    }
+
+
+
+    @Override
+    public PaymentOrderDto onAppelPaymentOrder(OnAppelPaymentOrderDto onAppelPaymentOrderDto) {
         return null;
     }
 

@@ -1,11 +1,12 @@
 package ec.edu.ucuenca.mspasarelapagos.repository;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
-import org.springframework.data.jpa.repository.EntityGraph;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,7 +22,7 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrderEntity
 
     @Query("""
         SELECT po FROM PaymentOrderEntity po
-        WHERE po.paymentOrderStatus = 'PENDING'
+        WHERE po.paymentOrderStatus IN :statuses
         AND po.identification = :identification
         AND po.idPaymentOrder IN (
             SELECT p.paymentOrder.idPaymentOrder FROM PaymentEntity p
@@ -31,6 +32,36 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrderEntity
         )
     """)
     List<PaymentOrderEntity> findAllWithPaymentsOnlyContinuingEducation(
-            @Param("identification") String identification
+            @Param("identification") String identification,
+            @Param("statuses") List<String> statuses
     );
+
+    @Query("SELECT po FROM PaymentOrderEntity po WHERE po.identification = :identification")
+    List<PaymentOrderEntity> findByIdentification(@Param("identification") String identification);
+
+    @Query("SELECT po FROM PaymentOrderEntity po WHERE po.identification = :identification AND po.paymentOrderStatus = :status")
+    List<PaymentOrderEntity> findByIdentificationAndStatus(@Param("identification") String identification, @Param("status") PaymentOrderStatus status);
+
+    @Query("SELECT po FROM PaymentOrderEntity po WHERE po.paymentOrderStatus = :status")
+    List<PaymentOrderEntity> findByStatus(@Param("status") PaymentOrderStatus status);
+
+    @Query("SELECT po FROM PaymentOrderEntity po WHERE po.fechaCreacion BETWEEN :start AND :end")
+    List<PaymentOrderEntity> findByDateRange(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+
+    @Query("SELECT po FROM PaymentOrderEntity po WHERE po.fechaCreacion BETWEEN :start AND :end AND po.paymentOrderStatus = :status")
+    List<PaymentOrderEntity> findByDateRangeAndStatus(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end, @Param("status") PaymentOrderStatus status);
+
+    @Query("SELECT po FROM PaymentOrderEntity po WHERE po.fechaCreacion BETWEEN :start AND :end AND po.identification = :identification")
+    List<PaymentOrderEntity> findByDateRangeAndIdentification(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end, @Param("identification") String identification);
+
+    @Query("SELECT po FROM PaymentOrderEntity po WHERE po.fechaCreacion BETWEEN :start AND :end AND po.identification = :identification AND po.paymentOrderStatus = :status")
+    List<PaymentOrderEntity> findByDateRangeIdentificationAndStatus(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end, @Param("identification") String identification, @Param("status") PaymentOrderStatus status);
+
+    @Query("SELECT po FROM PaymentOrderEntity po WHERE po.fechaCreacion BETWEEN :start AND :end AND po.paymentOrderStatus = :status AND po.plataformPay.id = :idTypePlataformPay")
+    List<PaymentOrderEntity> findByDateRangeStatusAndPlataformPay(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end, @Param("status") PaymentOrderStatus status, @Param("idTypePlataformPay") Long idTypePlataformPay);
+
+    @Query("SELECT po FROM PaymentOrderEntity po WHERE po.fechaCreacion BETWEEN :start AND :end AND po.identification = :identification AND po.paymentOrderStatus = :status AND po.plataformPay.id = :idTypePlataformPay")
+    List<PaymentOrderEntity> findByDateRangeIdentificationStatusAndPlataformPay(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end, @Param("identification") String identification, @Param("status") PaymentOrderStatus status, @Param("idTypePlataformPay") Long idTypePlataformPay);
+
+
 }
