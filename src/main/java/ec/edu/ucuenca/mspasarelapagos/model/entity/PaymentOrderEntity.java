@@ -108,4 +108,12 @@ public class PaymentOrderEntity extends Auditoria implements Serializable {
     @NotNull
     private String notificationEmail;
 
+    /**
+     * plataform pay for payment
+     */
+    @Comment("Plataform Pay for payment")
+    @ManyToOne
+    @JoinColumn(name = "plataform_pay_id")
+    private PlataformPayEntity plataformPay;
+
 }

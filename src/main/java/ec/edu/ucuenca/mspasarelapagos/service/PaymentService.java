@@ -34,21 +34,11 @@ public interface PaymentService {
 
     /**
      * Method to complete a Payment
-     * 
-     * @param rejectPayment Object Reject payment id of payment that will be
+     *
+     * @param payment Object Reject payment id of payment that will be
      *                      rejected
-     * @return PaymentDto the rejected Payment
      */
-    public PaymentDto rejectPayment(RejectPaymentDto rejectPayment);
-
-    /**
-     * Method to change the type of platform pay for a Payment
-     * 
-     * @param idPayment          the ID of the Payment
-     * @param idTypePlataformPay the ID of the new type of platform pay
-     * @return PaymentDto the updated Payment
-     */
-    public PaymentDto changeTypePlataformPay(Long idPayment, Long idTypePlataformPay);
+    public void rejectPayment(PaymentEntity payment, String observation, String updateUsername, String email);
 
     /**
      * Method to relate a image to a Payment

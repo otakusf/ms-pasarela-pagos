@@ -7,4 +7,5 @@ public enum PaymentOrderStatus {
     EXPIRED,     // Orden de pago expirada
     REVERSED,    // Orden de pago revertida
     REVIEW,    // Orden de pago revisada
+    REJECTED,  // Orden de pago rechazada
 }

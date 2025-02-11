@@ -67,33 +67,33 @@ public class PaymentController {
         return ResponseEntity.ok().body(newPayment);
     }
 
-    /**
-     * Method that updates payment review to status reject by object payment
-     * complete
-     *
-     * @param rejectPayment that will be rejected
-     * @return payment
-     */
-    @PutMapping("/rejectPayment/")
-    public ResponseEntity<PaymentDto> rejectedPayment(@RequestBody RejectPaymentDto rejectPayment) {
-        PaymentDto newPayment = paymentService.rejectPayment(rejectPayment);
-        return ResponseEntity.ok().body(newPayment);
-    }
+//    /**
+//     * Method that updates payment review to status reject by object payment
+//     * complete
+//     *
+//     * @param rejectPayment that will be rejected
+//     * @return payment
+//     */
+//    @PutMapping("/rejectPayment/")
+//    public ResponseEntity<PaymentDto> rejectedPayment(@RequestBody RejectPaymentDto rejectPayment) {
+//        PaymentDto newPayment = paymentService.rejectPayment(rejectPayment);
+//        return ResponseEntity.ok().body(newPayment);
+//    }
 
-    /**
-     * Method that updates the type of payment plataform by id payment and id type
-     * plataform
-     * 
-     * @param idPayment,          id payment to update
-     * @param idTypePlataformPay, id type plataform for update
-     * @return payment
-     */
-    @PutMapping("/changeTypePlataformPay/{idPayment}/{idTypePlataformPay}")
-    public ResponseEntity<PaymentDto> changeTypePlataformPay(@PathVariable Long idPayment,
-            @PathVariable Long idTypePlataformPay) {
-        PaymentDto newPayment = paymentService.changeTypePlataformPay(idPayment, idTypePlataformPay);
-        return ResponseEntity.ok().body(newPayment);
-    }
+//    /**
+//     * Method that updates the type of payment plataform by id payment and id type
+//     * plataform
+//     *
+//     * @param idPayment,          id payment to update
+//     * @param idTypePlataformPay, id type plataform for update
+//     * @return payment
+//     */
+//    @PutMapping("/changeTypePlataformPay/{idPayment}/{idTypePlataformPay}")
+//    public ResponseEntity<PaymentDto> changeTypePlataformPay(@PathVariable Long idPayment,
+//            @PathVariable Long idTypePlataformPay) {
+//        PaymentDto newPayment = paymentService.changeTypePlataformPay(idPayment, idTypePlataformPay);
+//        return ResponseEntity.ok().body(newPayment);
+//    }
 
     /**
      * Method that upload to alfresco the image of type payment transfer and update

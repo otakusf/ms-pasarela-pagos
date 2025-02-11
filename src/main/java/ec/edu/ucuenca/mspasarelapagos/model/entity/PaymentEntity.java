@@ -96,14 +96,6 @@ public class PaymentEntity extends Auditoria implements Serializable {
     private String observation;
 
     /**
-     * plataform pay for payment
-     */
-    @Comment("Plataform Pay for payment")
-    @ManyToOne
-    @JoinColumn(name = "plataform_pay_id")
-    private PlataformPayEntity plataformPay;
-
-    /**
      * origin of payment
      */
     @Comment("Origin of the payment")

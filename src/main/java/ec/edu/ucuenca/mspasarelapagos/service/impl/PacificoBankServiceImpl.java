@@ -173,7 +173,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     private void changePlataformPay(List<PaymentEntity> payments) {
         payments.forEach(payment -> {
             try {
-                paymentService.changeTypePlataformPay(payment.getIdPayment(), 3L);
+                paymentOrderService.changeTypePlataformPay(payment.getIdPayment(), 3L);
             }catch (Exception e) {
                     log.error("Error changing plataform pay with ID: {}", payment.getIdPayment(), e);
                     throw new PasarelaPagosException(

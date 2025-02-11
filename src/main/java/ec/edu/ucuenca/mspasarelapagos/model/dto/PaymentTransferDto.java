@@ -46,4 +46,6 @@ public class PaymentTransferDto {
     @NotNull(message = "Transfer date cannot be null")
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
     private LocalDateTime transferDate;
+
+    private String imageId;
 }

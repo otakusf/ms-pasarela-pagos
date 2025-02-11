@@ -98,7 +98,7 @@ public class PaymentTransferServiceImpl implements PaymentTransferService {
     private boolean isTransferPayment(PaymentOrderEntity paymentOrder) {
         return paymentOrder.getPayments() != null &&
                 !paymentOrder.getPayments().isEmpty() &&
-                paymentOrder.getPayments().get(0).getPlataformPay().getIdPlataformPay() == 1;
+                paymentOrder.getIdPaymentOrder() == 1;
     }
 
     /**

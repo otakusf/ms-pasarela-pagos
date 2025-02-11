@@ -190,7 +190,7 @@ public class SendEmailServiceImpl implements SendEmailService {
                     .append("<td>").append(payment.getIdentification()).append("</td>")
                     .append("<td>").append(payment.getProductName()).append("</td>")
                     .append("<td>").append(payment.getTotalAmount()).append("</td>")
-                    .append("<td>").append(payment.getPlataformPay().getName()).append("</td>")
+                    .append("<td>").append(payment.getPaymentOrder().getPlataformPay().getName()).append("</td>")
                     .append("<td>").append(payment.getPaymentDate() != null ? payment.getPaymentDate().format(formatter) : "N/A").append("</td>")
                     .append("<td style='color:").append(statusColor).append(";'>").append(statusText).append("</td>")
                     .append("</tr>");
