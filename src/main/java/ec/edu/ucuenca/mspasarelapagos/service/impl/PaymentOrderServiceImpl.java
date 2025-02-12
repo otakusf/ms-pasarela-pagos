@@ -2,7 +2,6 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentOrderMapper;
-import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentTransferMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
@@ -273,40 +272,40 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     @Override
-    public List<PaymentOrderDto> listAllPaymentOrderByDayRange(LocalDateTime start, LocalDateTime end) {
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRange(Date start, Date end) {
         return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRange(start, end));
     }
 
     @Override
-    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(LocalDateTime start, LocalDateTime end,
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(Date start, Date end,
             PaymentOrderStatus status) {
         return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRangeAndStatus(start, end, status));
     }
 
     @Override
-    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentification(LocalDateTime start, LocalDateTime end,
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentification(Date start, Date end,
             String identification) {
         return paymentOrderMapper
                 .entitiesToDtos(paymentOrderRepository.findByDateRangeAndIdentification(start, end, identification));
     }
 
     @Override
-    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatus(LocalDateTime start,
-            LocalDateTime end, String identification, PaymentOrderStatus status) {
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatus(Date start,
+            Date end, String identification, PaymentOrderStatus status) {
         return paymentOrderMapper.entitiesToDtos(
                 paymentOrderRepository.findByDateRangeIdentificationAndStatus(start, end, identification, status));
     }
 
     @Override
-    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatusAndTypePlataformPay(LocalDateTime start,
-            LocalDateTime end, PaymentOrderStatus status, Long idTypePlataformPay) {
+    public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatusAndTypePlataformPay(Date start,
+            Date end, PaymentOrderStatus status, Long idTypePlataformPay) {
         return paymentOrderMapper.entitiesToDtos(
                 paymentOrderRepository.findByDateRangeStatusAndPlataformPay(start, end, status, idTypePlataformPay));
     }
 
     @Override
     public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(
-            LocalDateTime start, LocalDateTime end, String identification, PaymentOrderStatus status,
+            Date start, Date end, String identification, PaymentOrderStatus status,
             Long idTypePlataformPay) {
         return paymentOrderMapper
                 .entitiesToDtos(paymentOrderRepository.findByDateRangeIdentificationStatusAndPlataformPay(start, end,

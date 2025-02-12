@@ -1,12 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import jakarta.validation.Valid;
-import jakarta.ws.rs.BadRequestException;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.format.annotation.DateTimeFormat;
@@ -17,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -121,54 +119,65 @@ public class PaymentOrderController {
     }
 
     @GetMapping("/listByDayRange")
-    public ResponseEntity<List<PaymentOrderDto>> listAllPaymentOrderByDayRange(@RequestParam LocalDateTime start,
-            @RequestParam LocalDateTime end) {
+    public ResponseEntity<List<PaymentOrderDto>> listAllPaymentOrderByDayRange(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date start,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date end) {
+
         List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRange(start, end);
         return ResponseEntity.ok(paymentOrders);
     }
 
     @GetMapping("/listByDayRangeAndStatus")
     public ResponseEntity<List<PaymentOrderDto>> listAllPaymentOrderByDayRangeAndStatus(
-            @RequestParam LocalDateTime start, @RequestParam LocalDateTime end,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date start,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date end,
             @RequestParam PaymentOrderStatus status) {
-        List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndStatus(start, end,
-                status);
+
+        List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndStatus(start, end, status);
         return ResponseEntity.ok(paymentOrders);
     }
 
     @GetMapping("/listByDayRangeAndIdentification")
     public ResponseEntity<List<PaymentOrderDto>> listAllPaymentOrderByDayRangeAndIdentification(
-            @RequestParam LocalDateTime start, @RequestParam LocalDateTime end, @RequestParam String identification) {
-        List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndIdentification(start,
-                end, identification);
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date start,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date end,
+            @RequestParam String identification) {
+
+        List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndIdentification(start, end, identification);
         return ResponseEntity.ok(paymentOrders);
     }
 
     @GetMapping("/listByDayRangeAndIdentificationAndStatus")
     public ResponseEntity<List<PaymentOrderDto>> listAllPaymentOrderByDayRangeAndIdentificationAndStatus(
-            @RequestParam LocalDateTime start, @RequestParam LocalDateTime end, @RequestParam String identification,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date start,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date end,
+            @RequestParam String identification,
             @RequestParam PaymentOrderStatus status) {
-        List<PaymentOrderDto> paymentOrders = paymentOrderService
-                .listAllPaymentOrderByDayRangeAndIdentificationAndStatus(start, end, identification, status);
+
+        List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndIdentificationAndStatus(start, end, identification, status);
         return ResponseEntity.ok(paymentOrders);
     }
 
     @GetMapping("/listByDayRangeAndStatusAndTypePlataformPay")
     public ResponseEntity<List<PaymentOrderDto>> listAllPaymentOrderByDayRangeAndStatusAndTypePlataformPay(
-            @RequestParam LocalDateTime start, @RequestParam LocalDateTime end, @RequestParam PaymentOrderStatus status,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date start,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date end,
+            @RequestParam PaymentOrderStatus status,
             @RequestParam Long idTypePlataformPay) {
-        List<PaymentOrderDto> paymentOrders = paymentOrderService
-                .listAllPaymentOrderByDayRangeAndStatusAndTypePlataformPay(start, end, status, idTypePlataformPay);
+
+        List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndStatusAndTypePlataformPay(start, end, status, idTypePlataformPay);
         return ResponseEntity.ok(paymentOrders);
     }
 
     @GetMapping("/listByDayRangeAndIdentificationAndStatusAndTypePlataformPay")
     public ResponseEntity<List<PaymentOrderDto>> listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(
-            @RequestParam LocalDateTime start, @RequestParam LocalDateTime end, @RequestParam String identification,
-            @RequestParam PaymentOrderStatus status, @RequestParam Long idTypePlataformPay) {
-        List<PaymentOrderDto> paymentOrders = paymentOrderService
-                .listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(start, end, identification,
-                        status, idTypePlataformPay);
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date start,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date end,
+            @RequestParam String identification,
+            @RequestParam PaymentOrderStatus status,
+            @RequestParam Long idTypePlataformPay) {
+
+        List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(start, end, identification, status, idTypePlataformPay);
         return ResponseEntity.ok(paymentOrders);
     }
 }

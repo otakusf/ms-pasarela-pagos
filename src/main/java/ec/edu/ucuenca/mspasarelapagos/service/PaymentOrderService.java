@@ -6,6 +6,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 import java.util.List;
 
 public interface PaymentOrderService {
@@ -35,10 +36,10 @@ public interface PaymentOrderService {
     List<PaymentOrderDto> listAllPaymentOrderByIdentification(String identification);
     List<PaymentOrderDto> listAllPaymentOrderByIdentificationAndStatus(String identification, PaymentOrderStatus status);
     List<PaymentOrderDto> listAllPaymentOrderByStatus(PaymentOrderStatus status);
-    List<PaymentOrderDto> listAllPaymentOrderByDayRange(LocalDateTime start, LocalDateTime end);
-    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(LocalDateTime start, LocalDateTime end, PaymentOrderStatus status);
-    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentification(LocalDateTime start, LocalDateTime end, String identification);
-    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatus(LocalDateTime start, LocalDateTime end, String identification, PaymentOrderStatus status);
-    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatusAndTypePlataformPay(LocalDateTime start, LocalDateTime end, PaymentOrderStatus status, Long idTypePlataformPay);
-    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(LocalDateTime start, LocalDateTime end, String identification, PaymentOrderStatus status, Long idTypePlataformPay);
+    List<PaymentOrderDto> listAllPaymentOrderByDayRange(Date start, Date end);
+    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(Date start, Date end, PaymentOrderStatus status);
+    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentification(Date start, Date end, String identification);
+    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatus(Date start, Date end, String identification, PaymentOrderStatus status);
+    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatusAndTypePlataformPay(Date start, Date end, PaymentOrderStatus status, Long idTypePlataformPay);
+    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(Date start, Date end, String identification, PaymentOrderStatus status, Long idTypePlataformPay);
 }
