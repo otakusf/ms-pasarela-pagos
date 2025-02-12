@@ -116,4 +116,9 @@ public class PaymentTransferServiceImpl implements PaymentTransferService {
                     return new PasarelaPagosException("PAYMENT-TRANSFER NOT FOUND", HttpStatus.NOT_FOUND);
                 });
     }
+
+    @Override
+    public String getImageId(Long idPaymentOrder) {
+        return paymentTransferRepository.getImageId(idPaymentOrder);
+    }
 }

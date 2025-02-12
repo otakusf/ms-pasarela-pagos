@@ -61,43 +61,6 @@ public class SendEmailServiceImpl implements SendEmailService {
             "<hr style=\"border: 0; border-top: 1px solid #cccccc; margin: 20px 0;\">\n";
 
 
-    private static final String EMAIL_TEMPLATE_BULK = "<table border=\"0\" style=\"border-collapse: collapse; width: 100%; background-color:#002856; color: #ffffff; font-family: Arial, sans-serif;\">\n"
-            + "<tbody>\n"
-            + "<tr>\n"
-            + "<td style=\"width: 100%; text-align: center; padding: 20px;\">\n"
-            + "<h3 style=\"color: #ffffff; font-family: Arial, sans-serif; font-weight: bold;\"> UNIVERSIDAD DE CUENCA</h3>\n"
-            + "</td>\n"
-            + "</tr>\n"
-            + "</tbody>\n"
-            + "</table>\n"
-            + "<div style=\"padding: 20px; font-family: Arial, sans-serif; color: #333333;\">\n"
-            + "<p>Estimado(a):</p>\n"
-            + "<p><strong>{estimado_tag}</strong></p>\n"
-            + "<p>{mensaje_principal}</p>\n"
-            + "<p>A continuación, se encuentran los pagos actualizados:</p>\n"
-            + "<table border=\"1\" style=\"width: 100%; border-collapse: collapse; text-align: left;\">\n"
-            + "<thead>\n"
-            + "<tr>\n"
-            + "<th>ID de Pago</th>\n"
-            + "<th>Identificación</th>\n"
-            + "<th>Razón de Pago</th>\n"
-            + "<th>Valor</th>\n"
-            + "<th>Plataforma de Pago</th>\n"
-            + "<th>Fecha de Pago</th>\n"
-            + "<th>Estado</th>\n"
-            + "</tr>\n"
-            + "</thead>\n"
-            + "<tbody>\n"
-            + "{tabla_pagos}\n"
-            + "</tbody>\n"
-            + "</table>\n"
-            + "<p><strong>{mensaje_adicional}</strong></p>\n"
-            + "<p><em>Este es un correo generado y enviado automáticamente por el sistema pasarela de pagos. Por favor, no responda a este mensaje.</em></p>\n"
-            + "<br>\n"
-            + "<p>Atentamente,</p>\n"
-            + "<p><strong>Universidad de Cuenca</strong></p>\n"
-            + "</div>\n"
-            + "<hr style=\"border: 0; border-top: 1px solid #cccccc; margin: 20px 0;\">\n";
 
     /*
      * Send an email to the user with the payment status
@@ -129,7 +92,11 @@ public class SendEmailServiceImpl implements SendEmailService {
                 break;
             case REVERSED:
                 StatusTag = "REVERSADO";
-                colorStatus = "#A51008";
+                colorStatus = "#FFA500";
+                break;
+            case ON_APPEAL:
+                StatusTag = "EN APELACIÓN";
+                colorStatus = "#FFD700";
                 break;
             default:
                 return "Error al enviar el correo: Estado de pago no válido";
@@ -170,73 +137,6 @@ public class SendEmailServiceImpl implements SendEmailService {
         }
     }
 
-    /**
-     * Envia un correo de notificación con un resumen de varios pagos cambiados de estado.
-     */
-    private String sendBulkEmail(String issue, String name, List<String> email, List<PaymentEntity> payments,
-                                 String mainMessage, String additionalMessage) {
-        EmailRequestDto emailRequestDto = new EmailRequestDto();
-        String content = EMAIL_TEMPLATE_BULK;
-
-        StringBuilder paymentsList = new StringBuilder();
-        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
-        for (PaymentEntity payment : payments) {
-            String statusColor = getStatusColor(payment.getPaymentStatus());
-            String statusText = getStatusText(payment.getPaymentStatus());
-
-            paymentsList.append("<tr>")
-                    .append("<td>").append(payment.getPublicCode()).append("</td>")
-                    .append("<td>").append(payment.getIdentification()).append("</td>")
-                    .append("<td>").append(payment.getProductName()).append("</td>")
-                    .append("<td>").append(payment.getTotalAmount()).append("</td>")
-                    .append("<td>").append(payment.getPaymentOrder().getPlataformPay().getName()).append("</td>")
-                    .append("<td>").append(payment.getPaymentDate() != null ? payment.getPaymentDate().format(formatter) : "N/A").append("</td>")
-                    .append("<td style='color:").append(statusColor).append(";'>").append(statusText).append("</td>")
-                    .append("</tr>");
-        }
-
-        // Reemplazar los tags en el contenido
-        content = content.replace("{estimado_tag}", name.toUpperCase());
-        content = content.replace("{mensaje_principal}", mainMessage);
-        content = content.replace("{mensaje_adicional}", additionalMessage);
-        content = content.replace("{tabla_pagos}", paymentsList.toString());
-
-        // Configurar la solicitud del correo
-        emailRequestDto.setAsunto(issue);
-        emailRequestDto.setContenido(content);
-        emailRequestDto.setDestinatarios(email);
-
-        try {
-            // Enviar el correo utilizando el cliente Feign
-            emailCom.enviarCorreo(emailRequestDto);
-            return "Correo enviado exitosamente";
-        } catch (Exception e) {
-            log.error("Error al enviar el correo: {}", e.getMessage(), e);
-            return "Error al enviar el correo: " + e.getMessage();
-        }
-    }
-
-    private String getStatusColor(PaymentStatus status) {
-        return switch (status) {
-            case COMPLETED -> "#00854d";
-            case REVIEW -> "#0A56AE";
-            case PENDING -> "#525c5a";
-            case REJECTED, REVERSED -> "#A51008";
-            default -> "#000000";
-        };
-    }
-
-    private String getStatusText(PaymentStatus status) {
-        return switch (status) {
-            case COMPLETED -> "APROBADO";
-            case REVIEW -> "REVISIÓN";
-            case PENDING -> "PENDIENTE";
-            case REJECTED -> "RECHAZADO";
-            case REVERSED -> "REVERSADO";
-            default -> "DESCONOCIDO";
-        };
-    }
 
     /*
      * Send an email to the user when the payment status is completed
@@ -274,18 +174,26 @@ public class SendEmailServiceImpl implements SendEmailService {
                 mainMessage, additionalMessage, idPayment.toString(), identification, date, product_code);
     }
 
+    @Override
+    public String sendEmailOnAppel(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
+                                   String plataforPayment, String courseName, Long idPayment, String identification,
+                                   LocalDate date, String productCode, String observation) {
+        String mainMessage = "Su pago ha sido puesto en apelación. Tiene un lapso de 24 horas para volver a subir el comprobante de pago.";
+        String additionalMessage = "La observación de la apelación es la siguiente: " + observation;
+        return sendEmail("Pago en apelación", name, email, estado, valor, plataforPayment, courseName,
+                mainMessage, additionalMessage, idPayment.toString(), identification, date, productCode);
+    }
+
+    @Override
+    public String sendEmailReversed(String name, List<String> email, PaymentStatus estado, BigDecimal valor, String plataforPayment, String courseName, Long idPayment, String identification, LocalDate date, String productCode, String observation) {
+        String mainMessage =  "Lamentamos informarle que su pago ha sido reversado.";
+        String additionalMessage = "Observaciones de reverso: " + observation;
+        return sendEmail("Pago reversado", name, email, estado, valor, plataforPayment, courseName, mainMessage, additionalMessage, idPayment.toString(), identification, date, productCode);
+    }
+
     /*
         Email the user when the payment order status is reversed
      */
-    @Override
-    public String sendEmailReversed(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
-                                    String plataforPayment, String observation, List<PaymentEntity> payments,
-                                    String identification, LocalDate date) {
-        String mainMessage = "Lamentamos informarle que los siguientes pagos han sido reversados.";
-        String additionalMessage = "Observaciones de reverso: " + observation;
-        return sendBulkEmail("Su orden de pago ha sido reversada", name, email,payments,
-                mainMessage, additionalMessage);
-    }
 
     /*
      * Send an email to the user when the payment status is pending

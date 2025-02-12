@@ -49,4 +49,11 @@ public class PaymentTransferController {
         return ResponseEntity.ok().body(paymentTransferDto);
     }
 
+
+    @GetMapping("/getImageId/{idPaymentOrder}")
+    public ResponseEntity<String> getImageId(@PathVariable Long idPaymentOrder) {
+        String imageId = paymentTransferService.getImageId(idPaymentOrder);
+        return ResponseEntity.ok().body(imageId);
+    }
+
 }

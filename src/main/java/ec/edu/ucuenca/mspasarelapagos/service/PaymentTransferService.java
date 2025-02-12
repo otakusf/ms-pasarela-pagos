@@ -28,4 +28,12 @@ public interface PaymentTransferService {
      */
     public PaymentTransferDto findPaymentTransferByIdPayment(Long idPayment);
 
+    /**
+     * Method to find a Coupon by payment ID
+     *
+     * @param idPaymentOrder the ID of the payment
+     * @return PaymentTransferDto the found Coupon
+     */
+    public String getImageId(Long idPaymentOrder);
+
 }

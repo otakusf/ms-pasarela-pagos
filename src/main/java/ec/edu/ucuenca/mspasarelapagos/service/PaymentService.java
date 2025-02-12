@@ -114,4 +114,6 @@ public interface PaymentService {
 
     List<PaymentEntity> findPaymentsByIDs(List<Long> paymentIds);
 
+    void onAppelPayment(PaymentEntity payment, String observation, String updateUsername, String email);
+
 }

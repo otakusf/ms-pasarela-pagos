@@ -3,7 +3,6 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentDataInformationMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
-import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.WebCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
@@ -21,7 +20,6 @@ import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentTransferRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
 import jakarta.transaction.Transactional;
@@ -57,11 +55,9 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentRepository paymentRepository;
     private final OriginRepository originRepository;
     private final PaymentCouponRepository paymentCouponRepository;
-    private final PaymentTransferRepository paymentTransferRepository;
     private final CouponCourseRepository couponCourseRepository;
     private final BillDataRepository billDataRepository;
     private final PaymentMapper paymentMapper;
-    private final AlfrescoCom alfrescoCom;
     private final PersonCom personCom;
     private final SendEmailService sendEmailService;
     private final WebCom webCom;
@@ -82,7 +78,7 @@ public class PaymentServiceImpl implements PaymentService {
             BigDecimal originalAmount = paymentCreate.getOriginalAmount();
             BigDecimal zero = BigDecimal.valueOf(0);
             LocalDateTime now = LocalDate.now().atStartOfDay();
-            PaymentDto paymentNew = null;
+            PaymentDto paymentNew;
             String identification = paymentCreate.getIdentification();
             NaturalPersonDetailDTO person = personCom.searchNaturalPersonDetailByIdentification(identification,
                     "noToken");
@@ -639,5 +635,64 @@ public class PaymentServiceImpl implements PaymentService {
     public List<PaymentEntity> findPaymentsByIDs(List<Long> paymentIds) {
         return paymentRepository.findByIdPaymentIn(paymentIds);
     }
+
+    @Override
+    public void onAppelPayment(PaymentEntity payment, String observation, String updateUsername, String email) {
+        try {
+            if (payment != null) {
+                PaymentStatus targetStatus = PaymentStatus.ON_APPEAL;
+
+                if (!payment.getPaymentStatus().equals(targetStatus)) {
+                    // Actualizar información del pago
+                    payment.setFechaActualizacion(new Date());
+                    payment.setUsuarioActualizacion(updateUsername);
+                    payment.setPaymentStatus(targetStatus);
+                    payment.setObservation(observation);
+
+                    // Aplicar lógica adicional para cupones si es necesario
+                    PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
+                            .findPaymentCouponByIdPayment(payment.getIdPayment());
+
+                    if (paymentCouponEntity != null) {
+                        BigDecimal discountValue = paymentCouponEntity.getDiscountAmount();
+                        BigDecimal newPrice = payment.getOriginalAmount().subtract(discountValue);
+                        payment.setTotalAmount(newPrice);
+                        payment.setTotalDiscountAmount(discountValue);
+                    }
+
+                    // Obtener detalles de la persona
+                    NaturalPersonDetailDTO personDetailDTO = personCom
+                            .searchNaturalPersonDetailByIdentification(payment.getIdentification(), "noToken");
+
+                    // Guardar los cambios en el repositorio
+                    paymentRepository.save(payment);
+
+                    // Enviar notificación por correo electrónico
+                    CourseOfferDTO courseOfferDTO = webCom.sendCourse(payment.getProductId());
+                    sendEmailService.sendEmailOnAppel(personDetailDTO.getNames(),
+                            Collections.singletonList(email),
+                            payment.getPaymentStatus(), payment.getTotalAmount(),
+                            payment.getPaymentOrder().getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
+                            payment.getIdPayment(),
+                            payment.getIdentification(),
+                            LocalDate.now(),
+                            courseOfferDTO.getCrn(), observation);
+                } else {
+                    log.error("ERROR, PAYMENT ALREADY IN ON_APPEAL STATUS");
+                    throw new PasarelaPagosException("ERROR, PAYMENT ALREADY IN ON_APPEAL STATUS", HttpStatus.BAD_REQUEST);
+                }
+            } else {
+                log.error("ERROR, PAYMENT NOT FOUND OR NOT VIGENT");
+                throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
+            }
+        } catch (MapperException e) {
+            log.error("ERROR MAPPING ENTITY FOR PAYMENT: {}", e.getMessage());
+            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
+        } catch (Exception e) {
+            log.error("ERROR PROCESSING ON_APPEL_PAYMENT: {}", e.getMessage(), e);
+            throw new RuntimeException("ERROR PROCESSING ON_APPEL_PAYMENT: " + e.getMessage(), e);
+        }
+    }
+
 
 }

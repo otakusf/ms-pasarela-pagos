@@ -20,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
 
 @Service
@@ -157,10 +158,13 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                 PaymentStatus.REVERSED,
                 paymentOrder.getTotalAmount(),
                 "Banco del Pacífico",
-                observation,
-                paymentOrder.getPayments(),
+                paymentOrder.getPayments().get(0).getProductName(),
+                paymentOrder.getPayments().get(0).getIdPayment(),
                 paymentOrder.getIdentification(),
-                LocalDateTime.now().toLocalDate());
+                paymentOrder.getFechaCreacion().toInstant().atZone(ZoneId.systemDefault()).toLocalDate(),
+                paymentOrder.getPayments().get(0).getProductId(),
+                observation
+        );
 
         // Cambiar el estado de la orden de pago a REVERSED y registrar la fecha de
         // cancelación

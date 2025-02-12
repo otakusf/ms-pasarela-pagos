@@ -39,10 +39,14 @@ public interface SendEmailService {
             String plataforPayment, String observation, Long idPayment, String courseName, String identification,
             LocalDate date, String productCode);
 
+    String sendEmailOnAppel(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
+            String plataforPayment, String courseName, Long idPayment, String identification, LocalDate date,
+            String productCode, String observation);
+    
     String sendEmailReversed(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
-                             String plataforPayment, String observation, List<PaymentEntity> payments,
-                             String identification, LocalDate date);
-
+            String plataforPayment, String courseName, Long idPayment, String identification, LocalDate date,
+            String productCode, String observation);
+    
     /**
      * Method to send an email to the administrators
      * 

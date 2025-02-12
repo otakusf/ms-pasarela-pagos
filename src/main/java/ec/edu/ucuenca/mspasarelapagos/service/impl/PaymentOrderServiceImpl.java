@@ -3,18 +3,15 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentOrderMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
-import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
-import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.json.JSONObject;
@@ -39,7 +36,6 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final AlfrescoCom alfrescoCom;
     private final PlataformPayRepository plataformPayRepository;
     private final PaymentOrderMapper paymentOrderMapper;
-    private final PersonCom personCom;
 
     @Value("${code_file_alfresco}")
     private String code_file_alfresco;
@@ -326,7 +322,17 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
     @Override
     public PaymentOrderDto onAppelPaymentOrder(OnAppelPaymentOrderDto onAppelPaymentOrderDto) {
-        return null;
+        PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(onAppelPaymentOrderDto.getIdPaymentOrder());
+        paymentOrderEntity.setFechaActualizacion(new Date());
+        paymentOrderEntity.setUsuarioActualizacion(obtenerUsuarioSesion());
+        paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.ON_APPEAL);
+        //pasar a estado de apelacion los pagos
+        paymentOrderEntity.getPayments().forEach(payment -> {
+            paymentService.onAppelPayment(payment, onAppelPaymentOrderDto.getObservation(), obtenerUsuarioSesion(),
+                    paymentOrderEntity.getBillData().getEmail());
+        });
+        paymentOrderRepository.save(paymentOrderEntity);
+        return paymentOrderMapper.entityToDto(paymentOrderEntity);
     }
 
     private PaymentOrderEntity findPaymentOrderOrThrow(Long idPaymentOrder) {
