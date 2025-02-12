@@ -63,6 +63,14 @@ public class PaymentOrderController {
         return ResponseEntity.ok(updatedPaymentOrder);
     }
 
+    @PostMapping(value="/setAppealUnderReview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<PaymentOrderDto> setAppealUnderReview(
+            @RequestParam("idPaymentOrder") Long idPaymentOrder,
+            @RequestPart("fileImage") MultipartFile fileImage
+    ) {
+        PaymentOrderDto updatedPaymentOrder = paymentOrderService.setAppealUnderReview(idPaymentOrder, fileImage);
+        return ResponseEntity.ok(updatedPaymentOrder);
+    }
 
 
     @GetMapping("/status/{publicCode}")

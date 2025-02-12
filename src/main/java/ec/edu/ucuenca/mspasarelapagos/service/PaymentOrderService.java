@@ -4,6 +4,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.Date;
@@ -33,6 +34,7 @@ public interface PaymentOrderService {
 
     PaymentOrderDto cancelPaymentOrder(Long idPaymentOrder);
     PaymentOrderDto onAppelPaymentOrder(OnAppelPaymentOrderDto onAppelPaymentOrderDto);
+    PaymentOrderDto setAppealUnderReview(Long idPaymentOrder, MultipartFile fileImage);
     List<PaymentOrderDto> listAllPaymentOrderByIdentification(String identification);
     List<PaymentOrderDto> listAllPaymentOrderByIdentificationAndStatus(String identification, PaymentOrderStatus status);
     List<PaymentOrderDto> listAllPaymentOrderByStatus(PaymentOrderStatus status);

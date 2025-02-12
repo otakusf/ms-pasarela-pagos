@@ -175,7 +175,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
         // Verificar si el estado ya es "REVIEW"
         if (!paymentOrder.getPaymentOrderStatus().equals(PaymentOrderStatus.REVIEW)) {
-            actualizarEstadoYSubirImagen(paymentOrder, paymentTransfer, dto);
+            actualizarEstadoYSubirImagen(paymentOrder, paymentTransfer, dto.getFileImage(), PaymentOrderStatus.REVIEW);
         }
 
         // Procesar pagos asociados al pedido
@@ -318,6 +318,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         paymentOrderEntity.setFechaActualizacion(new Date());
         paymentOrderEntity.setUsuarioActualizacion(obtenerUsuarioSesion());
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.ON_APPEAL);
+        paymentOrderEntity.setValidUntil(LocalDateTime.now().plusHours(24));
         //pasar a estado de apelacion los pagos
         paymentOrderEntity.getPayments().forEach(payment -> {
             paymentService.onAppelPayment(payment, onAppelPaymentOrderDto.getObservation(), obtenerUsuarioSesion(),
@@ -325,6 +326,28 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         });
         paymentOrderRepository.save(paymentOrderEntity);
         return paymentOrderMapper.entityToDto(paymentOrderEntity);
+    }
+
+    @Override
+    public PaymentOrderDto setAppealUnderReview(Long idPaymentOrder, MultipartFile fileImage) {
+        PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(idPaymentOrder);
+        if (!paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.ON_APPEAL)) {
+            log.error("ERROR, PAYMENT ORDER NOT IN APPEAL");
+            throw new PasarelaPagosException("ERROR, PAYMENT ORDER NOT IN APPEAL", HttpStatus.BAD_REQUEST);
+        }
+        paymentOrderEntity.setFechaActualizacion(new Date());
+        paymentOrderEntity.setUsuarioActualizacion(obtenerUsuarioSesion());
+        paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.APPEAL_UNDER_REVIEW);
+        PaymentTransferEntity paymentTransfer = paymentTransferRepository
+                .findByPaymentOrder(paymentOrderEntity)
+                .orElseThrow(() -> new PasarelaPagosException("Payment transfer not found for the given payment order", HttpStatus.NOT_FOUND));
+        actualizarEstadoYSubirImagen(paymentOrderEntity, paymentTransfer, fileImage, PaymentOrderStatus.APPEAL_UNDER_REVIEW);
+//        for(PaymentEntity payment : paymentOrderEntity.getPayments()) {
+//            paymentService.setAppealUnderReview(payment, obtenerUsuarioSesion(), paymentOrderEntity.getBillData().getEmail());
+//        }
+        paymentOrderRepository.save(paymentOrderEntity);
+
+        return null;
     }
 
     private PaymentOrderEntity findPaymentOrderOrThrow(Long idPaymentOrder) {
@@ -393,13 +416,13 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
      * Alfresco.
      */
     private void actualizarEstadoYSubirImagen(PaymentOrderEntity paymentOrder, PaymentTransferEntity paymentTransfer,
-            PaymentOrderTransferPendingDto dto) {
+            MultipartFile file, PaymentOrderStatus status) {
         try {
             JSONObject jsonToSend = new JSONObject();
             jsonToSend.put("codigoCarpetaPadre", code_file_alfresco);
             jsonToSend.put("nombreCarpetaHijo", paymentOrder.getIdentification());
 
-            MultipartFile multipartFile = dto.getFileImage();
+            MultipartFile multipartFile = file;
             ResponseAlfrescoDto responseAlfrescoDto = alfrescoCom.uploadImage(multipartFile, jsonToSend.toString());
 
             // Actualizar datos en la orden de pago
@@ -409,7 +432,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             // Asociar imagen y cambiar estado
             paymentTransfer.setImageId(responseAlfrescoDto.getId());
             paymentTransferRepository.save(paymentTransfer);
-            paymentOrder.setPaymentOrderStatus(PaymentOrderStatus.REVIEW);
+            paymentOrder.setPaymentOrderStatus(status);
         } catch (Exception e) {
             log.error("Error al actualizar estado y subir imagen: {}", e.getMessage(), e);
             throw new RuntimeException("Error al actualizar estado y subir imagen", e);
