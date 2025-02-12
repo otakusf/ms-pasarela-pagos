@@ -132,6 +132,20 @@ public class PaymentServiceImpl implements PaymentService {
         }
     }
 
+    @Override
+    public PaymentDto completePayment(PaymentEntity paymentEntity) {
+        PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
+        PaymentStatus paymentStatusRejected = PaymentStatus.REJECTED;
+        if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(paymentStatus)
+                && !paymentEntity.getPaymentStatus().equals(paymentStatusRejected)) {
+            return payWithCouponAndWithout(paymentEntity, paymentEntity.getPublicCode());
+        } else {
+            log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
+            throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
+                    HttpStatus.NOT_FOUND);
+        }
+    }
+
     /**
      * Method that change status payment by rejected payment
      *

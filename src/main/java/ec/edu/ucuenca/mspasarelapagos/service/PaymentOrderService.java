@@ -22,7 +22,7 @@ public interface PaymentOrderService {
 
     List<PaymentOrderDto> findPaymentOrderByContinuingEducation(String identification);
 
-    PaymentOrderDto paymentOrderTransferPending(PaymentOrderTransferPendingDto paymentOrderTransferPendingDto);
+    PaymentOrderDto paymentOrderTransferPending(PaymentOrderTransferPendingDto paymentOrderTransferPendingDto, PaymentTransferDto paymentTransferDto);
 
     PaymentOrderDto changeTypePlataformPay(Long idPaymentOrder, Long idTypePlataformPay);
 

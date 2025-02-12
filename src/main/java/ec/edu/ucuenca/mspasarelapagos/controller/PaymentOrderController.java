@@ -1,13 +1,20 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import jakarta.validation.Valid;
+import jakarta.ws.rs.BadRequestException;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -40,13 +47,25 @@ public class PaymentOrderController {
         return ResponseEntity.ok(updatedPaymentOrder);
     }
 
-    @PutMapping("/transferPaymentPending")
+    @PutMapping(value = "/transferPaymentPending", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<PaymentOrderDto> transferPaymentPending(
-            @Valid @RequestBody PaymentOrderTransferPendingDto paymentTransferPendingDto) {
-        PaymentOrderDto updatedPaymentOrder = paymentOrderService
-                .paymentOrderTransferPending(paymentTransferPendingDto);
+            @RequestParam("idPaymentOrder") Long idPaymentOrder,
+            @RequestParam("bankAccountId") Long bankAccountId,
+            @RequestParam("paymentReason") String paymentReason,
+            @RequestParam("referenceNumber") String referenceNumber,
+            @RequestParam("transferDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime transferDate,
+            @RequestPart("fileImage") MultipartFile fileImage)
+    {
+        PaymentTransferDto paymentTransferDto = new PaymentTransferDto(idPaymentOrder, bankAccountId, paymentReason, referenceNumber, transferDate);
+        PaymentOrderTransferPendingDto paymentTransferPendingDto = new PaymentOrderTransferPendingDto();
+        paymentTransferPendingDto.setFileImage(fileImage);
+        paymentTransferPendingDto.setIdPaymentOrder(idPaymentOrder);
+
+        PaymentOrderDto updatedPaymentOrder = paymentOrderService.paymentOrderTransferPending(paymentTransferPendingDto, paymentTransferDto);
         return ResponseEntity.ok(updatedPaymentOrder);
     }
+
+
 
     @GetMapping("/status/{publicCode}")
     public ResponseEntity<PaymentOrderStatusDTO> getStatusPaymentOrderByPublicCode(@PathVariable String publicCode) {

@@ -32,6 +32,8 @@ public interface PaymentService {
      */
     public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto);
 
+    PaymentDto completePayment(PaymentEntity paymentEntity);
+
     /**
      * Method to complete a Payment
      *

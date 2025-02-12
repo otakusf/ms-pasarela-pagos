@@ -3,6 +3,7 @@ package ec.edu.ucuenca.mspasarelapagos.service;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
 
 /**
  * Class service to payment coupon
@@ -19,6 +20,8 @@ public interface PaymentTransferService {
      * @return PaymentCouponDto the created PaymentTransfer
      */
     public PaymentTransferDto createPaymentTransfer(PaymentTransferDto paymentTransferDto);
+
+    PaymentTransferEntity createPaymentTransferEntity(PaymentTransferDto paymentTransferDto);
 
     /**
      * Method to find a Coupon by payment ID

@@ -91,6 +91,50 @@ public class PaymentTransferServiceImpl implements PaymentTransferService {
         }
     }
 
+    @Override
+    public PaymentTransferEntity createPaymentTransferEntity(PaymentTransferDto paymentTransferDto) {
+        // Convertir DTO a entidad
+        PaymentTransferEntity paymentTransferEntity = paymentTransferMapper.toEntity(paymentTransferDto);
+
+        // Buscar la orden de pago
+        PaymentOrderEntity paymentOrderEntity = paymentOrderRepository.findById(paymentTransferDto.getPaymentOrderId())
+                .orElseThrow(() -> {
+                    log.error("400: PAYMENT ORDER NOT FOUND");
+                    return new PasarelaPagosException("PAYMENT ORDER NOT FOUND", HttpStatus.BAD_REQUEST);
+                });
+
+        // Verificar que la plataforma de pago sea "TRANSFER" (id = 1)
+        if (!isTransferPayment(paymentOrderEntity)) {
+            log.error("400: PAYMENT PLATFORM NOT TRANSFER");
+            throw new PasarelaPagosException("PAYMENT PLATFORM NOT TRANSFER", HttpStatus.BAD_REQUEST);
+        }
+
+        // Buscar la cuenta bancaria
+        BankAccountEntity bankEntity = bankRepository.findById(paymentTransferDto.getBankAccountId())
+                .orElseThrow(() -> {
+                    log.error("400: BANK ACCOUNT NOT FOUND");
+                    return new PasarelaPagosException("BANK ACCOUNT NOT FOUND", HttpStatus.BAD_REQUEST);
+                });
+
+        try {
+            DatosSession datosSession = new DatosSession();
+
+            // Configurar datos de creación
+            paymentTransferEntity.setFechaCreacion(new Date());
+            paymentTransferEntity.setUsuarioCreacion(datosSession.recuperaUsuario());
+            paymentTransferEntity.setPaymentOrder(paymentOrderEntity);
+            paymentTransferEntity.setBank(bankEntity);
+
+            // Guardar en la base de datos
+            paymentTransferEntity = paymentTransferRepository.save(paymentTransferEntity);
+
+            return paymentTransferEntity;
+        } catch (UCuencaException e) {
+            log.error("UCUENCA EXCEPTION: {}", e.getMessage(), e);
+            throw new PasarelaPagosException("UCUENCA EXCEPTION", HttpStatus.FORBIDDEN);
+        }
+    }
+
     /**
      * Método auxiliar para verificar si el primer pago en la orden de pago
      * pertenece a la plataforma "TRANSFER" (id = 1).
@@ -98,7 +142,7 @@ public class PaymentTransferServiceImpl implements PaymentTransferService {
     private boolean isTransferPayment(PaymentOrderEntity paymentOrder) {
         return paymentOrder.getPayments() != null &&
                 !paymentOrder.getPayments().isEmpty() &&
-                paymentOrder.getIdPaymentOrder() == 1;
+                paymentOrder.getPlataformPay().getIdPlataformPay() == 1;
     }
 
     /**

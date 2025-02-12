@@ -2,6 +2,7 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentOrderMapper;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentTransferMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
@@ -10,6 +11,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
+import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +38,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final AlfrescoCom alfrescoCom;
     private final PlataformPayRepository plataformPayRepository;
     private final PaymentOrderMapper paymentOrderMapper;
+    private final PaymentTransferService paymentTransferService;
 
     @Value("${code_file_alfresco}")
     private String code_file_alfresco;
@@ -158,21 +161,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
     @Override
     @Transactional
-    public PaymentOrderDto paymentOrderTransferPending(PaymentOrderTransferPendingDto dto) {
-        PaymentTransferEntity paymentTransfer = paymentTransferRepository
-                .findPaymentTransferByIdPayment(dto.getIdPaymentOrder())
-                .orElseThrow(() -> {
-                    log.error("Payment Transfer not found with idPaymentOrder: {}", dto.getIdPaymentOrder());
-                    return new EntityNotFoundException(
-                            "Payment Transfer not found with idPaymentOrder: " + dto.getIdPaymentOrder());
-                });
-
-        PaymentOrderEntity paymentOrder = paymentTransfer.getPaymentOrder();
-        if (paymentOrder == null) {
-            log.error("Payment Order not found for Payment Transfer ID: {}", dto.getIdPaymentOrder());
-            throw new EntityNotFoundException(
-                    "Payment Order not found for Payment Transfer ID: " + dto.getIdPaymentOrder());
-        }
+    public PaymentOrderDto paymentOrderTransferPending(PaymentOrderTransferPendingDto dto, PaymentTransferDto paymentTransferdto) {
+        PaymentOrderEntity paymentOrder = findPaymentOrderOrThrow(dto.getIdPaymentOrder());
 
         BillDataEntity billData = Optional.ofNullable(billDataRepository.findByIdPaymentOrder(dto.getIdPaymentOrder()))
                 .orElseThrow(() -> {
@@ -180,6 +170,9 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                     return new EntityNotFoundException(
                             "Bill Data not found for Payment Order ID: " + dto.getIdPaymentOrder());
                 });
+
+        //Crear Payment Transfer
+        PaymentTransferEntity paymentTransfer = paymentTransferService.createPaymentTransferEntity(paymentTransferdto);
 
         // Verificar si el estado ya es "REVIEW"
         if (!paymentOrder.getPaymentOrderStatus().equals(PaymentOrderStatus.REVIEW)) {
@@ -370,8 +363,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private void completePayments(List<PaymentEntity> payments) {
         payments.forEach(payment -> {
             try {
-                var paymentComplete = new PaymentCompleteDto(payment.getIdPayment(), payment.getPublicCode());
-                paymentService.completePayment(paymentComplete);
+                paymentService.completePayment(payment);
             } catch (Exception e) {
                 log.error("Error completing payment with ID: {}", payment.getIdPayment(), e);
                 throw new PasarelaPagosException(
@@ -417,6 +409,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
             // Asociar imagen y cambiar estado
             paymentTransfer.setImageId(responseAlfrescoDto.getId());
+            paymentTransferRepository.save(paymentTransfer);
             paymentOrder.setPaymentOrderStatus(PaymentOrderStatus.REVIEW);
         } catch (Exception e) {
             log.error("Error al actualizar estado y subir imagen: {}", e.getMessage(), e);
