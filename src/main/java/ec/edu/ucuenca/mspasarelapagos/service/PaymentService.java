@@ -118,4 +118,8 @@ public interface PaymentService {
 
     void onAppelPayment(PaymentEntity payment, String observation, String updateUsername, String email);
 
+    void setAppealUnderReview(PaymentEntity payment, String usuarioActualizacion, String emailCLient, String nameClient);
+
+    void setPaymentsAndOrdersToExpiredState();
+
 }

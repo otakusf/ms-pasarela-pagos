@@ -163,6 +163,11 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     public PaymentOrderDto paymentOrderTransferPending(PaymentOrderTransferPendingDto dto, PaymentTransferDto paymentTransferdto) {
         PaymentOrderEntity paymentOrder = findPaymentOrderOrThrow(dto.getIdPaymentOrder());
 
+        if(paymentOrder.getPaymentOrderStatus().equals(PaymentOrderStatus.APPEAL_UNDER_REVIEW)){
+            log.error("The payment order has already been sent for appeal and cannot be processed again.");
+            throw new PasarelaPagosException("THE PAYMENT ORDER HAS ALREADY BEEN SENT FOR APPEAL AND CANNOT BE PROCESSED AGAIN.", HttpStatus.BAD_REQUEST);
+        }
+
         BillDataEntity billData = Optional.ofNullable(billDataRepository.findByIdPaymentOrder(dto.getIdPaymentOrder()))
                 .orElseThrow(() -> {
                     log.error("Bill Data not found for Payment Order ID: {}", dto.getIdPaymentOrder());
@@ -315,6 +320,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     @Override
     public PaymentOrderDto onAppelPaymentOrder(OnAppelPaymentOrderDto onAppelPaymentOrderDto) {
         PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(onAppelPaymentOrderDto.getIdPaymentOrder());
+        if(paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.APPEAL_UNDER_REVIEW)){
+            log.error("The payment order has already been sent for appeal and cannot be processed again.");
+            throw new PasarelaPagosException("THE PAYMENT ORDER HAS ALREADY BEEN SENT FOR APPEAL AND CANNOT BE PROCESSED AGAIN.", HttpStatus.BAD_REQUEST);
+        }
         paymentOrderEntity.setFechaActualizacion(new Date());
         paymentOrderEntity.setUsuarioActualizacion(obtenerUsuarioSesion());
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.ON_APPEAL);
@@ -342,12 +351,11 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                 .findByPaymentOrder(paymentOrderEntity)
                 .orElseThrow(() -> new PasarelaPagosException("Payment transfer not found for the given payment order", HttpStatus.NOT_FOUND));
         actualizarEstadoYSubirImagen(paymentOrderEntity, paymentTransfer, fileImage, PaymentOrderStatus.APPEAL_UNDER_REVIEW);
-//        for(PaymentEntity payment : paymentOrderEntity.getPayments()) {
-//            paymentService.setAppealUnderReview(payment, obtenerUsuarioSesion(), paymentOrderEntity.getBillData().getEmail());
-//        }
+        for(PaymentEntity payment : paymentOrderEntity.getPayments()) {
+            paymentService.setAppealUnderReview(payment, obtenerUsuarioSesion(), paymentOrderEntity.getBillData().getEmail(), paymentOrderEntity.getBillData().getFirstName() + " " + paymentOrderEntity.getBillData().getLastName());
+        }
         paymentOrderRepository.save(paymentOrderEntity);
-
-        return null;
+        return paymentOrderMapper.entityToDto(paymentOrderEntity);
     }
 
     private PaymentOrderEntity findPaymentOrderOrThrow(Long idPaymentOrder) {

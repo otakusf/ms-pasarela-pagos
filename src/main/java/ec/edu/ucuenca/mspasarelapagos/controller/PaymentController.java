@@ -159,4 +159,10 @@ public class PaymentController {
 
     }
 
+    @GetMapping("/setPaymentsAndOrdersToExpiredState")
+    public ResponseEntity<String> setPaymentsAndOrdersToExpiredState() {
+        paymentService.setPaymentsAndOrdersToExpiredState();
+        return ResponseEntity.ok().body("Payments and orders set to expired state");
+    }
+
 }

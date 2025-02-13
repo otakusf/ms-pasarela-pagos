@@ -104,4 +104,16 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
      */
     @Query("SELECT p FROM PaymentEntity p WHERE p.idPayment IN :ids")
     List<PaymentEntity> findByIdPaymentIn(@Param("ids") List<Long> ids);
+
+    @Query("SELECT p FROM PaymentEntity p WHERE p.paymentStatus NOT IN (" +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.CANCELED, " +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.COMPLETED, " +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.REJECTED, " +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.ON_APPEAL, " +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.APPEAL_UNDER_REVIEW, " +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.REVERSED) " +
+            "AND p.vigent < CURRENT_DATE")
+    List<PaymentEntity> findExpiredPayments();
+
+
 }

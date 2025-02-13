@@ -8,18 +8,10 @@ import ec.edu.ucuenca.mspasarelapagos.comunication.WebCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
-import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
 import jakarta.transaction.Transactional;
@@ -62,6 +54,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final SendEmailService sendEmailService;
     private final WebCom webCom;
     private final PaymentDataInformationMapper paymentDataInformationMapper;
+    private final PaymentOrderRepository paymentOrderRepository;
 
     /**
      * Method that create a new pending payment for first time
@@ -708,5 +701,60 @@ public class PaymentServiceImpl implements PaymentService {
         }
     }
 
+    @Override
+    public void setAppealUnderReview(PaymentEntity paymentEntity, String usuarioActualizacion, String emailCLient, String nameClient) {
+        paymentEntity.setPaymentStatus(PaymentStatus.APPEAL_UNDER_REVIEW);
+        paymentEntity.setFechaActualizacion(new Date());
+        paymentEntity.setUsuarioActualizacion(usuarioActualizacion);
+        NaturalPersonDetailDTO personDetailDTO = personCom
+                .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), "noToken");
+
+        PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+        CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getProductId());
+        sendEmailService.sendEmail(personDetailDTO.getNames(),
+                Collections.singletonList(emailCLient),
+                paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
+                paymentEntity.getPaymentOrder().getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
+                paymentEntity.getIdPayment(),
+                paymentEntity.getIdentification(),
+                LocalDate.now(),
+                courseOfferDTO.getCrn());
+
+        String[] arrayEmail = administratorEmail.split(",");
+        List<String> listAdmnistratorEmail = Arrays.asList(arrayEmail);
+        sendEmailService.sendEmailAdministrator(listAdmnistratorEmail, paymentEntity.getPaymentStatus(),
+                paymentEntity.getTotalAmount(), nameClient,
+                paymentEntity.getPaymentOrder().getPlataformPay().getName(),
+                courseOfferDTO.getCrse_title(), paymentEntity.getIdPayment(),
+                paymentEntity.getIdentification(),
+                LocalDate.now(),
+                courseOfferDTO.getCrn());
+    }
+
+    @Override
+    public void setPaymentsAndOrdersToExpiredState() {
+        // Buscar todos los pagos caducados
+        List<PaymentEntity> expiredPayments = paymentRepository.findExpiredPayments();
+
+        expiredPayments.forEach(payment -> {
+            payment.setPaymentStatus(PaymentStatus.EXPIRED);
+            paymentRepository.save(payment);
+
+            PaymentOrderEntity paymentOrder = payment.getPaymentOrder();
+            if (paymentOrder != null && !isOrderInFinalState(paymentOrder)) {
+                paymentOrder.setPaymentOrderStatus(PaymentOrderStatus.EXPIRED);
+                paymentOrderRepository.save(paymentOrder);
+            }
+        });
+    }
+
+    private boolean isOrderInFinalState(PaymentOrderEntity paymentOrder) {
+        return paymentOrder.getPaymentOrderStatus() == PaymentOrderStatus.CANCELED ||
+                paymentOrder.getPaymentOrderStatus() == PaymentOrderStatus.COMPLETED ||
+                paymentOrder.getPaymentOrderStatus() == PaymentOrderStatus.REJECTED ||
+                paymentOrder.getPaymentOrderStatus() == PaymentOrderStatus.REVIEW ||
+                paymentOrder.getPaymentOrderStatus() == PaymentOrderStatus.ON_APPEAL ||
+                paymentOrder.getPaymentOrderStatus() == PaymentOrderStatus.APPEAL_UNDER_REVIEW;
+    }
 
 }

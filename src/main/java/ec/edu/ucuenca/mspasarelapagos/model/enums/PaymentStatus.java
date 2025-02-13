@@ -13,7 +13,9 @@ public enum PaymentStatus {
     CANCELED("Pago cancelado por el usuario"),
     COMPLETED("Pago completado"),
     REVERSED("Pago reversado"),
-    ON_APPEAL("Pago en apelación");
+    ON_APPEAL("Pago en apelación"),
+    EXPIRED("Pago expirado"),
+    APPEAL_UNDER_REVIEW("Pago en revisión apelación");
 
     private final String description;
 
