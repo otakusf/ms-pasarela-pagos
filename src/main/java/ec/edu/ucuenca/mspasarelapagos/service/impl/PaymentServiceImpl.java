@@ -748,6 +748,12 @@ public class PaymentServiceImpl implements PaymentService {
         });
     }
 
+    @Override
+    public PaymentDto findPaymentByIdentificationAndProduct(String identification, String productId) {
+        PaymentEntity payment = paymentRepository.findPaymentByIdentificationAndProductId(identification, productId);
+        return paymentMapper.entityTo(payment);
+    }
+
     private boolean isOrderInFinalState(PaymentOrderEntity paymentOrder) {
         return paymentOrder.getPaymentOrderStatus() == PaymentOrderStatus.CANCELED ||
                 paymentOrder.getPaymentOrderStatus() == PaymentOrderStatus.COMPLETED ||

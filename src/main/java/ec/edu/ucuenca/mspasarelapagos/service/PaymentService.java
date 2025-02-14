@@ -122,4 +122,6 @@ public interface PaymentService {
 
     void setPaymentsAndOrdersToExpiredState();
 
+    PaymentDto findPaymentByIdentificationAndProduct(String identification, String productId);
+
 }

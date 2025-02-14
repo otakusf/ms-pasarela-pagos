@@ -1,6 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
-import ec.edu.ucuenca.mspasarelapagos.common.mapper.PersonDataInformationMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.NoPendingPaymentsException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
@@ -29,7 +28,6 @@ import java.util.*;
 public class PacificoBankServiceImpl implements PacificoBankService {
     private final PersonCom personCom;
     private final PaymentService paymentService;
-    private final PersonDataInformationMapper personDataInformationMapper;
     private final ClientSessionService clientSessionService;
     private final PaymentOrderService paymentOrderService;
     private final PaymentOrderRepository paymentOrderRepository;

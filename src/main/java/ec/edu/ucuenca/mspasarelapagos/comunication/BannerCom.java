@@ -1,11 +1,14 @@
 package ec.edu.ucuenca.mspasarelapagos.comunication;
 
 import ec.edu.ucuenca.mspasarelapagos.model.dto.BannerResDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.ContinuingEducationCourse;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
 
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 /**
  * Class AlumniCom by generate communication with system Alumni
@@ -20,4 +23,7 @@ public interface BannerCom {
      */
     @PostMapping("SZWSCEDU/integracionEducacionContinua")
     public BannerResDto postContinuingEducationEnrollment(@RequestBody EnrollmentBannerDto enrollmentBannerDto);
+
+    @GetMapping("SZWSCEDU/activeCRN")
+    ContinuingEducationCourse getActiveCRN(@RequestParam("term") String term);
 }

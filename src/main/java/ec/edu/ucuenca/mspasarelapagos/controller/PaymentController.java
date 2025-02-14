@@ -165,4 +165,10 @@ public class PaymentController {
         return ResponseEntity.ok().body("Payments and orders set to expired state");
     }
 
+    @GetMapping("/findPaymentByIdentificationAndProduct/{identification}/{productId}")
+    public ResponseEntity<PaymentDto> findPaymentByIdentificationAndProduct(@PathVariable String identification, @PathVariable String productId) {
+        PaymentDto payment = paymentService.findPaymentByIdentificationAndProduct(identification, productId);
+        return ResponseEntity.ok().body(payment);
+    }
+
 }

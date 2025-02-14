@@ -10,10 +10,12 @@ import lombok.Setter;
     @AllArgsConstructor
     @NoArgsConstructor
     public class BannerDataInformationDTO {
-        private Long naturalPersonId;
         private Long personId;
-        private String firstNames;
-        private String lastNames;
+        private String names;
+        private String firstName;
+        private String secondName;
+        private String firstLastName;
+        private String secondLastName;
         private String identification;
-        private Long identificationTypeId;
+        private Integer identificationTypeId;
     }

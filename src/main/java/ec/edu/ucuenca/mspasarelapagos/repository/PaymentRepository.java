@@ -109,11 +109,21 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
             "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.CANCELED, " +
             "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.COMPLETED, " +
             "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.REJECTED, " +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.REVIEW, " +
             "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.ON_APPEAL, " +
             "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.APPEAL_UNDER_REVIEW, " +
             "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.REVERSED) " +
             "AND p.vigent < CURRENT_DATE")
     List<PaymentEntity> findExpiredPayments();
+
+    @Query("SELECT p FROM PaymentEntity p WHERE p.paymentStatus IN(" +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.REVIEW " +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.COMPLETED, " +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.APPEAL_UNDER_REVIEW, " +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.ON_APPEAL) " +
+            "AND p.identification = :identification " +
+            "AND p.productId = :productId ")
+    PaymentEntity findPaymentByIdentificationAndProductId(String identification, String productId);
 
 
 }
