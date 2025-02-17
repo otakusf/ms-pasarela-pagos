@@ -3,6 +3,7 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentDataInformationMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
+import ec.edu.ucuenca.mspasarelapagos.comunication.BannerCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.WebCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
@@ -55,6 +56,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final WebCom webCom;
     private final PaymentDataInformationMapper paymentDataInformationMapper;
     private final PaymentOrderRepository paymentOrderRepository;
+    private final BannerCom bannerCom;
 
     /**
      * Method that create a new pending payment for first time
@@ -752,6 +754,30 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentDto findPaymentByIdentificationAndProduct(String identification, String productId) {
         PaymentEntity payment = paymentRepository.findPaymentByIdentificationAndProductId(identification, productId);
         return paymentMapper.entityTo(payment);
+    }
+
+    @Override
+    public Integer getAviableSeats(Integer productId) {
+        // TODO: Obtener el periodo vigente de educación continua desde un endpoint
+        String periodo = "202464"; // Esto debería obtenerse dinámicamente
+
+        // Obtener los cursos activos del periodo de educación continua
+        List<ContinuingEducationCourse> courses = bannerCom.getActiveCRN(periodo);
+
+        // Buscar el curso correspondiente al `productId`
+        ContinuingEducationCourse course = courses.stream()
+                .filter(c -> c.getCrn().equals(productId))
+                .findFirst()
+                .orElseThrow(() -> new PasarelaPagosException("El curso no existe o el CRN es incorrecto", HttpStatus.NOT_FOUND));
+
+        // Obtener los pagos en estado de reserva (REVIEW, ON_APPEAL, APPEAL_UNDER_REVIEW)
+        List<PaymentEntity> paymentsReserved = paymentRepository.findPaymentsByProductIdAndStatus(productId.toString());
+
+        // Calcular los cupos disponibles restando los cupos reservados
+        int availableSeats = course.getSeatsAvailable() - paymentsReserved.size();
+
+        // Si el número de cupos disponibles es negativo, retornar 0 (para evitar valores incorrectos)
+        return Math.max(availableSeats, 0);
     }
 
     private boolean isOrderInFinalState(PaymentOrderEntity paymentOrder) {

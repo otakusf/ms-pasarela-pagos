@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import java.util.List;
+
 /**
  * Class AlumniCom by generate communication with system Alumni
  * 
@@ -25,5 +27,5 @@ public interface BannerCom {
     public BannerResDto postContinuingEducationEnrollment(@RequestBody EnrollmentBannerDto enrollmentBannerDto);
 
     @GetMapping("SZWSCEDU/activeCRN")
-    ContinuingEducationCourse getActiveCRN(@RequestParam("term") String term);
+    List<ContinuingEducationCourse> getActiveCRN(@RequestParam("term") String term);
 }

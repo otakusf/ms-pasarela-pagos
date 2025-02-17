@@ -124,4 +124,6 @@ public interface PaymentService {
 
     PaymentDto findPaymentByIdentificationAndProduct(String identification, String productId);
 
+    Integer getAviableSeats(Integer productId);
+
 }

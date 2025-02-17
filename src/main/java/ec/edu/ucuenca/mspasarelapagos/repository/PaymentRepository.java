@@ -1,6 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.repository;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -117,7 +118,7 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
     List<PaymentEntity> findExpiredPayments();
 
     @Query("SELECT p FROM PaymentEntity p WHERE p.paymentStatus IN(" +
-            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.REVIEW " +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.REVIEW, " +
             "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.COMPLETED, " +
             "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.APPEAL_UNDER_REVIEW, " +
             "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.ON_APPEAL) " +
@@ -126,4 +127,10 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
     PaymentEntity findPaymentByIdentificationAndProductId(String identification, String productId);
 
 
+    @Query("SELECT p FROM PaymentEntity p WHERE p.paymentStatus IN(" +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.REVIEW, " +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.ON_APPEAL, " +
+            "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.APPEAL_UNDER_REVIEW) " +
+            "AND p.productId = :productId ")
+    List<PaymentEntity> findPaymentsByProductIdAndStatus(String productId);
 }
