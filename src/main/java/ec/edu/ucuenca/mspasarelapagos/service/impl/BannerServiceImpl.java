@@ -1,8 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import java.time.LocalDate;
 import java.util.stream.Collectors;
 
-import org.jvnet.hk2.annotations.Service;
+import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
 
 import ec.edu.ucuenca.mspasarelapagos.comunication.BannerCom;
@@ -24,6 +25,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerProgramCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerSexCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
@@ -40,14 +42,17 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class BannerServiceImpl implements BannerService {
 
-    private final PaymentOrderService paymentOrderService;
+    private final PaymentOrderRepository paymentOrderRepository;
     private final BillDataService billDataService;
     private final PersonCom personCom;
     private final BannerCom bannerCom;
 
     public BannerResDto continuingEducationEnrollment(Long paymentOrderId) throws UCuencaException {
 
-        PaymentOrderEntity order = paymentOrderService.getPaymentOrderById(paymentOrderId);
+        PaymentOrderEntity order = paymentOrderRepository.findById(paymentOrderId).orElse(null);
+
+        if (order == null)
+            throw new PasarelaPagosException("ORDER NOT FOUND", HttpStatus.NOT_FOUND);
 
         if (order.getPaymentOrderStatus() != PaymentOrderStatus.COMPLETED) {
             throw new PasarelaPagosException("ORDER NOT COMPLETED", HttpStatus.CONFLICT);
@@ -128,12 +133,14 @@ public class BannerServiceImpl implements BannerService {
                 .studentTypeCode("N")
                 .residenceCode("L")
                 // FIXME: Change this to a process to get the course entryTerm
-                .entryTermCode("202464")
+                .entryTermCode(this.getCurrentCountinuingEducationTerm())
                 .levelCode(BannerLvlCode.EC.getCode())
                 .campusCode(BannerCampusCode.CEN.toString())
                 .program(BannerProgramCode.ECECPGENE01.toString())
                 .crnCourse(payment.getProductId())
-                .payDetailCode(BannerPayDetailCode.PAPH.getCode())
+                // Rembeber that 1 is a transfer
+                .payDetailCode(order.getPlataformPay().getIdPlataformPay() == 1 ? BannerPayDetailCode.PATB.getCode()
+                        : BannerPayDetailCode.PAPH.getCode())
                 .payAmount(order.getTotalAmount().toString())
                 .payOrigin("Q")
                 .payDiscountDetail(discountDetail)
@@ -141,6 +148,12 @@ public class BannerServiceImpl implements BannerService {
                 .build();
 
         return bannerCom.postContinuingEducationEnrollment(enrollmentBannerDto);
+    }
+
+    public String getCurrentCountinuingEducationTerm() {
+        String currentYear = String.valueOf(LocalDate.now().getYear());
+
+        return currentYear + "00";
     }
 
 }

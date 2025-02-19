@@ -28,4 +28,8 @@ public interface BannerCom {
 
     @GetMapping("SZWSCEDU/activeCRN")
     List<ContinuingEducationCourse> getActiveCRN(@RequestParam("term") String term);
+
+    @GetMapping("SZWSCEDU/activeCRN")
+    List<ContinuingEducationCourse> getCourseByCRN(@RequestParam("term") String term, @RequestParam("crn") String crn);
+
 }

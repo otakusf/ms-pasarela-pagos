@@ -5,7 +5,6 @@ import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentDataInformationMapper
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.BannerCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
-import ec.edu.ucuenca.mspasarelapagos.comunication.WebCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
@@ -13,6 +12,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.*;
+import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
 import jakarta.transaction.Transactional;
@@ -53,10 +53,11 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentMapper paymentMapper;
     private final PersonCom personCom;
     private final SendEmailService sendEmailService;
-    private final WebCom webCom;
+    // private final WebCom webCom;
     private final PaymentDataInformationMapper paymentDataInformationMapper;
     private final PaymentOrderRepository paymentOrderRepository;
     private final BannerCom bannerCom;
+    private final BannerService bannerService;
 
     /**
      * Method that create a new pending payment for first time
@@ -184,16 +185,18 @@ public class PaymentServiceImpl implements PaymentService {
                 }
 
                 PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-                CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getProductId());
+                String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+                ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
+                        .getCourseByCRN(currentTerm, paymentDto.getProductId())).get(0);
                 sendEmailService.sendEmailReject(personDetailDTO.getFirstName() + " " + personDetailDTO.getSecondName(),
                         Collections.singletonList(email),
                         paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                         paymentEntity.getPaymentOrder().getPlataformPay().getName(), observation,
                         paymentEntity.getIdPayment(),
-                        courseOfferDTO.getCrse_title(),
+                        courseOfferDTO.getCrseTitle(),
                         paymentEntity.getIdentification(),
                         LocalDate.now(),
-                        courseOfferDTO.getCrn());
+                        courseOfferDTO.getCrn().toString());
                 // return paymentDto;
 
             } catch (Exception e) {
@@ -244,25 +247,28 @@ public class PaymentServiceImpl implements PaymentService {
                             .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), "noToken");
 
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-                    CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getProductId());
+
+                    String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+                    ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
+                            .getCourseByCRN(currentTerm, paymentDto.getProductId())).get(0);
                     sendEmailService.sendEmail(personDetailDTO.getNames(),
                             Collections.singletonList(email),
                             paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
-                            paymentEntity.getPaymentOrder().getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
+                            paymentEntity.getPaymentOrder().getPlataformPay().getName(), courseOfferDTO.getCrseTitle(),
                             paymentEntity.getIdPayment(),
                             paymentEntity.getIdentification(),
                             LocalDate.now(),
-                            courseOfferDTO.getCrn());
+                            courseOfferDTO.getCrn().toString());
 
                     String[] arrayEmail = administratorEmail.split(",");
                     List<String> listAdmnistratorEmail = Arrays.asList(arrayEmail);
                     sendEmailService.sendEmailAdministrator(listAdmnistratorEmail, paymentEntity.getPaymentStatus(),
                             paymentEntity.getTotalAmount(), nameClient,
                             paymentEntity.getPaymentOrder().getPlataformPay().getName(),
-                            courseOfferDTO.getCrse_title(), paymentEntity.getIdPayment(),
+                            courseOfferDTO.getCrseTitle(), paymentEntity.getIdPayment(),
                             paymentEntity.getIdentification(),
                             LocalDate.now(),
-                            courseOfferDTO.getCrn());
+                            courseOfferDTO.getCrn().toString());
                     return paymentDto;
                 }
                 log.error("ERROR, PAYMENT IS NOT IN STATUS REVISION");
@@ -502,26 +508,28 @@ public class PaymentServiceImpl implements PaymentService {
 
             PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
                     datosSession.recuperaUsuario(), payphoneTransactionId));
-            CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getProductId());
+            String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+            ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
+                    .getCourseByCRN(currentTerm, paymentDto.getProductId())).get(0);
             sendEmailService.sendCompleteEmail(personDetailDTO.getNames(),
                     Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
-                    paymentEntity.getPaymentOrder().getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
+                    paymentEntity.getPaymentOrder().getPlataformPay().getName(), courseOfferDTO.getCrseTitle(),
                     paymentEntity.getIdPayment(),
                     paymentEntity.getIdentification(),
                     LocalDate.now(),
-                    courseOfferDTO.getCrn());
+                    courseOfferDTO.getCrn().toString());
             sendEmailService.sendEmailSuppliers(Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(),
                     paymentEntity.getTotalAmount(),
                     personDetailDTO.getFirstName() + " " + personDetailDTO.getSecondName() + " "
                             + personDetailDTO.getFirstLastName() + " " + personDetailDTO.getSecondLastName(),
                     paymentEntity.getPaymentOrder().getPlataformPay().getName(),
-                    courseOfferDTO.getCrse_title(),
+                    courseOfferDTO.getCrseTitle(),
                     paymentEntity.getIdPayment(),
                     paymentEntity.getIdentification(),
                     LocalDate.now(),
-                    courseOfferDTO.getCrn());
+                    courseOfferDTO.getCrn().toString());
             return paymentDto;
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
@@ -677,18 +685,21 @@ public class PaymentServiceImpl implements PaymentService {
                     paymentRepository.save(payment);
 
                     // Enviar notificación por correo electrónico
-                    CourseOfferDTO courseOfferDTO = webCom.sendCourse(payment.getProductId());
+                    String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+                    ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
+                            .getCourseByCRN(currentTerm, payment.getProductId())).get(0);
                     sendEmailService.sendEmailOnAppel(personDetailDTO.getNames(),
                             Collections.singletonList(email),
                             payment.getPaymentStatus(), payment.getTotalAmount(),
-                            payment.getPaymentOrder().getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
+                            payment.getPaymentOrder().getPlataformPay().getName(), courseOfferDTO.getCrseTitle(),
                             payment.getIdPayment(),
                             payment.getIdentification(),
                             LocalDate.now(),
-                            courseOfferDTO.getCrn(), observation);
+                            courseOfferDTO.getCrn().toString(), observation);
                 } else {
                     log.error("ERROR, PAYMENT ALREADY IN ON_APPEAL STATUS");
-                    throw new PasarelaPagosException("ERROR, PAYMENT ALREADY IN ON_APPEAL STATUS", HttpStatus.BAD_REQUEST);
+                    throw new PasarelaPagosException("ERROR, PAYMENT ALREADY IN ON_APPEAL STATUS",
+                            HttpStatus.BAD_REQUEST);
                 }
             } else {
                 log.error("ERROR, PAYMENT NOT FOUND OR NOT VIGENT");
@@ -704,7 +715,8 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public void setAppealUnderReview(PaymentEntity paymentEntity, String usuarioActualizacion, String emailCLient, String nameClient) {
+    public void setAppealUnderReview(PaymentEntity paymentEntity, String usuarioActualizacion, String emailCLient,
+            String nameClient) {
         paymentEntity.setPaymentStatus(PaymentStatus.APPEAL_UNDER_REVIEW);
         paymentEntity.setFechaActualizacion(new Date());
         paymentEntity.setUsuarioActualizacion(usuarioActualizacion);
@@ -712,25 +724,27 @@ public class PaymentServiceImpl implements PaymentService {
                 .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), "noToken");
 
         PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-        CourseOfferDTO courseOfferDTO = webCom.sendCourse(paymentDto.getProductId());
+        String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+        ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
+                .getCourseByCRN(currentTerm, paymentEntity.getProductId())).get(0);
         sendEmailService.sendEmail(personDetailDTO.getNames(),
                 Collections.singletonList(emailCLient),
                 paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
-                paymentEntity.getPaymentOrder().getPlataformPay().getName(), courseOfferDTO.getCrse_title(),
+                paymentEntity.getPaymentOrder().getPlataformPay().getName(), courseOfferDTO.getCrseTitle(),
                 paymentEntity.getIdPayment(),
                 paymentEntity.getIdentification(),
                 LocalDate.now(),
-                courseOfferDTO.getCrn());
+                courseOfferDTO.getCrn().toString());
 
         String[] arrayEmail = administratorEmail.split(",");
         List<String> listAdmnistratorEmail = Arrays.asList(arrayEmail);
         sendEmailService.sendEmailAdministrator(listAdmnistratorEmail, paymentEntity.getPaymentStatus(),
                 paymentEntity.getTotalAmount(), nameClient,
                 paymentEntity.getPaymentOrder().getPlataformPay().getName(),
-                courseOfferDTO.getCrse_title(), paymentEntity.getIdPayment(),
+                courseOfferDTO.getCrseTitle(), paymentEntity.getIdPayment(),
                 paymentEntity.getIdentification(),
                 LocalDate.now(),
-                courseOfferDTO.getCrn());
+                courseOfferDTO.getCrn().toString());
     }
 
     @Override
@@ -759,7 +773,9 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public Integer getAviableSeats(Integer productId) {
         // TODO: Obtener el periodo vigente de educación continua desde un endpoint
-        String periodo = "202464"; // Esto debería obtenerse dinámicamente
+        // por ahora el periodo se conforma por el año actual mas "00"... deberia
+        // mantenerse en un endpoin tho
+        String periodo = bannerService.getCurrentCountinuingEducationTerm(); // Esto debería obtenerse dinámicamente
 
         // Obtener los cursos activos del periodo de educación continua
         List<ContinuingEducationCourse> courses = bannerCom.getActiveCRN(periodo);
@@ -768,15 +784,18 @@ public class PaymentServiceImpl implements PaymentService {
         ContinuingEducationCourse course = courses.stream()
                 .filter(c -> c.getCrn().equals(productId))
                 .findFirst()
-                .orElseThrow(() -> new PasarelaPagosException("El curso no existe o el CRN es incorrecto", HttpStatus.NOT_FOUND));
+                .orElseThrow(() -> new PasarelaPagosException("El curso no existe o el CRN es incorrecto",
+                        HttpStatus.NOT_FOUND));
 
-        // Obtener los pagos en estado de reserva (REVIEW, ON_APPEAL, APPEAL_UNDER_REVIEW)
+        // Obtener los pagos en estado de reserva (REVIEW, ON_APPEAL,
+        // APPEAL_UNDER_REVIEW)
         List<PaymentEntity> paymentsReserved = paymentRepository.findPaymentsByProductIdAndStatus(productId.toString());
 
         // Calcular los cupos disponibles restando los cupos reservados
         int availableSeats = course.getSeatsAvailable() - paymentsReserved.size();
 
-        // Si el número de cupos disponibles es negativo, retornar 0 (para evitar valores incorrectos)
+        // Si el número de cupos disponibles es negativo, retornar 0 (para evitar
+        // valores incorrectos)
         return Math.max(availableSeats, 0);
     }
 

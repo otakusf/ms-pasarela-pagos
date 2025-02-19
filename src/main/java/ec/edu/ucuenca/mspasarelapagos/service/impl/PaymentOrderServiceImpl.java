@@ -8,9 +8,11 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.*;
+import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
+import ec.edu.ucuenca.util.exception.UCuencaException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +40,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final PlataformPayRepository plataformPayRepository;
     private final PaymentOrderMapper paymentOrderMapper;
     private final PaymentTransferService paymentTransferService;
+    private final BannerService bannerService;
 
     @Value("${code_file_alfresco}")
     private String code_file_alfresco;
@@ -145,6 +148,16 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                         "Payment Order not found with publicCode: " + paymentOrderId));
     }
 
+    @Override
+    public PaymentOrderDto getPaymentDtoOrderById(Long paymentOrderId) {
+        return paymentOrderMapper.entityToDto(this.getPaymentOrderById(paymentOrderId));
+    }
+
+    @Override
+    public PaymentOrderDto getPaymentDtoOrderByPublicCode(String paymentOrderCode) {
+        return paymentOrderMapper.entityToDto(this.getPaymentOrderByPublicCode(paymentOrderCode));
+    }
+
     private static final List<PaymentOrderStatus> CONTINUING_EDUCATION_STATUSES = List.of(
             PaymentOrderStatus.PENDING,
             PaymentOrderStatus.REVIEW,
@@ -160,12 +173,15 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
     @Override
     @Transactional
-    public PaymentOrderDto paymentOrderTransferPending(PaymentOrderTransferPendingDto dto, PaymentTransferDto paymentTransferdto) {
+    public PaymentOrderDto paymentOrderTransferPending(PaymentOrderTransferPendingDto dto,
+            PaymentTransferDto paymentTransferdto) {
         PaymentOrderEntity paymentOrder = findPaymentOrderOrThrow(dto.getIdPaymentOrder());
 
-        if(paymentOrder.getPaymentOrderStatus().equals(PaymentOrderStatus.APPEAL_UNDER_REVIEW)){
+        if (paymentOrder.getPaymentOrderStatus().equals(PaymentOrderStatus.APPEAL_UNDER_REVIEW)) {
             log.error("The payment order has already been sent for appeal and cannot be processed again.");
-            throw new PasarelaPagosException("THE PAYMENT ORDER HAS ALREADY BEEN SENT FOR APPEAL AND CANNOT BE PROCESSED AGAIN.", HttpStatus.BAD_REQUEST);
+            throw new PasarelaPagosException(
+                    "THE PAYMENT ORDER HAS ALREADY BEEN SENT FOR APPEAL AND CANNOT BE PROCESSED AGAIN.",
+                    HttpStatus.BAD_REQUEST);
         }
 
         BillDataEntity billData = Optional.ofNullable(billDataRepository.findByIdPaymentOrder(dto.getIdPaymentOrder()))
@@ -175,7 +191,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                             "Bill Data not found for Payment Order ID: " + dto.getIdPaymentOrder());
                 });
 
-        //Crear Payment Transfer
+        // Crear Payment Transfer
         PaymentTransferEntity paymentTransfer = paymentTransferService.createPaymentTransferEntity(paymentTransferdto);
 
         // Verificar si el estado ya es "REVIEW"
@@ -228,6 +244,12 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         paymentOrderEntity.setUsuarioActualizacion(obtenerUsuarioSesion());
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.COMPLETED);
         paymentOrderRepository.save(paymentOrderEntity);
+
+        try {
+            bannerService.continuingEducationEnrollment(paymentOrderEntity.getIdPaymentOrder());
+        } catch (UCuencaException e) {
+            throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
         return paymentOrderMapper.entityToDto(paymentOrderEntity);
     }
 
@@ -320,15 +342,17 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     @Override
     public PaymentOrderDto onAppelPaymentOrder(OnAppelPaymentOrderDto onAppelPaymentOrderDto) {
         PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(onAppelPaymentOrderDto.getIdPaymentOrder());
-        if(paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.APPEAL_UNDER_REVIEW)){
+        if (paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.APPEAL_UNDER_REVIEW)) {
             log.error("The payment order has already been sent for appeal and cannot be processed again.");
-            throw new PasarelaPagosException("THE PAYMENT ORDER HAS ALREADY BEEN SENT FOR APPEAL AND CANNOT BE PROCESSED AGAIN.", HttpStatus.BAD_REQUEST);
+            throw new PasarelaPagosException(
+                    "THE PAYMENT ORDER HAS ALREADY BEEN SENT FOR APPEAL AND CANNOT BE PROCESSED AGAIN.",
+                    HttpStatus.BAD_REQUEST);
         }
         paymentOrderEntity.setFechaActualizacion(new Date());
         paymentOrderEntity.setUsuarioActualizacion(obtenerUsuarioSesion());
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.ON_APPEAL);
         paymentOrderEntity.setValidUntil(LocalDateTime.now().plusHours(24));
-        //pasar a estado de apelacion los pagos
+        // pasar a estado de apelacion los pagos
         paymentOrderEntity.getPayments().forEach(payment -> {
             paymentService.onAppelPayment(payment, onAppelPaymentOrderDto.getObservation(), obtenerUsuarioSesion(),
                     paymentOrderEntity.getBillData().getEmail());
@@ -349,10 +373,14 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.APPEAL_UNDER_REVIEW);
         PaymentTransferEntity paymentTransfer = paymentTransferRepository
                 .findByPaymentOrder(paymentOrderEntity)
-                .orElseThrow(() -> new PasarelaPagosException("Payment transfer not found for the given payment order", HttpStatus.NOT_FOUND));
-        actualizarEstadoYSubirImagen(paymentOrderEntity, paymentTransfer, fileImage, PaymentOrderStatus.APPEAL_UNDER_REVIEW);
-        for(PaymentEntity payment : paymentOrderEntity.getPayments()) {
-            paymentService.setAppealUnderReview(payment, obtenerUsuarioSesion(), paymentOrderEntity.getBillData().getEmail(), paymentOrderEntity.getBillData().getFirstName() + " " + paymentOrderEntity.getBillData().getLastName());
+                .orElseThrow(() -> new PasarelaPagosException("Payment transfer not found for the given payment order",
+                        HttpStatus.NOT_FOUND));
+        actualizarEstadoYSubirImagen(paymentOrderEntity, paymentTransfer, fileImage,
+                PaymentOrderStatus.APPEAL_UNDER_REVIEW);
+        for (PaymentEntity payment : paymentOrderEntity.getPayments()) {
+            paymentService.setAppealUnderReview(payment, obtenerUsuarioSesion(),
+                    paymentOrderEntity.getBillData().getEmail(), paymentOrderEntity.getBillData().getFirstName() + " "
+                            + paymentOrderEntity.getBillData().getLastName());
         }
         paymentOrderRepository.save(paymentOrderEntity);
         return paymentOrderMapper.entityToDto(paymentOrderEntity);

@@ -43,12 +43,11 @@ public class PaymentTransferController {
     /**
      * @return coupon found
      */
-    @GetMapping("/findPaymentTransferByIdPayment/{idPayment}")
-    public ResponseEntity<PaymentTransferDto> findTransferByPaymnet(@PathVariable Long idPayment) {
-        PaymentTransferDto paymentTransferDto = paymentTransferService.findPaymentTransferByIdPayment(idPayment);
+    @GetMapping("/findPaymentTransferByIdPayment/{paymentOrderId}")
+    public ResponseEntity<PaymentTransferDto> findTransferByPaymnet(@PathVariable Long paymentOrderId) {
+        PaymentTransferDto paymentTransferDto = paymentTransferService.findPaymentTransferByIdPayment(paymentOrderId);
         return ResponseEntity.ok().body(paymentTransferDto);
     }
-
 
     @GetMapping("/getImageId/{idPaymentOrder}")
     public ResponseEntity<String> getImageId(@PathVariable Long idPaymentOrder) {

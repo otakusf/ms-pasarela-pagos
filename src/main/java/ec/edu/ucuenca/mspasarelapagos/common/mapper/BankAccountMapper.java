@@ -6,8 +6,10 @@ import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;
 
 import java.util.List;
+
 /**
  * Mapper for the entity Alumni and its DTO ApiResDto.
+ * 
  * @author jonnathan.valdez
  * @version 1.0
  */
@@ -15,6 +17,7 @@ import java.util.List;
 public interface BankAccountMapper {
     /**
      * Convert an ApiResDto to an entity bank account.
+     * 
      * @param bankAccount the dto bank account
      * @return BankAccountEntity with bank account entity
      */
@@ -22,6 +25,7 @@ public interface BankAccountMapper {
 
     /**
      * Convert an entity bank account to bank account dto.
+     * 
      * @param bankAccountEntity the bank account entity
      * @return CreateBankAccountDTO with bank account dto
      */
@@ -29,6 +33,7 @@ public interface BankAccountMapper {
 
     /**
      * Convert list object create bank account entity to list bank account dto.
+     * 
      * @param bankAccountEntity the list bank account entity
      * @return List<CreateBankAccountDTO> with list bank account dto
      */
@@ -36,6 +41,7 @@ public interface BankAccountMapper {
 
     /**
      * Convert list object create dto to list bank account entity.
+     * 
      * @param bankAccount the list bank account dto
      * @return List<BankAccountEntity> with list bank account entity
      */

@@ -3,6 +3,7 @@ package ec.edu.ucuenca.mspasarelapagos.controller;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
+import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -23,6 +24,7 @@ import java.util.List;
 @Validated
 public class PaymentOrderController {
     private final PaymentOrderService paymentOrderService;
+    private final PayphoneService payphoneService;
 
     @GetMapping("/findContinuingEducationPaymentOrder/{identification}")
     public ResponseEntity<List<PaymentOrderDto>> findContinuingEducationPaymentOrder(
@@ -45,33 +47,32 @@ public class PaymentOrderController {
         return ResponseEntity.ok(updatedPaymentOrder);
     }
 
-    @PutMapping(value = "/transferPaymentPending", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PutMapping(value = "/transferPaymentOrderPending", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<PaymentOrderDto> transferPaymentPending(
             @RequestParam("idPaymentOrder") Long idPaymentOrder,
             @RequestParam("bankAccountId") Long bankAccountId,
             @RequestParam("paymentReason") String paymentReason,
             @RequestParam("referenceNumber") String referenceNumber,
             @RequestParam("transferDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime transferDate,
-            @RequestPart("fileImage") MultipartFile fileImage)
-    {
-        PaymentTransferDto paymentTransferDto = new PaymentTransferDto(idPaymentOrder, bankAccountId, paymentReason, referenceNumber, transferDate);
+            @RequestPart("fileImage") MultipartFile fileImage) {
+        PaymentTransferDto paymentTransferDto = new PaymentTransferDto(idPaymentOrder, bankAccountId, paymentReason,
+                referenceNumber, transferDate);
         PaymentOrderTransferPendingDto paymentTransferPendingDto = new PaymentOrderTransferPendingDto();
         paymentTransferPendingDto.setFileImage(fileImage);
         paymentTransferPendingDto.setIdPaymentOrder(idPaymentOrder);
 
-        PaymentOrderDto updatedPaymentOrder = paymentOrderService.paymentOrderTransferPending(paymentTransferPendingDto, paymentTransferDto);
+        PaymentOrderDto updatedPaymentOrder = paymentOrderService.paymentOrderTransferPending(paymentTransferPendingDto,
+                paymentTransferDto);
         return ResponseEntity.ok(updatedPaymentOrder);
     }
 
-    @PostMapping(value="/setAppealUnderReview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(value = "/setAppealUnderReview", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<PaymentOrderDto> setAppealUnderReview(
             @RequestParam("idPaymentOrder") Long idPaymentOrder,
-            @RequestPart("fileImage") MultipartFile fileImage
-    ) {
+            @RequestPart("fileImage") MultipartFile fileImage) {
         PaymentOrderDto updatedPaymentOrder = paymentOrderService.setAppealUnderReview(idPaymentOrder, fileImage);
         return ResponseEntity.ok(updatedPaymentOrder);
     }
-
 
     @GetMapping("/status/{publicCode}")
     public ResponseEntity<PaymentOrderStatusDTO> getStatusPaymentOrderByPublicCode(@PathVariable String publicCode) {
@@ -141,7 +142,8 @@ public class PaymentOrderController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date end,
             @RequestParam PaymentOrderStatus status) {
 
-        List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndStatus(start, end, status);
+        List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndStatus(start, end,
+                status);
         return ResponseEntity.ok(paymentOrders);
     }
 
@@ -151,7 +153,8 @@ public class PaymentOrderController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date end,
             @RequestParam String identification) {
 
-        List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndIdentification(start, end, identification);
+        List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndIdentification(start,
+                end, identification);
         return ResponseEntity.ok(paymentOrders);
     }
 
@@ -162,7 +165,8 @@ public class PaymentOrderController {
             @RequestParam String identification,
             @RequestParam PaymentOrderStatus status) {
 
-        List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndIdentificationAndStatus(start, end, identification, status);
+        List<PaymentOrderDto> paymentOrders = paymentOrderService
+                .listAllPaymentOrderByDayRangeAndIdentificationAndStatus(start, end, identification, status);
         return ResponseEntity.ok(paymentOrders);
     }
 
@@ -173,7 +177,8 @@ public class PaymentOrderController {
             @RequestParam PaymentOrderStatus status,
             @RequestParam Long idTypePlataformPay) {
 
-        List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndStatusAndTypePlataformPay(start, end, status, idTypePlataformPay);
+        List<PaymentOrderDto> paymentOrders = paymentOrderService
+                .listAllPaymentOrderByDayRangeAndStatusAndTypePlataformPay(start, end, status, idTypePlataformPay);
         return ResponseEntity.ok(paymentOrders);
     }
 
@@ -185,7 +190,32 @@ public class PaymentOrderController {
             @RequestParam PaymentOrderStatus status,
             @RequestParam Long idTypePlataformPay) {
 
-        List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(start, end, identification, status, idTypePlataformPay);
+        List<PaymentOrderDto> paymentOrders = paymentOrderService
+                .listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(start, end, identification,
+                        status, idTypePlataformPay);
         return ResponseEntity.ok(paymentOrders);
     }
+
+    @PostMapping("/confirmPayphone")
+    public ResponseEntity<PayphoneConfirmationResDTO> confirmPayphonePayment(
+            @Valid @RequestBody PayphoneTransactionDTO transaction) {
+
+        PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(transaction);
+
+        return ResponseEntity.ok().body(confirmation);
+
+    }
+
+    @GetMapping("/id/{paymentOrderId}")
+    public ResponseEntity<PaymentOrderDto> paymentDetailsByPaymentId(@PathVariable Long paymentOrderId) {
+        PaymentOrderDto order = paymentOrderService.getPaymentDtoOrderById(paymentOrderId);
+        return ResponseEntity.ok().body(order);
+    }
+
+    @GetMapping("/public-code/{publicCode}")
+    public ResponseEntity<PaymentOrderDto> paymentDetailsByPaymentId(@PathVariable String publicCode) {
+        PaymentOrderDto order = paymentOrderService.getPaymentDtoOrderByPublicCode(publicCode);
+        return ResponseEntity.ok().body(order);
+    }
+
 }

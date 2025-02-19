@@ -38,7 +38,6 @@ import java.util.List;
 public class PaymentController {
 
     private final PaymentService paymentService;
-    private final PayphoneService payphoneService;
 
     /**
      * Method that creates payment pending by object payment create
@@ -149,16 +148,6 @@ public class PaymentController {
         return ResponseEntity.ok().body(paymentDto);
     }
 
-    @PostMapping("/confirmPayphone")
-    public ResponseEntity<PayphoneConfirmationResDTO> confirmPayphonePayment(
-            @Valid @RequestBody PayphoneTransactionDTO transaction) {
-
-        PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(transaction);
-
-        return ResponseEntity.ok().body(confirmation);
-
-    }
-
     @GetMapping("/setPaymentsAndOrdersToExpiredState")
     public ResponseEntity<String> setPaymentsAndOrdersToExpiredState() {
         paymentService.setPaymentsAndOrdersToExpiredState();
@@ -166,7 +155,8 @@ public class PaymentController {
     }
 
     @GetMapping("/findPaymentByIdentificationAndProduct/{identification}/{productId}")
-    public ResponseEntity<PaymentDto> findPaymentByIdentificationAndProduct(@PathVariable String identification, @PathVariable String productId) {
+    public ResponseEntity<PaymentDto> findPaymentByIdentificationAndProduct(@PathVariable String identification,
+            @PathVariable String productId) {
         PaymentDto payment = paymentService.findPaymentByIdentificationAndProduct(identification, productId);
         return ResponseEntity.ok().body(payment);
     }

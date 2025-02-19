@@ -22,9 +22,14 @@ public interface PaymentOrderService {
 
     PaymentOrderEntity getPaymentOrderById(Long paymentOrderId);
 
+    PaymentOrderDto getPaymentDtoOrderByPublicCode(String publicCode);
+
+    PaymentOrderDto getPaymentDtoOrderById(Long paymentOrderId);
+
     List<PaymentOrderDto> findPaymentOrderByContinuingEducation(String identification);
 
-    PaymentOrderDto paymentOrderTransferPending(PaymentOrderTransferPendingDto paymentOrderTransferPendingDto, PaymentTransferDto paymentTransferDto);
+    PaymentOrderDto paymentOrderTransferPending(PaymentOrderTransferPendingDto paymentOrderTransferPendingDto,
+            PaymentTransferDto paymentTransferDto);
 
     PaymentOrderDto changeTypePlataformPay(Long idPaymentOrder, Long idTypePlataformPay);
 
@@ -33,15 +38,30 @@ public interface PaymentOrderService {
     PaymentOrderDto rejectPaymentOrder(RejectPaymentOrderDto rejectPayment);
 
     PaymentOrderDto cancelPaymentOrder(Long idPaymentOrder);
+
     PaymentOrderDto onAppelPaymentOrder(OnAppelPaymentOrderDto onAppelPaymentOrderDto);
+
     PaymentOrderDto setAppealUnderReview(Long idPaymentOrder, MultipartFile fileImage);
+
     List<PaymentOrderDto> listAllPaymentOrderByIdentification(String identification);
-    List<PaymentOrderDto> listAllPaymentOrderByIdentificationAndStatus(String identification, PaymentOrderStatus status);
+
+    List<PaymentOrderDto> listAllPaymentOrderByIdentificationAndStatus(String identification,
+            PaymentOrderStatus status);
+
     List<PaymentOrderDto> listAllPaymentOrderByStatus(PaymentOrderStatus status);
+
     List<PaymentOrderDto> listAllPaymentOrderByDayRange(Date start, Date end);
+
     List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(Date start, Date end, PaymentOrderStatus status);
+
     List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentification(Date start, Date end, String identification);
-    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatus(Date start, Date end, String identification, PaymentOrderStatus status);
-    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatusAndTypePlataformPay(Date start, Date end, PaymentOrderStatus status, Long idTypePlataformPay);
-    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(Date start, Date end, String identification, PaymentOrderStatus status, Long idTypePlataformPay);
+
+    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatus(Date start, Date end,
+            String identification, PaymentOrderStatus status);
+
+    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatusAndTypePlataformPay(Date start, Date end,
+            PaymentOrderStatus status, Long idTypePlataformPay);
+
+    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(Date start,
+            Date end, String identification, PaymentOrderStatus status, Long idTypePlataformPay);
 }

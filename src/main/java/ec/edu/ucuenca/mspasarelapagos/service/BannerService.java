@@ -13,4 +13,6 @@ public interface BannerService {
 
     public BannerResDto continuingEducationEnrollment(Long paymentOrderId) throws UCuencaException;
 
+    public String getCurrentCountinuingEducationTerm();
+
 }

@@ -1,17 +1,25 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
+
 import lombok.Data;
 
 @Data
 public class CourseOfferDTO {
-    private String crn;
+    private int crn;
+    private String crseTitle;
+    private String termCode;
+    private int maxEnrollment;
+    private int enrollment;
+    private int seatsAvailable;
+    private String longTitle;
     private String description;
-    private String crse_title;
-    private String fee_amount;
-    private String start_date;
-    private String end_date;
     private String status;
-    private String max_enrollment;
-    private String enrollment;
-    private String seats_available;
-    private String thumbnail;
+    private double feeAmount;
+    private String startDate; // Consider using LocalDate
+    private String endDate; // Consider using LocalDate
+    private String courseModality;
+    private String schedule;
+    private String duration;
+    private String building;
+    private String classroom;
+    private String levelRequired;
 }
