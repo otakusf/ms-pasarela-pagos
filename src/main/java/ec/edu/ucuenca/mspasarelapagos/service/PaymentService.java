@@ -30,15 +30,15 @@ public interface PaymentService {
      *                           to complete a Payment
      * @return PaymentDto the completed Payment
      */
-    public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto);
+    public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto, Long orderId);
 
-    PaymentDto completePayment(PaymentEntity paymentEntity);
+    public PaymentDto completePayment(PaymentEntity paymentEntity, Long orderId);
 
     /**
      * Method to complete a Payment
      *
      * @param payment Object Reject payment id of payment that will be
-     *                      rejected
+     *                rejected
      */
     public void rejectPayment(PaymentEntity payment, String observation, String updateUsername, String email);
 
@@ -46,7 +46,7 @@ public interface PaymentService {
      * Method to relate a image to a Payment
      * 
      * @param paymentEntity the file to transfer with containing the
-     *                                  information to transfer a pending Payment
+     *                      information to transfer a pending Payment
      * @return PaymentDto the transferred pending Payment related to the image
      */
     public PaymentDto TransferPaymentPending(PaymentEntity paymentEntity, String email, String nameClient);
@@ -118,7 +118,8 @@ public interface PaymentService {
 
     void onAppelPayment(PaymentEntity payment, String observation, String updateUsername, String email);
 
-    void setAppealUnderReview(PaymentEntity payment, String usuarioActualizacion, String emailCLient, String nameClient);
+    void setAppealUnderReview(PaymentEntity payment, String usuarioActualizacion, String emailCLient,
+            String nameClient);
 
     void setPaymentsAndOrdersToExpiredState();
 

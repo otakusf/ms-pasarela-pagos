@@ -23,8 +23,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
 
 @Service
@@ -239,15 +243,19 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             throw new PasarelaPagosException("ERROR, BILL DATA NOT FOUND ", HttpStatus.NOT_FOUND);
         }
         // Completar los pagos
-        completePayments(paymentOrderEntity.getPayments());
+        completePayments(paymentOrderEntity.getPayments(), paymentCompleteDto.getIdPaymentOrder());
         paymentOrderEntity.setFechaActualizacion(new Date());
         paymentOrderEntity.setUsuarioActualizacion(obtenerUsuarioSesion());
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.COMPLETED);
         paymentOrderRepository.save(paymentOrderEntity);
 
         try {
-            bannerService.continuingEducationEnrollment(paymentOrderEntity.getIdPaymentOrder());
-        } catch (UCuencaException e) {
+            BannerResDto bannerRes = bannerService
+                    .continuingEducationEnrollment(paymentOrderEntity.getIdPaymentOrder());
+            ObjectMapper m = new ObjectMapper();
+            System.out.println(bannerRes.getStatus());
+            System.out.println(m.writeValueAsString(bannerRes));
+        } catch (Exception e) {
             throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
         }
         return paymentOrderMapper.entityToDto(paymentOrderEntity);
@@ -300,7 +308,9 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
     @Override
     public List<PaymentOrderDto> listAllPaymentOrderByDayRange(Date start, Date end) {
-        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRange(start, end));
+        Date startDate = this.getStartOfDay(start); // Start of today
+        Date endDate = this.getEndOfDay(end); // Start of today
+        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRange(startDate, endDate));
     }
 
     @Override
@@ -395,15 +405,24 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     private void validatePaymentOrderStatus(PaymentOrderEntity paymentOrderEntity) {
-        if (paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.REVIEW)) {
-            log.error("ERROR, PAYMENT ORDER ALREADY IN REVIEW");
-            throw new PasarelaPagosException("ERROR, PAYMENT ORDER ALREADY IN REVIEW", HttpStatus.BAD_REQUEST);
-        }
+        // if
+        // (paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.REVIEW))
+        // {
+        // log.error("ERROR, PAYMENT ORDER ALREADY IN REVIEW");
+        // throw new PasarelaPagosException("ERROR, PAYMENT ORDER ALREADY IN REVIEW",
+        // HttpStatus.BAD_REQUEST);
+        // }
 
         if (paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.COMPLETED)) {
             log.error("ERROR, PAYMENT ORDER IS COMPLETED");
             throw new PasarelaPagosException("ERROR, PAYMENT ORDER IS COMPLETED", HttpStatus.BAD_REQUEST);
         }
+
+        if (paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.CANCELED)) {
+            log.error("ERROR, PAYMENT ORDER IS CANCELED");
+            throw new PasarelaPagosException("ERROR, PAYMENT ORDER IS CANCELED", HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     private void updateAndRejectPaymentOrder(PaymentOrderEntity paymentOrderEntity, RejectPaymentOrderDto rejectPayment,
@@ -418,10 +437,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         }
     }
 
-    private void completePayments(List<PaymentEntity> payments) {
+    private void completePayments(List<PaymentEntity> payments, Long orderId) {
         payments.forEach(payment -> {
             try {
-                paymentService.completePayment(payment);
+                paymentService.completePayment(payment, orderId);
             } catch (Exception e) {
                 log.error("Error completing payment with ID: {}", payment.getIdPayment(), e);
                 throw new PasarelaPagosException(
@@ -498,6 +517,18 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             log.error("Error al recuperar usuario de sesión: {}", e.getMessage(), e);
             throw new RuntimeException("Error al recuperar usuario de sesión", e);
         }
+    }
+
+    private Date getStartOfDay(Date date) {
+        LocalDate localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDateTime startOfDay = localDate.atStartOfDay();
+        return Date.from(startOfDay.atZone(ZoneId.systemDefault()).toInstant());
+    }
+
+    public Date getEndOfDay(Date date) {
+        LocalDate localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        LocalDateTime endOfDay = localDate.atTime(23, 59, 59, 999_999_999); // Max nanoseconds
+        return Date.from(endOfDay.atZone(ZoneId.systemDefault()).toInstant());
     }
 
 }

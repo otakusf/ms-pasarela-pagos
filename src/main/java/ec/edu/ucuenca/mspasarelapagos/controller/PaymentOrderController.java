@@ -33,7 +33,7 @@ public class PaymentOrderController {
         return ResponseEntity.ok(paymentOrders);
     }
 
-    @PostMapping("/createPaymentOrder")
+    @PostMapping("/createPendingPayment/")
     public ResponseEntity<PaymentOrderDto> createPaymentOrder(@Valid @RequestBody CreatePayentOrderDTO paymentOrder) {
         PaymentOrderDto newPaymentOrder = paymentOrderService.createPaymentOrder(paymentOrder);
         return ResponseEntity.ok(newPaymentOrder);
@@ -56,7 +56,7 @@ public class PaymentOrderController {
             @RequestParam("transferDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime transferDate,
             @RequestPart("fileImage") MultipartFile fileImage) {
         PaymentTransferDto paymentTransferDto = new PaymentTransferDto(idPaymentOrder, bankAccountId, paymentReason,
-                referenceNumber, transferDate);
+                referenceNumber, transferDate, "");
         PaymentOrderTransferPendingDto paymentTransferPendingDto = new PaymentOrderTransferPendingDto();
         paymentTransferPendingDto.setFileImage(fileImage);
         paymentTransferPendingDto.setIdPaymentOrder(idPaymentOrder);
