@@ -114,13 +114,13 @@ public class PaymentServiceImpl implements PaymentService {
      * @return paymentDto
      */
     @Override
-    public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto) {
+    public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto, Long orderId) {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentCompleteDto.getIdPayment());
         PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
         PaymentStatus paymentStatusRejected = PaymentStatus.REJECTED;
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(paymentStatus)
                 && !paymentEntity.getPaymentStatus().equals(paymentStatusRejected)) {
-            return payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode());
+            return payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode(), orderId);
         } else {
             log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
@@ -129,12 +129,12 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public PaymentDto completePayment(PaymentEntity paymentEntity) {
+    public PaymentDto completePayment(PaymentEntity paymentEntity, Long orderId) {
         PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
         PaymentStatus paymentStatusRejected = PaymentStatus.REJECTED;
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(paymentStatus)
                 && !paymentEntity.getPaymentStatus().equals(paymentStatusRejected)) {
-            return payWithCouponAndWithout(paymentEntity, paymentEntity.getPublicCode());
+            return payWithCouponAndWithout(paymentEntity, paymentEntity.getPublicCode(), orderId);
         } else {
             log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
@@ -461,11 +461,11 @@ public class PaymentServiceImpl implements PaymentService {
      * @param payphoneTransactionId
      * @return PaymentDto
      */
-    public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity, String payphoneTransactionId) {
+    public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity, String payphoneTransactionId, Long orderId) {
         PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                 .findPaymentCouponByIdPayment(Long.valueOf(paymentEntity.getIdPayment()));
 
-        BillDataEntity billNew = billDataRepository.findByIdPaymentOrder(paymentEntity.getIdPayment());
+        BillDataEntity billNew = billDataRepository.findByIdPaymentOrder(orderId);
 
         if (paymentCouponEntity != null) {
             CouponEntity couponEntity = paymentCouponEntity.getCoupon();

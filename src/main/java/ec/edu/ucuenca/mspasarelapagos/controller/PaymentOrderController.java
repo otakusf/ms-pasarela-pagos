@@ -33,7 +33,7 @@ public class PaymentOrderController {
         return ResponseEntity.ok(paymentOrders);
     }
 
-    @PostMapping("/createPaymentOrder")
+    @PostMapping("/createPendingPayment/")
     public ResponseEntity<PaymentOrderDto> createPaymentOrder(@Valid @RequestBody CreatePayentOrderDTO paymentOrder) {
         PaymentOrderDto newPaymentOrder = paymentOrderService.createPaymentOrder(paymentOrder);
         return ResponseEntity.ok(newPaymentOrder);

@@ -96,7 +96,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         createBillData(personDetailDTO, paymentOrderEntity);
 
         // Completar los pagos
-        completePayments(payments);
+        completePayments(payments, paymentOrderEntity.getIdPaymentOrder());
 
         // Retornar el estado de la orden
         return new PaymentOrderStatusDTO(paymentOrderEntity.getPublicCode(),
@@ -161,8 +161,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                 paymentOrder.getIdentification(),
                 paymentOrder.getFechaCreacion().toInstant().atZone(ZoneId.systemDefault()).toLocalDate(),
                 paymentOrder.getPayments().get(0).getProductId(),
-                observation
-        );
+                observation);
 
         // Cambiar el estado de la orden de pago a REVERSED y registrar la fecha de
         // cancelación
@@ -204,11 +203,11 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         billDataService.createBillData(billDataCreateDto);
     }
 
-    private void completePayments(List<PaymentEntity> payments) {
+    private void completePayments(List<PaymentEntity> payments, Long orderId) {
         payments.forEach(payment -> {
             try {
                 var paymentComplete = new PaymentCompleteDto(payment.getIdPayment(), payment.getPublicCode());
-                paymentService.completePayment(paymentComplete);
+                paymentService.completePayment(paymentComplete, orderId);
             } catch (Exception e) {
                 log.error("Error completing payment with ID: {}", payment.getIdPayment(), e);
                 throw new PasarelaPagosException(
@@ -238,7 +237,8 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         return switch (type) {
             case IDENTIFICACION -> paymentService.listAllPaymentsPendingByIdentification(identification);
             case BANNER_ID -> {
-                BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification);
+                BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification,
+                        "noToken");
                 if (bannerData == null) {
                     throw new PersonNotFoundException("Person not found for the given banner ID: " + identification);
                 }

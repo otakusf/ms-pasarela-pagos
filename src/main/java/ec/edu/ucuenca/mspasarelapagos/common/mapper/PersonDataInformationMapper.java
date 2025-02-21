@@ -6,8 +6,6 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
 
-import org.mapstruct.*;
-
 @Mapper
 public interface PersonDataInformationMapper {
     PersonDataInformationMapper INSTANCE = Mappers.getMapper(PersonDataInformationMapper.class);

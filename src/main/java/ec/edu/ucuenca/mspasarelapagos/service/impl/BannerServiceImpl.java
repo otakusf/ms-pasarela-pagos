@@ -1,9 +1,15 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import org.bouncycastle.est.EnrollmentResponse;
 import org.springframework.http.HttpStatus;
 
 import ec.edu.ucuenca.mspasarelapagos.comunication.BannerCom;
@@ -64,11 +70,16 @@ public class BannerServiceImpl implements BannerService {
         }
 
         // Building the object is kind of a pain in the ass, sorry for the ugly code
-
+        //
+        // try {
+        // ObjectMapper m = new ObjectMapper();
+        //
         PaymentEntity payment = order.getPayments().get(0);
 
         NaturalPersonDTO person = personCom.searchNaturalPersonByIdentification(order.getIdentification(),
                 "noToken");
+
+        // System.out.println(m.writeValueAsString(person));
 
         // I.... I really hate this line
         PersonIdentificationDTO identificationDTO = person.getPerson().getPersonIdentifications().stream()
@@ -84,36 +95,40 @@ public class BannerServiceImpl implements BannerService {
         }
 
         BillDataDto billData = billDataService.findByIdPaymentOrder(paymentOrderId);
-
+        System.out.println(billData);
         // Identification type for billData
         PersonIdentificationDTO billDataIdentificationType = personCom
-                .searchIdentificationTypeById(billData.getIdentificationTypeId());
+                .searchIdentificationTypeById(billData.getIdentificationTypeId(), "noToken");
 
         String discountDetail = "";
         String payDiscountAmount = "";
 
-        if (payment.getOriginalAmount() != payment.getTotalAmount()) {
+        if (payment.getTotalDiscountAmount() != BigDecimal.valueOf(0)) {
             discountDetail = BannerPayDetailCode.DWEC.getCode();
             payDiscountAmount = payment.getTotalDiscountAmount().toString();
         }
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
                 .firstName(person.getFirstName())
-                .middleName(person.getSecondName() == null ? person.getSecondName() : "")
-                .firstLastName(person.getFirstName())
-                .secondLastName(person.getSecondLastName() == null ? person.getSecondLastName() : "")
+                .middleName(person.getSecondName() != null ? person.getSecondName() : "")
+                .firstLastName(person.getFirstLastName())
+                .secondLastName(person.getSecondLastName() != null ? person.getSecondLastName() : "")
                 .persMainStreet(person.getPerson().getMainAddressLine())
                 // If the city and country have the same id, that means that we have only the
                 // country
                 .persAddressCity(city.getLocationId() == country.getLocationId() ? "No Disponible" : city.getName())
                 // We need the banner code declared in the enum.... this is just getting
                 // worstjust getting worst
-                .persAddressCountry(
-                        city.getLocationId() == country.getLocationId() ? BannerCountryCode.NO_DISPONIBLE.getCode()
-                                : BannerCountryCode.fromCountry(city.getName()).getCode())
+                // .persAddressCountry(
+                // city.getLocationId() == country.getLocationId() ?
+                // BannerCountryCode.NO_DISPONIBLE.getCode()
+                // : BannerCountryCode.fromCountry(city.getName()).getCode())
+                //
+                .persAddressCountry(BannerCountryCode.CUENCA.getCode())
                 .persAddressNation(BannerNationCode.fromCountry(country.getName()).getCode())
                 .cellPhoneNumber(person.getPerson().getCellphoneNumber())
-                .birthdate(person.getPerson().getBirthDate())
+                .birthdate(person.getPerson().getBirthDate().format(formatter))
                 .sexCode(BannerSexCode.fromDescription(person.getSex().getDescription()).getCode())
                 .emailAddress(person.getPerson().getEmail())
                 .documentCode(identificationDTO.getCode())
@@ -121,11 +136,12 @@ public class BannerServiceImpl implements BannerService {
                 .tutorFirstLastName(billData.getLastName())
                 .tutorSecondLastName("")
                 .tutorFirstName(billData.getFirstName())
-                .tutorMiddleName(billData.getSecondName())
+                .tutorMiddleName("")
                 .tutorDocumentCode(billDataIdentificationType.getCode())
                 .tutorDocumentNumber(billData.getIdentifierDocument())
                 .billPhoneNumber(billData.getPhoneNumber())
                 .billMainStreet(billData.getAddress())
+                .billAddressCity("CUENCA")
                 .billAddressNation(BannerNationCode.EC.getCode())
                 .billEmailAddress(billData.getEmail())
                 // Yes, this is hardcoded for continuing education
@@ -146,6 +162,12 @@ public class BannerServiceImpl implements BannerService {
                 .payDiscountDetail(discountDetail)
                 .payDiscountAmount(payDiscountAmount)
                 .build();
+
+        // System.out.println(enrollmentBannerDto);
+        // System.out.println(m.writeValueAsString(enrollmentBannerDto));
+        // } catch (Exception e) {
+        //
+        // }
 
         return bannerCom.postContinuingEducationEnrollment(enrollmentBannerDto);
     }

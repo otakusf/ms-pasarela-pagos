@@ -27,7 +27,8 @@ public class PersonServiceImpl implements PersonService {
                         .orElseThrow(() -> new PersonNotFoundException(
                                 "Person not found for the given identification: " + identification));
             case BANNER_ID -> {
-                BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification);
+                BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification,
+                        "noToken");
                 if (bannerData == null) {
                     throw new PersonNotFoundException("Person not found for the given banner ID: " + identification);
                 }

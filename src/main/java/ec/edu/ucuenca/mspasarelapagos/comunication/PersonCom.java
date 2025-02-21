@@ -42,9 +42,11 @@ public interface PersonCom {
             @RequestHeader("token") String token);
 
     @GetMapping("naturalPerson/findByBannerIdBasicDTO/{bannerId}")
-    BannerDataInformationDTO searchNaturalPersonByBannerId(@PathVariable("bannerId") String bannerId);
+    BannerDataInformationDTO searchNaturalPersonByBannerId(@PathVariable("bannerId") String bannerId,
+            @RequestHeader("token") String token);
 
     @GetMapping("identificationType/findById/{typeId}")
-    PersonIdentificationDTO searchIdentificationTypeById(@PathVariable("typeId") Long identificationTypeId);
+    PersonIdentificationDTO searchIdentificationTypeById(@PathVariable("typeId") Long identificationTypeId,
+            @RequestHeader("token") String token);
 
 }

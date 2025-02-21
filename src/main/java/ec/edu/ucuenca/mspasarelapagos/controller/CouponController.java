@@ -85,7 +85,7 @@ public class CouponController {
      * @param coupon object with atributes necesary by update coupon
      * @return Coupon
      */
-    @PutMapping("/updateCoupon/")
+    @PutMapping("/updateCoupon")
     public ResponseEntity<CouponDto> updateCoupon(@RequestBody CouponUpdateDto coupon) {
         CouponDto newCoupon = couponService.updateCoupon(coupon);
         return ResponseEntity.ok().body(newCoupon);

@@ -58,11 +58,12 @@ public class PaymentController {
      * @param paymentCompleteDto that object payment complete
      * @return payment
      */
-    @PutMapping("/completePayment")
-    public ResponseEntity<PaymentDto> completePayment(@RequestBody PaymentCompleteDto paymentCompleteDto) {
-        PaymentDto newPayment = paymentService.completePayment(paymentCompleteDto);
-        return ResponseEntity.ok().body(newPayment);
-    }
+    // @PutMapping("/completePayment")
+    // public ResponseEntity<PaymentDto> completePayment(@RequestBody
+    // PaymentCompleteDto paymentCompleteDto) {
+    // PaymentDto newPayment = paymentService.completePayment(paymentCompleteDto);
+    // return ResponseEntity.ok().body(newPayment);
+    // }
 
     /**
      * Method that lists all payments pending by identification
