@@ -767,6 +767,9 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public PaymentDto findPaymentByIdentificationAndProduct(String identification, String productId) {
         PaymentEntity payment = paymentRepository.findPaymentByIdentificationAndProductId(identification, productId);
+        if (payment == null)
+            throw new PasarelaPagosException("No existe pago relacionado a matricula", HttpStatus.NOT_FOUND);
+
         return paymentMapper.entityTo(payment);
     }
 

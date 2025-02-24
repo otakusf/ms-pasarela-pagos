@@ -159,6 +159,7 @@ public class PaymentController {
     public ResponseEntity<PaymentDto> findPaymentByIdentificationAndProduct(@PathVariable String identification,
             @PathVariable String productId) {
         PaymentDto payment = paymentService.findPaymentByIdentificationAndProduct(identification, productId);
+        System.out.println(payment);
         return ResponseEntity.ok().body(payment);
     }
 
