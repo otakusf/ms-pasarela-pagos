@@ -33,7 +33,7 @@ public class PaymentOrderController {
         return ResponseEntity.ok(paymentOrders);
     }
 
-    @PostMapping("/createPendingPayment/")
+    @PostMapping("/createPaymentOrder")
     public ResponseEntity<PaymentOrderDto> createPaymentOrder(@Valid @RequestBody CreatePayentOrderDTO paymentOrder) {
         PaymentOrderDto newPaymentOrder = paymentOrderService.createPaymentOrder(paymentOrder);
         return ResponseEntity.ok(newPaymentOrder);
@@ -99,7 +99,7 @@ public class PaymentOrderController {
         return ResponseEntity.ok(canceledPaymentOrder);
     }
 
-    @PostMapping("/onAppelPaymentOrder")
+    @PutMapping("/onAppelPaymentOrder")
     public ResponseEntity<PaymentOrderDto> onAppelPaymentOrder(
             @Valid @RequestBody OnAppelPaymentOrderDto onAppelPaymentOrderDto) {
         PaymentOrderDto onAppelOrder = paymentOrderService.onAppelPaymentOrder(onAppelPaymentOrderDto);
