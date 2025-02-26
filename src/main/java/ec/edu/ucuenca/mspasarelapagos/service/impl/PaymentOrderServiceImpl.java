@@ -256,6 +256,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             System.out.println(bannerRes.getStatus());
             System.out.println(m.writeValueAsString(bannerRes));
         } catch (Exception e) {
+            System.out.println(e);
             throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
         }
         return paymentOrderMapper.entityToDto(paymentOrderEntity);

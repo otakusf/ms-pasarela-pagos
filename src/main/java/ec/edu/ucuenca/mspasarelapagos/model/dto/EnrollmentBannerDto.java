@@ -39,7 +39,7 @@ public class EnrollmentBannerDto {
     private String middleName;
     private String persMainStreet;
     private String persAddressCity;
-    private String persAddressCountry;
+    // private String persAddressCountry;
     private String persAddressNation;
     private String cellPhoneNumber;
 

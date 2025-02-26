@@ -54,9 +54,12 @@ public class PaymentOrderController {
             @RequestParam("paymentReason") String paymentReason,
             @RequestParam("referenceNumber") String referenceNumber,
             @RequestParam("transferDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime transferDate,
+            @RequestParam("uploadDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime uploadDate,
+            @RequestParam("originAccountNumber") String originAccountNumber,
+            @RequestParam("accountHolder") String accountHolder,
             @RequestPart("fileImage") MultipartFile fileImage) {
         PaymentTransferDto paymentTransferDto = new PaymentTransferDto(idPaymentOrder, bankAccountId, paymentReason,
-                referenceNumber, transferDate, "");
+                referenceNumber, transferDate, "", uploadDate, originAccountNumber, accountHolder);
         PaymentOrderTransferPendingDto paymentTransferPendingDto = new PaymentOrderTransferPendingDto();
         paymentTransferPendingDto.setFileImage(fileImage);
         paymentTransferPendingDto.setIdPaymentOrder(idPaymentOrder);
