@@ -49,4 +49,14 @@ public class PaymentTransferDto {
 
     private String imageId;
 
+    @NotNull
+    @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
+    private LocalDateTime uploadDate;
+
+    @NotNull
+    private String originAccountNumber;
+
+    @NotNull
+    private String accountHolder;
+
 }

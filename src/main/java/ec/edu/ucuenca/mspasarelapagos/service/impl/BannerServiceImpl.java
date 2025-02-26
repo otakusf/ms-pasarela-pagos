@@ -125,7 +125,7 @@ public class BannerServiceImpl implements BannerService {
                 // BannerCountryCode.NO_DISPONIBLE.getCode()
                 // : BannerCountryCode.fromCountry(city.getName()).getCode())
                 //
-                .persAddressCountry(BannerCountryCode.CUENCA.getCode())
+                // .persAddressCountry(BannerCountryCode.CUENCA.getCode())
                 .persAddressNation(BannerNationCode.fromCountry(country.getName()).getCode())
                 .cellPhoneNumber(person.getPerson().getCellphoneNumber())
                 .birthdate(person.getPerson().getBirthDate().format(formatter))
@@ -163,11 +163,13 @@ public class BannerServiceImpl implements BannerService {
                 .payDiscountAmount(payDiscountAmount)
                 .build();
 
-        // System.out.println(enrollmentBannerDto);
-        // System.out.println(m.writeValueAsString(enrollmentBannerDto));
-        // } catch (Exception e) {
-        //
-        // }
+        try {
+            ObjectMapper m = new ObjectMapper();
+            System.out.println(m.writeValueAsString(enrollmentBannerDto));
+        } catch (Exception e) {
+            System.out.println(e);
+            throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
 
         return bannerCom.postContinuingEducationEnrollment(enrollmentBannerDto);
     }

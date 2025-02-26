@@ -76,8 +76,8 @@ public class PaymentTransferEntity extends Auditoria implements Serializable {
     /**
      * date valid from coupon
      */
-    @Comment("Date from which the coupon is valid")
-    @Column(name = "valid_from")
+    @Comment("Date where transfer evidence was actually done")
+    @Column(name = "transfer_date")
     @NotNull
     private LocalDateTime transferDate;
 
@@ -86,4 +86,24 @@ public class PaymentTransferEntity extends Auditoria implements Serializable {
      */
     @Comment("Image ID with proof of payment for transfers that are saved in Alfresco")
     private String imageId;
+
+    @Comment("Date where transfer evidence was uploaded")
+    @Column(name = "upload_date")
+    @NotNull
+    private LocalDateTime uploadDate;
+    /**
+     * date valid from coupon
+     */
+    @Comment("Account from where the transfer comes from")
+    @Column(name = "valid_from")
+    @NotNull
+    private String originAccountNumber;
+    /**
+     * date valid from coupon
+     */
+    @Comment("Holder of the account")
+    @Column(name = "account_holder")
+    @NotNull
+    private String accountHolder;
+
 }
