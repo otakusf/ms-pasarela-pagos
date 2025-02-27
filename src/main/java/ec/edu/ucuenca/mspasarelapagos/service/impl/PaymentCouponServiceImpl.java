@@ -10,12 +10,15 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentCouponService;
+import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +48,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     private final CouponCourseRepository couponCourseRepository;
     private final PaymentCouponMapper paymentCouponMapper;
     private final CouponMapper couponMapper;
+    private final PaymentOrderRepository paymentOrderRepository;
 
     /**
      * Method that create payment coupon
@@ -146,13 +150,23 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
                 paymentEntity.getOriginalAmount());
         paymentCouponEntityNew.setDiscountAmount(discountValue);
         paymentCouponEntityNew.setPayment(paymentEntity);
-        paymentCouponEntityNew.setFechaCreacion(new Date());
+
+        PaymentOrderEntity order = paymentEntity.getPaymentOrder();
+        order.setTotalAmount(order.getTotalAmount().subtract(discountValue));
+
         try {
-            paymentCouponEntityNew.setUsuarioCreacion(datosSession.recuperaUsuario());
+            Date currentDate = new Date();
+            String user = datosSession.recuperaUsuario();
+            paymentCouponEntityNew.setUsuarioCreacion(user);
+            paymentCouponEntityNew.setFechaCreacion(currentDate);
+            order.setFechaActualizacion(currentDate);
+            order.setUsuarioActualizacion(user);
+
         } catch (Exception e) {
             log.error(e.getMessage());
             throw new RuntimeException(e);
         }
+        paymentOrderRepository.save(order);
         PaymentCouponDto paymentCouponNew = paymentCouponMapper
                 .entityTo(paymentCouponRepository.save(paymentCouponEntityNew));
         couponCourseEntity.setPersonLimit(couponCourseEntity.getPersonLimit() - 1);
