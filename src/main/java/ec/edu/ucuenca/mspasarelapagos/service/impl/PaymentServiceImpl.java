@@ -780,8 +780,10 @@ public class PaymentServiceImpl implements PaymentService {
         // mantenerse en un endpoin tho
         String periodo = bannerService.getCurrentCountinuingEducationTerm(); // Esto debería obtenerse dinámicamente
 
+        System.out.println("before banner");
         // Obtener los cursos activos del periodo de educación continua
         List<ContinuingEducationCourse> courses = bannerCom.getActiveCRN(periodo);
+        System.out.println("after banner");
 
         // Buscar el curso correspondiente al `productId`
         ContinuingEducationCourse course = courses.stream()
