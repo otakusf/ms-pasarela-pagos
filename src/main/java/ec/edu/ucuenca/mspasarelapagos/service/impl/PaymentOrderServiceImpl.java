@@ -261,7 +261,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
             BannerRecordsEntity bannerRecord = BannerRecordsEntity.builder().billData(billDataEntity)
                     .billDate(LocalDate.now())
-                    .bannerOrderNumber(new BigInteger(bannerRes.getPayOrder())).build();
+                    .bannerOrderNumber(new BigInteger(bannerRes.getPayOrder()))
+                    .build();
+            bannerRecord.setFechaCreacion(new Date());
+            bannerRecord.setUsuarioActualizacion(obtenerUsuarioSesion());
 
             bannerRecordRepository.save(bannerRecord);
             ObjectMapper m = new ObjectMapper();
