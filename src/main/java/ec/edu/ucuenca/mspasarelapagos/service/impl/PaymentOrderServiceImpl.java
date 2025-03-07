@@ -244,10 +244,14 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             log.error("ERROR, BILL DATA NOT FOUND ");
             throw new PasarelaPagosException("ERROR, BILL DATA NOT FOUND ", HttpStatus.NOT_FOUND);
         }
+
+        Date currentate = new Date();
+        String user = obtenerUsuarioSesion();
+
         // Completar los pagos
         completePayments(paymentOrderEntity.getPayments(), paymentCompleteDto.getIdPaymentOrder());
-        paymentOrderEntity.setFechaActualizacion(new Date());
-        paymentOrderEntity.setUsuarioActualizacion(obtenerUsuarioSesion());
+        paymentOrderEntity.setFechaActualizacion(currentate);
+        paymentOrderEntity.setUsuarioActualizacion(user);
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.COMPLETED);
         paymentOrderRepository.save(paymentOrderEntity);
 
@@ -263,8 +267,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                     .billDate(LocalDate.now())
                     .bannerOrderNumber(new BigInteger(bannerRes.getPayOrder()))
                     .build();
-            bannerRecord.setFechaCreacion(new Date());
-            bannerRecord.setUsuarioActualizacion(obtenerUsuarioSesion());
+            bannerRecord.setFechaCreacion(currentate);
+            bannerRecord.setUsuarioCreacion(user);
 
             bannerRecordRepository.save(bannerRecord);
             ObjectMapper m = new ObjectMapper();
