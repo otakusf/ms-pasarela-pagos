@@ -26,6 +26,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -45,6 +46,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final PaymentOrderMapper paymentOrderMapper;
     private final PaymentTransferService paymentTransferService;
     private final BannerService bannerService;
+    private final BannerRecordRepository bannerRecordRepository;
 
     @Value("${code_file_alfresco}")
     private String code_file_alfresco;
@@ -250,8 +252,18 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         paymentOrderRepository.save(paymentOrderEntity);
 
         try {
+            // FIXME: Remember that at some point this will apply only for continuing
+            // education
             BannerResDto bannerRes = bannerService
                     .continuingEducationEnrollment(paymentOrderEntity.getIdPaymentOrder());
+            if (!bannerRes.getStatus().equals("Success"))
+                throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+
+            BannerRecordsEntity bannerRecord = BannerRecordsEntity.builder().billData(billDataEntity)
+                    .billDate(LocalDate.now())
+                    .bannerOrderNumber(new BigInteger(bannerRes.getPayOrder())).build();
+
+            bannerRecordRepository.save(bannerRecord);
             ObjectMapper m = new ObjectMapper();
             System.out.println(bannerRes.getStatus());
             System.out.println(m.writeValueAsString(bannerRes));

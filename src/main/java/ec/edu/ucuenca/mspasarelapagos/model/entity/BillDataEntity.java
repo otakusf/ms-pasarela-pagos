@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
+import ec.edu.ucuenca.mspasarelapagos.model.enums.BillIssuer;
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -15,6 +16,7 @@ import java.io.Serializable;
 
 /**
  * Class model object bill data entity
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
@@ -97,5 +99,9 @@ public class BillDataEntity extends Auditoria implements Serializable {
     @JoinColumn(name = "id_payment_order", nullable = false, unique = true)
     @Comment("Order Payment ID for bill data")
     private PaymentOrderEntity paymentOrder;
+
+    @Enumerated(EnumType.STRING)
+    @Comment("Indicates the source of the bill, either from a banner transaction or the payment gateway.")
+    private BillIssuer issuer;
 
 }

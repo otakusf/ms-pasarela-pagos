@@ -1,0 +1,43 @@
+package ec.edu.ucuenca.mspasarelapagos.model.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+import org.hibernate.annotations.Comment;
+
+import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
+
+import java.math.BigInteger;
+import java.time.LocalDate;
+
+/**
+ * Represents a record for transactions originating from the payment gateway
+ * (OpenERP).
+ */
+@Entity
+@Table(name = "openerp_records")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class OpenERPRecordsEntity extends Auditoria {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_openerp_records")
+    @Comment("Primary key for the openerp_records table.")
+    private BigInteger id;
+
+    @ManyToOne
+    @JoinColumn(name = "id_bill_data", nullable = false)
+    @Comment("Foreign key reference to the bill_data table.")
+    private BillDataEntity billData;
+
+    @Column(name = "bill_number")
+    @Comment("Unique bill number associated with the transaction.")
+    private BigInteger billNumber;
+
+    @Column(name = "bill_date")
+    @Comment("Date when the bill was generated for the transaction.")
+    private LocalDate billDate;
+}

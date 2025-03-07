@@ -24,6 +24,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.rmi.server.ExportException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -781,9 +782,15 @@ public class PaymentServiceImpl implements PaymentService {
         String periodo = bannerService.getCurrentCountinuingEducationTerm(); // Esto debería obtenerse dinámicamente
 
         System.out.println("before banner");
+        List<ContinuingEducationCourse> courses;
         // Obtener los cursos activos del periodo de educación continua
-        List<ContinuingEducationCourse> courses = bannerCom.getActiveCRN(periodo);
-        System.out.println("after banner");
+        try {
+            courses = bannerCom.getActiveCRN(periodo);
+            System.out.println("after banner");
+        } catch (Exception e) {
+            System.out.println(e);
+            throw e;
+        }
 
         // Buscar el curso correspondiente al `productId`
         ContinuingEducationCourse course = courses.stream()

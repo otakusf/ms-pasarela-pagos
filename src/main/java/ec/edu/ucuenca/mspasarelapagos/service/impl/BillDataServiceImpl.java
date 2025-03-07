@@ -6,8 +6,11 @@ import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.BillDataCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.BillDataDto;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.BillIssuer;
+import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
@@ -15,10 +18,13 @@ import ec.edu.ucuenca.util.exception.UCuencaException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.hibernate.boot.jaxb.Origin;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -133,6 +139,13 @@ public class BillDataServiceImpl implements BillDataService {
     public BillDataEntity setNewBillData(BillDataCreateDto billDataDto, PaymentOrderEntity paymentOrderEntity) {
         DatosSession datosSession = new DatosSession();
         BillDataEntity billDataEntityNew = billDataMapper.toEntity(billDataDto);
+        billDataEntityNew.setIssuer(BillIssuer.PAYMENT_GATEWAY);
+        List<PaymentEntity> payments = paymentOrderEntity.getPayments();
+        // Origin ID = 1 means continuing education.... It should change
+        if (payments.size() == 1 && payments.get(0).getOrigin().getIdOrigin() == 1)
+            // For continuing education banner handles billing.
+            billDataEntityNew.setIssuer(BillIssuer.BANNER);
+
         billDataEntityNew.setFechaCreacion(new Date());
         billDataEntityNew.setEstaActivo("S");
         try {
