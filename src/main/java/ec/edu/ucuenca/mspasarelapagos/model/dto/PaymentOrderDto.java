@@ -23,6 +23,7 @@ public class PaymentOrderDto {
     private LocalDateTime validUntil;
     private List<PaymentDto> payments;
     private String observation;
+    private LocalDateTime FechaCreacion;
     private LocalDateTime dateCompleted;
     private BillDataDto billData;
     private String notificationEmail;

@@ -29,6 +29,11 @@ public interface CouponRepository extends JpaRepository<CouponEntity, Long> {
     @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.status=TRUE and c.idCoupon = :idCoupon AND CURRENT_DATE >= FUNCTION('DATE',c.validFrom) AND CURRENT_DATE <= FUNCTION('DATE',c.validTo)")
     CouponEntity findByIdCoupon(@Param("idCoupon") Long idCoupon);
 
+    // Sorry for the name, but this is used to fetch a coupon from the panel admin
+    // and be able to update it
+    @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.idCoupon = :idCoupon AND CURRENT_DATE >= FUNCTION('DATE',c.validFrom) AND CURRENT_DATE <= FUNCTION('DATE',c.validTo)")
+    CouponEntity findByIdCouponAdmin(@Param("idCoupon") Long idCoupon);
+
     @Query("FROM CouponEntity c WHERE c.estaActivo = 'S' and c.idCoupon = :idCoupon")
     CouponEntity findByIdCouponWithoutVigentandStatus(@Param("idCoupon") Long idCoupon);
 

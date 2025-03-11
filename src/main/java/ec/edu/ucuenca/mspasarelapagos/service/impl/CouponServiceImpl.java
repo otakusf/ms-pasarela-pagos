@@ -144,7 +144,7 @@ public class CouponServiceImpl implements CouponService {
     @Override
     public CouponDto updateCoupon(CouponUpdateDto coupon) {
         try {
-            CouponEntity couponEntity = couponRepository.findByIdCoupon(Long.valueOf(coupon.getIdCoupon()));
+            CouponEntity couponEntity = couponRepository.findByIdCouponAdmin(Long.valueOf(coupon.getIdCoupon()));
             if (couponEntity == null) {
                 log.error("ERROR, COUPON NOT FOUND OR THE COUPON DOES NOT EXIST");
                 throw new PasarelaPagosException("ERROR, COUPON NOT FOUND OR THE COUPON DOES NOT EXIST",

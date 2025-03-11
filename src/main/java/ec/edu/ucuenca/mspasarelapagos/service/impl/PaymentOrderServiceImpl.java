@@ -253,7 +253,6 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         paymentOrderEntity.setFechaActualizacion(currentate);
         paymentOrderEntity.setUsuarioActualizacion(user);
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.COMPLETED);
-        paymentOrderRepository.save(paymentOrderEntity);
 
         try {
             // FIXME: Remember that at some point this will apply only for continuing
@@ -276,6 +275,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             System.out.println(m.writeValueAsString(bannerRes));
         } catch (Exception e) {
             System.out.println(e);
+            paymentOrderRepository.save(paymentOrderEntity);
             throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
         }
         return paymentOrderMapper.entityToDto(paymentOrderEntity);

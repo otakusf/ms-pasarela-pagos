@@ -114,7 +114,9 @@ public class BannerServiceImpl implements BannerService {
                 .middleName(person.getSecondName() != null ? person.getSecondName() : "")
                 .firstLastName(person.getFirstLastName())
                 .secondLastName(person.getSecondLastName() != null ? person.getSecondLastName() : "")
-                .persMainStreet(person.getPerson().getMainAddressLine())
+                .persMainStreet(
+                        !person.getPerson().getMainAddressLine().isEmpty() ? person.getPerson().getMainAddressLine()
+                                : "No Disponible")
                 // If the city and country have the same id, that means that we have only the
                 // country
                 .persAddressCity(city.getLocationId() == country.getLocationId() ? "No Disponible" : city.getName())

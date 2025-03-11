@@ -57,7 +57,7 @@ public class CouponCourseController {
      * @param couponCourseUpdate that object coupon course update
      * @return coupon course
      */
-    @PutMapping("/updateCouponCourse")
+    @PutMapping("/u")
     public ResponseEntity<CouponCourseDto> updateCouponCourse(
             @Valid @RequestBody CouponCourseUpdateDto couponCourseUpdate) {
         CouponCourseDto newCouponCourse = couponCourseService.updateCouponCourse(couponCourseUpdate);

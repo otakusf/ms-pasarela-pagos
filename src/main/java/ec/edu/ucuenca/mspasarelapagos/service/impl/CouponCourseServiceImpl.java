@@ -97,7 +97,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
      * Method to logically delete a couponCourse
      * 
      * @param idCoupon
-     * @param  idProduct
+     * @param idProduct
      * @return coupon course
      */
     @Override
@@ -152,7 +152,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
     @Override
     public CouponCourseDto updateCouponCourse(CouponCourseUpdateDto couponCourseUpdate) {
         CouponCourseEntity couponCourseEntity = couponCourseRepository
-                .findByCourseIdAndCouponId(couponCourseUpdate.getCourseId(), couponCourseUpdate.getCouponId());
+                .findByCourseIdAndCouponId(couponCourseUpdate.getProductId(), couponCourseUpdate.getCouponId());
         if (couponCourseEntity == null) {
             log.error("ERROR, COUPON COURSE NOT FOUND");
             throw new PasarelaPagosException("ERROR, COUPON COURSE NOT FOUND", HttpStatus.NOT_FOUND);
@@ -260,8 +260,8 @@ public class CouponCourseServiceImpl implements CouponCourseService {
         if (couponCourse.getPersonLimit() != null) {
             couponCourseEntity.setPersonLimit(couponCourse.getPersonLimit());
         }
-        if (couponCourse.getCourseIdNew() != null) {
-            couponCourseEntity.setProductId(String.valueOf(couponCourse.getCourseIdNew()));
+        if (couponCourse.getProductIdNew() != null) {
+            couponCourseEntity.setProductId(String.valueOf(couponCourse.getProductIdNew()));
         }
         couponCourseEntity.setFechaActualizacion(new Date());
         try {
