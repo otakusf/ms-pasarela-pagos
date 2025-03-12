@@ -766,12 +766,13 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public PaymentDto findPaymentByIdentificationAndProduct(String identification, String productId) {
-        PaymentEntity payment = paymentRepository.findPaymentByIdentificationAndProductId(identification, productId);
-        if (payment == null)
+    public List<PaymentDto> findPaymentByIdentificationAndProduct(String identification, String productId) {
+        List<PaymentEntity> payments = paymentRepository.findPaymentsByIdentificationAndProductId(identification,
+                productId);
+        if (payments.size() == 0)
             throw new PasarelaPagosException("No existe pago relacionado a matricula", HttpStatus.NOT_FOUND);
 
-        return paymentMapper.entityTo(payment);
+        return payments.stream().map(paymentMapper::entityTo).collect(Collectors.toList());
     }
 
     @Override

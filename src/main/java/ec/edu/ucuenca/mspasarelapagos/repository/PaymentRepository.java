@@ -79,7 +79,8 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
     List<PaymentEntity> ListPaymentsByIdCourse(@Param("idProduct") String idProduct);
 
     /**
-     * Method that returns payments by identification where PaymentStatus is PENDING,
+     * Method that returns payments by identification where PaymentStatus is
+     * PENDING,
      * and the associated PaymentOrderEntity is not in PENDING status.
      *
      * @param identification
@@ -124,8 +125,7 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
             "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.ON_APPEAL) " +
             "AND p.identification = :identification " +
             "AND p.productId = :productId ")
-    PaymentEntity findPaymentByIdentificationAndProductId(String identification, String productId);
-
+    List<PaymentEntity> findPaymentsByIdentificationAndProductId(String identification, String productId);
 
     @Query("SELECT p FROM PaymentEntity p WHERE p.paymentStatus IN(" +
             "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.REVIEW, " +

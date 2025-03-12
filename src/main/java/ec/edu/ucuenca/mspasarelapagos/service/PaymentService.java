@@ -123,7 +123,7 @@ public interface PaymentService {
 
     void setPaymentsAndOrdersToExpiredState();
 
-    PaymentDto findPaymentByIdentificationAndProduct(String identification, String productId);
+    List<PaymentDto> findPaymentByIdentificationAndProduct(String identification, String productId);
 
     Integer getAviableSeats(Integer productId);
 

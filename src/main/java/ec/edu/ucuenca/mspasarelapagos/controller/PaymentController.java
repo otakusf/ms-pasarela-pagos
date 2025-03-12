@@ -156,11 +156,10 @@ public class PaymentController {
     }
 
     @GetMapping("/findPaymentByIdentificationAndProduct/{identification}/{productId}")
-    public ResponseEntity<PaymentDto> findPaymentByIdentificationAndProduct(@PathVariable String identification,
+    public ResponseEntity<List<PaymentDto>> findPaymentByIdentificationAndProduct(@PathVariable String identification,
             @PathVariable String productId) {
-        PaymentDto payment = paymentService.findPaymentByIdentificationAndProduct(identification, productId);
-        System.out.println(payment);
-        return ResponseEntity.ok().body(payment);
+        List<PaymentDto> payments = paymentService.findPaymentByIdentificationAndProduct(identification, productId);
+        return ResponseEntity.ok().body(payments);
     }
 
     @GetMapping("/getAviableSeats/{productId}")
