@@ -23,7 +23,7 @@ public class BannerRecordsEntity extends Auditoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_banner_records")
     @Comment("Primary key for the banner_records table")
-    private BigInteger id;
+    private Long id;
 
     @ManyToOne
     @JoinColumn(name = "id_bill_data", nullable = false)
