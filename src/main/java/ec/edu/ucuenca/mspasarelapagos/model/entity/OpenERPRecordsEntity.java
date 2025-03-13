@@ -26,7 +26,7 @@ public class OpenERPRecordsEntity extends Auditoria {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_openerp_records")
     @Comment("Primary key for the openerp_records table.")
-    private BigInteger id;
+    private Long id;
 
     @ManyToOne
     @JoinColumn(name = "id_bill_data", nullable = false)
