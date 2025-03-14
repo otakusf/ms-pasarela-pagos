@@ -7,6 +7,7 @@ import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
@@ -253,6 +254,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         paymentOrderEntity.setFechaActualizacion(currentate);
         paymentOrderEntity.setUsuarioActualizacion(user);
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.COMPLETED);
+        paymentOrderRepository.save(paymentOrderEntity);
+
+        cancelMatchingOrderds(paymentOrderEntity.getPayments().get(0).getProductId(),
+                paymentOrderEntity.getIdentification());
 
         try {
             // FIXME: Remember that at some point this will apply only for continuing
@@ -275,7 +280,6 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             System.out.println(m.writeValueAsString(bannerRes));
         } catch (Exception e) {
             System.out.println(e);
-            paymentOrderRepository.save(paymentOrderEntity);
             throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
         }
         return paymentOrderMapper.entityToDto(paymentOrderEntity);
@@ -465,6 +469,25 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                 log.error("Error completing payment with ID: {}", payment.getIdPayment(), e);
                 throw new PasarelaPagosException(
                         "Error completing payment with ID: " + payment.getPublicCode(),
+                        HttpStatus.INTERNAL_SERVER_ERROR);
+            }
+        });
+    }
+
+    private void cancelMatchingOrderds(String productId, String identification) {
+
+        List<PaymentOrderEntity> orders = this.paymentOrderRepository
+                .findByIdentificationAndProductIdAndStatus(identification, productId, PaymentOrderStatus.PENDING);
+        orders.forEach(paymentOrderEntity -> {
+            try {
+                paymentOrderEntity.setFechaActualizacion(new Date());
+                paymentOrderEntity.setUsuarioActualizacion(obtenerUsuarioSesion());
+                paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.CANCELED);
+                paymentOrderRepository.save(paymentOrderEntity);
+            } catch (Exception e) {
+                log.error("Error completing payment with ID: {}", paymentOrderEntity.getIdPaymentOrder(), e);
+                throw new PasarelaPagosException(
+                        "Error completing payment with ID: " + paymentOrderEntity.getIdPaymentOrder(),
                         HttpStatus.INTERNAL_SERVER_ERROR);
             }
         });

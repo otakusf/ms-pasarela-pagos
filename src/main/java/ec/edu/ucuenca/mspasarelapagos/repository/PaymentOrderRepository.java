@@ -70,4 +70,10 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrderEntity
             @Param("end") Date end, @Param("identification") String identification,
             @Param("status") PaymentOrderStatus status, @Param("idTypePlataformPay") Long idTypePlataformPay);
 
+    @Query("SELECT po FROM PaymentOrderEntity po JOIN po.payments p WHERE p.productId = :productId AND po.paymentOrderStatus = :status AND po.identification = :identification")
+    List<PaymentOrderEntity> findByIdentificationAndProductIdAndStatus(
+            @Param("identification") String identification,
+            @Param("productId") String productId,
+            @Param("status") PaymentOrderStatus status);
+
 }
