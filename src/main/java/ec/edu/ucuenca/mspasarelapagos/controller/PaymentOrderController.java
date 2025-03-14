@@ -135,6 +135,7 @@ public class PaymentOrderController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date start,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date end) {
 
+        System.out.println("On endopoint");
         List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRange(start, end);
         return ResponseEntity.ok(paymentOrders);
     }

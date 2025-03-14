@@ -334,7 +334,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     public List<PaymentOrderDto> listAllPaymentOrderByDayRange(Date start, Date end) {
         Date startDate = this.getStartOfDay(start); // Start of today
         Date endDate = this.getEndOfDay(end); // Start of today
-        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRange(startDate, endDate));
+        System.out.println("On before reportistory");
+        List<PaymentOrderEntity> orders = paymentOrderRepository.findByDateRange(startDate, endDate);
+        System.out.println("On after reportistory");
+        return paymentOrderMapper.entitiesToDtos(orders);
     }
 
     @Override
