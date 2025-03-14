@@ -24,6 +24,8 @@ public class SendEmailServiceImpl implements SendEmailService {
 
     @Value("${linkAdministrator}")
     private String linkAdministrator;
+
+    private String linkFindUser = "https://cdspruebas.ucuenca.edu.ec/payment-gateway";
     /*
      * HTML template for sending emails, with tags to replace
      */
@@ -59,8 +61,6 @@ public class SendEmailServiceImpl implements SendEmailService {
             "\t<p><strong>Universidad de Cuenca</strong></p>\n" +
             "</div>\n" +
             "<hr style=\"border: 0; border-top: 1px solid #cccccc; margin: 20px 0;\">\n";
-
-
 
     /*
      * Send an email to the user with the payment status
@@ -137,7 +137,6 @@ public class SendEmailServiceImpl implements SendEmailService {
         }
     }
 
-
     /*
      * Send an email to the user when the payment status is completed
      */
@@ -176,23 +175,27 @@ public class SendEmailServiceImpl implements SendEmailService {
 
     @Override
     public String sendEmailOnAppel(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
-                                   String plataforPayment, String courseName, Long idPayment, String identification,
-                                   LocalDate date, String productCode, String observation) {
-        String mainMessage = "Su pago ha sido puesto en apelación. Tiene un lapso de 24 horas para volver a subir el comprobante de pago.";
+            String plataforPayment, String courseName, Long idPayment, String identification,
+            LocalDate date, String productCode, String observation) {
+        String mainMessage = "Su pago ha sido puesto en apelación. Tiene un lapso de 24 horas para volver a subir el comprobante de pago <a href=\""
+                + linkFindUser + "\">aquí</a>.";
         String additionalMessage = "La observación de la apelación es la siguiente: " + observation;
         return sendEmail("Pago en apelación", name, email, estado, valor, plataforPayment, courseName,
                 mainMessage, additionalMessage, idPayment.toString(), identification, date, productCode);
     }
 
     @Override
-    public String sendEmailReversed(String name, List<String> email, PaymentStatus estado, BigDecimal valor, String plataforPayment, String courseName, Long idPayment, String identification, LocalDate date, String productCode, String observation) {
-        String mainMessage =  "Lamentamos informarle que su pago ha sido reversado.";
+    public String sendEmailReversed(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
+            String plataforPayment, String courseName, Long idPayment, String identification, LocalDate date,
+            String productCode, String observation) {
+        String mainMessage = "Lamentamos informarle que su pago ha sido reversado.";
         String additionalMessage = "Observaciones de reverso: " + observation;
-        return sendEmail("Pago reversado", name, email, estado, valor, plataforPayment, courseName, mainMessage, additionalMessage, idPayment.toString(), identification, date, productCode);
+        return sendEmail("Pago reversado", name, email, estado, valor, plataforPayment, courseName, mainMessage,
+                additionalMessage, idPayment.toString(), identification, date, productCode);
     }
 
     /*
-        Email the user when the payment order status is reversed
+     * Email the user when the payment order status is reversed
      */
 
     /*
