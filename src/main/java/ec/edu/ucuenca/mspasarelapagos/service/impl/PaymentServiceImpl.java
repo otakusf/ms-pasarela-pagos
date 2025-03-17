@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import java.io.Console;
 import java.math.BigDecimal;
 import java.rmi.server.ExportException;
 import java.time.LocalDate;
@@ -503,6 +504,9 @@ public class PaymentServiceImpl implements PaymentService {
                 .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), "noToken");
 
         OriginEntity origin = paymentEntity.getOrigin();
+
+        System.out.println(origin.getEmail());
+        System.out.println(origin.getPersonInCharge());
 
         try {
 
