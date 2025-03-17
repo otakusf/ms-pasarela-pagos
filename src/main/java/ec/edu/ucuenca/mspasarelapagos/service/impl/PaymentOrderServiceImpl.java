@@ -502,7 +502,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             row.createCell(4).setCellValue(order.getDateCompleted().toString());
             row.createCell(5).setCellValue(order.getPayments().get(0).getProductName());
             row.createCell(6).setCellValue(order.getPlataformPay() != null ? order.getPlataformPay().getName() : "N/A");
-            row.createCell(7).setCellValue(order.getPaymentOrderStatus().toString());
+            row.createCell(7).setCellValue(order.getPaymentOrderStatus().getTranslation().toString());
             row.createCell(8).setCellValue(order.getTotalAmount().toString());
         }
 
