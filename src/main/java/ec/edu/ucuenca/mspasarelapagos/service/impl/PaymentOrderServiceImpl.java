@@ -3,6 +3,7 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentOrderMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
+import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
@@ -18,20 +19,31 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -43,6 +55,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final PaymentTransferRepository paymentTransferRepository;
     private final BillDataRepository billDataRepository;
     private final AlfrescoCom alfrescoCom;
+    private final PersonCom personCom;
     private final PlataformPayRepository plataformPayRepository;
     private final PaymentOrderMapper paymentOrderMapper;
     private final PaymentTransferService paymentTransferService;
@@ -428,6 +441,81 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         return paymentOrderMapper.entityToDto(paymentOrderEntity);
     }
 
+    @Override
+    public byte[] generateExcelReport(PaymentOrderStatus paymentStatus,
+            Long idPlatform,
+            Date startDate,
+            Date endDate) throws IOException {
+
+        System.out.println(
+                "Searching ");
+        System.out.println(startDate.toString());
+        // Fetch filtered data from the database
+        List<PaymentOrderEntity> orders = paymentOrderRepository.findFilteredPaymentsReport(paymentStatus, idPlatform,
+                startDate,
+                endDate);
+
+        System.out.println(
+                "Searching finish");
+
+        // Fetch external data for all rows concurrently
+        List<CompletableFuture<NaturalPersonDTO>> futures = orders.stream()
+                .map(order -> fetchExternalDataAsync(order.getIdentification()))
+                .collect(Collectors.toList());
+
+        // Wait for all futures to complete
+        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+
+        // Create the Excel workbook and sheet
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Payments Report");
+
+        // Create a header row
+        Row headerRow = sheet.createRow(0);
+        headerRow.createCell(0).setCellValue("# Identificación");
+        headerRow.createCell(1).setCellValue("Nombre");
+        headerRow.createCell(2).setCellValue("# Orden");
+        headerRow.createCell(3).setCellValue("Fecha Creación");
+        headerRow.createCell(4).setCellValue("Fecha Pago");
+        headerRow.createCell(5).setCellValue("Producto");
+        headerRow.createCell(6).setCellValue("Método Pago");
+        headerRow.createCell(7).setCellValue("Estado");
+        headerRow.createCell(8).setCellValue("Monto Total");
+
+        // Populate rows with filtered data and external data
+        int rowNum = 1;
+        for (int i = 0; i < orders.size(); i++) {
+            PaymentOrderEntity order = orders.get(i);
+            Row row = sheet.createRow(rowNum++);
+            row.createCell(0).setCellValue(order.getIdentification());
+            // row.createCell(1).setCellValue(order.get());
+            // Get external data from the completed future
+            try {
+                NaturalPersonDTO personData = futures.get(i).get();
+                row.createCell(1).setCellValue(personData != null ? personData.getNames() : "N/A");
+            } catch (InterruptedException | ExecutionException e) {
+                row.createCell(1).setCellValue("N/A");
+            }
+            //
+            row.createCell(2).setCellValue(order.getIdPaymentOrder());
+            row.createCell(3).setCellValue(order.getFechaCreacion().toString());
+            row.createCell(4).setCellValue(order.getDateCompleted().toString());
+            row.createCell(5).setCellValue(order.getPayments().get(0).getProductName());
+            row.createCell(6).setCellValue(order.getPlataformPay() != null ? order.getPlataformPay().getName() : "N/A");
+            row.createCell(7).setCellValue(order.getPaymentOrderStatus().toString());
+            row.createCell(8).setCellValue(order.getTotalAmount().toString());
+        }
+
+        // Write the output to a byte array
+        ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+
+        workbook.write(outputStream);
+        workbook.close();
+
+        return outputStream.toByteArray();
+
+    }
+
     private PaymentOrderEntity findPaymentOrderOrThrow(Long idPaymentOrder) {
         return paymentOrderRepository.findById(idPaymentOrder)
                 .orElseThrow(() -> {
@@ -580,6 +668,17 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         LocalDate localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         LocalDateTime endOfDay = localDate.atTime(23, 59, 59, 999_999_999); // Max nanoseconds
         return Date.from(endOfDay.atZone(ZoneId.systemDefault()).toInstant());
+    }
+
+    @Async
+    public CompletableFuture<NaturalPersonDTO> fetchExternalDataAsync(String identification) {
+        try {
+            NaturalPersonDTO personData = personCom.searchNaturalPersonByIdentification(identification, "noToken");
+            return CompletableFuture.completedFuture(personData);
+        } catch (Exception e) {
+            // If the request fails, return an empty string
+            return CompletableFuture.completedFuture(null);
+        }
     }
 
 }

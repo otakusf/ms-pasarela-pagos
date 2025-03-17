@@ -1,11 +1,13 @@
 package ec.edu.ucuenca.mspasarelapagos.repository;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -75,5 +77,15 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrderEntity
             @Param("identification") String identification,
             @Param("productId") String productId,
             @Param("status") PaymentOrderStatus status);
+
+    @Query("SELECT p FROM PaymentOrderEntity p WHERE " +
+            "(:paymentStatus IS NULL OR p.paymentOrderStatus = :paymentStatus) AND " +
+            "(:idPlatform IS NULL OR p.plataformPay.idPlataformPay = :idPlatform) AND " +
+            " p.fechaCreacion BETWEEN :startDate AND :endDate ")
+    List<PaymentOrderEntity> findFilteredPaymentsReport(
+            @Param("paymentStatus") PaymentOrderStatus paymentStatus,
+            @Param("idPlatform") Long idPlatform,
+            @Param("startDate") Date startDate,
+            @Param("endDate") Date endDate);
 
 }

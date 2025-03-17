@@ -7,14 +7,19 @@ import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 
@@ -220,6 +225,36 @@ public class PaymentOrderController {
     public ResponseEntity<PaymentOrderDto> paymentDetailsByPaymentId(@PathVariable String publicCode) {
         PaymentOrderDto order = paymentOrderService.getPaymentDtoOrderByPublicCode(publicCode);
         return ResponseEntity.ok().body(order);
+    }
+
+    @GetMapping("/download-report")
+    public ResponseEntity<ByteArrayResource> downloadPaymentsReport(
+            @RequestParam(required = false) PaymentOrderStatus paymentStatus,
+            @RequestParam(required = false) Long idPlatformPay,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") Date startDate,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") Date endDate)
+            throws IOException {
+
+        // Convert Date to LocalDate
+        LocalDate localDate = endDate.toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate();
+
+        // Add one day
+        LocalDate nextDay = localDate.plusDays(1);
+
+        // Convert back to Date (if needed)
+        Date newEndDate = Date.from(nextDay.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        byte[] excelBytes = paymentOrderService.generateExcelReport(paymentStatus, idPlatformPay, startDate,
+                newEndDate);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=payments_report.xlsx");
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new ByteArrayResource(excelBytes));
     }
 
 }
