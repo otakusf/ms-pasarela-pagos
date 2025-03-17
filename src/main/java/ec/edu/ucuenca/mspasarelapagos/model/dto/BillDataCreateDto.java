@@ -32,7 +32,7 @@ public class BillDataCreateDto {
      * Identifier document of the bill data.
      */
     @NotNull(message = "THE IDENTIFIER DOCUMENT IS REQUIRED")
-    @Pattern(regexp = "\\d{8}|\\d{15}", message = "Identification must be either 10 or 13 digits")
+    @Pattern(regexp = "\\d{8,15}", message = "Identification must be between 8 and 15 digits")
     private String identifierDocument;
     /**
      * First name of the bill data.
