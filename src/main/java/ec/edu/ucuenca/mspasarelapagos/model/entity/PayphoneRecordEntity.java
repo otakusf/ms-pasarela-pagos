@@ -1,0 +1,39 @@
+package ec.edu.ucuenca.mspasarelapagos.model.entity;
+
+import jakarta.persistence.*;
+import lombok.*;
+
+import java.math.BigInteger;
+
+import org.hibernate.annotations.Comment;
+
+import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
+
+@Entity
+@Table(name = "payphone_record")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class PayphoneRecordEntity extends Auditoria {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id_payphone_record")
+    @Comment("Primary key for the payphone_record table")
+    private Long id;
+
+    @ManyToOne
+    @JoinColumn(name = "id_payment_order", nullable = false)
+    @Comment("Foreign key reference to the bill_data table")
+    private PaymentOrderEntity paymentOrder;
+
+    @Column(name = "id_payphone")
+    @Comment("Order id assigned by payphone")
+    private BigInteger idPayphone;
+
+    @Column(name = "client_tx_id")
+    @Comment("UUID used to create payphone order")
+    private String clientTxId;
+}
