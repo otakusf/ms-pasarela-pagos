@@ -6,6 +6,8 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
@@ -64,4 +66,9 @@ public interface PaymentOrderService {
 
     List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(Date start,
             Date end, String identification, PaymentOrderStatus status, Long idTypePlataformPay);
+
+    byte[] generateExcelReport(PaymentOrderStatus paymentStatus,
+            Long idPlatform,
+            Date startDate,
+            Date endDate) throws IOException;
 }

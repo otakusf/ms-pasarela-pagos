@@ -1,13 +1,27 @@
 package ec.edu.ucuenca.mspasarelapagos.model.enums;
 
 public enum PaymentOrderStatus {
-    PENDING,    // Orden de pago pendiente
-    COMPLETED,  // Orden de pago completada
-    CANCELED,  // Orden de pago cancelada
-    EXPIRED,     // Orden de pago expirada
-    REVERSED,    // Orden de pago revertida
-    REVIEW,    // Orden de pago revisada
-    REJECTED,  // Orden de pago rechazada
-    ON_APPEAL, // Orden de pago en apelación
-    APPEAL_UNDER_REVIEW, //Orden de pago en revisión apelacion
+    PENDING("PENDIENTE"),
+    COMPLETED("COMPLETADO"),
+    CANCELED("ANULADO POR EL USUARIO"),
+    EXPIRED("EXPIRADO"),
+    REVERSED("REVERTIDO"),
+    REVIEW("EN REVISIÓN"), // Corrected: "REVISION" → "REVISIÓN" (accent needed)
+    REJECTED("RECHAZADO"),
+    ON_APPEAL("EN APELACIÓN"),
+    APPEAL_UNDER_REVIEW("APELACIÓN EN REVISIÓN");
+
+    private final String translation;
+
+    PaymentOrderStatus(String translation) {
+        this.translation = translation;
+    }
+
+    public String getTranslation() {
+        return translation;
+    }
+
+    public static String getTranslation(PaymentOrderStatus status) {
+        return status != null ? status.getTranslation() : null;
+    }
 }
