@@ -505,9 +505,6 @@ public class PaymentServiceImpl implements PaymentService {
 
         OriginEntity origin = paymentEntity.getOrigin();
 
-        System.out.println(origin.getEmail());
-        System.out.println(origin.getPersonInCharge());
-
         try {
 
             BigDecimal amontDiscount = (paymentCouponEntity == null) ? BigDecimal.valueOf(0L)

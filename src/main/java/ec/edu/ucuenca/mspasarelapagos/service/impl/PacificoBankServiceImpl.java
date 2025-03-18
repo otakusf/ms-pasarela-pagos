@@ -156,8 +156,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                 .searchNaturalPersonDetailByIdentification(paymentOrder.getPayments().get(0).getIdentification(),
                         "noToken");
         sendEmailService.sendEmailReversed(
-                personDetailDTO.getFirstName() + " " + personDetailDTO.getSecondName() + " "
-                        + personDetailDTO.getFirstLastName() + " " + personDetailDTO.getSecondLastName(),
+                personDetailDTO.getNames(),
                 List.of(personDetailDTO.getEmail()),
                 PaymentStatus.REVERSED,
                 paymentOrder.getTotalAmount(),
