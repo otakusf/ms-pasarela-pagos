@@ -57,7 +57,7 @@ public class CouponServiceImpl implements CouponService {
     private final CouponCourseRepository couponCourseRepository;
     private final AlumniCom alumniCom;
     private final PersonCom personCom;
-    private final EnrollmentCom enrollmentCom;
+    // private final EnrollmentCom enrollmentCom;
     private final EnrollmentMapper enrollmentMap;
     private final AlumniMapper alumniMap;
 
@@ -382,22 +382,23 @@ public class CouponServiceImpl implements CouponService {
 
             // Since we are using the new Person API the idPerson is not the same as the SGA
             // ids needed. Carefull with that
-            Long idFaculty = enrollmentMap
-                    .entityTo(enrollmentCom.getDataStudent(student.getPersonSgaId(), "noToken"));
+            // Long idFaculty = enrollmentMap
+            // .entityTo(enrollmentCom.getDataStudent(student.getPersonSgaId(), "noToken"));
 
-            if (coupon.getTypeCoupon().getIdTypeCoupon() == 4) {
-                // validar Estudiante por facultad
-                if (idFaculty == null || idFaculty != coupon.getIdFaculty()) {
-                    log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT OR NOT MATCH FACULTY");
-                    throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT OR NOT MATCH FACULTY",
-                            HttpStatus.NOT_FOUND);
-                } else {
-                    return true;
-                }
-            }
+            // if (coupon.getTypeCoupon().getIdTypeCoupon() == 4) {
+            // // validar Estudiante por facultad
+            // if (idFaculty == null || idFaculty != coupon.getIdFaculty()) {
+            // log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT OR NOT MATCH FACULTY");
+            // throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT
+            // OR NOT MATCH FACULTY",
+            // HttpStatus.NOT_FOUND);
+            // } else {
+            // return true;
+            // }
+            // }
             if (coupon.getTypeCoupon().getIdTypeCoupon() == 3) {
                 // validar Estudiante general
-                if (idFaculty == null) {
+                if (!res.get(0).getCurrent()) {
                     log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT");
                     throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT",
                             HttpStatus.NOT_FOUND);
