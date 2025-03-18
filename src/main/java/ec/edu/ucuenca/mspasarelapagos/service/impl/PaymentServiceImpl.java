@@ -23,6 +23,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import java.io.Console;
 import java.math.BigDecimal;
 import java.rmi.server.ExportException;
 import java.time.LocalDate;
@@ -189,7 +190,7 @@ public class PaymentServiceImpl implements PaymentService {
                 String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
                 ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
                         .getCourseByCRN(currentTerm, paymentDto.getProductId())).get(0);
-                sendEmailService.sendEmailReject(personDetailDTO.getFirstName() + " " + personDetailDTO.getSecondName(),
+                sendEmailService.sendEmailReject(personDetailDTO.getNames(),
                         Collections.singletonList(email),
                         paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
                         paymentEntity.getPaymentOrder().getPlataformPay().getName(), observation,
@@ -502,6 +503,8 @@ public class PaymentServiceImpl implements PaymentService {
         NaturalPersonDetailDTO personDetailDTO = personCom
                 .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), "noToken");
 
+        OriginEntity origin = paymentEntity.getOrigin();
+
         try {
 
             BigDecimal amontDiscount = (paymentCouponEntity == null) ? BigDecimal.valueOf(0L)
@@ -520,11 +523,10 @@ public class PaymentServiceImpl implements PaymentService {
                     paymentEntity.getIdentification(),
                     LocalDate.now(),
                     courseOfferDTO.getCrn().toString());
-            sendEmailService.sendEmailSuppliers(Collections.singletonList(billData.getEmail()),
+            sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
                     paymentEntity.getPaymentStatus(),
                     paymentEntity.getTotalAmount(),
-                    personDetailDTO.getFirstName() + " " + personDetailDTO.getSecondName() + " "
-                            + personDetailDTO.getFirstLastName() + " " + personDetailDTO.getSecondLastName(),
+                    origin.getPersonInCharge(),
                     paymentEntity.getPaymentOrder().getPlataformPay().getName(),
                     courseOfferDTO.getCrseTitle(),
                     paymentEntity.getIdPayment(),

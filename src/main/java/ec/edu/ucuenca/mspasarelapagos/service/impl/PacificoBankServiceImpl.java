@@ -15,6 +15,8 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +28,7 @@ import java.util.*;
 @RequiredArgsConstructor
 @Slf4j
 public class PacificoBankServiceImpl implements PacificoBankService {
+
     private final PersonCom personCom;
     private final PaymentService paymentService;
     private final ClientSessionService clientSessionService;
@@ -34,6 +37,9 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     private final SendEmailService sendEmailService;
     private final BillDataService billDataService;
     private final PersonService personService;
+
+    @Value("${code_file_alfresco}")
+    private String code_file_alfresco;
 
     @Override
     public PendingPaymentsDTO getPendingPayments(String identification, IdentificationTypeDTO type) {
@@ -150,8 +156,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                 .searchNaturalPersonDetailByIdentification(paymentOrder.getPayments().get(0).getIdentification(),
                         "noToken");
         sendEmailService.sendEmailReversed(
-                personDetailDTO.getFirstName() + " " + personDetailDTO.getSecondName() + " "
-                        + personDetailDTO.getFirstLastName() + " " + personDetailDTO.getSecondLastName(),
+                personDetailDTO.getNames(),
                 List.of(personDetailDTO.getEmail()),
                 PaymentStatus.REVERSED,
                 paymentOrder.getTotalAmount(),
