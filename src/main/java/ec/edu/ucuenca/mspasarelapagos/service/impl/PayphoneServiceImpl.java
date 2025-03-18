@@ -1,6 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import java.math.BigInteger;
+import java.util.Date;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -70,6 +71,8 @@ public class PayphoneServiceImpl implements PayphoneService {
                 .clientTxId(payphoneTransaction.getClientTxId())
                 .paymentOrder(order)
                 .build();
+        payphoneRecordEntity.setFechaCreacion(new Date());
+        payphoneRecordEntity.setUsuarioCreacion("usuarioSinAuditoria");
         payphoneRecordRepository.save(payphoneRecordEntity);
 
         return confirmation;
