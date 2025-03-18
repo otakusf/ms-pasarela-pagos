@@ -17,4 +17,5 @@ public class PayphoneTransactionDTO {
     String clientTxId;
     String ctoken;
     Long id;
+    Long orderId;
 }
