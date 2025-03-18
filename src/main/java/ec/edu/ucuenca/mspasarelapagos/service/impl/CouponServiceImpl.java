@@ -6,7 +6,6 @@ import ec.edu.ucuenca.mspasarelapagos.common.mapper.AlumniMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.EnrollmentMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.AlumniCom;
-import ec.edu.ucuenca.mspasarelapagos.comunication.EnrollmentCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
