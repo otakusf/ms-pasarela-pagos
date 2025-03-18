@@ -9,12 +9,12 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.Comment;
-import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
 
 /**
  * Class model object plataform pay
+ * 
  * @author mayra.llanos
  * @version 1.0
  */

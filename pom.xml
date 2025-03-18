@@ -252,6 +252,12 @@
 			<version>20211205</version> <!-- Usa la versión más reciente -->
 		</dependency>
 
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>5.2.3</version> <!-- Use the latest version -->
+        </dependency>
+
 		<!--JnanoID-->
 		<dependency>
 			<groupId>com.aventrix.jnanoid</groupId>

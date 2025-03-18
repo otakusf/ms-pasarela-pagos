@@ -25,12 +25,12 @@ import java.nio.file.AccessDeniedException;
 import java.util.HashMap;
 import java.util.Map;
 
-
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     /**
      * Methods that handle exceptions
+     * 
      * @param exception
      * @param webRequest
      * @return
@@ -49,6 +49,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception exception, WebRequest webRequest) {
+
+        System.out.println(exception);
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .httpStatus(HttpStatus.INTERNAL_SERVER_ERROR)
                 .ex(exception)
@@ -59,7 +61,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ErrorResponse> handleAccessDeniedException(AccessDeniedException exception, WebRequest webRequest) {
+    public ResponseEntity<ErrorResponse> handleAccessDeniedException(AccessDeniedException exception,
+            WebRequest webRequest) {
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .httpStatus(HttpStatus.FORBIDDEN)
                 .ex(exception)
@@ -70,7 +73,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(PersonNotFound.class)
-    public ResponseEntity<ErrorResponse> personNotFoundExeption(PersistenceException ex, WebRequest request){
+    public ResponseEntity<ErrorResponse> personNotFoundExeption(PersistenceException ex, WebRequest request) {
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .httpStatus(HttpStatus.NOT_FOUND)
                 .message(ex.getMessage())
@@ -80,7 +83,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(MicroserviceCommunicationException.class)
-    public ResponseEntity<ErrorResponse> handleMicroserviceCommunicationException(MicroserviceCommunicationException ex, WebRequest request) {
+    public ResponseEntity<ErrorResponse> handleMicroserviceCommunicationException(MicroserviceCommunicationException ex,
+            WebRequest request) {
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .httpStatus(ex.getStatus())
                 .message(ex.getMessage())
@@ -119,7 +123,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(DataIntegrityViolationException ex, WebRequest request) {
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolationException(DataIntegrityViolationException ex,
+            WebRequest request) {
         // Extrae solo el 'Detail' del mensaje de error
         String detailedMessage = ex.getMostSpecificCause().getMessage();
         String detail = null;
@@ -130,7 +135,7 @@ public class GlobalExceptionHandler {
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .httpStatus(HttpStatus.CONFLICT)
                 .message("Error de integridad de datos.")
-                .data(detail)  // Incluye solo el detalle del error
+                .data(detail) // Incluye solo el detalle del error
                 .build();
         return new ResponseEntity<>(errorResponse, HttpStatus.CONFLICT);
     }
@@ -147,7 +152,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(TransactionSystemException.class)
-    public ResponseEntity<ErrorResponse> handleTransactionSystemException(TransactionSystemException ex, WebRequest request) {
+    public ResponseEntity<ErrorResponse> handleTransactionSystemException(TransactionSystemException ex,
+            WebRequest request) {
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .httpStatus(HttpStatus.INTERNAL_SERVER_ERROR)
                 .ex(ex)
@@ -169,7 +175,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex, WebRequest request) {
+    public ResponseEntity<ErrorResponse> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex,
+            WebRequest request) {
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .httpStatus(HttpStatus.BAD_REQUEST)
                 .ex(ex)
@@ -180,7 +187,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
-    public ResponseEntity<ErrorResponse> handleHttpRequestMethodNotSupportedException(HttpRequestMethodNotSupportedException ex, WebRequest request) {
+    public ResponseEntity<ErrorResponse> handleHttpRequestMethodNotSupportedException(
+            HttpRequestMethodNotSupportedException ex, WebRequest request) {
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .httpStatus(HttpStatus.METHOD_NOT_ALLOWED)
                 .ex(ex)
@@ -202,7 +210,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ErrorResponse> handleConstraintViolationException(ConstraintViolationException ex, WebRequest request) {
+    public ResponseEntity<ErrorResponse> handleConstraintViolationException(ConstraintViolationException ex,
+            WebRequest request) {
         Map<String, String> errors = new HashMap<>();
         ex.getConstraintViolations().forEach(violation -> {
             String fieldName = violation.getPropertyPath().toString();
@@ -258,8 +267,10 @@ public class GlobalExceptionHandler {
                 .build();
         return new ResponseEntity<>(errorResponse, ex.getStatus());
     }
+
     @ExceptionHandler(NoPendingPaymentsException.class)
-    public ResponseEntity<ErrorResponse> handleNoPendingPaymentsException(NoPendingPaymentsException ex, WebRequest request) {
+    public ResponseEntity<ErrorResponse> handleNoPendingPaymentsException(NoPendingPaymentsException ex,
+            WebRequest request) {
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .httpStatus(HttpStatus.NOT_FOUND)
                 .message(ex.getMessage())
