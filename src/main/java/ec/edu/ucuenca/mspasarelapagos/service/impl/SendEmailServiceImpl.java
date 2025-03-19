@@ -25,7 +25,8 @@ public class SendEmailServiceImpl implements SendEmailService {
     @Value("${linkAdministrator}")
     private String linkAdministrator;
 
-    private String linkFindUser = "https://cdspruebas.ucuenca.edu.ec/payment-gateway";
+    @Value("${linkPaymentFindUser}")
+    private String linkFindUser;
     /*
      * HTML template for sending emails, with tags to replace
      */

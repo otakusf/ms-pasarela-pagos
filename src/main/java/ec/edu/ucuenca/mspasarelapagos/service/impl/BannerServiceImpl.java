@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.bouncycastle.est.EnrollmentResponse;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 
 import ec.edu.ucuenca.mspasarelapagos.comunication.BannerCom;
@@ -52,6 +53,9 @@ public class BannerServiceImpl implements BannerService {
     private final BillDataService billDataService;
     private final PersonCom personCom;
     private final BannerCom bannerCom;
+
+    @Value("${continuingEducationTermCode}")
+    private String continuingEducationTermCode;
 
     public BannerResDto continuingEducationEnrollment(Long paymentOrderId) throws UCuencaException {
 
@@ -179,7 +183,7 @@ public class BannerServiceImpl implements BannerService {
     public String getCurrentCountinuingEducationTerm() {
         String currentYear = String.valueOf(LocalDate.now().getYear());
 
-        return currentYear + "00";
+        return currentYear + continuingEducationTermCode;
     }
 
 }
