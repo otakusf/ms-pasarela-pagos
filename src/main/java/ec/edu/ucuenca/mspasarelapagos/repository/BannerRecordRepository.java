@@ -15,7 +15,7 @@ import java.util.List;
  * @author mayra.llanos
  * @version 1.0
  */
-public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntity, BigInteger> {
+public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntity, Long> {
 
     // Listar todos las cuentas bancarias que no han sido eliminadas logicamente
 
