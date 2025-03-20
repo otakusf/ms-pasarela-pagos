@@ -27,6 +27,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCampusCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCountryCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerLvlCode;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerMaritalStatusCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerNationCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerProgramCode;
@@ -135,6 +136,8 @@ public class BannerServiceImpl implements BannerService {
                 .persAddressNation(BannerNationCode.fromCountry(country.getName()).getCode())
                 .cellPhoneNumber(person.getPerson().getCellphoneNumber())
                 .birthdate(person.getPerson().getBirthDate().format(formatter))
+                .maritalStatusCode(
+                        BannerMaritalStatusCode.fromDescription(person.getMaritalStatus().getDescription()).getCode())
                 .sexCode(BannerSexCode.fromDescription(person.getSex().getDescription()).getCode())
                 .emailAddress(person.getPerson().getEmail())
                 .documentCode(identificationDTO.getCode())
