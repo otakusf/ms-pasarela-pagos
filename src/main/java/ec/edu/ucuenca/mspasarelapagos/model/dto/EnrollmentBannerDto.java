@@ -57,6 +57,7 @@ public class EnrollmentBannerDto {
     private String tutorMiddleName;
     private String tutorDocumentCode;
     private String tutorDocumentNumber;
+    private String tutorReltCode;
     private String billPhoneNumber;
     private String billMainStreet;
     private String billAddressCity;
@@ -75,5 +76,4 @@ public class EnrollmentBannerDto {
     private String payOrigin;
     private String payDiscountDetail;
     private String payDiscountAmount;
-    private String tutorReltCode;
 }
