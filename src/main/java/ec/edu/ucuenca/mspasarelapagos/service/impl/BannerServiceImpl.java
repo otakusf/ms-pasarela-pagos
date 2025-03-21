@@ -159,9 +159,9 @@ public class BannerServiceImpl implements BannerService {
                 .residenceCode("L")
                 // FIXME: Change this to a process to get the course entryTerm
                 .entryTermCode(this.getCurrentCountinuingEducationTerm())
-                .levelCode(BannerLvlCode.EC.getCode())
+                .levelCode(BannerLvlCode.ID.getCode())
                 .campusCode(BannerCampusCode.CEN.toString())
-                .program(BannerProgramCode.ECECPGENE01.toString())
+                .program(BannerProgramCode.IDIDPINGL01.toString())
                 .crnCourse(payment.getProductId())
                 // Rembeber that 1 is a transfer
                 .payDetailCode(order.getPlataformPay().getIdPlataformPay() == 1 ? BannerPayDetailCode.PATB.getCode()
