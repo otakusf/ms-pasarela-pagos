@@ -54,9 +54,14 @@ public class PayphoneServiceImpl implements PayphoneService {
     public PayphoneConfirmationResDTO confirmTransaction(PayphoneTransactionDTO payphoneTransaction) {
 
         String authHeader = "Bearer " + payphoneToken;
-
-        System.out.println("Confirming");
-        PayphoneConfirmationResDTO confirmation = payphoneCom.confirmTransaction(authHeader, payphoneTransaction);
+        PayphoneConfirmationResDTO confirmation;
+        try {
+            System.out.println("Confirming");
+            confirmation = payphoneCom.confirmTransaction(authHeader, payphoneTransaction);
+        } catch (Exception e) {
+            System.out.println(e);
+            throw e;
+        }
 
         if (!(confirmation.getStatusCode() == 3 || confirmation.getTransactionStatus().equals("Approved")))
             throw new PasarelaPagosException(
