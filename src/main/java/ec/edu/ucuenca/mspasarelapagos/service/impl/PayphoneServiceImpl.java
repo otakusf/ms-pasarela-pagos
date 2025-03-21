@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import java.io.Console;
 import java.math.BigInteger;
 import java.util.Date;
 
@@ -54,6 +55,7 @@ public class PayphoneServiceImpl implements PayphoneService {
 
         String authHeader = "Bearer " + payphoneToken;
 
+        System.out.println("Confirming");
         PayphoneConfirmationResDTO confirmation = payphoneCom.confirmTransaction(authHeader, payphoneTransaction);
 
         if (!(confirmation.getStatusCode() == 3 || confirmation.getTransactionStatus().equals("Approved")))
@@ -66,6 +68,8 @@ public class PayphoneServiceImpl implements PayphoneService {
             throw new PasarelaPagosException(
                     "ERROR, ORDER NOT FOUND", HttpStatus.NOT_FOUND);
 
+        System.out.println(
+                "Saving record");
         PayphoneRecordEntity payphoneRecordEntity = PayphoneRecordEntity.builder()
                 .idPayphone(BigInteger.valueOf(payphoneTransaction.getId()))
                 .clientTxId(payphoneTransaction.getClientTxId())
@@ -73,6 +77,7 @@ public class PayphoneServiceImpl implements PayphoneService {
                 .build();
         payphoneRecordEntity.setFechaCreacion(new Date());
         payphoneRecordEntity.setUsuarioCreacion("usuarioSinAuditoria");
+
         payphoneRecordRepository.save(payphoneRecordEntity);
 
         return confirmation;
