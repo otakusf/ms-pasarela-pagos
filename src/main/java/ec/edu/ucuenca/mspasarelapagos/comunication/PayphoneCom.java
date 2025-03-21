@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 
+import ec.edu.ucuenca.mspasarelapagos.config.FeignLogginConfig;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneConfirmationResDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneTransactionDTO;
 
@@ -15,7 +16,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneTransactionDTO;
  * @author jonnathan.valdez
  * @version 1.0
  */
-@FeignClient(value = "payphone", url = "${confirmacionUrl}")
+@FeignClient(value = "payphone", url = "${confirmacionUrl}", configuration = FeignLogginConfig.class)
 public interface PayphoneCom {
 
     /**

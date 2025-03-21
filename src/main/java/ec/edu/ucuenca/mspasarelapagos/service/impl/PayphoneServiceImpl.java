@@ -57,6 +57,8 @@ public class PayphoneServiceImpl implements PayphoneService {
         PayphoneConfirmationResDTO confirmation;
         try {
             System.out.println("Confirming");
+            System.out.println(payphoneTransaction);
+            System.out.println(authHeader);
             confirmation = payphoneCom.confirmTransaction(authHeader, payphoneTransaction);
         } catch (Exception e) {
             System.out.println(e);
