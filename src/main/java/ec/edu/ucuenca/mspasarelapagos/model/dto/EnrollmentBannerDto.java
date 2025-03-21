@@ -75,4 +75,5 @@ public class EnrollmentBannerDto {
     private String payOrigin;
     private String payDiscountDetail;
     private String payDiscountAmount;
+    private String tutorReltCode;
 }

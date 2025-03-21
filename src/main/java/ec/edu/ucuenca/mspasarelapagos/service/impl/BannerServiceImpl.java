@@ -169,6 +169,7 @@ public class BannerServiceImpl implements BannerService {
                 .tutorMiddleName("")
                 .tutorDocumentCode(billDataIdentificationType.getCode())
                 .tutorDocumentNumber(billData.getIdentifierDocument())
+                .tutorReltCode("H")
                 .billPhoneNumber(billData.getPhoneNumber())
                 .billMainStreet(billData.getAddress())
                 .billAddressCity("CUENCA")
