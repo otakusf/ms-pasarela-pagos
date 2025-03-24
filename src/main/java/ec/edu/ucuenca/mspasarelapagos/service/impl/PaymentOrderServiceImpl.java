@@ -65,6 +65,9 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     @Value("${code_file_alfresco}")
     private String code_file_alfresco;
 
+    @Value("${intercomToken}")
+    private String token;
+
     @Override
     @Transactional
     public PaymentOrderDto createPaymentOrder(CreatePayentOrderDTO paymentOrder) {
@@ -673,7 +676,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     @Async
     public CompletableFuture<NaturalPersonDTO> fetchExternalDataAsync(String identification) {
         try {
-            NaturalPersonDTO personData = personCom.searchNaturalPersonByIdentification(identification, "noToken");
+            NaturalPersonDTO personData = personCom.searchNaturalPersonByIdentification(identification, token);
             return CompletableFuture.completedFuture(personData);
         } catch (Exception e) {
             // If the request fails, return an empty string
