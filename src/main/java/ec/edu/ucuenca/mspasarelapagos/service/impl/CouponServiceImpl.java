@@ -28,6 +28,8 @@ import feign.FeignException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -59,6 +61,9 @@ public class CouponServiceImpl implements CouponService {
     // private final EnrollmentCom enrollmentCom;
     private final EnrollmentMapper enrollmentMap;
     private final AlumniMapper alumniMap;
+
+    @Value("${intercomToken}")
+    private String token;
 
     /**
      * Method to create a new coupon
@@ -355,7 +360,7 @@ public class CouponServiceImpl implements CouponService {
         if (coupon.getTypeCoupon().getIdTypeCoupon() == 2) {
             // validar Alumni
             Long idDatosAlumni = alumniMap
-                    .entityTo(alumniCom.getDataAlumni(paymentEntity.getIdentification(), "noToken"));
+                    .entityTo(alumniCom.getDataAlumni(paymentEntity.getIdentification(), token));
             if (idDatosAlumni == null) {
                 log.error("ERROR, ALUMNI NOT FOUND ");
                 throw new PasarelaPagosException("ERROR, ALUMNI NOT FOUND ", HttpStatus.NOT_FOUND);
@@ -371,7 +376,7 @@ public class CouponServiceImpl implements CouponService {
         try {
 
             List<StudentDTO> res = personCom.searchStudentByIdentification(paymentEntity.getIdentification(),
-                    "noToken");
+                    token);
 
             if (res.size() == 0) {
                 return false;

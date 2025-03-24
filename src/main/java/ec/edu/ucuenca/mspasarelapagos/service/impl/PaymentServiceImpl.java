@@ -61,6 +61,9 @@ public class PaymentServiceImpl implements PaymentService {
     private final BannerCom bannerCom;
     private final BannerService bannerService;
 
+    @Value("${intercomToken}")
+    private String token;
+
     /**
      * Method that create a new pending payment for first time
      * 
@@ -79,7 +82,7 @@ public class PaymentServiceImpl implements PaymentService {
             PaymentDto paymentNew;
             String identification = paymentCreate.getIdentification();
             NaturalPersonDetailDTO person = personCom.searchNaturalPersonDetailByIdentification(identification,
-                    "noToken");
+                    token);
             int hourVigent = paymentCreate.getHourVigent();
             try {
 
@@ -153,7 +156,7 @@ public class PaymentServiceImpl implements PaymentService {
     public void rejectPayment(PaymentEntity paymentEntity, String observation, String updateUsername, String email) {
 
         NaturalPersonDetailDTO personDetailDTO = personCom
-                .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), "noToken");
+                .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(PaymentStatus.REJECTED)
                 && !paymentEntity.getPaymentStatus().equals(PaymentStatus.COMPLETED)) {
@@ -246,7 +249,7 @@ public class PaymentServiceImpl implements PaymentService {
                     }
 
                     NaturalPersonDetailDTO personDetailDTO = personCom
-                            .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), "noToken");
+                            .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
 
@@ -501,7 +504,7 @@ public class PaymentServiceImpl implements PaymentService {
             String payphoneTransactionId, BillDataEntity billData) {
         DatosSession datosSession = new DatosSession();
         NaturalPersonDetailDTO personDetailDTO = personCom
-                .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), "noToken");
+                .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
         OriginEntity origin = paymentEntity.getOrigin();
 
@@ -682,7 +685,7 @@ public class PaymentServiceImpl implements PaymentService {
 
                     // Obtener detalles de la persona
                     NaturalPersonDetailDTO personDetailDTO = personCom
-                            .searchNaturalPersonDetailByIdentification(payment.getIdentification(), "noToken");
+                            .searchNaturalPersonDetailByIdentification(payment.getIdentification(), token);
 
                     // Guardar los cambios en el repositorio
                     paymentRepository.save(payment);
@@ -724,7 +727,7 @@ public class PaymentServiceImpl implements PaymentService {
         paymentEntity.setFechaActualizacion(new Date());
         paymentEntity.setUsuarioActualizacion(usuarioActualizacion);
         NaturalPersonDetailDTO personDetailDTO = personCom
-                .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), "noToken");
+                .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
         PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
         String currentTerm = bannerService.getCurrentCountinuingEducationTerm();

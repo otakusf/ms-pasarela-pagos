@@ -61,6 +61,9 @@ public class BannerServiceImpl implements BannerService {
     @Value("${nova.mode}")
     private String paymentMode;
 
+    @Value("${intercomToken}")
+    private String token;
+
     public BannerResDto continuingEducationEnrollment(Long paymentOrderId) throws UCuencaException {
 
         PaymentOrderEntity order = paymentOrderRepository.findById(paymentOrderId).orElse(null);
@@ -85,7 +88,7 @@ public class BannerServiceImpl implements BannerService {
         PaymentEntity payment = order.getPayments().get(0);
 
         NaturalPersonDTO person = personCom.searchNaturalPersonByIdentification(order.getIdentification(),
-                "noToken");
+                token);
 
         // System.out.println(m.writeValueAsString(person));
 
@@ -106,7 +109,7 @@ public class BannerServiceImpl implements BannerService {
         System.out.println(billData);
         // Identification type for billData
         PersonIdentificationDTO billDataIdentificationType = personCom
-                .searchIdentificationTypeById(billData.getIdentificationTypeId(), "noToken");
+                .searchIdentificationTypeById(billData.getIdentificationTypeId(), token);
 
         String discountDetail = "";
         String payDiscountAmount = "";
