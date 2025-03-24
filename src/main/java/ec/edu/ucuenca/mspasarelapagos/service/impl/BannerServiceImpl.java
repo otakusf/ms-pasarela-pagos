@@ -127,11 +127,11 @@ public class BannerServiceImpl implements BannerService {
                 break;
             case "ID":
                 lvlCode = BannerLvlCode.ID.getCode();
-                programCode = BannerProgramCode.IDIDPGENE01.toString();
+                programCode = BannerProgramCode.IDIDPSRGN01.toString();
                 break;
             default:
                 lvlCode = BannerLvlCode.ID.getCode();
-                programCode = BannerProgramCode.IDIDPGENE01.toString();
+                programCode = BannerProgramCode.IDIDPSRGN01.toString();
                 break;
         }
 
