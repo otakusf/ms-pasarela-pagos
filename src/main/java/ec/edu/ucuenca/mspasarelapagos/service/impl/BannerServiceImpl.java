@@ -27,6 +27,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCampusCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCountryCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerLvlCode;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerMaritalStatusCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerNationCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerProgramCode;
@@ -56,6 +57,9 @@ public class BannerServiceImpl implements BannerService {
 
     @Value("${continuingEducationTermCode}")
     private String continuingEducationTermCode;
+
+    @Value("${nova.mode}")
+    private String paymentMode;
 
     public BannerResDto continuingEducationEnrollment(Long paymentOrderId) throws UCuencaException {
 
@@ -113,6 +117,24 @@ public class BannerServiceImpl implements BannerService {
         }
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
+        String lvlCode;
+        String programCode;
+
+        switch (paymentMode) {
+            case "EC":
+                lvlCode = BannerLvlCode.EC.getCode();
+                programCode = BannerProgramCode.ECECPGENE01.toString();
+                break;
+            case "ID":
+                lvlCode = BannerLvlCode.ID.getCode();
+                programCode = BannerProgramCode.IDIDPGENE01.toString();
+                break;
+            default:
+                lvlCode = BannerLvlCode.ID.getCode();
+                programCode = BannerProgramCode.IDIDPGENE01.toString();
+                break;
+        }
+
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
                 .firstName(person.getFirstName())
                 .middleName(person.getSecondName() != null ? person.getSecondName() : "")
@@ -135,6 +157,8 @@ public class BannerServiceImpl implements BannerService {
                 .persAddressNation(BannerNationCode.fromCountry(country.getName()).getCode())
                 .cellPhoneNumber(person.getPerson().getCellphoneNumber())
                 .birthdate(person.getPerson().getBirthDate().format(formatter))
+                .maritalStatusCode(
+                        BannerMaritalStatusCode.fromDescription(person.getMaritalStatus().getDescription()).getCode())
                 .sexCode(BannerSexCode.fromDescription(person.getSex().getDescription()).getCode())
                 .emailAddress(person.getPerson().getEmail())
                 .documentCode(identificationDTO.getCode())
@@ -145,6 +169,7 @@ public class BannerServiceImpl implements BannerService {
                 .tutorMiddleName("")
                 .tutorDocumentCode(billDataIdentificationType.getCode())
                 .tutorDocumentNumber(billData.getIdentifierDocument())
+                .tutorReltCode("H")
                 .billPhoneNumber(billData.getPhoneNumber())
                 .billMainStreet(billData.getAddress())
                 .billAddressCity("CUENCA")
@@ -156,9 +181,9 @@ public class BannerServiceImpl implements BannerService {
                 .residenceCode("L")
                 // FIXME: Change this to a process to get the course entryTerm
                 .entryTermCode(this.getCurrentCountinuingEducationTerm())
-                .levelCode(BannerLvlCode.EC.getCode())
+                .levelCode(lvlCode)
                 .campusCode(BannerCampusCode.CEN.toString())
-                .program(BannerProgramCode.ECECPGENE01.toString())
+                .program(programCode)
                 .crnCourse(payment.getProductId())
                 // Rembeber that 1 is a transfer
                 .payDetailCode(order.getPlataformPay().getIdPlataformPay() == 1 ? BannerPayDetailCode.PATB.getCode()

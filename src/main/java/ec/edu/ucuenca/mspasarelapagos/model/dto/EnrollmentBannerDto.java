@@ -46,6 +46,7 @@ public class EnrollmentBannerDto {
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy")
     private String birthdate;
 
+    private String maritalStatusCode;
     private String sexCode;
     private String emailAddress;
     private String documentCode;
@@ -56,6 +57,7 @@ public class EnrollmentBannerDto {
     private String tutorMiddleName;
     private String tutorDocumentCode;
     private String tutorDocumentNumber;
+    private String tutorReltCode;
     private String billPhoneNumber;
     private String billMainStreet;
     private String billAddressCity;
