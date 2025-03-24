@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.comunication;
 
+import ec.edu.ucuenca.mspasarelapagos.config.NovaAuthFeignConfig;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.BannerResDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ContinuingEducationCourse;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
@@ -18,7 +19,7 @@ import java.util.List;
  * @author mayra.llanos
  * @version 1.0
  */
-@FeignClient(value = "banner", url = "${msBannerUrl}")
+@FeignClient(value = "banner", url = "${msBannerUrl}", configuration = NovaAuthFeignConfig.class)
 public interface BannerCom {
     /**
      * 

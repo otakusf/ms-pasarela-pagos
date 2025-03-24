@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import java.io.Console;
 import java.math.BigInteger;
 import java.util.Date;
 
@@ -53,8 +54,16 @@ public class PayphoneServiceImpl implements PayphoneService {
     public PayphoneConfirmationResDTO confirmTransaction(PayphoneTransactionDTO payphoneTransaction) {
 
         String authHeader = "Bearer " + payphoneToken;
-
-        PayphoneConfirmationResDTO confirmation = payphoneCom.confirmTransaction(authHeader, payphoneTransaction);
+        PayphoneConfirmationResDTO confirmation;
+        try {
+            System.out.println("Confirming");
+            System.out.println(payphoneTransaction);
+            System.out.println(authHeader);
+            confirmation = payphoneCom.confirmTransaction(authHeader, payphoneTransaction);
+        } catch (Exception e) {
+            System.out.println(e);
+            throw e;
+        }
 
         if (!(confirmation.getStatusCode() == 3 || confirmation.getTransactionStatus().equals("Approved")))
             throw new PasarelaPagosException(
@@ -66,6 +75,8 @@ public class PayphoneServiceImpl implements PayphoneService {
             throw new PasarelaPagosException(
                     "ERROR, ORDER NOT FOUND", HttpStatus.NOT_FOUND);
 
+        System.out.println(
+                "Saving record");
         PayphoneRecordEntity payphoneRecordEntity = PayphoneRecordEntity.builder()
                 .idPayphone(BigInteger.valueOf(payphoneTransaction.getId()))
                 .clientTxId(payphoneTransaction.getClientTxId())
@@ -73,6 +84,7 @@ public class PayphoneServiceImpl implements PayphoneService {
                 .build();
         payphoneRecordEntity.setFechaCreacion(new Date());
         payphoneRecordEntity.setUsuarioCreacion("usuarioSinAuditoria");
+
         payphoneRecordRepository.save(payphoneRecordEntity);
 
         return confirmation;
