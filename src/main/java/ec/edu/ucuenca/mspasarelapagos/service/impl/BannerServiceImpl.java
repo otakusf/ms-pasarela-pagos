@@ -22,6 +22,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.LocationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonIdentificationDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCampusCode;
@@ -33,6 +34,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerProgramCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerSexCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
@@ -51,6 +53,7 @@ import lombok.RequiredArgsConstructor;
 public class BannerServiceImpl implements BannerService {
 
     private final PaymentOrderRepository paymentOrderRepository;
+    private final BannerRecordRepository bannerRecordRepository;
     private final BillDataService billDataService;
     private final PersonCom personCom;
     private final BannerCom bannerCom;
@@ -64,7 +67,9 @@ public class BannerServiceImpl implements BannerService {
     @Value("${intercomToken}")
     private String token;
 
-    public BannerResDto continuingEducationEnrollment(Long paymentOrderId) throws UCuencaException {
+    @Override
+    public BannerResDto continuingEducationEnrollment(Long paymentOrderId, BannerRecordsEntity record)
+            throws UCuencaException {
 
         PaymentOrderEntity order = paymentOrderRepository.findById(paymentOrderId).orElse(null);
 
@@ -93,6 +98,7 @@ public class BannerServiceImpl implements BannerService {
         // System.out.println(m.writeValueAsString(person));
 
         // I.... I really hate this line
+        // To put it simple we go through each identification looking for the main one
         PersonIdentificationDTO identificationDTO = person.getPerson().getPersonIdentifications().stream()
                 .filter(identification -> identification.isMain()).collect(Collectors.toList()).get(0);
 
@@ -196,6 +202,9 @@ public class BannerServiceImpl implements BannerService {
                 .payDiscountDetail(discountDetail)
                 .payDiscountAmount(payDiscountAmount)
                 .build();
+
+        record.setEnrollmentBannerDto(enrollmentBannerDto);
+        bannerRecordRepository.save(record);
 
         try {
             ObjectMapper m = new ObjectMapper();
