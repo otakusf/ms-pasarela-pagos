@@ -3,11 +3,16 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 import java.io.Console;
 import java.math.BigInteger;
 import java.util.Date;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonMappingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PayphoneCom;
@@ -18,6 +23,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PayphoneRecordEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PayphoneRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
+import io.swagger.v3.core.util.Json;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -54,12 +60,35 @@ public class PayphoneServiceImpl implements PayphoneService {
     public PayphoneConfirmationResDTO confirmTransaction(PayphoneTransactionDTO payphoneTransaction) {
 
         String authHeader = "Bearer " + payphoneToken;
+        ObjectMapper m = new ObjectMapper();
         PayphoneConfirmationResDTO confirmation;
+
+        PaymentOrderEntity order = paymentOrderRepository.findById(payphoneTransaction.getOrderId()).orElse(null);
+
+        if (order == null)
+            throw new PasarelaPagosException(
+                    "ERROR, ORDER NOT FOUND", HttpStatus.NOT_FOUND);
+
+        PayphoneRecordEntity payphoneRecordEntity = PayphoneRecordEntity.builder()
+                .idPayphone(BigInteger.valueOf(payphoneTransaction.getId()))
+                .clientTxId(payphoneTransaction.getClientTxId())
+                .paymentOrder(order)
+                .build();
+        payphoneRecordEntity.setFechaCreacion(new Date());
+        payphoneRecordEntity.setUsuarioCreacion("usuarioSinAuditoria");
+        payphoneRecordEntity = payphoneRecordRepository.save(payphoneRecordEntity);
+
         try {
-            System.out.println("Confirming");
-            System.out.println(payphoneTransaction);
-            System.out.println(authHeader);
+            log.info("Confirming: " + m.writeValueAsString(payphoneTransaction));
+        } catch (Exception e) {
+            log.info("Error serializing payphone transaction");
+        }
+
+        try {
             confirmation = payphoneCom.confirmTransaction(authHeader, payphoneTransaction);
+            payphoneRecordEntity.setPayphoneRes(m.convertValue(confirmation, new TypeReference<Map<String, Object>>() {
+            }));
+            payphoneRecordEntity = payphoneRecordRepository.save(payphoneRecordEntity);
         } catch (Exception e) {
             System.out.println(e);
             throw e;
@@ -68,24 +97,6 @@ public class PayphoneServiceImpl implements PayphoneService {
         if (!(confirmation.getStatusCode() == 3 || confirmation.getTransactionStatus().equals("Approved")))
             throw new PasarelaPagosException(
                     "ERROR, PAYMENT NOT APPROVED", HttpStatus.CONFLICT);
-
-        PaymentOrderEntity order = paymentOrderRepository.findById(payphoneTransaction.getOrderId()).orElse(null);
-
-        if (order == null)
-            throw new PasarelaPagosException(
-                    "ERROR, ORDER NOT FOUND", HttpStatus.NOT_FOUND);
-
-        System.out.println(
-                "Saving record");
-        PayphoneRecordEntity payphoneRecordEntity = PayphoneRecordEntity.builder()
-                .idPayphone(BigInteger.valueOf(payphoneTransaction.getId()))
-                .clientTxId(payphoneTransaction.getClientTxId())
-                .paymentOrder(order)
-                .build();
-        payphoneRecordEntity.setFechaCreacion(new Date());
-        payphoneRecordEntity.setUsuarioCreacion("usuarioSinAuditoria");
-
-        payphoneRecordRepository.save(payphoneRecordEntity);
 
         return confirmation;
     }

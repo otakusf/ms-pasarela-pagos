@@ -20,11 +20,13 @@ public class BannerIntegrationController {
 
     BannerService bannerService;
 
-    @PostMapping("/continuing-education")
-    public ResponseEntity<BannerResDto> postContinuingEducationBannerEnrollment(
-            @RequestBody ContinuingEducationIntegrationDTO body) throws UCuencaException {
-        BannerResDto res = bannerService.continuingEducationEnrollment(body.getPaymentOrderId());
-        return ResponseEntity.ok().body(res);
-    }
+    // @PostMapping("/continuing-education")
+    // public ResponseEntity<BannerResDto> postContinuingEducationBannerEnrollment(
+    // @RequestBody ContinuingEducationIntegrationDTO body) throws UCuencaException
+    // {
+    // BannerResDto res =
+    // bannerService.continuingEducationEnrollment(body.getPaymentOrderId());
+    // return ResponseEntity.ok().body(res);
+    // }
 
 }

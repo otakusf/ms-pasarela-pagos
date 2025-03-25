@@ -8,13 +8,12 @@ import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
-import ec.edu.ucuenca.util.exception.UCuencaException;
+import feign.FeignException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +30,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.ByteArrayOutputStream;
@@ -272,27 +272,65 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         cancelMatchingOrderds(paymentOrderEntity.getPayments().get(0).getProductId(),
                 paymentOrderEntity.getIdentification());
 
+        // We have to save what happens with banner
+        BannerRecordsEntity bannerRecord = BannerRecordsEntity.builder().billData(billDataEntity)
+                .billDate(LocalDate.now())
+                .build();
+        bannerRecord.setFechaCreacion(currentate);
+        bannerRecord.setUsuarioCreacion(user);
+        bannerRecord = bannerRecordRepository.save(bannerRecord);
+
+        ObjectMapper m = new ObjectMapper();
         try {
+
             // FIXME: Remember that at some point this will apply only for continuing
             // education
+
+            // This will send the enrollment and save the body
             BannerResDto bannerRes = bannerService
-                    .continuingEducationEnrollment(paymentOrderEntity.getIdPaymentOrder());
-            if (!bannerRes.getStatus().equals("Success"))
+                    .continuingEducationEnrollment(paymentOrderEntity.getIdPaymentOrder(), bannerRecord);
+
+            // Read again from database since bannerRecord ref will not be preserved by the
+            // service
+            bannerRecord = bannerRecordRepository.findById(bannerRecord.getId()).orElse(null);
+            bannerRecord.setEnrollmentResponse(m.convertValue(bannerRes, new TypeReference<Map<String, Object>>() {
+            }));
+
+            // The request might have http ok status but failed anyway. I hate that
+            if (!bannerRes.getStatus().equals("Success")) {
+                bannerRecord.setRequestStatus(HttpStatus.FAILED_DEPENDENCY.value());
+                bannerRecord = bannerRecordRepository.save(bannerRecord);
                 throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+            }
 
-            BannerRecordsEntity bannerRecord = BannerRecordsEntity.builder().billData(billDataEntity)
-                    .billDate(LocalDate.now())
-                    .bannerOrderNumber(new BigInteger(bannerRes.getPayOrder()))
-                    .build();
-            bannerRecord.setFechaCreacion(currentate);
-            bannerRecord.setUsuarioCreacion(user);
+            // Otherwise the enrollment worked
+            bannerRecord.setRequestStatus(HttpStatus.OK.value());
+            bannerRecord.setBannerOrderNumber(new BigInteger(bannerRes.getPayOrder()));
+            bannerRecord = bannerRecordRepository.save(bannerRecord);
 
-            bannerRecordRepository.save(bannerRecord);
-            ObjectMapper m = new ObjectMapper();
-            System.out.println(bannerRes.getStatus());
-            System.out.println(m.writeValueAsString(bannerRes));
+            log.info("BANNER ENROLLMENT RES: " + m.writeValueAsString(bannerRes));
+        } catch (FeignException e) {
+            System.out.println("************" + e.status());
+            // We might have other type of errors, like internal server error
+            bannerRecord.setRequestStatus(e.status());
+            Map<String, Object> errorResponse;
+            // All this mambo is to be able to save the response even if its not a json
+            try {
+                errorResponse = m.readValue(e.contentUTF8(),
+                        new TypeReference<Map<String, Object>>() {
+                        });
+            } catch (Exception mappingException) {
+                log.info(mappingException.toString());
+                errorResponse = Map.of("error", e.contentUTF8());
+            }
+
+            bannerRecord.setEnrollmentResponse(errorResponse);
+            bannerRecord = bannerRecordRepository.save(bannerRecord);
+
+            log.info(e.toString());
+            throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
         } catch (Exception e) {
-            System.out.println(e);
+            log.info(e.toString());
             throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
         }
         return paymentOrderMapper.entityToDto(paymentOrderEntity);

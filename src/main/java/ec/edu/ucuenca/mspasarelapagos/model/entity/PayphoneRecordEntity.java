@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigInteger;
+import java.util.Map;
 
 import org.hibernate.annotations.Comment;
 
@@ -36,4 +37,8 @@ public class PayphoneRecordEntity extends Auditoria {
     @Column(name = "client_tx_id")
     @Comment("UUID used to create payphone order")
     private String clientTxId;
+
+    @Column(name = "payphone_res")
+    @Comment("UUID used to create payphone order")
+    private Map<String, Object> payphoneRes;
 }
