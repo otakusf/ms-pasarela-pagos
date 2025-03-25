@@ -310,7 +310,6 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
             log.info("BANNER ENROLLMENT RES: " + m.writeValueAsString(bannerRes));
         } catch (FeignException e) {
-            System.out.println("************" + e.status());
             // We might have other type of errors, like internal server error
             bannerRecord.setRequestStatus(e.status());
             Map<String, Object> errorResponse;

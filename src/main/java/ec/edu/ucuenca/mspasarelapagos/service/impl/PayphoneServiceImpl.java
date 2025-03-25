@@ -23,6 +23,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PayphoneRecordEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PayphoneRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
+import feign.FeignException;
 import io.swagger.v3.core.util.Json;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -89,6 +90,25 @@ public class PayphoneServiceImpl implements PayphoneService {
             payphoneRecordEntity.setPayphoneRes(m.convertValue(confirmation, new TypeReference<Map<String, Object>>() {
             }));
             payphoneRecordEntity = payphoneRecordRepository.save(payphoneRecordEntity);
+        } catch (FeignException e) {
+
+            // We might have other type of errors, like internal server error
+            Map<String, Object> errorResponse;
+            // All this mambo is to be able to save the response even if its not a json
+            try {
+                errorResponse = m.readValue(e.contentUTF8(),
+                        new TypeReference<Map<String, Object>>() {
+                        });
+            } catch (Exception mappingException) {
+                log.info(mappingException.toString());
+                errorResponse = Map.of("error", e.contentUTF8());
+            }
+
+            payphoneRecordEntity.setPayphoneRes(errorResponse);
+            payphoneRecordEntity = payphoneRecordRepository.save(payphoneRecordEntity);
+
+            log.info(e.toString());
+            throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
         } catch (Exception e) {
             System.out.println(e);
             throw e;
