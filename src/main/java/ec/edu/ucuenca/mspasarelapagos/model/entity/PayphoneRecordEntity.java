@@ -4,8 +4,11 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigInteger;
+import java.util.Map;
 
 import org.hibernate.annotations.Comment;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 
@@ -36,4 +39,9 @@ public class PayphoneRecordEntity extends Auditoria {
     @Column(name = "client_tx_id")
     @Comment("UUID used to create payphone order")
     private String clientTxId;
+
+    @Column(name = "payphone_res")
+    @Comment("UUID used to create payphone order")
+    @JdbcTypeCode(SqlTypes.JSON)
+    private Map<String, Object> payphoneRes;
 }
