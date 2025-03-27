@@ -1,6 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
-import java.io.Console;
 import java.math.BigInteger;
 import java.util.Date;
 import java.util.Map;
@@ -11,7 +10,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
@@ -24,7 +22,6 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PayphoneRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
 import feign.FeignException;
-import io.swagger.v3.core.util.Json;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
