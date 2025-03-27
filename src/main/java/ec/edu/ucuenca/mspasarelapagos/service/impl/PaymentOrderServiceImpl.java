@@ -275,6 +275,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         cancelMatchingOrderds(paymentOrderEntity.getPayments().get(0).getProductId(),
                 paymentOrderEntity.getIdentification());
 
+        log.info("SUCCESS: PAYMENT COMPLETE " + paymentCompleteDto.getIdPaymentOrder() + " STARTING BANNER ENROLLMENT");
+
         // We have to save what happens with banner
         BannerRecordsEntity bannerRecord = BannerRecordsEntity.builder().billData(billDataEntity)
                 .billDate(LocalDate.now())
@@ -303,7 +305,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             if (!bannerRes.getStatus().equals("Success")) {
                 bannerRecord.setRequestStatus(HttpStatus.FAILED_DEPENDENCY.value());
                 bannerRecord = bannerRecordRepository.save(bannerRecord);
-                throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+                log.info("BANNER ENROLLMENT FAIL RES: " + m.writeValueAsString(bannerRes));
+                throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
             }
 
             // Otherwise the enrollment worked
@@ -313,7 +316,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
             log.info("BANNER ENROLLMENT RES: " + m.writeValueAsString(bannerRes));
         } catch (FeignException e) {
-            // We might have other type of errors, like internal server error
+            // We might have other type of errors, like internal server error from the api
             bannerRecord.setRequestStatus(e.status());
             Map<String, Object> errorResponse;
             // All this mambo is to be able to save the response even if its not a json
@@ -330,10 +333,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             bannerRecord = bannerRecordRepository.save(bannerRecord);
 
             log.info(e.toString());
-            throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+            throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
         } catch (Exception e) {
             log.info(e.toString());
-            throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+            throw new PasarelaPagosException("ERROR, UNEXPECTED ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
         }
         return paymentOrderMapper.entityToDto(paymentOrderEntity);
     }
