@@ -164,7 +164,8 @@ public class BannerServiceImpl implements BannerService {
                 //
                 // .persAddressCountry(BannerCountryCode.CUENCA.getCode())
                 .persAddressNation(BannerNationCode.fromCountry(country.getName()).getCode())
-                .cellPhoneNumber(person.getPerson().getCellphoneNumber())
+                .cellPhoneNumber(person.getPerson().getCellphoneNumber().isEmpty() ? "0000000000"
+                        : person.getPerson().getCellphoneNumber())
                 .birthdate(person.getPerson().getBirthDate().format(formatter))
                 .maritalStatusCode(
                         BannerMaritalStatusCode.fromDescription(person.getMaritalStatus().getDescription()).getCode())
