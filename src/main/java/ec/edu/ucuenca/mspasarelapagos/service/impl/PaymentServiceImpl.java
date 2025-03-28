@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import java.io.Console;
 import java.math.BigDecimal;
 import java.rmi.server.ExportException;
+import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -516,6 +517,16 @@ public class PaymentServiceImpl implements PaymentService {
             PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
                     datosSession.recuperaUsuario(), payphoneTransactionId));
             String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+
+            // For the record, we had to launch this in a hurry, payments before 27/03/2025
+            // where made specifically for "Idiomas" so the term will be 202550, I dont like
+            // this fix but for now is ok
+            // Parse March 26, 2025 into a Date
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            Date march272025 = sdf.parse("27/03/2025");
+            if (paymentEntity.getFechaCreacion().before(march272025))
+                currentTerm = "202550";
+
             ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
                     .getCourseByCRN(currentTerm, paymentDto.getProductId())).get(0);
             sendEmailService.sendCompleteEmail(personDetailDTO.getNames(),
