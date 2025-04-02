@@ -16,20 +16,21 @@ import lombok.extern.slf4j.Slf4j;
  * @version 1.0
  */
 
-@RequiredArgsConstructor
-@Slf4j
-@Service
-@Transactional
-public class PayphoneReportDetailServiceImpl implements PaymentReportDetailService {
+// @RequiredArgsConstructor
+// @Slf4j
+// @Service
+// @Transactional
+// public class PayphoneReportDetailServiceImpl implements
+// PaymentReportDetailService {
 
-    @Override
-    public boolean supports(PlataformPayEntity platform) {
-        return platform.getName().equals("PAYPHONE");
-    }
+// @Override
+// public boolean supports(PlataformPayEntity platform) {
+// return platform.getName().equals("PAYPHONE");
+// }
 
-    @Override
-    public PaymentReportDetailDTO fetchDetails(Long paymentOrderId) {
-        return null;
-    }
+// @Override
+// public PaymentReportDetailDTO fetchDetails(Long paymentOrderId) {
+// return null;
+// }
 
-}
+// }
