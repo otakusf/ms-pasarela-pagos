@@ -8,6 +8,8 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonDataInformationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.IdentificationTypeDTO;
 import ec.edu.ucuenca.mspasarelapagos.service.PersonService;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -18,17 +20,20 @@ public class PersonServiceImpl implements PersonService {
     private final PersonCom personCom;
     private final PersonDataInformationMapper personDataInformationMapper;
 
+    @Value("${intercomToken}")
+    private String token;
+
     @Override
     public PersonDataInformationDTO getPersonDataInformation(String identification, IdentificationTypeDTO type) {
         return switch (type) {
             case IDENTIFICACION ->
-                Optional.ofNullable(personCom.searchNaturalPersonDetailByIdentification(identification, "noToken"))
+                Optional.ofNullable(personCom.searchNaturalPersonDetailByIdentification(identification, token))
                         .map(personDataInformationMapper::getPersonDataInformation)
                         .orElseThrow(() -> new PersonNotFoundException(
                                 "Person not found for the given identification: " + identification));
             case BANNER_ID -> {
                 BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification,
-                        "noToken");
+                        token);
                 if (bannerData == null) {
                     throw new PersonNotFoundException("Person not found for the given banner ID: " + identification);
                 }
@@ -39,7 +44,7 @@ public class PersonServiceImpl implements PersonService {
                 }
                 yield Optional
                         .ofNullable(
-                                personCom.searchNaturalPersonDetailByIdentification(personIdentification, "noToken"))
+                                personCom.searchNaturalPersonDetailByIdentification(personIdentification, token))
                         .map(personDataInformationMapper::getPersonDataInformation)
                         .orElseThrow(() -> new PersonNotFoundException(
                                 "Person not found for the given identification derived from banner ID: "

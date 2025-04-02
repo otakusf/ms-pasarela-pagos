@@ -93,7 +93,7 @@ public class BannerServiceImpl implements BannerService {
         PaymentEntity payment = order.getPayments().get(0);
 
         NaturalPersonDTO person = personCom.searchNaturalPersonByIdentification(order.getIdentification(),
-                "noToken");
+                token);
 
         // System.out.println(m.writeValueAsString(person));
 
@@ -115,7 +115,7 @@ public class BannerServiceImpl implements BannerService {
         System.out.println(billData);
         // Identification type for billData
         PersonIdentificationDTO billDataIdentificationType = personCom
-                .searchIdentificationTypeById(billData.getIdentificationTypeId(), "noToken");
+                .searchIdentificationTypeById(billData.getIdentificationTypeId(), token);
 
         String discountDetail = "";
         String payDiscountAmount = "";
@@ -164,7 +164,8 @@ public class BannerServiceImpl implements BannerService {
                 //
                 // .persAddressCountry(BannerCountryCode.CUENCA.getCode())
                 .persAddressNation(BannerNationCode.fromCountry(country.getName()).getCode())
-                .cellPhoneNumber(person.getPerson().getCellphoneNumber())
+                .cellPhoneNumber(person.getPerson().getCellphoneNumber().isEmpty() ? "0000000000"
+                        : person.getPerson().getCellphoneNumber())
                 .birthdate(person.getPerson().getBirthDate().format(formatter))
                 .maritalStatusCode(
                         BannerMaritalStatusCode.fromDescription(person.getMaritalStatus().getDescription()).getCode())

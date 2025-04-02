@@ -41,6 +41,9 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     @Value("${code_file_alfresco}")
     private String code_file_alfresco;
 
+    @Value("${intercomToken}")
+    private String token;
+
     @Override
     public PendingPaymentsDTO getPendingPayments(String identification, IdentificationTypeDTO type) {
         // Validación temprana del tipo de identificación
@@ -92,7 +95,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         changePlataformPay(payments);
 
         NaturalPersonDetailDTO personDetailDTO = personCom
-                .searchNaturalPersonDetailByIdentification(paymentOrderDTO.getIdentification(), "noToken");
+                .searchNaturalPersonDetailByIdentification(paymentOrderDTO.getIdentification(), token);
 
         // Crear la orden de pago
         var paymentOrderEntity = createOrderFromPayments(payments, clientSession.getIdClientSession(),
@@ -154,7 +157,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         }
         NaturalPersonDetailDTO personDetailDTO = personCom
                 .searchNaturalPersonDetailByIdentification(paymentOrder.getPayments().get(0).getIdentification(),
-                        "noToken");
+                        token);
         sendEmailService.sendEmailReversed(
                 personDetailDTO.getNames(),
                 List.of(personDetailDTO.getEmail()),
@@ -243,7 +246,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
             case IDENTIFICACION -> paymentService.listAllPaymentsPendingByIdentification(identification);
             case BANNER_ID -> {
                 BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification,
-                        "noToken");
+                        token);
                 if (bannerData == null) {
                     throw new PersonNotFoundException("Person not found for the given banner ID: " + identification);
                 }

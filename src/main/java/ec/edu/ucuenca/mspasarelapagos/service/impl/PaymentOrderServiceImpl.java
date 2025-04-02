@@ -13,6 +13,7 @@ import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
+import ec.edu.ucuenca.util.exception.UCuencaException;
 import feign.FeignException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
@@ -30,6 +31,7 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -64,6 +66,9 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
     @Value("${code_file_alfresco}")
     private String code_file_alfresco;
+
+    @Value("${intercomToken}")
+    private String token;
 
     @Override
     @Transactional
@@ -272,6 +277,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         cancelMatchingOrderds(paymentOrderEntity.getPayments().get(0).getProductId(),
                 paymentOrderEntity.getIdentification());
 
+        log.info("SUCCESS: PAYMENT COMPLETE " + paymentCompleteDto.getIdPaymentOrder() + " STARTING BANNER ENROLLMENT");
+
         // We have to save what happens with banner
         BannerRecordsEntity bannerRecord = BannerRecordsEntity.builder().billData(billDataEntity)
                 .billDate(LocalDate.now())
@@ -300,7 +307,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             if (!bannerRes.getStatus().equals("Success")) {
                 bannerRecord.setRequestStatus(HttpStatus.FAILED_DEPENDENCY.value());
                 bannerRecord = bannerRecordRepository.save(bannerRecord);
-                throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+                log.info("BANNER ENROLLMENT FAIL RES: " + m.writeValueAsString(bannerRes));
+                throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
             }
 
             // Otherwise the enrollment worked
@@ -310,7 +318,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
             log.info("BANNER ENROLLMENT RES: " + m.writeValueAsString(bannerRes));
         } catch (FeignException e) {
-            // We might have other type of errors, like internal server error
+            // We might have other type of errors, like internal server error from the api
             bannerRecord.setRequestStatus(e.status());
             Map<String, Object> errorResponse;
             // All this mambo is to be able to save the response even if its not a json
@@ -327,11 +335,15 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             bannerRecord = bannerRecordRepository.save(bannerRecord);
 
             log.info(e.toString());
-            throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
-        } catch (Exception e) {
+            throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
+        } catch (JsonProcessingException e) {
             log.info(e.toString());
-            throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+            throw new PasarelaPagosException("ERROR, UNEXPECTED ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+        } catch (UCuencaException e) {
+            log.info(e.toString());
+            throw new PasarelaPagosException("ERROR, UNEXPECTED ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
         }
+
         return paymentOrderMapper.entityToDto(paymentOrderEntity);
     }
 
@@ -710,7 +722,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     @Async
     public CompletableFuture<NaturalPersonDTO> fetchExternalDataAsync(String identification) {
         try {
-            NaturalPersonDTO personData = personCom.searchNaturalPersonByIdentification(identification, "noToken");
+            NaturalPersonDTO personData = personCom.searchNaturalPersonByIdentification(identification, token);
             return CompletableFuture.completedFuture(personData);
         } catch (Exception e) {
             // If the request fails, return an empty string
