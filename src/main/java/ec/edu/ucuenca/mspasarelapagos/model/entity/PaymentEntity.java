@@ -28,7 +28,6 @@ import java.time.LocalDateTime;
 @Getter
 @Entity
 @Table(name = "payment")
-@Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class PaymentEntity extends Auditoria implements Serializable {
@@ -79,7 +78,6 @@ public class PaymentEntity extends Auditoria implements Serializable {
     @Column(name = "product_name")
     @NotNull
     private String productName;
-
 
     /**
      * payment status
@@ -148,6 +146,5 @@ public class PaymentEntity extends Auditoria implements Serializable {
     @JoinColumn(name = "payment_order_id")
     @JsonBackReference
     private PaymentOrderEntity paymentOrder;
-
 
 }
