@@ -14,7 +14,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.Comment;
-import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;

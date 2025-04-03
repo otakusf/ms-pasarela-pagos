@@ -26,6 +26,13 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
      */
 
     @Query("FROM BannerRecordsEntity b WHERE b.estaActivo = 'S' AND b.billData.idBillData = :idBillData ")
-    BannerRecordsEntity findByCourseIdAndCoupon(@Param("idBillData") BigInteger idBillData);
+    BannerRecordsEntity findByBillDataId(@Param("idBillData") long idBillData);
+
+    // Sometimes I do regret linking the banner record with the bill data.... but
+    // otherwise I must add other validations in the service
+    @Query(nativeQuery = true, value = "select br.* from"
+            + " (select * from bill_data bd where bd.id_payment_order = :orderId ) bd"
+            + "join banner_records br on br.id_bill_data  = bd.id_bill_data")
+    BannerRecordsEntity findByOrderId(@Param("orderId") long orderId);
 
 }

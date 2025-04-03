@@ -1,10 +1,10 @@
 package ec.edu.ucuenca.mspasarelapagos.repository;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PayphoneRecordEntity;
-import feign.Param;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.math.BigInteger;
 import java.util.List;
@@ -34,5 +34,10 @@ public interface PayphoneRecordRepository extends JpaRepository<PayphoneRecordEn
 
     @Query("FROM PayphoneRecordEntity pr WHERE pr.estaActivo = 'S' AND pr.idPayphone= :idPayphone")
     PayphoneRecordEntity findByPayphoneId(@Param("idPayphone") BigInteger idPayphone);
+
+    @Query(nativeQuery = true, value = "select *  FROM payphone_record pr WHERE pr.esta_activo = 'S'"
+            + "AND pr.id_payment_order = :orderId AND (:status IS null or pr.payphone_res ->> 'transactionStatus' = :status) ")
+    List<PayphoneRecordEntity> findByPaymentOrderIdAndStatus(@Param("orderId") Long orderId,
+            @Param("status") String status);
 
 }
