@@ -56,8 +56,6 @@ public class TransferReportDetailServiceImpl implements PaymentReportDetailServi
         if (bannerRecord.getRequestStatus() == HttpStatus.FAILED_DEPENDENCY.value())
             orderNumber = "No disponible - Error en matrícula";
 
-        bannerRecord.getEnrollmentResponse();
-
         PaymentReportDetailDTO detail = PaymentReportDetailDTO.builder()
                 .refNumber(entity.getReferenceNumber())
                 .accountHolderName(entity.getAccountHolder())
