@@ -13,9 +13,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 
-import com.vladmihalcea.hibernate.type.json.JsonBinaryType;
 import org.hibernate.type.SqlTypes;
-import org.springframework.http.HttpStatus;
 
 @Entity
 @Table(name = "banner_records")
