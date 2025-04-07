@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
@@ -25,8 +26,9 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerSexCode;
  * @version 2.0
  */
 @Data
-@AllArgsConstructor
 @Builder
+@AllArgsConstructor
+@NoArgsConstructor
 public class EnrollmentBannerDto {
 
     // Some values will be hard coded since in theory this will be used only for
