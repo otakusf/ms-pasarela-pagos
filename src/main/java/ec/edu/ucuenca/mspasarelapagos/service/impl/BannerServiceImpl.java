@@ -112,7 +112,7 @@ public class BannerServiceImpl implements BannerService {
         }
 
         BillDataDto billData = billDataService.findByIdPaymentOrder(paymentOrderId);
-        System.out.println(billData);
+
         // Identification type for billData
         PersonIdentificationDTO billDataIdentificationType = personCom
                 .searchIdentificationTypeById(billData.getIdentificationTypeId(), token);

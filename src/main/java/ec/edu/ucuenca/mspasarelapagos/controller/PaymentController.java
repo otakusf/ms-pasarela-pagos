@@ -1,12 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.NovaCourseConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneConfirmationResDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneTransactionDTO;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
-import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -49,6 +46,13 @@ public class PaymentController {
     public ResponseEntity<PaymentDto> createPendingPayment(@Valid @RequestBody PaymentCreateDto payment) {
         PaymentDto newPayment = paymentService.createPendingPayment(payment);
         return ResponseEntity.ok().body(newPayment);
+    }
+
+    @PostMapping("/createPendingPayment/test")
+    public ResponseEntity<?> createPendingPaymentTest(@Valid @RequestBody PaymentCreateDto payment) {
+        System.out.println("bruh");
+        System.out.println(payment.getConfig() instanceof NovaCourseConfigDTO);
+        return ResponseEntity.ok().body(null);
     }
 
     /**

@@ -1,6 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentConfigMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentDataInformationMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.BannerCom;
@@ -11,6 +12,8 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
@@ -58,7 +61,9 @@ public class PaymentServiceImpl implements PaymentService {
     private final SendEmailService sendEmailService;
     // private final WebCom webCom;
     private final PaymentDataInformationMapper paymentDataInformationMapper;
+    private final PaymentConfigMapper paymentConfigMapper;
     private final PaymentOrderRepository paymentOrderRepository;
+    private final PaymentConfigRepository paymentConfigRepository;
     private final BannerCom bannerCom;
     private final BannerService bannerService;
 
@@ -99,8 +104,24 @@ public class PaymentServiceImpl implements PaymentService {
                 // plataformPayRepository.findByIdPlataformPay(2L);
                 // paymentEntity.setPlataformPay(payphoneEntity);
 
-                paymentNew = paymentMapper.entityTo(paymentRepository.save(
-                        paymentEntity));
+                paymentEntity = paymentRepository.save(
+                        paymentEntity);
+
+                PaymentConfiguration paymentConfig = paymentConfigMapper.toConfig(paymentCreate.getConfig());
+
+                // System.out.println(paymentConfig instanceof NovaCourseConfiguration);
+
+                PaymentConfigEntity configEntity = PaymentConfigEntity.builder().payment(paymentEntity)
+                        .configType(paymentConfig.getConfigurationType().toString())
+                        .config(paymentConfig)
+                        .build();
+
+                configEntity.setFechaCreacion(new Date());
+                configEntity.setUsuarioCreacion(paymentEntity.getUsuarioCreacion());
+
+                paymentConfigRepository.save(configEntity);
+
+                paymentNew = paymentMapper.entityTo(paymentEntity);
 
             } catch (Exception e) {
                 throw new RuntimeException(e);
