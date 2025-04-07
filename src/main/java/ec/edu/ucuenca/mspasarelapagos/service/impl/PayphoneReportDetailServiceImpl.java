@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import java.io.Console;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -52,11 +53,22 @@ public class PayphoneReportDetailServiceImpl implements
         List<PayphoneRecordEntity> records = payphoneRecordRepository
                 .findByPaymentOrderIdAndStatus(order.getIdPaymentOrder(), null);
 
+        System.out.println("************ payphone detail before approved");
+        System.out.println(records.get(0).getPayphoneRes());
+
         PayphoneRecordEntity entity = records.stream()
-                .filter(record -> record.getPayphoneRes().get("paymentStatus").equals("Approved"))
+                .filter(record -> record.getPayphoneRes().get("transactionStatus").equals("Approved"))
                 .collect(Collectors.toList()).get(0);
 
-        BannerRecordsEntity bannerRecord = bannerRecordRepository.findByOrderId(order.getIdPaymentOrder());
+        System.out.println("Order Id: " + order.getIdPaymentOrder());
+        BannerRecordsEntity bannerRecord = null;
+        try {
+            bannerRecord = bannerRecordRepository.findByOrderId(order.getIdPaymentOrder());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        System.out.println("Order Id good" + order.getIdPaymentOrder());
 
         String orderNumber = "No disponible";
 
@@ -66,6 +78,8 @@ public class PayphoneReportDetailServiceImpl implements
 
         if (bannerRecord.getRequestStatus() == HttpStatus.FAILED_DEPENDENCY.value())
             orderNumber = "No disponible - Error en matrícula";
+
+        System.out.println("************ payphone detail");
 
         PaymentReportDetailDTO detail = PaymentReportDetailDTO.builder()
                 .refNumber(entity.getIdPayphone().toString())
