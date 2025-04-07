@@ -146,9 +146,9 @@ public class BannerServiceImpl implements BannerService {
 
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
                 .firstName(person.getFirstName())
-                .middleName(person.getSecondName() != null ? person.getSecondName() : "")
+                .middleName(person.getSecondName() != null ? person.getSecondName() : " ")
                 .firstLastName(person.getFirstLastName())
-                .secondLastName(person.getSecondLastName() != null ? person.getSecondLastName() : "")
+                .secondLastName(person.getSecondLastName() != null ? person.getSecondLastName() : " ")
                 .persMainStreet(
                         !person.getPerson().getMainAddressLine().isEmpty() ? person.getPerson().getMainAddressLine()
                                 : "No Disponible")
