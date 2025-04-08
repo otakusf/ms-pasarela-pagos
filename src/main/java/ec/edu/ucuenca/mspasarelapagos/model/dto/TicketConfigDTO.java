@@ -8,7 +8,6 @@ import lombok.Setter;
 @Setter
 public class TicketConfigDTO implements PaymentConfigDTO {
     public String seat;
-
     private final PaymentConfigurationEnum configType = PaymentConfigurationEnum.TICKET;
 
     public PaymentConfigurationEnum getConfigType() {

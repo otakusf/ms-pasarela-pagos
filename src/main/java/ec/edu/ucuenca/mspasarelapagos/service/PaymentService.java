@@ -125,6 +125,6 @@ public interface PaymentService {
 
     List<PaymentDto> findPaymentByIdentificationAndProduct(String identification, String productId);
 
-    Integer getAviableSeats(Integer productId);
+    Integer getAviableSeats(Integer productId, String periodo);
 
 }

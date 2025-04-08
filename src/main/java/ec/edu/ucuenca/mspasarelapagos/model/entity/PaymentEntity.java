@@ -1,6 +1,8 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -149,5 +151,13 @@ public class PaymentEntity extends Auditoria implements Serializable {
     @JoinColumn(name = "payment_order_id")
     @JsonBackReference
     private PaymentOrderEntity paymentOrder;
+
+    // GIANT NOTE: This is a list just to keep consistent the database
+    // relationships. In reality we should have only one config at a time
+    @Comment("List of configs")
+    @Where(clause = "esta_activo = 'S'")
+    @OneToMany(mappedBy = "payment", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference
+    private List<PaymentConfigEntity> configs;
 
 }

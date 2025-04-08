@@ -48,13 +48,6 @@ public class PaymentController {
         return ResponseEntity.ok().body(newPayment);
     }
 
-    @PostMapping("/createPendingPayment/test")
-    public ResponseEntity<?> createPendingPaymentTest(@Valid @RequestBody PaymentCreateDto payment) {
-        System.out.println("bruh");
-        System.out.println(payment.getConfig() instanceof NovaCourseConfigDTO);
-        return ResponseEntity.ok().body(null);
-    }
-
     /**
      * Method that updates payment pending to status complete by object payment
      * complete
@@ -166,9 +159,9 @@ public class PaymentController {
         return ResponseEntity.ok().body(payments);
     }
 
-    @GetMapping("/getAviableSeats/{productId}")
-    public ResponseEntity<Integer> getAviableSeats(@PathVariable Integer productId) {
-        Integer aviableSeats = paymentService.getAviableSeats(productId);
+    @GetMapping("/getAviableSeats/{periodo}/{productId}")
+    public ResponseEntity<Integer> getAviableSeats(@PathVariable String periodo, @PathVariable Integer productId) {
+        Integer aviableSeats = paymentService.getAviableSeats(productId, periodo);
         return ResponseEntity.ok().body(aviableSeats);
     }
 

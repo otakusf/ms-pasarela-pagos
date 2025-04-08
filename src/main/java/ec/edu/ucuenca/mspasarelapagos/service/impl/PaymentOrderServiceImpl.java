@@ -80,7 +80,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                 UUID.randomUUID().toString(),
                 paymentOrder.getIdentification(),
                 PaymentOrderStatus.PENDING,
-                "Orden de pago creada por el sistema para Educación Continua",
+                "Orden de pago creada por el sistema de pasarela de pagos",
                 paymentOrder.getNotificationEmail()));
     }
 
@@ -116,7 +116,9 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         // Asignar la orden de pago a cada PaymentEntity y evitar múltiples escrituras
         PaymentOrderEntity finalPaymentOrderEntity = paymentOrderEntity;
         payments.forEach(payment -> payment.setPaymentOrder(finalPaymentOrderEntity));
-        paymentRepository.saveAll(payments); // Guardar todos los payments en una sola operación
+        List<PaymentEntity> linkedPayments = paymentRepository.saveAll(payments); // Guardar todos los payments en una
+                                                                                  // sola operación
+        paymentOrderEntity.setPayments(linkedPayments);
 
         return paymentOrderEntity;
     }

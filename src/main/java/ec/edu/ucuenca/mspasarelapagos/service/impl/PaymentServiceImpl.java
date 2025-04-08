@@ -119,7 +119,9 @@ public class PaymentServiceImpl implements PaymentService {
                 configEntity.setFechaCreacion(new Date());
                 configEntity.setUsuarioCreacion(paymentEntity.getUsuarioCreacion());
 
-                paymentConfigRepository.save(configEntity);
+                configEntity = paymentConfigRepository.save(configEntity);
+                // Just to properly return the config information
+                paymentEntity.setConfigs(List.of(configEntity));
 
                 paymentNew = paymentMapper.entityTo(paymentEntity);
 
@@ -212,9 +214,11 @@ public class PaymentServiceImpl implements PaymentService {
                 }
 
                 PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-                String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+                NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+                        .getConfig();
+                // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
                 ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
-                        .getCourseByCRN(currentTerm, paymentDto.getProductId())).get(0);
+                        .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);
                 sendEmailService.sendEmailReject(personDetailDTO.getNames(),
                         Collections.singletonList(email),
                         paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
@@ -274,10 +278,12 @@ public class PaymentServiceImpl implements PaymentService {
                             .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+                    NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+                            .getConfig();
 
-                    String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+                    // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
                     ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
-                            .getCourseByCRN(currentTerm, paymentDto.getProductId())).get(0);
+                            .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);
                     sendEmailService.sendEmail(personDetailDTO.getNames(),
                             Collections.singletonList(email),
                             paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
@@ -537,19 +543,22 @@ public class PaymentServiceImpl implements PaymentService {
 
             PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
                     datosSession.recuperaUsuario(), payphoneTransactionId));
-            String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+
+            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+                    .getConfig();
+            // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
 
             // For the record, we had to launch this in a hurry, payments before 27/03/2025
             // where made specifically for "Idiomas" so the term will be 202550, I dont like
             // this fix but for now is ok
             // Parse March 26, 2025 into a Date
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-            Date march272025 = sdf.parse("27/03/2025");
-            if (paymentEntity.getFechaCreacion().before(march272025))
-                currentTerm = "202550";
+            // SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            // Date march272025 = sdf.parse("27/03/2025");
+            // if (paymentEntity.getFechaCreacion().before(march272025))
+            // currentTerm = "202550";
 
             ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
-                    .getCourseByCRN(currentTerm, paymentDto.getProductId())).get(0);
+                    .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);
             sendEmailService.sendCompleteEmail(personDetailDTO.getNames(),
                     Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
@@ -586,12 +595,15 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentDto findPaymentById(Long idPayment) {
         try {
             PaymentEntity paymentEntity = paymentRepository.findByIdPayment(idPayment);
-            PaymentDto payment = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+            PaymentDto payment = paymentMapper.entityTo(paymentEntity);
             log.info("SUCCESS FIND PAYMENT WITH ID : " + payment.getIdPayment());
             return payment;
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw e;
         }
     }
 
@@ -720,12 +732,14 @@ public class PaymentServiceImpl implements PaymentService {
                             .searchNaturalPersonDetailByIdentification(payment.getIdentification(), token);
 
                     // Guardar los cambios en el repositorio
-                    paymentRepository.save(payment);
+                    PaymentEntity entity = paymentRepository.save(payment);
+                    NovaCourseConfiguration config = (NovaCourseConfiguration) entity.getConfigs().get(0)
+                            .getConfig();
 
                     // Enviar notificación por correo electrónico
-                    String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+                    // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
                     ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
-                            .getCourseByCRN(currentTerm, payment.getProductId())).get(0);
+                            .getCourseByCRN(config.getTermCode(), payment.getProductId())).get(0);
                     sendEmailService.sendEmailOnAppel(personDetailDTO.getNames(),
                             Collections.singletonList(email),
                             payment.getPaymentStatus(), payment.getTotalAmount(),
@@ -762,9 +776,11 @@ public class PaymentServiceImpl implements PaymentService {
                 .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
         PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-        String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+                .getConfig();
+        // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
         ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
-                .getCourseByCRN(currentTerm, paymentEntity.getProductId())).get(0);
+                .getCourseByCRN(config.getTermCode(), paymentEntity.getProductId())).get(0);
         sendEmailService.sendEmail(personDetailDTO.getNames(),
                 Collections.singletonList(emailCLient),
                 paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
@@ -813,11 +829,12 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public Integer getAviableSeats(Integer productId) {
+    public Integer getAviableSeats(Integer productId, String periodo) {
         // TODO: Obtener el periodo vigente de educación continua desde un endpoint
         // por ahora el periodo se conforma por el año actual mas "00"... deberia
         // mantenerse en un endpoin tho
-        String periodo = bannerService.getCurrentCountinuingEducationTerm(); // Esto debería obtenerse dinámicamente
+        // String periodo = bannerService.getCurrentCountinuingEducationTerm(); // Esto
+        // debería obtenerse dinámicamente
 
         System.out.println("before banner");
         List<ContinuingEducationCourse> courses;

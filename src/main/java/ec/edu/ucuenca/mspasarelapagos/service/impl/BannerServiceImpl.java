@@ -23,6 +23,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.LocationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonIdentificationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentConfigEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCampusCode;
@@ -34,6 +35,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerProgramCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerSexCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
@@ -58,11 +60,11 @@ public class BannerServiceImpl implements BannerService {
     private final PersonCom personCom;
     private final BannerCom bannerCom;
 
-    @Value("${continuingEducationTermCode}")
-    private String continuingEducationTermCode;
+    // @Value("${continuingEducationTermCode}") private String
+    // continuingEducationTermCode;
 
-    @Value("${nova.mode}")
-    private String paymentMode;
+    // @Value("${nova.mode}")
+    // private String paymentMode;
 
     @Value("${intercomToken}")
     private String token;
@@ -91,6 +93,7 @@ public class BannerServiceImpl implements BannerService {
         // ObjectMapper m = new ObjectMapper();
         //
         PaymentEntity payment = order.getPayments().get(0);
+        NovaCourseConfiguration novaConfig = (NovaCourseConfiguration) payment.getConfigs().get(0).getConfig();
 
         NaturalPersonDTO person = personCom.searchNaturalPersonByIdentification(order.getIdentification(),
                 token);
@@ -126,23 +129,23 @@ public class BannerServiceImpl implements BannerService {
         }
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-        String lvlCode;
-        String programCode;
+        // String lvlCode;
+        // String programCode;
 
-        switch (paymentMode) {
-            case "EC":
-                lvlCode = BannerLvlCode.EC.getCode();
-                programCode = BannerProgramCode.ECECPGENE01.toString();
-                break;
-            case "ID":
-                lvlCode = BannerLvlCode.ID.getCode();
-                programCode = BannerProgramCode.IDIDPSRGN01.toString();
-                break;
-            default:
-                lvlCode = BannerLvlCode.ID.getCode();
-                programCode = BannerProgramCode.IDIDPSRGN01.toString();
-                break;
-        }
+        // switch (paymentMode) {
+        // case "EC":
+        // lvlCode = BannerLvlCode.EC.getCode();
+        // programCode = BannerProgramCode.ECECPGENE01.toString();
+        // break;
+        // case "ID":
+        // lvlCode = BannerLvlCode.ID.getCode();
+        // programCode = BannerProgramCode.IDIDPSRGN01.toString();
+        // break;
+        // default:
+        // lvlCode = BannerLvlCode.ID.getCode();
+        // programCode = BannerProgramCode.IDIDPSRGN01.toString();
+        // break;
+        // }
 
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
                 .firstName(person.getFirstName())
@@ -190,10 +193,10 @@ public class BannerServiceImpl implements BannerService {
                 .studentTypeCode("N")
                 .residenceCode("L")
                 // FIXME: Change this to a process to get the course entryTerm
-                .entryTermCode(this.getCurrentCountinuingEducationTerm())
-                .levelCode(lvlCode)
+                .entryTermCode(novaConfig.getTermCode())
+                .levelCode(novaConfig.getLvlCode())
                 .campusCode(BannerCampusCode.CEN.toString())
-                .program(programCode)
+                .program(novaConfig.getProgramCode())
                 .crnCourse(payment.getProductId())
                 // Rembeber that 1 is a transfer
                 .payDetailCode(order.getPlataformPay().getIdPlataformPay() == 1 ? BannerPayDetailCode.PATB.getCode()
@@ -218,10 +221,10 @@ public class BannerServiceImpl implements BannerService {
         return bannerCom.postContinuingEducationEnrollment(enrollmentBannerDto);
     }
 
-    public String getCurrentCountinuingEducationTerm() {
-        String currentYear = String.valueOf(LocalDate.now().getYear());
-
-        return currentYear + continuingEducationTermCode;
-    }
+    // public String getCurrentCountinuingEducationTerm() {
+    // String currentYear = String.valueOf(LocalDate.now().getYear());
+    //
+    // return currentYear + continuingEducationTermCode;
+    // }
 
 }
