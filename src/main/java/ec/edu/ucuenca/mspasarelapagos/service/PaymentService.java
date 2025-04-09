@@ -2,6 +2,7 @@ package ec.edu.ucuenca.mspasarelapagos.service;
 
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -123,7 +124,8 @@ public interface PaymentService {
 
     void setPaymentsAndOrdersToExpiredState();
 
-    List<PaymentDto> findPaymentByIdentificationAndProduct(String identification, String productId);
+    List<PaymentDto> findPaymentByIdentificationAndProduct(String identification, String productId,
+            PaymentConfiguration config);
 
     Integer getAviableSeats(Integer productId, String periodo);
 

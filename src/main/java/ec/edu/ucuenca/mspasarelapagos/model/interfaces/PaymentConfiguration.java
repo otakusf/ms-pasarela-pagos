@@ -11,5 +11,5 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
         @JsonSubTypes.Type(value = TicketConfiguration.class, name = "TICKET")
 })
 public sealed interface PaymentConfiguration permits NovaCourseConfiguration, TicketConfiguration {
-    PaymentConfigurationEnum getConfigurationType();
+    PaymentConfigurationEnum getConfigType();
 }

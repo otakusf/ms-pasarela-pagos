@@ -14,12 +14,12 @@ public final class TicketConfiguration implements PaymentConfiguration {
 
     public String seat;
 
-    // This is just to properly deserialize from the database
+    //// This is just to properly deserialize from the database
     public String configType;
-    public String configurationType;
+    // public String configurationType;
 
     @Override
-    public PaymentConfigurationEnum getConfigurationType() {
+    public PaymentConfigurationEnum getConfigType() {
         return PaymentConfigurationEnum.TICKET;
     }
 

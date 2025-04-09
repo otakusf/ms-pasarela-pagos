@@ -1,5 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.model.interfaces;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,12 +18,13 @@ public final class NovaCourseConfiguration implements PaymentConfiguration {
     public String programCode;
     public String lvlCode;
 
-    // This is just to properly deserialize from the database
+    //// This is just to properly deserialize from the database
     public String configType;
-    public String configurationType;
+    // public String configurationType;
 
+    @JsonIgnore
     @Override
-    public PaymentConfigurationEnum getConfigurationType() {
+    public PaymentConfigurationEnum getConfigType() {
         return PaymentConfigurationEnum.NOVA_COURSE;
     }
 

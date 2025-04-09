@@ -26,6 +26,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import java.io.Console;
 import java.math.BigDecimal;
 import java.rmi.server.ExportException;
@@ -112,7 +115,7 @@ public class PaymentServiceImpl implements PaymentService {
                 // System.out.println(paymentConfig instanceof NovaCourseConfiguration);
 
                 PaymentConfigEntity configEntity = PaymentConfigEntity.builder().payment(paymentEntity)
-                        .configType(paymentConfig.getConfigurationType().toString())
+                        .configType(paymentConfig.getConfigType().toString())
                         .config(paymentConfig)
                         .build();
 
@@ -819,9 +822,25 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public List<PaymentDto> findPaymentByIdentificationAndProduct(String identification, String productId) {
+    public List<PaymentDto> findPaymentByIdentificationAndProduct(String identification, String productId,
+            PaymentConfiguration config) {
+
+        ObjectMapper mapper = new ObjectMapper();
+        String configJson = "{}";
+        try {
+            configJson = mapper.writeValueAsString(config);
+        } catch (JsonProcessingException e) {
+            log.info("ERROR: IF YOU ARE WATCHING THIS, A COSMIC RAY FLIPPED A BIT OR SOMETHING");
+            throw new PasarelaPagosException("No existe pago relacionado a matricula", HttpStatus.NOT_FOUND);
+        }
+
+        System.out.println("*******************" + configJson);
         List<PaymentEntity> payments = paymentRepository.findPaymentsByIdentificationAndProductId(identification,
-                productId);
+                productId, configJson);
+        // List<PaymentEntity> payments =
+        // paymentRepository.findPaymentsByIdentificationAndProductId(identification,
+        // productId);
+        System.out.println(payments.size());
         if (payments.size() == 0)
             throw new PasarelaPagosException("No existe pago relacionado a matricula", HttpStatus.NOT_FOUND);
 
