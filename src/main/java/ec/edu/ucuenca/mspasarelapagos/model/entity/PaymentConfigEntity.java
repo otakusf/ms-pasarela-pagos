@@ -1,18 +1,21 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
-import com.fasterxml.jackson.annotation.JsonBackReference;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.Comment;
+
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import java.io.Serializable;
-import java.util.Map;
 
 /**
  * Class model object payment entity
@@ -24,18 +27,19 @@ import java.util.Map;
 @Setter
 @Getter
 @Entity
-@Table(name = "payment_details")
+@Table(name = "payment_configuration")
 @NoArgsConstructor
 @AllArgsConstructor
-public class PaymentDetailsEntity extends Auditoria implements Serializable {
+@Builder
+public class PaymentConfigEntity extends Auditoria implements Serializable {
     /**
      * id payment
      */
-    @Comment("Payment detials ID")
+    @Comment("Payment payment_configuration ID")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_payment_details")
-    private Long idPaymentDetails;
+    @Column(name = "id_payment_config")
+    private Long idPaymentConfig;
 
     /**
      * Payment order associated with this payment
@@ -46,11 +50,11 @@ public class PaymentDetailsEntity extends Auditoria implements Serializable {
     @JsonBackReference
     private PaymentEntity payment;
 
-    @Column(name = "detail_type", nullable = false)
-    private String detailType;
+    @Column(name = "config_type", nullable = false)
+    private String configType;
 
-    @Column(columnDefinition = "jsonb")
     @JdbcTypeCode(SqlTypes.JSON)
-    private Map<String, Object> details;
+    @Column(name = "config")
+    private PaymentConfiguration config;
 
 }

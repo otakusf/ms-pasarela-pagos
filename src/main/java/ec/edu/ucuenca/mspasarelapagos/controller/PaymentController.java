@@ -1,28 +1,37 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.NovaCourseConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneConfirmationResDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneTransactionDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
-import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.io.Console;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Base64;
 import java.util.List;
 
 /**
@@ -157,14 +166,28 @@ public class PaymentController {
 
     @GetMapping("/findPaymentByIdentificationAndProduct/{identification}/{productId}")
     public ResponseEntity<List<PaymentDto>> findPaymentByIdentificationAndProduct(@PathVariable String identification,
-            @PathVariable String productId) {
-        List<PaymentDto> payments = paymentService.findPaymentByIdentificationAndProduct(identification, productId);
+            @PathVariable String productId, @RequestParam(required = true) String configB64Json) {
+        // 1. Decode Base64 string
+        byte[] decodedBytes = Base64.getDecoder().decode(configB64Json);
+        String json = new String(decodedBytes, StandardCharsets.UTF_8);
+        PaymentConfiguration config = null;
+
+        try {
+            // 2. Deserialize to polymorphic type using Jackson
+            ObjectMapper mapper = new ObjectMapper();
+            config = mapper.readValue(json, PaymentConfiguration.class);
+        } catch (JsonProcessingException e) {
+            throw new PasarelaPagosException("ERROR: CONFIG PARAMETER IS NOT A VALID JSON", HttpStatus.BAD_REQUEST);
+        }
+
+        List<PaymentDto> payments = paymentService.findPaymentByIdentificationAndProduct(identification, productId,
+                config);
         return ResponseEntity.ok().body(payments);
     }
 
-    @GetMapping("/getAviableSeats/{productId}")
-    public ResponseEntity<Integer> getAviableSeats(@PathVariable Integer productId) {
-        Integer aviableSeats = paymentService.getAviableSeats(productId);
+    @GetMapping("/getAviableSeats/{periodo}/{productId}")
+    public ResponseEntity<Integer> getAviableSeats(@PathVariable String periodo, @PathVariable Integer productId) {
+        Integer aviableSeats = paymentService.getAviableSeats(productId, periodo);
         return ResponseEntity.ok().body(aviableSeats);
     }
 

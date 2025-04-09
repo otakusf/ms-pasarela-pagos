@@ -96,4 +96,6 @@ public class PaymentDto {
      */
 
     private String observation;
+
+    private PaymentConfigDTO config;
 }
