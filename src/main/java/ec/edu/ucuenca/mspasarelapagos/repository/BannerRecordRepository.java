@@ -31,8 +31,8 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
     // Sometimes I do regret linking the banner record with the bill data.... but
     // otherwise I must add other validations in the service
     @Query(nativeQuery = true, value = "select br.* from"
-            + " (select * from bill_data bd where bd.id_payment_order = :orderId ) bd"
-            + "join banner_records br on br.id_bill_data  = bd.id_bill_data")
+            + " (select * from bill_data bd where bd.id_payment_order = :orderId ) bd "
+            + "join banner_records br on br.id_bill_data = bd.id_bill_data")
     BannerRecordsEntity findByOrderId(@Param("orderId") long orderId);
 
 }

@@ -11,6 +11,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
+import ec.edu.ucuenca.mspasarelapagos.service.PaymentReportDetailService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
@@ -63,6 +64,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final PaymentTransferService paymentTransferService;
     private final BannerService bannerService;
     private final BannerRecordRepository bannerRecordRepository;
+    private final List<PaymentReportDetailService> paymentReportDetailServices;
 
     @Value("${code_file_alfresco}")
     private String code_file_alfresco;
@@ -78,7 +80,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                 UUID.randomUUID().toString(),
                 paymentOrder.getIdentification(),
                 PaymentOrderStatus.PENDING,
-                "Orden de pago creada por el sistema para Educación Continua",
+                "Orden de pago creada por el sistema de pasarela de pagos",
                 paymentOrder.getNotificationEmail()));
     }
 
@@ -114,7 +116,9 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         // Asignar la orden de pago a cada PaymentEntity y evitar múltiples escrituras
         PaymentOrderEntity finalPaymentOrderEntity = paymentOrderEntity;
         payments.forEach(payment -> payment.setPaymentOrder(finalPaymentOrderEntity));
-        paymentRepository.saveAll(payments); // Guardar todos los payments en una sola operación
+        List<PaymentEntity> linkedPayments = paymentRepository.saveAll(payments); // Guardar todos los payments en una
+                                                                                  // sola operación
+        paymentOrderEntity.setPayments(linkedPayments);
 
         return paymentOrderEntity;
     }
@@ -396,14 +400,12 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     public List<PaymentOrderDto> listAllPaymentOrderByDayRange(Date start, Date end) {
         Date startDate = this.getStartOfDay(start); // Start of today
         Date endDate = this.getEndOfDay(end); // Start of today
-        System.out.println("On before reportistory");
         List<PaymentOrderEntity> orders = new ArrayList<>();
         try {
             orders = paymentOrderRepository.findByDateRange(startDate, endDate);
         } catch (Exception e) {
             System.out.println(e);
         }
-        System.out.println("On after reportistory");
         return paymentOrderMapper.entitiesToDtos(orders);
     }
 
@@ -528,13 +530,27 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         headerRow.createCell(4).setCellValue("Fecha Pago");
         headerRow.createCell(5).setCellValue("Producto");
         headerRow.createCell(6).setCellValue("Método Pago");
-        headerRow.createCell(7).setCellValue("Estado");
-        headerRow.createCell(8).setCellValue("Monto Total");
+        headerRow.createCell(7).setCellValue("# Vaucher");
+        headerRow.createCell(8).setCellValue("Estado");
+        headerRow.createCell(9).setCellValue("Monto Total");
 
         // Populate rows with filtered data and external data
         int rowNum = 1;
         for (int i = 0; i < orders.size(); i++) {
             PaymentOrderEntity order = orders.get(i);
+
+            PaymentReportDetailDTO orderDetail = null;
+
+            if (order.getPlataformPay() != null && order.getPaymentOrderStatus().equals(PaymentOrderStatus.COMPLETED)) {
+                PaymentReportDetailService detailService = this.paymentReportDetailServices.stream()
+                        .filter(service -> service.supports(order.getPlataformPay())).collect(Collectors.toList())
+                        .get(0);
+
+                System.out.println("*************** seraching order details " + order.getPlataformPay().getName());
+
+                orderDetail = detailService.fetchDetails(order);
+            }
+
             Row row = sheet.createRow(rowNum++);
             row.createCell(0).setCellValue(order.getIdentification());
             // row.createCell(1).setCellValue(order.get());
@@ -551,8 +567,9 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             row.createCell(4).setCellValue(order.getDateCompleted().toString());
             row.createCell(5).setCellValue(order.getPayments().get(0).getProductName());
             row.createCell(6).setCellValue(order.getPlataformPay() != null ? order.getPlataformPay().getName() : "N/A");
-            row.createCell(7).setCellValue(order.getPaymentOrderStatus().getTranslation().toString());
-            row.createCell(8).setCellValue(order.getTotalAmount().toString());
+            row.createCell(7).setCellValue(orderDetail != null ? orderDetail.getVoucherNumber() : "N/A");
+            row.createCell(8).setCellValue(order.getPaymentOrderStatus().getTranslation().toString());
+            row.createCell(9).setCellValue(order.getTotalAmount().toString());
         }
 
         // Write the output to a byte array

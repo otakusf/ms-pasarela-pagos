@@ -56,7 +56,7 @@ public class TransferReportDetailServiceImpl implements PaymentReportDetailServi
         if (bannerRecord.getRequestStatus() == HttpStatus.FAILED_DEPENDENCY.value())
             orderNumber = "No disponible - Error en matrícula";
 
-        bannerRecord.getEnrollmentResponse();
+        System.out.println("************ transfer detail");
 
         PaymentReportDetailDTO detail = PaymentReportDetailDTO.builder()
                 .refNumber(entity.getReferenceNumber())
