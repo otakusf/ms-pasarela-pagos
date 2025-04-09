@@ -61,4 +61,8 @@ public class PaymentCreateDto {
     @Digits(integer = 12, fraction = 0, message = "THE HOUR VIGENT MUST BE INTEGER")
     @Min(value = 0, message = "THE HOUR VIGENT MUST BE NUMBER POSITIVE")
     private Integer hourVigent;
+
+    @NotNull(message = "A CONFIGURATION IS REQUIRED")
+    private PaymentConfigDTO config;
+
 }
