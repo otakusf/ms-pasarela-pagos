@@ -3,6 +3,7 @@ package ec.edu.ucuenca.mspasarelapagos.common.mapper;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 
 import java.util.List;
@@ -10,10 +11,8 @@ import java.util.List;
 /**
  * Mapper for the entity PaymentOrder and its DTO PaymentOrderDto.
  */
-@Mapper(
-        componentModel = MappingConstants.ComponentModel.SPRING,
-        uses = {PlataformPayMapper.class, BillDataMapper.class, PaymentMapper.class}
-)
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, uses = { PlataformPayMapper.class,
+        BillDataMapper.class, PaymentMapper.class, PaymentConfigMapper.class })
 public interface PaymentOrderMapper {
 
     /**
@@ -22,6 +21,7 @@ public interface PaymentOrderMapper {
      * @param entity the PaymentOrderEntity to transform
      * @return the PaymentOrderDto transformed
      */
+    @Mapping(target = "payments", source = "payments", qualifiedByName = "mapPaymentList")
     PaymentOrderDto entityToDto(PaymentOrderEntity entity);
 
     /**
@@ -48,4 +48,3 @@ public interface PaymentOrderMapper {
      */
     List<PaymentOrderEntity> dtosToEntities(List<PaymentOrderDto> dtos);
 }
-
