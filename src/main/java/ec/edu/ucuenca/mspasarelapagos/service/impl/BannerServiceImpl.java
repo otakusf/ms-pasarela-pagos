@@ -242,8 +242,9 @@ public class BannerServiceImpl implements BannerService {
                 //
                 // .persAddressCountry(BannerCountryCode.CUENCA.getCode())
                 .persAddressNation(BannerNationCode.fromCountry(country.getName()).getCode())
-                .cellPhoneNumber(person.getPerson().getCellphoneNumber().isEmpty() ? "0000000000"
-                        : person.getPerson().getCellphoneNumber())
+                .cellPhoneNumber(person.getPerson().getCellphoneNumber() == null
+                        || person.getPerson().getCellphoneNumber().isEmpty() ? "0000000000"
+                                : person.getPerson().getCellphoneNumber())
                 .birthdate(person.getPerson().getBirthDate().format(formatter))
                 .maritalStatusCode(
                         BannerMaritalStatusCode.fromDescription(person.getMaritalStatus().getDescription()).getCode())
@@ -290,7 +291,7 @@ public class BannerServiceImpl implements BannerService {
             bannerRecordRepository.save(record);
 
         } catch (JsonProcessingException e) {
-            System.out.println(e);
+            log.info("ERROR PARSING RECORD: " + e.toString());
             throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
         } catch (Exception e) {
             log.info("ERROR SAVING RECORD: " + e.toString());
