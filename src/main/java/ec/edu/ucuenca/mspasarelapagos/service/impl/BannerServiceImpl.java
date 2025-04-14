@@ -282,15 +282,19 @@ public class BannerServiceImpl implements BannerService {
                 .payDiscountAmount(payDiscountAmount)
                 .build();
 
-        record.setEnrollmentBannerDto(enrollmentBannerDto);
-        bannerRecordRepository.save(record);
-
         try {
             ObjectMapper m = new ObjectMapper();
-            System.out.println(m.writeValueAsString(enrollmentBannerDto));
-        } catch (Exception e) {
+            log.info("BANNER ENROLLMENT BODY FOR ORDER " + paymentOrderId + " "
+                    + m.writeValueAsString(enrollmentBannerDto));
+            record.setEnrollmentBannerDto(enrollmentBannerDto);
+            bannerRecordRepository.save(record);
+
+        } catch (JsonProcessingException e) {
             System.out.println(e);
-            throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+            throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
+        } catch (Exception e) {
+            log.info("ERROR SAVING RECORD: " + e.toString());
+            throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
         }
 
         return bannerCom.postContinuingEducationEnrollment(enrollmentBannerDto);
