@@ -1,8 +1,11 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.Date;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -13,6 +16,10 @@ import org.bouncycastle.est.EnrollmentResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+
+import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.comunication.BannerCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
@@ -42,7 +49,9 @@ import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
+import feign.FeignException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Class service for BannerIntegration
@@ -51,6 +60,7 @@ import lombok.RequiredArgsConstructor;
  * @version 1.0
  */
 @Service
+@Slf4j
 @RequiredArgsConstructor
 public class BannerServiceImpl implements BannerService {
 
@@ -68,6 +78,71 @@ public class BannerServiceImpl implements BannerService {
 
     @Value("${intercomToken}")
     private String token;
+
+    @Override
+    public BannerResDto retryEducationEnrollment(Long paymentOrderId)
+            throws UCuencaException {
+        BannerRecordsEntity bannerRecord = bannerRecordRepository.findByOrderId(paymentOrderId);
+
+        if (bannerRecord == null) {
+            throw new PasarelaPagosException("ERROR: RECORD IS NOT PRESENT", HttpStatus.CONFLICT);
+        }
+
+        ObjectMapper m = new ObjectMapper();
+        try {
+
+            BannerResDto bannerRes = continuingEducationEnrollment(paymentOrderId, bannerRecord);
+            // Read again from database since bannerRecord ref will not be preserved by the
+            // service
+            bannerRecord = bannerRecordRepository.findById(bannerRecord.getId()).orElse(null);
+            bannerRecord.setEnrollmentResponse(m.convertValue(bannerRes, new TypeReference<Map<String, Object>>() {
+            }));
+
+            // The request might have http ok status but failed anyway. I hate that
+            if (!bannerRes.getStatus().equals("Success")) {
+                bannerRecord.setRequestStatus(HttpStatus.FAILED_DEPENDENCY.value());
+                bannerRecord = bannerRecordRepository.save(bannerRecord);
+                log.info("BANNER ENROLLMENT FAIL RES: " + m.writeValueAsString(bannerRes));
+                throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
+            }
+
+            // Otherwise the enrollment worked
+            bannerRecord.setRequestStatus(HttpStatus.OK.value());
+            bannerRecord.setBannerOrderNumber(new BigInteger(bannerRes.getPayOrder()));
+            bannerRecord.setFechaActualizacion(new Date());
+            bannerRecord.setUsuarioActualizacion(obtenerUsuarioSesion());
+            bannerRecord = bannerRecordRepository.save(bannerRecord);
+
+            log.info("BANNER ENROLLMENT RES: " + m.writeValueAsString(bannerRes));
+            return bannerRes;
+        } catch (FeignException e) {
+            // We might have other type of errors, like internal server error from the api
+            bannerRecord.setRequestStatus(e.status());
+            Map<String, Object> errorResponse;
+            // All this mambo is to be able to save the response even if its not a json
+            try {
+                errorResponse = m.readValue(e.contentUTF8(),
+                        new TypeReference<Map<String, Object>>() {
+                        });
+            } catch (Exception mappingException) {
+                log.info(mappingException.toString());
+                errorResponse = Map.of("error", e.contentUTF8());
+            }
+
+            bannerRecord.setEnrollmentResponse(errorResponse);
+            bannerRecord = bannerRecordRepository.save(bannerRecord);
+
+            log.info(e.toString());
+            throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
+        } catch (JsonProcessingException e) {
+            log.info(e.toString());
+            throw new PasarelaPagosException("ERROR, UNEXPECTED ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+        } catch (UCuencaException e) {
+            log.info(e.toString());
+            throw new PasarelaPagosException("ERROR, UNEXPECTED ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
+    }
 
     @Override
     public BannerResDto continuingEducationEnrollment(Long paymentOrderId, BannerRecordsEntity record)
@@ -219,6 +294,19 @@ public class BannerServiceImpl implements BannerService {
         }
 
         return bannerCom.postContinuingEducationEnrollment(enrollmentBannerDto);
+    }
+
+    /**
+     * Método auxiliar para obtener el usuario de sesión.
+     */
+    private String obtenerUsuarioSesion() {
+        try {
+            DatosSession datosSession = new DatosSession();
+            return datosSession.recuperaUsuario();
+        } catch (Exception e) {
+            log.error("Error al recuperar usuario de sesión: {}", e.getMessage(), e);
+            throw new RuntimeException("Error al recuperar usuario de sesión", e);
+        }
     }
 
     // public String getCurrentCountinuingEducationTerm() {
