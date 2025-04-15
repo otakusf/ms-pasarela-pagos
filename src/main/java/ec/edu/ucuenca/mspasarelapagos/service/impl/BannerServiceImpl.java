@@ -47,7 +47,6 @@ import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
-import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
@@ -92,6 +91,7 @@ public class BannerServiceImpl implements BannerService {
         try {
 
             BannerResDto bannerRes = continuingEducationEnrollment(paymentOrderId, bannerRecord);
+            // return null;
             // Read again from database since bannerRecord ref will not be preserved by the
             // service
             bannerRecord = bannerRecordRepository.findById(bannerRecord.getId()).orElse(null);
