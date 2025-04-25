@@ -8,6 +8,7 @@ import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
@@ -198,6 +199,15 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         List<PaymentOrderEntity> paymentOrders = paymentOrderRepository.findAllWithPaymentsOnlyContinuingEducation(
                 identification, CONTINUING_EDUCATION_STATUSES);
         return paymentOrderMapper.entitiesToDtos(paymentOrders);
+    }
+
+    @Override
+    public PaymentOrderDto findPaymentOrderContinuingEducationByPaymentId(Long paymentId) {
+        // List<PaymentOrderEntity> paymentOrders =
+        // paymentOrderRepository.findAllWithPaymentsOnlyContinuingEducation(
+        // identification, CONTINUING_EDUCATION_STATUSES);
+        // return paymentOrderMapper.entitiesToDtos(paymentOrders);
+        return null;
     }
 
     @Override
@@ -411,8 +421,14 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
     @Override
     public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(Date start, Date end,
-            PaymentOrderStatus status) {
-        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRangeAndStatus(start, end, status));
+            List<PaymentOrderStatus> status) {
+
+        Date startDate = this.getStartOfDay(start); // Start of today
+        Date endDate = this.getEndOfDay(end); // Start of today
+        List<String> statusString = status.stream().map(Enum::name).toList();
+        System.out.println(statusString);
+        return paymentOrderMapper
+                .entitiesToDtos(paymentOrderRepository.findByDateRangeAndStatus(startDate, endDate, statusString));
     }
 
     @Override

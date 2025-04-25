@@ -4,6 +4,8 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
+
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -30,6 +32,8 @@ public interface PaymentOrderService {
 
     List<PaymentOrderDto> findPaymentOrderByContinuingEducation(String identification);
 
+    PaymentOrderDto findPaymentOrderContinuingEducationByPaymentId(Long paymentId);
+
     PaymentOrderDto paymentOrderTransferPending(PaymentOrderTransferPendingDto paymentOrderTransferPendingDto,
             PaymentTransferDto paymentTransferDto);
 
@@ -54,7 +58,7 @@ public interface PaymentOrderService {
 
     List<PaymentOrderDto> listAllPaymentOrderByDayRange(Date start, Date end);
 
-    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(Date start, Date end, PaymentOrderStatus status);
+    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(Date start, Date end, List<PaymentOrderStatus> status);
 
     List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentification(Date start, Date end, String identification);
 

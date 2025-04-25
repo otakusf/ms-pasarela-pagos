@@ -38,6 +38,14 @@ public class PaymentOrderController {
         return ResponseEntity.ok(paymentOrders);
     }
 
+    @GetMapping("/findContinuingEducationPaymentOrderByProductId/{identification}/{productId}")
+    public ResponseEntity<List<PaymentOrderDto>> findContinuingEducationPaymentOrderByProductId(
+            @PathVariable String identification, @PathVariable String productId,
+            @RequestParam(required = true) String configB64Json) {
+        List<PaymentOrderDto> paymentOrders = paymentOrderService.findPaymentOrderByContinuingEducation(identification);
+        return ResponseEntity.ok(paymentOrders);
+    }
+
     @PostMapping("/createPaymentOrder")
     public ResponseEntity<PaymentOrderDto> createPaymentOrder(@Valid @RequestBody CreatePayentOrderDTO paymentOrder) {
         PaymentOrderDto newPaymentOrder = paymentOrderService.createPaymentOrder(paymentOrder);
@@ -148,7 +156,9 @@ public class PaymentOrderController {
     public ResponseEntity<List<PaymentOrderDto>> listAllPaymentOrderByDayRangeAndStatus(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date start,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date end,
-            @RequestParam PaymentOrderStatus status) {
+            @RequestParam List<PaymentOrderStatus> status) {
+
+        System.out.println(status);
 
         List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndStatus(start, end,
                 status);
