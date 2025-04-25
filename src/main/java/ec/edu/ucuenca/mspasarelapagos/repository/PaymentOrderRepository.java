@@ -49,6 +49,9 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrderEntity
     @Query("SELECT po FROM PaymentOrderEntity po WHERE po.estaActivo = 'S' AND po.fechaCreacion BETWEEN :start AND :end")
     List<PaymentOrderEntity> findByDateRange(@Param("start") Date start, @Param("end") Date end);
 
+    @Query(nativeQuery = true, value = "SELECT po.* FROM payment_order po join payment p on p.payment_order_id = po.id_payment_order WHERE po.esta_activo = 'S' and p.id_payment = :paymentId")
+    List<PaymentOrderEntity> findByPaymentId(@Param("paymentId") Long paymentId);
+
     @Query(nativeQuery = true, value = "SELECT * FROM payment_order po WHERE po.esta_activo = 'S' and po.fecha_creacion BETWEEN :start AND :end AND po.payment_order_status IN :status")
     List<PaymentOrderEntity> findByDateRangeAndStatus(@Param("start") Date start,
             @Param("end") Date end, @Param("status") List<String> status);

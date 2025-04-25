@@ -38,12 +38,12 @@ public class PaymentOrderController {
         return ResponseEntity.ok(paymentOrders);
     }
 
-    @GetMapping("/findContinuingEducationPaymentOrderByProductId/{identification}/{productId}")
-    public ResponseEntity<List<PaymentOrderDto>> findContinuingEducationPaymentOrderByProductId(
-            @PathVariable String identification, @PathVariable String productId,
-            @RequestParam(required = true) String configB64Json) {
-        List<PaymentOrderDto> paymentOrders = paymentOrderService.findPaymentOrderByContinuingEducation(identification);
-        return ResponseEntity.ok(paymentOrders);
+    @GetMapping("/findContinuingEducationPaymentOrderByPaymentId/{paymentId}")
+    public ResponseEntity<PaymentOrderDto> findContinuingEducationPaymentOrderByProductId(
+            @PathVariable Long paymentId) {
+        PaymentOrderDto paymentOrder = paymentOrderService
+                .findPaymentOrderContinuingEducationByPaymentId(paymentId);
+        return ResponseEntity.ok(paymentOrder);
     }
 
     @PostMapping("/createPaymentOrder")

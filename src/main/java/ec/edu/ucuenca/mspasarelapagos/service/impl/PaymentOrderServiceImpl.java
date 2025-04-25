@@ -203,11 +203,17 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
     @Override
     public PaymentOrderDto findPaymentOrderContinuingEducationByPaymentId(Long paymentId) {
-        // List<PaymentOrderEntity> paymentOrders =
-        // paymentOrderRepository.findAllWithPaymentsOnlyContinuingEducation(
-        // identification, CONTINUING_EDUCATION_STATUSES);
-        // return paymentOrderMapper.entitiesToDtos(paymentOrders);
-        return null;
+        List<PaymentOrderEntity> paymentOrders = paymentOrderRepository.findByPaymentId(paymentId);
+
+        if (paymentOrders.size() == 0)
+            throw new PasarelaPagosException(
+                    "NO ORDER WITH PAYMENT ID " + paymentId,
+                    HttpStatus.NOT_FOUND);
+
+        paymentOrders.sort(Comparator.comparing(PaymentOrderEntity::getFechaCreacion).reversed());
+        PaymentOrderEntity order = paymentOrders.get(0);
+
+        return paymentOrderMapper.entityToDto(order);
     }
 
     @Override
