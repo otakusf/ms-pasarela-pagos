@@ -8,6 +8,7 @@ import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
@@ -198,6 +199,21 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         List<PaymentOrderEntity> paymentOrders = paymentOrderRepository.findAllWithPaymentsOnlyContinuingEducation(
                 identification, CONTINUING_EDUCATION_STATUSES);
         return paymentOrderMapper.entitiesToDtos(paymentOrders);
+    }
+
+    @Override
+    public PaymentOrderDto findPaymentOrderContinuingEducationByPaymentId(Long paymentId) {
+        List<PaymentOrderEntity> paymentOrders = paymentOrderRepository.findByPaymentId(paymentId);
+
+        if (paymentOrders.size() == 0)
+            throw new PasarelaPagosException(
+                    "NO ORDER WITH PAYMENT ID " + paymentId,
+                    HttpStatus.NOT_FOUND);
+
+        paymentOrders.sort(Comparator.comparing(PaymentOrderEntity::getFechaCreacion).reversed());
+        PaymentOrderEntity order = paymentOrders.get(0);
+
+        return paymentOrderMapper.entityToDto(order);
     }
 
     @Override
@@ -411,8 +427,14 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
     @Override
     public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(Date start, Date end,
-            PaymentOrderStatus status) {
-        return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByDateRangeAndStatus(start, end, status));
+            List<PaymentOrderStatus> status) {
+
+        Date startDate = this.getStartOfDay(start); // Start of today
+        Date endDate = this.getEndOfDay(end); // Start of today
+        List<String> statusString = status.stream().map(Enum::name).toList();
+        System.out.println(statusString);
+        return paymentOrderMapper
+                .entitiesToDtos(paymentOrderRepository.findByDateRangeAndStatus(startDate, endDate, statusString));
     }
 
     @Override
@@ -498,16 +520,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             Date startDate,
             Date endDate) throws IOException {
 
-        System.out.println(
-                "Searching ");
-        System.out.println(startDate.toString());
         // Fetch filtered data from the database
         List<PaymentOrderEntity> orders = paymentOrderRepository.findFilteredPaymentsReport(paymentStatus, idPlatform,
                 startDate,
                 endDate);
-
-        System.out.println(
-                "Searching finish");
 
         // Fetch external data for all rows concurrently
         List<CompletableFuture<NaturalPersonDTO>> futures = orders.stream()
@@ -525,14 +541,17 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         Row headerRow = sheet.createRow(0);
         headerRow.createCell(0).setCellValue("# Identificación");
         headerRow.createCell(1).setCellValue("Nombre");
-        headerRow.createCell(2).setCellValue("# Orden");
-        headerRow.createCell(3).setCellValue("Fecha Creación");
-        headerRow.createCell(4).setCellValue("Fecha Pago");
-        headerRow.createCell(5).setCellValue("Producto");
-        headerRow.createCell(6).setCellValue("Método Pago");
-        headerRow.createCell(7).setCellValue("# Vaucher");
-        headerRow.createCell(8).setCellValue("Estado");
-        headerRow.createCell(9).setCellValue("Monto Total");
+        headerRow.createCell(2).setCellValue("Email Notificación");
+        headerRow.createCell(3).setCellValue("Número celular");
+        headerRow.createCell(4).setCellValue("Número teléfono");
+        headerRow.createCell(5).setCellValue("# Orden");
+        headerRow.createCell(6).setCellValue("Fecha Creación");
+        headerRow.createCell(7).setCellValue("Fecha Pago");
+        headerRow.createCell(8).setCellValue("Producto");
+        headerRow.createCell(9).setCellValue("Método Pago");
+        headerRow.createCell(10).setCellValue("# Vaucher");
+        headerRow.createCell(11).setCellValue("Estado");
+        headerRow.createCell(12).setCellValue("Monto Total");
 
         // Populate rows with filtered data and external data
         int rowNum = 1;
@@ -558,18 +577,22 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             try {
                 NaturalPersonDTO personData = futures.get(i).get();
                 row.createCell(1).setCellValue(personData != null ? personData.getNames() : "N/A");
+                row.createCell(3)
+                        .setCellValue(personData != null ? personData.getPerson().getCellphoneNumber() : "N/A");
+                row.createCell(4).setCellValue(personData != null ? personData.getPerson().getPhoneNumber() : "N/A");
             } catch (InterruptedException | ExecutionException e) {
                 row.createCell(1).setCellValue("N/A");
             }
             //
-            row.createCell(2).setCellValue(order.getIdPaymentOrder());
-            row.createCell(3).setCellValue(order.getFechaCreacion().toString());
-            row.createCell(4).setCellValue(order.getDateCompleted().toString());
-            row.createCell(5).setCellValue(order.getPayments().get(0).getProductName());
-            row.createCell(6).setCellValue(order.getPlataformPay() != null ? order.getPlataformPay().getName() : "N/A");
-            row.createCell(7).setCellValue(orderDetail != null ? orderDetail.getVoucherNumber() : "N/A");
-            row.createCell(8).setCellValue(order.getPaymentOrderStatus().getTranslation().toString());
-            row.createCell(9).setCellValue(order.getTotalAmount().toString());
+            row.createCell(2).setCellValue(order.getNotificationEmail());
+            row.createCell(5).setCellValue(order.getIdPaymentOrder());
+            row.createCell(6).setCellValue(order.getFechaCreacion().toString());
+            row.createCell(7).setCellValue(order.getDateCompleted().toString());
+            row.createCell(8).setCellValue(order.getPayments().get(0).getProductName());
+            row.createCell(9).setCellValue(order.getPlataformPay() != null ? order.getPlataformPay().getName() : "N/A");
+            row.createCell(10).setCellValue(orderDetail != null ? orderDetail.getVoucherNumber() : "N/A");
+            row.createCell(11).setCellValue(order.getPaymentOrderStatus().getTranslation().toString());
+            row.createCell(12).setCellValue(order.getTotalAmount().toString());
         }
 
         // Write the output to a byte array

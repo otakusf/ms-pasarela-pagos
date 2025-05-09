@@ -12,6 +12,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * Class dto object payment
@@ -98,4 +99,6 @@ public class PaymentDto {
     private String observation;
 
     private PaymentConfigDTO config;
+
+    private Date fechaCreacion;
 }
