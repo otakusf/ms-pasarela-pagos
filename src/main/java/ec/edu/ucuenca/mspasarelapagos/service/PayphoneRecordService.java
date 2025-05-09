@@ -21,4 +21,6 @@ public interface PayphoneRecordService {
      */
     public List<PayphoneRecordDTO> findRecordByPaymnetOrderIdAndStatus(Long orderId, String status);
 
+    public List<PayphoneRecordDTO> bulkFindRecordByPaymnetOrderIdAndStatus(List<Long> orders, String status);
+
 }
