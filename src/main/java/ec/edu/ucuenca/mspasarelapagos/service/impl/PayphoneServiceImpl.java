@@ -105,9 +105,9 @@ public class PayphoneServiceImpl implements PayphoneService {
             payphoneRecordEntity = payphoneRecordRepository.save(payphoneRecordEntity);
 
             log.info(e.toString());
-            throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
+            throw new PasarelaPagosException("ERROR, PAYPHONE VERIFICATION FAILED", HttpStatus.BAD_REQUEST);
         } catch (Exception e) {
-            System.out.println(e);
+            log.info(e.toString());
             throw e;
         }
 

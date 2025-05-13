@@ -5,6 +5,7 @@ import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -18,6 +19,7 @@ import org.springframework.http.HttpStatus;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+import java.util.Comparator;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.comunication.BannerCom;
@@ -39,7 +41,6 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerLvlCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerMaritalStatusCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerNationCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerProgramCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerSexCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
@@ -81,7 +82,23 @@ public class BannerServiceImpl implements BannerService {
     @Override
     public BannerResDto retryEducationEnrollment(Long paymentOrderId)
             throws UCuencaException {
-        BannerRecordsEntity bannerRecord = bannerRecordRepository.findByOrderId(paymentOrderId);
+        List<BannerRecordsEntity> bannerRecordList = bannerRecordRepository.findByOrderId(paymentOrderId);
+
+        bannerRecordList.sort(
+                new Comparator<BannerRecordsEntity>() {
+                    @Override
+                    public int compare(BannerRecordsEntity e1, BannerRecordsEntity e2) {
+                        Date e1Date = e1.getFechaActualizacion() != null ? e1.getFechaActualizacion()
+                                : e1.getFechaCreacion();
+
+                        Date e2Date = e2.getFechaActualizacion() != null ? e2.getFechaActualizacion()
+                                : e2.getFechaCreacion();
+                        // For newest first, compare e2 to e1
+                        return e2Date.compareTo(e1Date);
+                    }
+                });
+
+        BannerRecordsEntity bannerRecord = bannerRecordList.get(0);
 
         if (bannerRecord == null) {
             throw new PasarelaPagosException("ERROR: RECORD IS NOT PRESENT", HttpStatus.CONFLICT);

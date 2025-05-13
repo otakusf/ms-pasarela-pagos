@@ -41,6 +41,8 @@ public interface PaymentOrderService {
 
     PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto);
 
+    PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO);
+
     PaymentOrderDto rejectPaymentOrder(RejectPaymentOrderDto rejectPayment);
 
     PaymentOrderDto cancelPaymentOrder(Long idPaymentOrder);

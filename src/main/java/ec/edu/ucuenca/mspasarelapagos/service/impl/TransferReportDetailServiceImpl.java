@@ -1,5 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import java.util.List;
+import java.util.Comparator;
+import java.util.Date;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,7 +49,22 @@ public class TransferReportDetailServiceImpl implements PaymentReportDetailServi
         if (entity == null)
             return null;
 
-        BannerRecordsEntity bannerRecord = bannerRecordRepository.findByOrderId(paymentOrderEntity.getIdPaymentOrder());
+        List<BannerRecordsEntity> bannerRecordList = bannerRecordRepository
+                .findByOrderId(paymentOrderEntity.getIdPaymentOrder());
+        bannerRecordList.sort(
+                new Comparator<BannerRecordsEntity>() {
+                    @Override
+                    public int compare(BannerRecordsEntity e1, BannerRecordsEntity e2) {
+                        Date e1Date = e1.getFechaActualizacion() != null ? e1.getFechaActualizacion()
+                                : e1.getFechaCreacion();
+
+                        Date e2Date = e2.getFechaActualizacion() != null ? e2.getFechaActualizacion()
+                                : e2.getFechaCreacion();
+                        // For newest first, compare e2 to e1
+                        return e2Date.compareTo(e1Date);
+                    }
+                });
+        BannerRecordsEntity bannerRecord = bannerRecordList.get(0);
 
         String orderNumber = "No disponible";
 
