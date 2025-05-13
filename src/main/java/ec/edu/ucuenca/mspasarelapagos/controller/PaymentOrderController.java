@@ -224,6 +224,16 @@ public class PaymentOrderController {
 
     }
 
+    @PutMapping("/payphone/complete")
+    public ResponseEntity<PayphoneConfirmationResDTO> completePayphonePayment(
+            @Valid @RequestBody PayphoneTransactionDTO transaction) {
+
+        PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(transaction);
+
+        return ResponseEntity.ok().body(confirmation);
+
+    }
+
     @GetMapping("/id/{paymentOrderId}")
     public ResponseEntity<PaymentOrderDto> paymentDetailsByPaymentId(@PathVariable Long paymentOrderId) {
         PaymentOrderDto order = paymentOrderService.getPaymentDtoOrderById(paymentOrderId);

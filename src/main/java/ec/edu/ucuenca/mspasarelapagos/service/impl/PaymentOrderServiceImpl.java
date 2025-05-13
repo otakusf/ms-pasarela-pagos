@@ -15,6 +15,7 @@ import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentReportDetailService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
+import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import feign.FeignException;
 import jakarta.persistence.EntityNotFoundException;
@@ -56,6 +57,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final PaymentOrderRepository paymentOrderRepository;
     private final PaymentRepository paymentRepository;
     private final PaymentService paymentService;
+    private final PayphoneService payphoneService;
     private final PaymentTransferRepository paymentTransferRepository;
     private final BillDataRepository billDataRepository;
     private final AlfrescoCom alfrescoCom;
@@ -267,6 +269,22 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             throw new RuntimeException(e);
         }
         return paymentOrderMapper.entityToDto(paymentOrderEntity);
+    }
+
+    @Override
+    public PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO) {
+        // NOTE: I really hope this abstraction doesn't blow up later but error handling
+        // is supose to be handled through throwning errors.
+
+        // The service takes care of throwing errors if the transaction is not confirmed
+        PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(payphoneTransactionDTO);
+
+        PaymentOrderCompleteDto completeDto = PaymentOrderCompleteDto.builder()
+                .idPaymentOrder(payphoneTransactionDTO.getOrderId()).publicCode(payphoneTransactionDTO.getClientTxId())
+                .build();
+
+        // Similarly this should throw an error if something goes wrong
+        return completePaymentOrder(completeDto);
     }
 
     @Override

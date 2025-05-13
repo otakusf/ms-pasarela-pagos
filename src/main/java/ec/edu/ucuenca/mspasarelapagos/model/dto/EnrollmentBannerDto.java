@@ -11,14 +11,6 @@ import java.time.LocalDate;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCampusCode;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCountryCode;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerLvlCode;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerNationCode;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerProgramCode;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerSexCode;
-
 /**
  * Class dto entollment for banner by return after created coupon
  * 
