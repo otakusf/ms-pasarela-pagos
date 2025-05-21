@@ -56,6 +56,25 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrderEntity
     List<PaymentOrderEntity> findByDateRangeAndStatus(@Param("start") Date start,
             @Param("end") Date end, @Param("status") List<String> status);
 
+    @Query(nativeQuery = true, value = """
+            SELECT po.*
+            FROM payment_order po
+            JOIN (
+                SELECT payment_order_id
+                FROM payment
+                WHERE origin_id = :originId
+                  AND esta_activo = 'S'
+            ) p ON po.id_payment_order = p.payment_order_id
+            WHERE po.esta_activo = 'S'
+              AND po.fecha_creacion BETWEEN :start AND :end
+              AND po.payment_order_status IN (:status)
+            """)
+    List<PaymentOrderEntity> findByDateRangeAndStatusWithOrigin(
+            @Param("start") Date start,
+            @Param("end") Date end,
+            @Param("status") List<String> status,
+            @Param("originId") Long originId);
+
     @Query("SELECT po FROM PaymentOrderEntity po WHERE po.fechaCreacion BETWEEN :start AND :end AND po.identification = :identification")
     List<PaymentOrderEntity> findByDateRangeAndIdentification(@Param("start") Date start,
             @Param("end") Date end, @Param("identification") String identification);
@@ -81,14 +100,62 @@ public interface PaymentOrderRepository extends JpaRepository<PaymentOrderEntity
             @Param("productId") String productId,
             @Param("status") PaymentOrderStatus status);
 
-    @Query("SELECT p FROM PaymentOrderEntity p WHERE " +
-            "(:paymentStatus IS NULL OR p.paymentOrderStatus = :paymentStatus) AND " +
-            "(:idPlatform IS NULL OR p.plataformPay.idPlataformPay = :idPlatform) AND " +
-            " p.fechaCreacion BETWEEN :startDate AND :endDate ")
-    List<PaymentOrderEntity> findFilteredPaymentsReport(
-            @Param("paymentStatus") PaymentOrderStatus paymentStatus,
-            @Param("idPlatform") Long idPlatform,
-            @Param("startDate") Date startDate,
-            @Param("endDate") Date endDate);
+    // @Query(nativeQuery = true, value = """
+    // SELECT po.*
+    // FROM payment_order po
+    // JOIN (
+    // SELECT payment_order_id
+    // FROM payment
+    // WHERE origin_id = :originId
+    // AND esta_activo = 'S'
+    // ) p ON po.id_payment_order = p.payment_order_id
+    // WHERE po.esta_activo = 'S'
+    // AND ( po.payment_order_status = ANY(:paymentStatus))
+    // AND (:idPlatform IS NULL OR po.id_plataform_pay = :idPlatform)
+    // AND po.fecha_creacion BETWEEN :startDate AND :endDate
+    // """)
+    // List<PaymentOrderEntity> findFilteredPaymentsReportWithStatusAndOrigin(
+    // @Param("paymentStatus") List<String> paymentStatus,
+    // @Param("idPlatform") Long idPlatform,
+    // @Param("startDate") Date startDate,
+    // @Param("endDate") Date endDate,
+    // @Param("originId") Long originId);
+    //
+    // @Query(nativeQuery = true, value = """
+    // SELECT po.*
+    // FROM payment_order po
+    // JOIN (
+    // SELECT payment_order_id
+    // FROM payment
+    // WHERE origin_id = :originId
+    // AND esta_activo = 'S'
+    // ) p ON po.id_payment_order = p.payment_order_id
+    // WHERE po.esta_activo = 'S'
+    // AND (:idPlatform IS NULL OR po.id_plataform_pay = :idPlatform)
+    // AND po.fecha_creacion BETWEEN :startDate AND :endDate
+    // """)
+    // List<PaymentOrderEntity> findFilteredPaymentsReportWithOrigin(
+    // @Param("idPlatform") Long idPlatform,
+    // @Param("startDate") Date startDate,
+    // @Param("endDate") Date endDate,
+    // @Param("originId") Long originId);
+    //
+    // @Query("SELECT p FROM PaymentOrderEntity p WHERE " +
+    // "(p.paymentOrderStatus in :paymentStatus) AND " +
+    // "(:idPlatform IS NULL OR p.plataformPay.idPlataformPay = :idPlatform) AND " +
+    // " p.fechaCreacion BETWEEN :startDate AND :endDate ")
+    // List<PaymentOrderEntity> findFilteredPaymentsReportWithStatus(
+    // @Param("paymentStatus") List<String> paymentStatus,
+    // @Param("idPlatform") Long idPlatform,
+    // @Param("startDate") Date startDate,
+    // @Param("endDate") Date endDate);
+    //
+    // @Query("SELECT p FROM PaymentOrderEntity p WHERE " +
+    // "(:idPlatform IS NULL OR p.plataformPay.idPlataformPay = :idPlatform) AND " +
+    // " p.fechaCreacion BETWEEN :startDate AND :endDate ")
+    // List<PaymentOrderEntity> findFilteredPaymentsReport(
+    // @Param("idPlatform") Long idPlatform,
+    // @Param("startDate") Date startDate,
+    // @Param("endDate") Date endDate);
 
 }

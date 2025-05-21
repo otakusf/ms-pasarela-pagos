@@ -156,12 +156,11 @@ public class PaymentOrderController {
     public ResponseEntity<List<PaymentOrderDto>> listAllPaymentOrderByDayRangeAndStatus(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date start,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date end,
+            @RequestParam(required = false) Long origin,
             @RequestParam List<PaymentOrderStatus> status) {
 
-        System.out.println(status);
-
         List<PaymentOrderDto> paymentOrders = paymentOrderService.listAllPaymentOrderByDayRangeAndStatus(start, end,
-                status);
+                status, origin);
         return ResponseEntity.ok(paymentOrders);
     }
 
@@ -214,6 +213,19 @@ public class PaymentOrderController {
         return ResponseEntity.ok(paymentOrders);
     }
 
+    @PostMapping("/completePayphonePaymentOrder")
+    public ResponseEntity<PaymentOrderDto> completePayphonePaymentOrder(
+            @Valid @RequestBody PayphoneTransactionDTO transaction) {
+
+        PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(transaction);
+        PaymentOrderCompleteDto complete = PaymentOrderCompleteDto.builder().idPaymentOrder(transaction.getOrderId())
+                .publicCode(transaction.getClientTxId()).build();
+        PaymentOrderDto completedPaymentOrder = paymentOrderService.completePaymentOrder(complete);
+
+        return ResponseEntity.ok().body(completedPaymentOrder);
+
+    }
+
     @PostMapping("/confirmPayphone")
     public ResponseEntity<PayphoneConfirmationResDTO> confirmPayphonePayment(
             @Valid @RequestBody PayphoneTransactionDTO transaction) {
@@ -248,10 +260,12 @@ public class PaymentOrderController {
 
     @GetMapping("/download-report")
     public ResponseEntity<ByteArrayResource> downloadPaymentsReport(
-            @RequestParam(required = false) PaymentOrderStatus paymentStatus,
+            @RequestParam(required = false) List<String> paymentStatus,
             @RequestParam(required = false) Long idPlatformPay,
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") Date startDate,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") Date endDate)
+            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") Date endDate,
+            @RequestParam(required = false) Long origin,
+            @RequestParam(required = false, defaultValue = "generalPayments") String type)
             throws IOException {
 
         // Convert Date to LocalDate
@@ -265,7 +279,7 @@ public class PaymentOrderController {
         // Convert back to Date (if needed)
         Date newEndDate = Date.from(nextDay.atStartOfDay(ZoneId.systemDefault()).toInstant());
         byte[] excelBytes = paymentOrderService.generateExcelReport(paymentStatus, idPlatformPay, startDate,
-                newEndDate);
+                newEndDate, origin, type);
 
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=payments_report.xlsx");

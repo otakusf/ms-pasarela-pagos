@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import java.lang.module.FindException;
 import java.math.BigInteger;
 import java.util.Date;
 import java.util.Map;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.OrderTransactionException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PayphoneCom;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneConfirmationResDTO;
@@ -105,15 +107,23 @@ public class PayphoneServiceImpl implements PayphoneService {
             payphoneRecordEntity = payphoneRecordRepository.save(payphoneRecordEntity);
 
             log.info(e.toString());
-            throw new PasarelaPagosException("ERROR, PAYPHONE VERIFICATION FAILED", HttpStatus.BAD_REQUEST);
+
+            if (e instanceof FeignException.NotFound)
+                throw new OrderTransactionException("PPH_404_ERR", "Transaction not found", "payphone_check",
+                        HttpStatus.NOT_FOUND);
+
+            throw new OrderTransactionException("PPH_COM_ERR", "Error while communicating with payphone",
+                    "payphone_check",
+                    HttpStatus.FAILED_DEPENDENCY);
         } catch (Exception e) {
             log.info(e.toString());
             throw e;
         }
 
+        // If the transaction is not approved throw an error
         if (!(confirmation.getStatusCode() == 3 || confirmation.getTransactionStatus().equals("Approved")))
-            throw new PasarelaPagosException(
-                    "ERROR, PAYMENT NOT APPROVED", HttpStatus.CONFLICT);
+            throw new OrderTransactionException("PPH_TR_N_A", "PAYMENT NOT APPROVED", "payphone_check",
+                    HttpStatus.CONFLICT);
 
         return confirmation;
     }

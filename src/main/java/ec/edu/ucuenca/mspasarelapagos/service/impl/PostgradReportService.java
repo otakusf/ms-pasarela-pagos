@@ -1,0 +1,89 @@
+package ec.edu.ucuenca.mspasarelapagos.service.impl;
+
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+import java.util.stream.Collectors;
+
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.springframework.stereotype.Service;
+
+import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentReportDetailDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
+import ec.edu.ucuenca.mspasarelapagos.service.PaymentReportDetailService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * Class service to Origin
+ * 
+ * @author mayra.llanos
+ * @version 1.0
+ */
+@Service
+@Slf4j
+@RequiredArgsConstructor
+public class PostgradReportService implements ExcelReportService {
+
+    /**
+     * Method to create an Origin
+     * 
+     * @param origin the data transfer object containing the information to create
+     *               an Origin
+     * @return OriginDto the created Origin
+     */
+    @Override
+    public Workbook generateReport(List<PaymentOrderEntity> orders, List<NaturalPersonDTO> persons) {
+
+        log.info("GENERATING POSTGRAD REPORT");
+        // Create the Excel workbook and sheet
+        Workbook workbook = new XSSFWorkbook();
+        Sheet sheet = workbook.createSheet("Payments Report");
+
+        // Create a header row
+        Row headerRow = sheet.createRow(0);
+        headerRow.createCell(0).setCellValue("# Identificación");
+        headerRow.createCell(1).setCellValue("Nombre");
+        headerRow.createCell(2).setCellValue("Email Notificación");
+        headerRow.createCell(3).setCellValue("Número celular");
+        headerRow.createCell(4).setCellValue("Número teléfono");
+        headerRow.createCell(5).setCellValue("Fecha Pago");
+        headerRow.createCell(6).setCellValue("Producto");
+        headerRow.createCell(7).setCellValue("NRC");
+        headerRow.createCell(8).setCellValue("Estado");
+
+        // Populate rows with filtered data and external data
+        int rowNum = 1;
+        for (int i = 0; i < orders.size(); i++) {
+            PaymentOrderEntity order = orders.get(i);
+
+            Row row = sheet.createRow(rowNum++);
+            row.createCell(0).setCellValue(order.getIdentification());
+            // row.createCell(1).setCellValue(order.get());
+            // Get external data from the completed future
+            // try {
+            NaturalPersonDTO personData = persons.get(i);
+            row.createCell(1).setCellValue(personData != null ? personData.getNames() : "N/A");
+            row.createCell(3)
+                    .setCellValue(personData != null ? personData.getPerson().getCellphoneNumber() : "N/A");
+            row.createCell(4).setCellValue(personData != null ? personData.getPerson().getPhoneNumber() : "N/A");
+            // } catch (InterruptedException | ExecutionException e) {
+            // row.createCell(1).setCellValue("N/A");
+            // }
+            //
+            row.createCell(2).setCellValue(order.getNotificationEmail());
+            row.createCell(5).setCellValue(order.getDateCompleted().toString());
+            row.createCell(6).setCellValue(order.getPayments().get(0).getProductName());
+            row.createCell(7).setCellValue(order.getPayments().get(0).getProductId());
+            row.createCell(8).setCellValue(order.getPaymentOrderStatus().getTranslation().toString());
+        }
+
+        return workbook;
+    }
+
+}
