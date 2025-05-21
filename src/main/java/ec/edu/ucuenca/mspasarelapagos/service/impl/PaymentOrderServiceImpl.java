@@ -4,20 +4,29 @@ import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentOrderMapper;
 import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.OrderTransactionException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
-import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
+import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentReportDetailService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
+import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import feign.FeignException;
+import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Root;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -56,6 +65,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final PaymentOrderRepository paymentOrderRepository;
     private final PaymentRepository paymentRepository;
     private final PaymentService paymentService;
+    private final PayphoneService payphoneService;
     private final PaymentTransferRepository paymentTransferRepository;
     private final BillDataRepository billDataRepository;
     private final AlfrescoCom alfrescoCom;
@@ -65,7 +75,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final PaymentTransferService paymentTransferService;
     private final BannerService bannerService;
     private final BannerRecordRepository bannerRecordRepository;
-    private final List<PaymentReportDetailService> paymentReportDetailServices;
+    private final Map<String, ExcelReportService> reportServices;
+
+    @PersistenceContext // Spring will inject the EntityManager
+    private EntityManager entityManager;
 
     @Value("${code_file_alfresco}")
     private String code_file_alfresco;
@@ -270,18 +283,40 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     @Override
+    public PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO) {
+        // NOTE: I really hope this abstraction doesn't blow up later but error handling
+        // is supose to be handled through throwning errors.
+
+        // The service takes care of throwing errors if the transaction is not confirmed
+        PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(payphoneTransactionDTO);
+
+        PaymentOrderCompleteDto completeDto = PaymentOrderCompleteDto.builder()
+                .idPaymentOrder(payphoneTransactionDTO.getOrderId()).publicCode(payphoneTransactionDTO.getClientTxId())
+                .build();
+
+        // Similarly this should throw an error if something goes wrong
+        return completePaymentOrder(completeDto);
+    }
+
+    @Override
     public PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto) {
         // find payment order
         PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(paymentCompleteDto.getIdPaymentOrder());
         if (paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.COMPLETED)) {
             log.error("ERROR, PAYMENT ORDER ALREADY COMPLETED ");
-            throw new PasarelaPagosException("ERROR, PAYMENT ORDER ALREADY COMPLETED ", HttpStatus.BAD_REQUEST);
+            // throw new PasarelaPagosException("ERROR, PAYMENT ORDER ALREADY COMPLETED ",
+            // HttpStatus.BAD_REQUEST);
+            throw new OrderTransactionException("PG_ALR_COM", "ERROR, PAYMENT ORDER ALREADY COMPLETED ",
+                    "complete_payment", HttpStatus.BAD_REQUEST);
         }
         // find bill data
         BillDataEntity billDataEntity = billDataRepository.findByIdPaymentOrder(paymentCompleteDto.getIdPaymentOrder());
         if (billDataEntity == null) {
             log.error("ERROR, BILL DATA NOT FOUND ");
-            throw new PasarelaPagosException("ERROR, BILL DATA NOT FOUND ", HttpStatus.NOT_FOUND);
+            // throw new PasarelaPagosException("ERROR, BILL DATA NOT FOUND ",
+            // HttpStatus.NOT_FOUND);
+            throw new OrderTransactionException("PG_BILL_404_ERR", "ERROR, BILL DATA NOT FOUND ",
+                    "complete_payment", HttpStatus.BAD_REQUEST);
         }
 
         Date currentate = new Date();
@@ -323,12 +358,15 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             bannerRecord.setEnrollmentResponse(m.convertValue(bannerRes, new TypeReference<Map<String, Object>>() {
             }));
 
-            // The request might have http ok status but failed anyway. I hate that
+            // The request might have http ok status but fail anyway. I hate that
             if (!bannerRes.getStatus().equals("Success")) {
                 bannerRecord.setRequestStatus(HttpStatus.FAILED_DEPENDENCY.value());
                 bannerRecord = bannerRecordRepository.save(bannerRecord);
                 log.info("BANNER ENROLLMENT FAIL RES: " + m.writeValueAsString(bannerRes));
-                throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
+                // throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED",
+                // HttpStatus.FAILED_DEPENDENCY);
+                throw new OrderTransactionException("NOVA_ENR_ERR", "ERROR, NOVA FEIGN ENROLLMENT FAILED",
+                        "nova_registration", HttpStatus.FAILED_DEPENDENCY);
             }
 
             // Otherwise the enrollment worked
@@ -354,14 +392,25 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             bannerRecord.setEnrollmentResponse(errorResponse);
             bannerRecord = bannerRecordRepository.save(bannerRecord);
 
-            log.info(e.toString());
-            throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
-        } catch (JsonProcessingException e) {
-            log.info(e.toString());
-            throw new PasarelaPagosException("ERROR, UNEXPECTED ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+            log.info("NOVA_COM_ERR - ORDER ID: " + paymentCompleteDto.getIdPaymentOrder() + e.toString());
+            // throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED",
+            // HttpStatus.FAILED_DEPENDENCY);
+            throw new OrderTransactionException("NOVA_COM_ERR", "ERROR, NOVA FEIGN ENROLLMENT FAILED",
+                    "nova_registration", HttpStatus.FAILED_DEPENDENCY);
+        } catch (
+
+        JsonProcessingException e) {
+            log.info("NOCA_JSON_ERR - ORDER ID: " + paymentCompleteDto.getIdPaymentOrder() + e.toString());
+            throw new OrderTransactionException("NOVA_JSON_ERR", "ERROR, UNEXPECTED ENROLLMENT ERROR",
+                    "nova_registration", HttpStatus.INTERNAL_SERVER_ERROR);
         } catch (UCuencaException e) {
-            log.info(e.toString());
-            throw new PasarelaPagosException("ERROR, UNEXPECTED ENROLLMENT FAILED", HttpStatus.INTERNAL_SERVER_ERROR);
+            log.info("UC_ERR - ORDER ID: " + paymentCompleteDto.getIdPaymentOrder() + e.toString());
+            throw new OrderTransactionException("UC_ERR", "ERROR, UNEXPECTED UCUENCA ERROR",
+                    "nova_registration", HttpStatus.INTERNAL_SERVER_ERROR);
+        } catch (Exception e) {
+            log.info("UNX_ERR - ORDER ID: " + paymentCompleteDto.getIdPaymentOrder() + e.toString());
+            throw new OrderTransactionException("UNX_ERR", "ERROR, UNEXPECTED ERROR",
+                    "nova_registration", HttpStatus.INTERNAL_SERVER_ERROR);
         }
 
         return paymentOrderMapper.entityToDto(paymentOrderEntity);
@@ -427,14 +476,21 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
     @Override
     public List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(Date start, Date end,
-            List<PaymentOrderStatus> status) {
+            List<PaymentOrderStatus> status, Long originId) {
 
         Date startDate = this.getStartOfDay(start); // Start of today
         Date endDate = this.getEndOfDay(end); // Start of today
         List<String> statusString = status.stream().map(Enum::name).toList();
-        System.out.println(statusString);
+
+        List<PaymentOrderEntity> orders;
+        if (originId != null)
+            orders = paymentOrderRepository.findByDateRangeAndStatusWithOrigin(startDate, endDate, statusString,
+                    originId);
+        else
+            orders = paymentOrderRepository.findByDateRangeAndStatus(startDate, endDate, statusString);
+
         return paymentOrderMapper
-                .entitiesToDtos(paymentOrderRepository.findByDateRangeAndStatus(startDate, endDate, statusString));
+                .entitiesToDtos(orders);
     }
 
     @Override
@@ -515,15 +571,27 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     @Override
-    public byte[] generateExcelReport(PaymentOrderStatus paymentStatus,
+    public byte[] generateExcelReport(List<String> paymentStatus,
             Long idPlatform,
             Date startDate,
-            Date endDate) throws IOException {
+            Date endDate,
+            Long originId,
+            String type) throws IOException {
+
+        System.out.println(reportServices.keySet());
+        if (!reportServices.containsKey(type + "ReportService")) {
+            throw new PasarelaPagosException("ERROR: Report type " + type + " not supported", HttpStatus.BAD_REQUEST);
+        }
+
+        ExcelReportService reportService = reportServices.get(type + "ReportService");
+
+        List<PaymentOrderStatus> statusString = new ArrayList<>();
+        if (paymentStatus != null)
+            // statusString = paymentStatus.stream().map(Enum::name).toList();
+            statusString = paymentStatus.stream().map(PaymentOrderStatus::valueOf).toList();
 
         // Fetch filtered data from the database
-        List<PaymentOrderEntity> orders = paymentOrderRepository.findFilteredPaymentsReport(paymentStatus, idPlatform,
-                startDate,
-                endDate);
+        List<PaymentOrderEntity> orders = findFilteredPayments(statusString, idPlatform, startDate, endDate, originId);
 
         // Fetch external data for all rows concurrently
         List<CompletableFuture<NaturalPersonDTO>> futures = orders.stream()
@@ -532,68 +600,13 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
         // Wait for all futures to complete
         CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+        // Extract results
+        List<NaturalPersonDTO> persons = futures.stream()
+                .map(CompletableFuture::join) // Safe to call join() since all are complete
+                .collect(Collectors.toList());
 
         // Create the Excel workbook and sheet
-        Workbook workbook = new XSSFWorkbook();
-        Sheet sheet = workbook.createSheet("Payments Report");
-
-        // Create a header row
-        Row headerRow = sheet.createRow(0);
-        headerRow.createCell(0).setCellValue("# Identificación");
-        headerRow.createCell(1).setCellValue("Nombre");
-        headerRow.createCell(2).setCellValue("Email Notificación");
-        headerRow.createCell(3).setCellValue("Número celular");
-        headerRow.createCell(4).setCellValue("Número teléfono");
-        headerRow.createCell(5).setCellValue("# Orden");
-        headerRow.createCell(6).setCellValue("Fecha Creación");
-        headerRow.createCell(7).setCellValue("Fecha Pago");
-        headerRow.createCell(8).setCellValue("Producto");
-        headerRow.createCell(9).setCellValue("Método Pago");
-        headerRow.createCell(10).setCellValue("# Vaucher");
-        headerRow.createCell(11).setCellValue("Estado");
-        headerRow.createCell(12).setCellValue("Monto Total");
-
-        // Populate rows with filtered data and external data
-        int rowNum = 1;
-        for (int i = 0; i < orders.size(); i++) {
-            PaymentOrderEntity order = orders.get(i);
-
-            PaymentReportDetailDTO orderDetail = null;
-
-            if (order.getPlataformPay() != null && order.getPaymentOrderStatus().equals(PaymentOrderStatus.COMPLETED)) {
-                PaymentReportDetailService detailService = this.paymentReportDetailServices.stream()
-                        .filter(service -> service.supports(order.getPlataformPay())).collect(Collectors.toList())
-                        .get(0);
-
-                System.out.println("*************** seraching order details " + order.getPlataformPay().getName());
-
-                orderDetail = detailService.fetchDetails(order);
-            }
-
-            Row row = sheet.createRow(rowNum++);
-            row.createCell(0).setCellValue(order.getIdentification());
-            // row.createCell(1).setCellValue(order.get());
-            // Get external data from the completed future
-            try {
-                NaturalPersonDTO personData = futures.get(i).get();
-                row.createCell(1).setCellValue(personData != null ? personData.getNames() : "N/A");
-                row.createCell(3)
-                        .setCellValue(personData != null ? personData.getPerson().getCellphoneNumber() : "N/A");
-                row.createCell(4).setCellValue(personData != null ? personData.getPerson().getPhoneNumber() : "N/A");
-            } catch (InterruptedException | ExecutionException e) {
-                row.createCell(1).setCellValue("N/A");
-            }
-            //
-            row.createCell(2).setCellValue(order.getNotificationEmail());
-            row.createCell(5).setCellValue(order.getIdPaymentOrder());
-            row.createCell(6).setCellValue(order.getFechaCreacion().toString());
-            row.createCell(7).setCellValue(order.getDateCompleted().toString());
-            row.createCell(8).setCellValue(order.getPayments().get(0).getProductName());
-            row.createCell(9).setCellValue(order.getPlataformPay() != null ? order.getPlataformPay().getName() : "N/A");
-            row.createCell(10).setCellValue(orderDetail != null ? orderDetail.getVoucherNumber() : "N/A");
-            row.createCell(11).setCellValue(order.getPaymentOrderStatus().getTranslation().toString());
-            row.createCell(12).setCellValue(order.getTotalAmount().toString());
-        }
+        Workbook workbook = reportService.generateReport(orders, persons);
 
         // Write the output to a byte array
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -603,6 +616,43 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
         return outputStream.toByteArray();
 
+    }
+
+    public List<PaymentOrderEntity> findFilteredPayments(
+            List<PaymentOrderStatus> paymentStatus,
+            Long idPlatform,
+            Date startDate,
+            Date endDate,
+            Long originId) {
+
+        CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+        CriteriaQuery<PaymentOrderEntity> query = cb.createQuery(PaymentOrderEntity.class);
+        Root<PaymentOrderEntity> root = query.from(PaymentOrderEntity.class);
+
+        List<Predicate> predicates = new ArrayList<>();
+
+        // Date range (always applied)
+        predicates.add(cb.between(root.get("fechaCreacion"), startDate, endDate));
+
+        // Apply platform filter if idPlatform is not null
+        if (idPlatform != null) {
+            predicates.add(cb.equal(root.get("plataformPay").get("idPlataformPay"), idPlatform));
+        }
+
+        // Apply status filter only if paymentStatus is not empty
+        if (paymentStatus != null && !paymentStatus.isEmpty()) {
+            predicates.add(root.get("paymentOrderStatus").in(paymentStatus));
+        }
+
+        // Apply originId filter if not null (assuming a join is needed)
+        if (originId != null) {
+            Join<PaymentOrderEntity, PaymentEntity> paymentJoin = root.join("payments");
+            predicates.add(cb.equal(paymentJoin.get("originId"), originId));
+            predicates.add(cb.equal(paymentJoin.get("estaActivo"), "S"));
+        }
+
+        query.where(predicates.toArray(new Predicate[0]));
+        return entityManager.createQuery(query).getResultList();
     }
 
     private PaymentOrderEntity findPaymentOrderOrThrow(Long idPaymentOrder) {

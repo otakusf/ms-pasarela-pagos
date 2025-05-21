@@ -41,6 +41,8 @@ public interface PaymentOrderService {
 
     PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto);
 
+    PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO);
+
     PaymentOrderDto rejectPaymentOrder(RejectPaymentOrderDto rejectPayment);
 
     PaymentOrderDto cancelPaymentOrder(Long idPaymentOrder);
@@ -58,7 +60,8 @@ public interface PaymentOrderService {
 
     List<PaymentOrderDto> listAllPaymentOrderByDayRange(Date start, Date end);
 
-    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(Date start, Date end, List<PaymentOrderStatus> status);
+    List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndStatus(Date start, Date end, List<PaymentOrderStatus> status,
+            Long originId);
 
     List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentification(Date start, Date end, String identification);
 
@@ -71,8 +74,10 @@ public interface PaymentOrderService {
     List<PaymentOrderDto> listAllPaymentOrderByDayRangeAndIdentificationAndStatusAndTypePlataformPay(Date start,
             Date end, String identification, PaymentOrderStatus status, Long idTypePlataformPay);
 
-    byte[] generateExcelReport(PaymentOrderStatus paymentStatus,
+    byte[] generateExcelReport(List<String> paymentStatus,
             Long idPlatform,
             Date startDate,
-            Date endDate) throws IOException;
+            Date endDate,
+            Long originId,
+            String type) throws IOException;
 }

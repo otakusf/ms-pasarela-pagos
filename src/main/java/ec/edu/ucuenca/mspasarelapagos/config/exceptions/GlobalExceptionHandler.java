@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.config.exceptions;
 
+import ec.edu.ucuenca.mspasarelapagos.model.dto.TransactionErrorResponse;
 import ec.edu.ucuenca.mspasarelapagos.model.exception.ErrorResponse;
 import ec.edu.ucuenca.mspasarelapagos.model.exception.PersonNotFound;
 import jakarta.persistence.EntityNotFoundException;
@@ -7,6 +8,9 @@ import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.PersistenceException;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.ws.rs.BadRequestException;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.MessageSource;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,10 +27,14 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 
 import java.nio.file.AccessDeniedException;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @Autowired
+    MessageSource messageSource;
 
     /**
      * Methods that handle exceptions
@@ -80,6 +88,27 @@ public class GlobalExceptionHandler {
                 .data(request.getDescription(false))
                 .build();
         return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(OrderTransactionException.class)
+    public ResponseEntity<TransactionErrorResponse> handleCustomException(
+            OrderTransactionException ex,
+            WebRequest request) {
+
+        // Get locale from request (resolved from Accept-Language header)
+        Locale locale = request.getLocale();
+
+        // Localize the error message
+        String localizedMessage = messageSource.getMessage(
+                "error." + ex.getErrorCode(),
+                null,
+                locale);
+
+        // Build response
+        TransactionErrorResponse response = new TransactionErrorResponse(ex.getErrorCode(), localizedMessage,
+                ex.getStep());
+
+        return new ResponseEntity<>(response, ex.getStatus());
     }
 
     @ExceptionHandler(MicroserviceCommunicationException.class)

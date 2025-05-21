@@ -1,6 +1,8 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import java.io.Console;
+import java.util.Comparator;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -63,12 +65,30 @@ public class PayphoneReportDetailServiceImpl implements
         System.out.println("Order Id: " + order.getIdPaymentOrder());
         BannerRecordsEntity bannerRecord = null;
         try {
-            bannerRecord = bannerRecordRepository.findByOrderId(order.getIdPaymentOrder());
+
+            List<BannerRecordsEntity> recordList = bannerRecordRepository.findByOrderId(order.getIdPaymentOrder());
+            ;
+            recordList.sort(
+                    new Comparator<BannerRecordsEntity>() {
+                        @Override
+                        public int compare(BannerRecordsEntity e1, BannerRecordsEntity e2) {
+                            Date e1Date = e1.getFechaActualizacion() != null ? e1.getFechaActualizacion()
+                                    : e1.getFechaCreacion();
+
+                            Date e2Date = e2.getFechaActualizacion() != null ? e2.getFechaActualizacion()
+                                    : e2.getFechaCreacion();
+                            // For newest first, compare e2 to e1
+                            return e2Date.compareTo(e1Date);
+                        }
+                    }
+
+            );
+            // Use the newest redcord
+            bannerRecord = recordList.get(0);
         } catch (Exception e) {
             e.printStackTrace();
+            log.error(e.toString());
         }
-
-        System.out.println("Order Id good" + order.getIdPaymentOrder());
 
         String orderNumber = "No disponible";
 
@@ -81,9 +101,11 @@ public class PayphoneReportDetailServiceImpl implements
 
         System.out.println("************ payphone detail");
 
+        Object accountHolder = entity.getPayphoneRes().get("optionalParameter4");
+
         PaymentReportDetailDTO detail = PaymentReportDetailDTO.builder()
                 .refNumber(entity.getIdPayphone().toString())
-                .accountHolderName(entity.getPayphoneRes().get("optionalParameter4").toString())
+                .accountHolderName(accountHolder != null ? accountHolder.toString() : "")
                 // With transfers we dont save the account holder document number
                 .accountHolderDocumentNumber(entity.getPayphoneRes().get("document").toString())
                 // Transfers have the same voucher and reference number
