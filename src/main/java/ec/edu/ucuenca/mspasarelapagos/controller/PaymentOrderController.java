@@ -218,6 +218,14 @@ public class PaymentOrderController {
             @Valid @RequestBody PayphoneTransactionDTO transaction) {
 
         PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(transaction);
+        // After confirmation payphone wont reverse the payment so we better make damn
+        // sure that the payment will go through
+        // NOTE 26/05/2025 : For some reason the payment was completed but te payment
+        // method wasnt set. Hence we added this just to be sure that the method is
+        // correct.
+        // NOTE: Payphone should allways have platform id 2
+        paymentOrderService.changeTypePlataformPay(transaction.getOrderId(), 2L);
+
         PaymentOrderCompleteDto complete = PaymentOrderCompleteDto.builder().idPaymentOrder(transaction.getOrderId())
                 .publicCode(transaction.getClientTxId()).build();
         PaymentOrderDto completedPaymentOrder = paymentOrderService.completePaymentOrder(complete);
