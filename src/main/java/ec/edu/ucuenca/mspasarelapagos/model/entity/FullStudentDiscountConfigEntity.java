@@ -9,6 +9,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.Comment;
+import org.hibernate.boot.jaxb.Origin;
+
 import java.io.Serializable;
 
 /**
@@ -44,8 +46,14 @@ public class FullStudentDiscountConfigEntity extends Auditoria implements Serial
 
     @Comment("Coupon that apply a certain discount")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "coupon_id", nullable = false)
+    @JoinColumn(name = "id_coupon", nullable = false)
     @NotNull
     private CouponEntity coupon;
+
+    @Comment("Where the products comes from")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_origin", nullable = false)
+    @NotNull
+    private OriginEntity origin;
 
 }
