@@ -18,9 +18,8 @@ public final class NovaCourseConfiguration implements PaymentConfiguration {
     public String programCode;
     public String lvlCode;
 
-    //// This is just to properly deserialize from the database
+    // This is just to properly deserialize from the database
     public String configType;
-    // public String configurationType;
 
     @JsonIgnore
     @Override

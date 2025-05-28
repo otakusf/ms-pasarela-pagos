@@ -508,16 +508,17 @@ public class PaymentServiceImpl implements PaymentService {
                 log.error("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED");
                 throw new PasarelaPagosException("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED",
                         HttpStatus.BAD_REQUEST);
-            } else {
-                PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, paymentCouponEntity,
-                        payphoneTransactionId, billNew);
-                return paymentDtoNewWithCoupon;
             }
-        } else {
-            PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, null, payphoneTransactionId,
-                    billNew);
+
+            PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, paymentCouponEntity,
+                    payphoneTransactionId, billNew);
             return paymentDtoNewWithCoupon;
+
         }
+        PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, null, payphoneTransactionId,
+                billNew);
+        return paymentDtoNewWithCoupon;
+
     }
 
     /**
