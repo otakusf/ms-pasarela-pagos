@@ -647,7 +647,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         // Apply originId filter if not null (assuming a join is needed)
         if (originId != null) {
             Join<PaymentOrderEntity, PaymentEntity> paymentJoin = root.join("payments");
-            predicates.add(cb.equal(paymentJoin.get("originId"), originId));
+            predicates.add(cb.equal(paymentJoin.get("origin").get("idOrigin"), originId));
             predicates.add(cb.equal(paymentJoin.get("estaActivo"), "S"));
         }
 

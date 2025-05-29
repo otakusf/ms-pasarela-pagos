@@ -29,10 +29,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import java.io.Console;
 import java.math.BigDecimal;
-import java.rmi.server.ExportException;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -498,9 +495,9 @@ public class PaymentServiceImpl implements PaymentService {
      * @return PaymentDto
      */
     public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity, String payphoneTransactionId, Long orderId) {
+
         PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                 .findPaymentCouponByIdPayment(Long.valueOf(paymentEntity.getIdPayment()));
-
         BillDataEntity billNew = billDataRepository.findByIdPaymentOrder(orderId);
 
         if (paymentCouponEntity != null) {
@@ -510,17 +507,18 @@ public class PaymentServiceImpl implements PaymentService {
                     && !paymentEntity.getPaymentOrder().getPlataformPay().getName().equals("TRANSFERENCIA")) {
                 log.error("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED");
                 throw new PasarelaPagosException("ERROR, YOU CAN'T PAY BECAUSE THE COUPON EXPIRED",
-                        HttpStatus.NOT_FOUND);
-            } else {
-                PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, paymentCouponEntity,
-                        payphoneTransactionId, billNew);
-                return paymentDtoNewWithCoupon;
+                        HttpStatus.BAD_REQUEST);
             }
-        } else {
-            PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, null, payphoneTransactionId,
-                    billNew);
+
+            PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, paymentCouponEntity,
+                    payphoneTransactionId, billNew);
             return paymentDtoNewWithCoupon;
+
         }
+        PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, null, payphoneTransactionId,
+                billNew);
+        return paymentDtoNewWithCoupon;
+
     }
 
     /**

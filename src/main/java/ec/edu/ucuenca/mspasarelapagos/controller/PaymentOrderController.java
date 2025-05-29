@@ -164,6 +164,38 @@ public class PaymentOrderController {
         return ResponseEntity.ok(paymentOrders);
     }
 
+    @GetMapping("/download-report")
+    public ResponseEntity<ByteArrayResource> downloadPaymentsReport(
+            @RequestParam(required = false) List<String> paymentStatus,
+            @RequestParam(required = false) Long idPlatformPay,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") Date startDate,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") Date endDate,
+            @RequestParam(required = false) Long origin,
+            @RequestParam(required = false, defaultValue = "generalPayments") String type)
+            throws IOException {
+
+        // Convert Date to LocalDate
+        LocalDate localDate = endDate.toInstant()
+                .atZone(ZoneId.systemDefault())
+                .toLocalDate();
+
+        // Add one day
+        LocalDate nextDay = localDate.plusDays(1);
+
+        // Convert back to Date (if needed)
+        Date newEndDate = Date.from(nextDay.atStartOfDay(ZoneId.systemDefault()).toInstant());
+        byte[] excelBytes = paymentOrderService.generateExcelReport(paymentStatus, idPlatformPay, startDate,
+                newEndDate, origin, type);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=payments_report.xlsx");
+
+        return ResponseEntity.ok()
+                .headers(headers)
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new ByteArrayResource(excelBytes));
+    }
+
     @GetMapping("/listByDayRangeAndIdentification")
     public ResponseEntity<List<PaymentOrderDto>> listAllPaymentOrderByDayRangeAndIdentification(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date start,
@@ -218,6 +250,14 @@ public class PaymentOrderController {
             @Valid @RequestBody PayphoneTransactionDTO transaction) {
 
         PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(transaction);
+        // After confirmation payphone wont reverse the payment so we better make damn
+        // sure that the payment will go through
+        // NOTE 26/05/2025 : For some reason the payment was completed but te payment
+        // method wasnt set. Hence we added this just to be sure that the method is
+        // correct.
+        // NOTE: Payphone should allways have platform id 2
+        paymentOrderService.changeTypePlataformPay(transaction.getOrderId(), 2L);
+
         PaymentOrderCompleteDto complete = PaymentOrderCompleteDto.builder().idPaymentOrder(transaction.getOrderId())
                 .publicCode(transaction.getClientTxId()).build();
         PaymentOrderDto completedPaymentOrder = paymentOrderService.completePaymentOrder(complete);
@@ -256,38 +296,6 @@ public class PaymentOrderController {
     public ResponseEntity<PaymentOrderDto> paymentDetailsByPaymentId(@PathVariable String publicCode) {
         PaymentOrderDto order = paymentOrderService.getPaymentDtoOrderByPublicCode(publicCode);
         return ResponseEntity.ok().body(order);
-    }
-
-    @GetMapping("/download-report")
-    public ResponseEntity<ByteArrayResource> downloadPaymentsReport(
-            @RequestParam(required = false) List<String> paymentStatus,
-            @RequestParam(required = false) Long idPlatformPay,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") Date startDate,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") Date endDate,
-            @RequestParam(required = false) Long origin,
-            @RequestParam(required = false, defaultValue = "generalPayments") String type)
-            throws IOException {
-
-        // Convert Date to LocalDate
-        LocalDate localDate = endDate.toInstant()
-                .atZone(ZoneId.systemDefault())
-                .toLocalDate();
-
-        // Add one day
-        LocalDate nextDay = localDate.plusDays(1);
-
-        // Convert back to Date (if needed)
-        Date newEndDate = Date.from(nextDay.atStartOfDay(ZoneId.systemDefault()).toInstant());
-        byte[] excelBytes = paymentOrderService.generateExcelReport(paymentStatus, idPlatformPay, startDate,
-                newEndDate, origin, type);
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=payments_report.xlsx");
-
-        return ResponseEntity.ok()
-                .headers(headers)
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .body(new ByteArrayResource(excelBytes));
     }
 
 }
