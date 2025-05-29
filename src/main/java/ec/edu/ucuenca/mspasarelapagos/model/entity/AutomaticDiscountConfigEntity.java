@@ -9,7 +9,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.Comment;
-import org.hibernate.boot.jaxb.Origin;
 
 import java.io.Serializable;
 
@@ -23,11 +22,11 @@ import java.io.Serializable;
 @Setter
 @Getter
 @Entity
-@Table(name = "full_student_discount_config")
+@Table(name = "automatic_discount_config")
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class FullStudentDiscountConfigEntity extends Auditoria implements Serializable {
+public class AutomaticDiscountConfigEntity extends Auditoria implements Serializable {
 
     /**
      * id payment
@@ -40,20 +39,14 @@ public class FullStudentDiscountConfigEntity extends Auditoria implements Serial
 
     @Comment("Product virtual key")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_product_key", nullable = false)
+    @JoinColumn(name = "id_product_virtual_key", nullable = false)
     @NotNull
-    private ProductKeyEntity productKey;
+    private ProductVirtualKeyEntity productVirtualKey;
 
     @Comment("Coupon that apply a certain discount")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_coupon", nullable = false)
     @NotNull
     private CouponEntity coupon;
-
-    @Comment("Where the products comes from")
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_origin", nullable = false)
-    @NotNull
-    private OriginEntity origin;
 
 }

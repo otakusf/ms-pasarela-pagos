@@ -9,6 +9,7 @@ import ec.edu.ucuenca.mspasarelapagos.comunication.AlumniCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
+import ec.edu.ucuenca.mspasarelapagos.controller.CouponController;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponUpdateDto;
@@ -34,6 +35,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.function.Consumer;
@@ -267,6 +269,25 @@ public class CouponServiceImpl implements CouponService {
             log.error("ERROR MAPPING ENTITY FOR COUPON");
             throw new MapperException("ERROR MAPPING ENTITY FOR COUPON", e);
         }
+    }
+
+    @Override
+    public CouponDto findCouponByProductIdAndTypeId(Long idProduct, Long typeId) {
+        List<CouponEntity> couponEntities = couponRepository.findAll();
+
+        if (couponEntities.size() == 0) {
+            log.error("ERROR: No available coupons were found for product: " + idProduct + " and type: " + typeId);
+            throw new PasarelaPagosException("ERROR: NO COUPON AVAILABLE", HttpStatus.NOT_FOUND);
+        }
+
+        if (couponEntities.size() == 1) {
+            return couponMapper.entityTo(couponEntities.get(0));
+        }
+
+        couponEntities.sort(Comparator.comparing(CouponEntity::getDiscountPercentage).reversed());
+        CouponEntity bestCoupon = couponEntities.get(0);
+
+        return couponMapper.entityTo(bestCoupon);
     }
 
     public String generateCodeCoupon() {
