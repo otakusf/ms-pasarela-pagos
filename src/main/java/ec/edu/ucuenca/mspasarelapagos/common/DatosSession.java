@@ -20,18 +20,18 @@ public class DatosSession implements Serializable {
         if (usuarioEstaAutenticadoEnSesion(user)) {
             try {
                 GasTokenUsuario gasToken = new GasTokenUsuario();
-                gasToken.idUsuario       = recuperarDatoSesionUnsafe("idUsuario");
-                gasToken.identificacion  = recuperarDatoSesionUnsafe("identificacion");
-                gasToken.nombre          = recuperarDatoSesionUnsafe("nombre");
-                gasToken.usuario         = recuperarDatoSesionUnsafe("usuario");
-                gasToken.correo          = recuperarDatoSesionUnsafe("correo");
-                gasToken.token           = recuperarDatoSesionUnsafe("token");
+                gasToken.idUsuario = recuperarDatoSesionUnsafe("idUsuario");
+                gasToken.identificacion = recuperarDatoSesionUnsafe("identificacion");
+                gasToken.nombre = recuperarDatoSesionUnsafe("nombre");
+                gasToken.usuario = recuperarDatoSesionUnsafe("usuario");
+                gasToken.correo = recuperarDatoSesionUnsafe("correo");
+                gasToken.token = recuperarDatoSesionUnsafe("token");
                 return Optional.of(gasToken);
             } catch (Exception e) {
                 logger.error("[gasTokenUsuarioDeSesion] Imposible obtener sesion valida para usuario: "
-                             + user
-                             + ": "
-                             + e.toString());
+                        + user
+                        + ": "
+                        + e.toString());
                 return Optional.empty();
             }
         } else {
@@ -42,14 +42,13 @@ public class DatosSession implements Serializable {
     private static Boolean usuarioEstaAutenticadoEnSesion(String user) {
         Optional<String> userOpt = recuperarDatoSesion("usuario");
         return userOpt.isPresent()
-               && (userOpt.get().equals(user.trim().toLowerCase()));
+                && (userOpt.get().equals(user.trim().toLowerCase()));
     }
 
     private static Optional<String> recuperarDatoSesion(String key) {
         try {
-            HttpServletRequest request = ((ServletRequestAttributes)
-                                          RequestContextHolder.getRequestAttributes())
-                                         .getRequest();
+            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes())
+                    .getRequest();
             String dato = request.getSession().getAttribute(key).toString();
             return Optional.of(dato);
         } catch (Exception e) {
@@ -57,8 +56,7 @@ public class DatosSession implements Serializable {
         }
     }
 
-
-    // [!]  Funciones inseguras
+    // [!] Funciones inseguras
     //
     // Usar unicamente si `usuarioEstaAutenticadoEnSesion()`
     //
@@ -68,13 +66,15 @@ public class DatosSession implements Serializable {
 
     /**
      * Retonra el usuario de session
+     * 
      * @return
      * @throws UCuencaException
      */
-    public String recuperaUsuario() throws UCuencaException  {
+    public String recuperaUsuario() throws UCuencaException {
 
         try {
-            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes())
+                    .getRequest();
             String usuario = request.getSession().getAttribute("usuario").toString();
             return usuario;
 
@@ -86,13 +86,15 @@ public class DatosSession implements Serializable {
 
     /**
      * Retonra el token de session
+     * 
      * @return
      * @throws UCuencaException
      */
-    public String recuperaToken() throws UCuencaException  {
+    public String recuperaToken() throws UCuencaException {
 
         try {
-            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes()).getRequest();
+            HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.getRequestAttributes())
+                    .getRequest();
             String token = request.getSession().getAttribute("token").toString();
             return token;
         } catch (Exception e) {

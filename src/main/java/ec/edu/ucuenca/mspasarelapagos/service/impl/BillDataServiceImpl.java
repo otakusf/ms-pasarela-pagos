@@ -141,9 +141,9 @@ public class BillDataServiceImpl implements BillDataService {
         BillDataEntity billDataEntityNew = billDataMapper.toEntity(billDataDto);
         billDataEntityNew.setIssuer(BillIssuer.PAYMENT_GATEWAY);
         List<PaymentEntity> payments = paymentOrderEntity.getPayments();
-        // Origin ID = 1 means continuing education.... It should change
+        // Origin ID = 1 means continuing education.... I expect it to not change
         if (payments.size() == 1 && payments.get(0).getOrigin().getIdOrigin() == 1)
-            // For continuing education banner handles billing.
+            // For when continuing education banner handles billing
             billDataEntityNew.setIssuer(BillIssuer.BANNER);
 
         billDataEntityNew.setFechaCreacion(new Date());

@@ -23,7 +23,6 @@ import java.io.Serializable;
 @Getter
 @Entity
 @Table(name = "plataform_pay")
-@Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class PlataformPayEntity extends Auditoria implements Serializable {

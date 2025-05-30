@@ -9,6 +9,7 @@ import ec.edu.ucuenca.mspasarelapagos.comunication.AlumniCom;
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
+import ec.edu.ucuenca.mspasarelapagos.controller.CouponController;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponUpdateDto;
@@ -18,9 +19,11 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.TypeCouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.StudentRegistrationEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.StudentRegistrationRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.TypeCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
@@ -33,7 +36,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import java.io.Console;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
 import java.util.function.Consumer;
@@ -54,6 +59,7 @@ public class CouponServiceImpl implements CouponService {
     private final CouponRepository couponRepository;
     private final CouponMapper couponMapper;
     private final TypeCouponRepository typeCouponRepository;
+    private final StudentRegistrationRepository studentRegistrationRepository;
     private final PaymentRepository paymentRepository;
     private final CouponCourseRepository couponCourseRepository;
     private final AlumniCom alumniCom;
@@ -222,6 +228,7 @@ public class CouponServiceImpl implements CouponService {
                 if (validate || validateSecond) {
                     return true;
                 }
+                return false;
             }
             log.error("ERROR, COUPON NOT MATCH WITH COURSE ");
             throw new PasarelaPagosException("ERROR, COUPON NOT MATCH WITH COURSE ", HttpStatus.FORBIDDEN);
@@ -267,6 +274,25 @@ public class CouponServiceImpl implements CouponService {
             log.error("ERROR MAPPING ENTITY FOR COUPON");
             throw new MapperException("ERROR MAPPING ENTITY FOR COUPON", e);
         }
+    }
+
+    @Override
+    public CouponDto findCouponByProductIdAndTypeId(Long idProduct, Long typeId) {
+        List<CouponEntity> couponEntities = couponRepository.findAll();
+
+        if (couponEntities.size() == 0) {
+            log.error("ERROR: No available coupons were found for product: " + idProduct + " and type: " + typeId);
+            throw new PasarelaPagosException("ERROR: NO COUPON AVAILABLE", HttpStatus.NOT_FOUND);
+        }
+
+        if (couponEntities.size() == 1) {
+            return couponMapper.entityTo(couponEntities.get(0));
+        }
+
+        couponEntities.sort(Comparator.comparing(CouponEntity::getDiscountPercentage).reversed());
+        CouponEntity bestCoupon = couponEntities.get(0);
+
+        return couponMapper.entityTo(bestCoupon);
     }
 
     public String generateCodeCoupon() {
@@ -375,14 +401,15 @@ public class CouponServiceImpl implements CouponService {
 
         try {
 
-            List<StudentDTO> res = personCom.searchStudentByIdentification(paymentEntity.getIdentification(),
-                    token);
-
-            if (res.size() == 0) {
-                return false;
-            }
-
-            StudentDTO student = res.get(0);
+            // List<StudentDTO> res =
+            // personCom.searchStudentByIdentification(paymentEntity.getIdentification(),
+            // token);
+            //
+            // if (res.size() == 0) {
+            // return false;
+            // }
+            //
+            // StudentDTO student = res.get(0);
 
             // Since we are using the new Person API the idPerson is not the same as the SGA
             // ids needed. Carefull with that
@@ -402,13 +429,19 @@ public class CouponServiceImpl implements CouponService {
             // }
             if (coupon.getTypeCoupon().getIdTypeCoupon() == 3) {
                 // validar Estudiante general
-                if (!res.get(0).getCurrent()) {
+                //
+                StudentRegistrationEntity registration = studentRegistrationRepository
+                        .findByCardnumber(paymentEntity.getIdentification()).orElse(null);
+
+                System.out.println("********************* registration");
+                System.out.println(registration);
+                if (registration == null) {
                     log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT");
                     throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT",
-                            HttpStatus.NOT_FOUND);
-                } else {
-                    return true;
+                            HttpStatus.FORBIDDEN);
                 }
+                return true;
+
             }
 
             return false;
