@@ -12,9 +12,11 @@ import lombok.Setter;
 import org.hibernate.annotations.Comment;
 
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.envers.Audited;
 import org.hibernate.type.SqlTypes;
 
 import java.io.Serializable;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -31,6 +33,7 @@ import java.util.Map;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Audited
 public class ProductVirtualKeyEntity extends Auditoria implements Serializable {
 
     // For future maintainers:
@@ -63,5 +66,8 @@ public class ProductVirtualKeyEntity extends Auditoria implements Serializable {
     @Column(name = "key_body", nullable = false)
     @JdbcTypeCode(SqlTypes.JSON)
     private Map<String, Object> keyBody;
+
+    @OneToMany(mappedBy = "product")
+    List<SubOriginEmailConfigEntity> subOriginConfigs;
 
 }

@@ -25,9 +25,9 @@ import java.io.Serializable;
 @Getter
 @Entity
 @Table(name = "bill_data")
-@Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Audited
 public class BillDataEntity extends Auditoria implements Serializable {
     /**
      * id bill data

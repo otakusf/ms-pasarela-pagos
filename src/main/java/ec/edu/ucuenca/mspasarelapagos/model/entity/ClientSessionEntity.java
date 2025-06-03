@@ -8,6 +8,8 @@ import lombok.Setter;
 
 import java.util.List;
 
+import org.hibernate.envers.Audited;
+
 /**
  * Class model object that represents the client session.
  *
@@ -23,6 +25,7 @@ import java.util.List;
 })
 @NoArgsConstructor
 @AllArgsConstructor
+@Audited
 public class ClientSessionEntity {
     /**
      * id client session

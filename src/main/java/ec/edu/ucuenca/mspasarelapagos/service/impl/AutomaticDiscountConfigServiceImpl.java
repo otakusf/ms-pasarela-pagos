@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
-import ec.edu.ucuenca.mspasarelapagos.common.mapper.AutomaticDiscountConfigMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateVirtualKeyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.AutomaticDiscountConfigEntity;
@@ -19,8 +18,6 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.ProductVirtualKeyTypeEnum;
 import ec.edu.ucuenca.mspasarelapagos.repository.AutomaticDiscountConfigRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.ProductVirtualKeyRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.AutomaticDiscountConfigService;
 import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
@@ -39,7 +36,6 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class AutomaticDiscountConfigServiceImpl implements AutomaticDiscountConfigService {
 
-    private final AutomaticDiscountConfigMapper configMapper;
     private final CouponRepository couponRepository;
     private final ProductVirtualKeyService virtualKeyService;
     private final AutomaticDiscountConfigRepository automaticDiscountRepository;
