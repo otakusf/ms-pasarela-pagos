@@ -3,6 +3,8 @@ package ec.edu.ucuenca.mspasarelapagos.service;
 import java.util.List;
 import java.util.Map;
 
+import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigCreateDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.AutomaticDiscountConfigEntity;
 
 /**
@@ -19,9 +21,9 @@ public interface AutomaticDiscountConfigService {
      *                   create a type coupon
      * @return TypeCouponDto the created type coupon
      */
-    public List<String> getAutoConfigCoupons(Long originId, Map<String, Object> keyBody);
+    public List<AutoDiscountConfigDTO> getAutoConfigCoupons(Long originId, Map<String, Object> keyBody);
 
-    public AutomaticDiscountConfigEntity createConfig(Long couponId, Long originId, Map<String, Object> keyBody);
+    public AutomaticDiscountConfigEntity createConfig(Long couponId, Long originId, AutoDiscountConfigCreateDTO config);
 
     public AutomaticDiscountConfigEntity deleteConfig(Long configId);
 }

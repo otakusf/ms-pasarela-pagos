@@ -1,5 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
+import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigCreateDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.TypeCouponDto;
 import ec.edu.ucuenca.mspasarelapagos.service.AutomaticDiscountConfigService;
 import ec.edu.ucuenca.mspasarelapagos.service.TypeCouponService;
@@ -29,7 +31,8 @@ public class AutoDiscountConfigController {
     private final AutomaticDiscountConfigService autoConfigService;
 
     @PostMapping("/fetchConfigs/origin/{originId}")
-    public ResponseEntity<?> fetchAllConfigs(@PathVariable Long originId, @RequestBody Map<String, Object> keyBody) {
+    public ResponseEntity<List<AutoDiscountConfigDTO>> fetchAllConfigs(@PathVariable Long originId,
+            @RequestBody Map<String, Object> keyBody) {
         return ResponseEntity.ok().body(autoConfigService.getAutoConfigCoupons(originId, keyBody));
     }
 
@@ -41,9 +44,9 @@ public class AutoDiscountConfigController {
      */
     @PostMapping("/createAutoConfig/origin/{originId}/coupon/{couponId}")
     public ResponseEntity<?> createTypeCoupon(@PathVariable Long originId, @PathVariable Long couponId,
-            @RequestBody Map<String, Object> typeCoupon) {
+            @RequestBody AutoDiscountConfigCreateDTO config) {
 
         return ResponseEntity.ok().body(
-                autoConfigService.createConfig(couponId, originId, typeCoupon));
+                autoConfigService.createConfig(couponId, originId, config));
     }
 }

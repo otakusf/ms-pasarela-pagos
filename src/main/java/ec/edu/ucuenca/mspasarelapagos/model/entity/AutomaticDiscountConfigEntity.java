@@ -51,4 +51,9 @@ public class AutomaticDiscountConfigEntity extends Auditoria implements Serializ
     @NotNull
     private CouponEntity coupon;
 
+    @Comment("Property to block a discount after is applied")
+    @NotNull
+    @Column(name = "block_discount", nullable = false)
+    private Boolean blockDiscount;
+
 }

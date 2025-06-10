@@ -11,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigCreateDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateVirtualKeyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.AutomaticDiscountConfigEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
@@ -41,7 +43,8 @@ public class AutomaticDiscountConfigServiceImpl implements AutomaticDiscountConf
     private final AutomaticDiscountConfigRepository automaticDiscountRepository;
 
     @Override
-    public AutomaticDiscountConfigEntity createConfig(Long couponId, Long originId, Map<String, Object> keyBody) {
+    public AutomaticDiscountConfigEntity createConfig(Long couponId, Long originId,
+            AutoDiscountConfigCreateDTO config) {
 
         CouponEntity coupon = couponRepository.findByIdCoupon(couponId);
 
@@ -49,6 +52,8 @@ public class AutomaticDiscountConfigServiceImpl implements AutomaticDiscountConf
             log.error("ERROR: Coupon not found");
             throw new PasarelaPagosException("ERROR: Coupon not found", HttpStatus.BAD_REQUEST);
         }
+
+        Map<String, Object> keyBody = config.getProductBody();
 
         ProductVirtualKeyEntity virtualKey = virtualKeyService.getVirtualKey(originId, keyBody);
 
@@ -66,6 +71,7 @@ public class AutomaticDiscountConfigServiceImpl implements AutomaticDiscountConf
         }
 
         AutomaticDiscountConfigEntity configEntity = AutomaticDiscountConfigEntity.builder()
+                .blockDiscount(config.getBlockDiscount())
                 .productVirtualKey(virtualKey).coupon(coupon).build();
 
         DatosSession session = new DatosSession();
@@ -104,7 +110,7 @@ public class AutomaticDiscountConfigServiceImpl implements AutomaticDiscountConf
     }
 
     @Override
-    public List<String> getAutoConfigCoupons(Long originId, Map<String, Object> keyBody) {
+    public List<AutoDiscountConfigDTO> getAutoConfigCoupons(Long originId, Map<String, Object> keyBody) {
 
         ProductVirtualKeyEntity virtualKey = virtualKeyService.getVirtualKey(originId, keyBody);
 
@@ -117,8 +123,11 @@ public class AutomaticDiscountConfigServiceImpl implements AutomaticDiscountConf
         return configEntities.stream().map(this::toCouponCode).toList();
     }
 
-    private String toCouponCode(AutomaticDiscountConfigEntity configEntity) {
-        return configEntity.getCoupon().getCode();
+    private AutoDiscountConfigDTO toCouponCode(AutomaticDiscountConfigEntity configEntity) {
+
+        return AutoDiscountConfigDTO.builder().blockDiscount(configEntity.getBlockDiscount())
+                .couponCode(configEntity.getCoupon().getCode()).build();
+
     }
 
 }
