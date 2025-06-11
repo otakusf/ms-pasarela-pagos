@@ -1,6 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.StudentRegistrationDTO;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.StudentRegistrationDTO;
 
 /**
  * Class service to Type coupon

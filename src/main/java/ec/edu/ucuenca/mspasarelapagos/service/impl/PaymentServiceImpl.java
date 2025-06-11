@@ -4,8 +4,6 @@ import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentConfigMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentDataInformationMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
-import ec.edu.ucuenca.mspasarelapagos.comunication.BannerCom;
-import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
@@ -18,6 +16,8 @@ import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -57,7 +57,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final CouponCourseRepository couponCourseRepository;
     private final BillDataRepository billDataRepository;
     private final PaymentMapper paymentMapper;
-    private final PersonCom personCom;
+    private final NewPersonCom personCom;
     private final SendEmailService sendEmailService;
     // private final WebCom webCom;
     private final PaymentDataInformationMapper paymentDataInformationMapper;
@@ -65,7 +65,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentOrderRepository paymentOrderRepository;
     private final PaymentConfigRepository paymentConfigRepository;
     private final BannerCom bannerCom;
-    private final BannerService bannerService;
+    // private final BannerService bannerService;
 
     @Value("${intercomToken}")
     private String token;

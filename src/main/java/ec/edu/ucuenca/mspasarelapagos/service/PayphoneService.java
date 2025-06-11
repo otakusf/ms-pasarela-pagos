@@ -1,7 +1,10 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneConfirmationResDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneTransactionDTO;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneConfirmationResDTO;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneTransactionDTO;
+
+// import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneConfirmationResDTO;
+// import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneTransactionDTO;
 
 /**
  * Class service to Payphone

@@ -22,10 +22,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import java.util.Comparator;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
-import ec.edu.ucuenca.mspasarelapagos.comunication.BannerCom;
-import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.BannerResDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.BillDataDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.LocationDTO;
@@ -48,6 +45,9 @@ import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ECBannerResDto;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
@@ -67,7 +67,7 @@ public class BannerServiceImpl implements BannerService {
     private final PaymentOrderRepository paymentOrderRepository;
     private final BannerRecordRepository bannerRecordRepository;
     private final BillDataService billDataService;
-    private final PersonCom personCom;
+    private final NewPersonCom personCom;
     private final BannerCom bannerCom;
 
     // @Value("${continuingEducationTermCode}") private String
@@ -80,7 +80,7 @@ public class BannerServiceImpl implements BannerService {
     private String token;
 
     @Override
-    public BannerResDto retryEducationEnrollment(Long paymentOrderId)
+    public ECBannerResDto retryEducationEnrollment(Long paymentOrderId)
             throws UCuencaException {
         List<BannerRecordsEntity> bannerRecordList = bannerRecordRepository.findByOrderId(paymentOrderId);
 
@@ -107,7 +107,7 @@ public class BannerServiceImpl implements BannerService {
         ObjectMapper m = new ObjectMapper();
         try {
 
-            BannerResDto bannerRes = continuingEducationEnrollment(paymentOrderId, bannerRecord);
+            ECBannerResDto bannerRes = continuingEducationEnrollment(paymentOrderId, bannerRecord);
             // return null;
             // Read again from database since bannerRecord ref will not be preserved by the
             // service
@@ -162,7 +162,7 @@ public class BannerServiceImpl implements BannerService {
     }
 
     @Override
-    public BannerResDto continuingEducationEnrollment(Long paymentOrderId, BannerRecordsEntity record)
+    public ECBannerResDto continuingEducationEnrollment(Long paymentOrderId, BannerRecordsEntity record)
             throws UCuencaException {
 
         PaymentOrderEntity order = paymentOrderRepository.findById(paymentOrderId).orElse(null);

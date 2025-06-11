@@ -5,10 +5,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 
 @SpringBootApplication
-@EnableFeignClients
+@EnableFeignClients(basePackages = "ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion")
 public class MsPasarelaPagosApplication {
-	public static void main(String[] args) {
-		SpringApplication.run(MsPasarelaPagosApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(MsPasarelaPagosApplication.class, args);
+    }
 
 }

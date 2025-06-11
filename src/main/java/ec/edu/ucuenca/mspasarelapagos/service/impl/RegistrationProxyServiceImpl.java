@@ -6,12 +6,12 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.StudentRegistrationMapper;
-import ec.edu.ucuenca.mspasarelapagos.comunication.BannerComRegistration;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.StudentRegistrationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.StudentRegistrationEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.StudentRegistrationRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.RegistrationProxyService;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.StudentRegistrationDTO;
 import feign.FeignException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 @Transactional
 public class RegistrationProxyServiceImpl implements RegistrationProxyService {
 
-    private final BannerComRegistration bannerComRegistration;
+    private final BannerCom bannerComRegistration;
     private final StudentRegistrationRepository studentRegistrationRepository;
     private final StudentRegistrationMapper studentRegistrationMapper;
 
