@@ -15,14 +15,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.OrderTransactionException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.comunication.PayphoneCom;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneConfirmationResDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PayphoneTransactionDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PayphoneRecordEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PayphoneRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.PayphoneCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneConfirmationResDTO;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneTransactionDTO;
 import feign.FeignException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;

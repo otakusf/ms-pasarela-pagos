@@ -7,9 +7,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.BannerResDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ContinuingEducationIntegrationDTO;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ECBannerResDto;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,9 +22,9 @@ public class BannerIntegrationController {
     private final BannerService bannerService;
 
     @PostMapping("/retry-enrollment")
-    public ResponseEntity<BannerResDto> retryContinuingEducationBannerEnrollment(
+    public ResponseEntity<ECBannerResDto> retryContinuingEducationBannerEnrollment(
             @Valid @RequestBody ContinuingEducationIntegrationDTO body) throws UCuencaException {
-        BannerResDto res = bannerService.retryEducationEnrollment(body.getPaymentOrderId());
+        ECBannerResDto res = bannerService.retryEducationEnrollment(body.getPaymentOrderId());
         return ResponseEntity.ok().body(res);
     }
 

@@ -2,19 +2,12 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import com.aventrix.jnanoid.jnanoid.NanoIdUtils;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
-import ec.edu.ucuenca.mspasarelapagos.common.mapper.AlumniMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponMapper;
-import ec.edu.ucuenca.mspasarelapagos.common.mapper.EnrollmentMapper;
-import ec.edu.ucuenca.mspasarelapagos.comunication.AlumniCom;
-import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.controller.CouponController;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponUpdateDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.StudentDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
@@ -26,6 +19,8 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.StudentRegistrationRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.TypeCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.NewAlumniCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.model.Alumni;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import feign.FeignException;
 import jakarta.transaction.Transactional;
@@ -62,11 +57,7 @@ public class CouponServiceImpl implements CouponService {
     private final StudentRegistrationRepository studentRegistrationRepository;
     private final PaymentRepository paymentRepository;
     private final CouponCourseRepository couponCourseRepository;
-    private final AlumniCom alumniCom;
-    private final PersonCom personCom;
-    // private final EnrollmentCom enrollmentCom;
-    private final EnrollmentMapper enrollmentMap;
-    private final AlumniMapper alumniMap;
+    private final NewAlumniCom alumniCom;
 
     @Value("${intercomToken}")
     private String token;
@@ -385,13 +376,22 @@ public class CouponServiceImpl implements CouponService {
         }
         if (coupon.getTypeCoupon().getIdTypeCoupon() == 2) {
             // validar Alumni
-            Long idDatosAlumni = alumniMap
-                    .entityTo(alumniCom.getDataAlumni(paymentEntity.getIdentification(), token));
-            if (idDatosAlumni == null) {
-                log.error("ERROR, ALUMNI NOT FOUND ");
-                throw new PasarelaPagosException("ERROR, ALUMNI NOT FOUND ", HttpStatus.NOT_FOUND);
-            } else {
+            // Long idDatosAlumni = alumniMap
+            // .entityTo(alumniCom.getDataAlumni(paymentEntity.getIdentification(), token));
+
+            try {
+                Alumni alumni = alumniCom.getAlumni(paymentEntity.getIdentification());
+                if (alumni.getAlumniId() == null)
+                    return false;
                 return true;
+            } catch (FeignException e) {
+                switch (e.status()) {
+                    case 404:
+                        throw new PasarelaPagosException("ERROR, ALUMNI NOT FOUND ", HttpStatus.NOT_FOUND);
+                    default:
+                        System.out.println("Unhandled error: " + e.status());
+                        return false;
+                }
             }
         }
         return false;

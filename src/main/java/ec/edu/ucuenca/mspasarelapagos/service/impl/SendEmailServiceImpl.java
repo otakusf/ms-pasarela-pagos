@@ -1,10 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
-import ec.edu.ucuenca.mspasarelapagos.comunication.EmailCom;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.EmailRequestDto;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.apiGmail.ApiGmailCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.apiGmail.DatosRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,7 +19,7 @@ import java.util.List;
 public class SendEmailServiceImpl implements SendEmailService {
 
     @Autowired
-    private EmailCom emailCom;
+    private ApiGmailCom emailCom;
 
     @Value("${linkAdministrator}")
     private String linkAdministrator;
@@ -69,7 +68,7 @@ public class SendEmailServiceImpl implements SendEmailService {
     private String sendEmail(String issue, String name, List<String> email, PaymentStatus status, BigDecimal value,
             String plataforPayment, String courseName, String mainMessage, String additionalMessage, String idPayment,
             String identification, LocalDate date, String productCode) {
-        EmailRequestDto emailRequestDto = new EmailRequestDto();
+        DatosRequest emailRequestDto = new DatosRequest();
         String content = EMAIL_TEMPLATE;
 
         String StatusTag;
