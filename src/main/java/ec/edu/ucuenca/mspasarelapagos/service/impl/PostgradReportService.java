@@ -10,12 +10,12 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentReportDetailDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentReportDetailService;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 

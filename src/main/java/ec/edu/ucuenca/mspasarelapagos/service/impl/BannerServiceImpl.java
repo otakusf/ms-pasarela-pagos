@@ -22,12 +22,10 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import java.util.Comparator;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.EnrollmentMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.BillDataDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.LocationDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonIdentificationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentConfigEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
@@ -48,6 +46,9 @@ import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ECBannerResDto;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.LocationDTO;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDTO;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.PersonIdentificationDTO;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
@@ -69,6 +70,7 @@ public class BannerServiceImpl implements BannerService {
     private final BillDataService billDataService;
     private final NewPersonCom personCom;
     private final BannerCom bannerCom;
+    private final EnrollmentMapper enrollmentMapper;
 
     // @Value("${continuingEducationTermCode}") private String
     // continuingEducationTermCode;
@@ -315,7 +317,7 @@ public class BannerServiceImpl implements BannerService {
             throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
         }
 
-        return bannerCom.postContinuingEducationEnrollment(enrollmentBannerDto);
+        return bannerCom.postContinuingEducationEnrollment(enrollmentMapper.modelToCom(enrollmentBannerDto));
     }
 
     /**

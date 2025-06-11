@@ -17,7 +17,9 @@ import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
 import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alfresco.AlfrescoCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alfresco.dto.ResponseAlfrescoDTO;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ECBannerResDto;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneConfirmationResDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneTransactionDTO;
 import ec.edu.ucuenca.util.exception.UCuencaException;
@@ -352,7 +354,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             // education
 
             // This will send the enrollment and save the body
-            BannerResDto bannerRes = bannerService
+            ECBannerResDto bannerRes = bannerService
                     .continuingEducationEnrollment(paymentOrderEntity.getIdPaymentOrder(), bannerRecord);
 
             // Read again from database since bannerRecord ref will not be preserved by the

@@ -4,9 +4,9 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import ec.edu.ucuenca.mspasarelapagos.comunication.BannerCom;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.ContinuingEducationCourse;
 import ec.edu.ucuenca.mspasarelapagos.service.ProgramOfferingProxyService;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ContinuingEducationCourse;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

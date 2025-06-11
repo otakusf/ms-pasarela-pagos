@@ -2,11 +2,11 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PersonDataInformationMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PersonNotFoundException;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.BannerDataInformationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonDataInformationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.IdentificationTypeDTO;
 import ec.edu.ucuenca.mspasarelapagos.service.PersonService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.BannerDataInformationDTO;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.beans.factory.annotation.Value;
