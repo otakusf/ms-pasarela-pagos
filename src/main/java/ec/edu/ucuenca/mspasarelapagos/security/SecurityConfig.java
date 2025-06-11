@@ -1,46 +1,49 @@
-package ec.edu.ucuenca.mspasarelapagos.config;
+package ec.edu.ucuenca.mspasarelapagos.security;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.env.Environment;
-import org.springframework.security.config.Customizer;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
 
-/**
- * Class by configuration security web
- * @author david.penafiel
- */
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity
-public class WebSecurityConfig {
+public class SecurityConfig {
 
-    @Autowired
-    Environment environment;
+    // Inyectamos los valores desde application.properties usando @Value
+    @Value("${api.security.key}")
+    private String apiKey;
+
+    @Value("${api.security.allowed-start-time}")
+    private String startTime;
+
+    @Value("${api.security.allowed-end-time}")
+    private String endTime;
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.cors().and()
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        // Creamos una instancia de nuestro filtro pasándole los valores inyectados
+        ApiKeyTimeFilter apiKeyTimeFilter = new ApiKeyTimeFilter(apiKey, startTime, endTime);
+
+        http
                 .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(
-                        authorizationManagerRequestMatcherRegistry -> authorizationManagerRequestMatcherRegistry
-                                .anyRequest().permitAll())
-                .httpBasic(Customizer.withDefaults())
-                .sessionManagement(httpSecuritySessionManagementConfigurer -> httpSecuritySessionManagementConfigurer
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-        // .addFilterBefore(new TokenFilter(environment),
-        // UsernamePasswordAuthenticationFilter.class);
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                // Usamos la instancia del filtro que acabamos de crear
+                .addFilterBefore(apiKeyTimeFilter, UsernamePasswordAuthenticationFilter.class)
+                .authorizeHttpRequests(authz -> authz
+                        .requestMatchers("/api/pacificoBank/**").authenticated()
+                        .anyRequest().permitAll()
+                );
+
         return http.build();
     }
 
@@ -54,5 +57,5 @@ public class WebSecurityConfig {
         source.registerCorsConfiguration("/**", configuration);
         return source;
     }
-
 }
+

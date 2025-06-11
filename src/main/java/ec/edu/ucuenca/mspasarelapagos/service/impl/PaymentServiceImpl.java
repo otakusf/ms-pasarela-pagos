@@ -15,7 +15,6 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.*;
-import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
 import jakarta.transaction.Transactional;
@@ -33,7 +32,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.stream.Collectors;
 
 /**
  * Class service implement for payment
@@ -47,8 +45,6 @@ import java.util.stream.Collectors;
 @Transactional
 public class PaymentServiceImpl implements PaymentService {
 
-    @Value("${code_file_alfresco}")
-    private String code_file_alfresco;
     @Value("${administratorEmail}")
     private String administratorEmail;
     private final PaymentRepository paymentRepository;
@@ -65,7 +61,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentOrderRepository paymentOrderRepository;
     private final PaymentConfigRepository paymentConfigRepository;
     private final BannerCom bannerCom;
-    private final BannerService bannerService;
+
 
     @Value("${intercomToken}")
     private String token;
@@ -643,7 +639,8 @@ public class PaymentServiceImpl implements PaymentService {
             return paymentMapper.entityTo(paymentEntity);
 
         } catch (MapperException e) {
-            log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
+            log.error("ERROR MAPPING ENTITY FOR" +
+                    " PAYMENT: " + e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
     }
@@ -658,7 +655,12 @@ public class PaymentServiceImpl implements PaymentService {
                     paymentRepository.save(payment);
                 })
                 .map(paymentDataInformationMapper::toPaymentDataInformationDTO)
-                .collect(Collectors.toList());
+                .toList();
+    }
+
+    @Override
+    public List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentificationByNova(String bannerId) {
+        return List.of();
     }
 
     @Override
@@ -842,7 +844,7 @@ public class PaymentServiceImpl implements PaymentService {
         if (payments.size() == 0)
             throw new PasarelaPagosException("No existe pago relacionado a matricula", HttpStatus.NOT_FOUND);
 
-        return payments.stream().map(paymentMapper::entityTo).collect(Collectors.toList());
+        return payments.stream().map(paymentMapper::entityTo).toList();
     }
 
     @Override

@@ -1,6 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
+import ec.edu.ucuenca.mspasarelapagos.comunication.UsersCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.NoPendingPaymentsException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PersonNotFoundException;
@@ -37,12 +38,12 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     private final SendEmailService sendEmailService;
     private final BillDataService billDataService;
     private final PersonService personService;
-
-    @Value("${code_file_alfresco}")
-    private String code_file_alfresco;
+    private final UsersCom usersCom;
 
     @Value("${intercomToken}")
     private String token;
+    @Value("${tokenUsersMicroservice}")
+    private String tokenUsersMicroservice;
 
     @Override
     public PendingPaymentsDTO getPendingPayments(String identification, IdentificationTypeDTO type) {
@@ -243,19 +244,29 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     private List<PaymentDataInformationDTO> getPendingPaymentsByType(String identification,
             IdentificationTypeDTO type) {
         return switch (type) {
-            case IDENTIFICACION -> paymentService.listAllPaymentsPendingByIdentification(identification);
+            case IDENTIFICACION -> {
+                UsersDataDTO usersData = usersCom.getUserByPersonalIdentification(identification, tokenUsersMicroservice);
+                paymentService.listAllPaymentsPendingByIdentificationByNova(usersData.getBannerId());
+                yield paymentService.listAllPaymentsPendingByIdentification(identification);
+            }
             case BANNER_ID -> {
-                BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification,
-                        token);
-                if (bannerData == null) {
-                    throw new PersonNotFoundException("Person not found for the given banner ID: " + identification);
-                }
-                String personIdentification = bannerData.getIdentification();
-                if (personIdentification == null || personIdentification.isEmpty()) {
+                try{
+                    BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification,
+                            token);
+                    if (bannerData == null) {
+                        throw new PersonNotFoundException("Person not found for the given banner ID: " + identification);
+                    }
+                    String personIdentification = bannerData.getIdentification();
+                    if (personIdentification == null || personIdentification.isEmpty()) {
+                        throw new PersonNotFoundException(
+                                "Person found, but identification is missing for banner ID: " + identification);
+                    }
+                    yield paymentService.listAllPaymentsPendingByIdentification(personIdentification);
+                } catch (feign.FeignException.BadRequest e) {
                     throw new PersonNotFoundException(
-                            "Person found, but identification is missing for banner ID: " + identification);
+                            "No identification information available for the person associated with banner ID: '" + identification + "'."
+                    );
                 }
-                yield paymentService.listAllPaymentsPendingByIdentification(personIdentification);
             }
         };
     }
