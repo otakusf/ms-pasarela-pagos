@@ -16,7 +16,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ContinuingEducationCourse;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDetailDTO;
@@ -66,7 +66,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentConfigMapper paymentConfigMapper;
     private final PaymentOrderRepository paymentOrderRepository;
     private final PaymentConfigRepository paymentConfigRepository;
-    private final BannerCom bannerCom;
+    private final ComponentsBannerCom bannerCom;
     // private final BannerService bannerService;
 
     @Value("${intercomToken}")

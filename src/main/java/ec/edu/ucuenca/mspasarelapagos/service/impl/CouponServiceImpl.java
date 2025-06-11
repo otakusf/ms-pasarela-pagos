@@ -2,9 +2,7 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import com.aventrix.jnanoid.jnanoid.NanoIdUtils;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
-import ec.edu.ucuenca.mspasarelapagos.common.mapper.AlumniMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponMapper;
-import ec.edu.ucuenca.mspasarelapagos.common.mapper.EnrollmentMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCreateDto;

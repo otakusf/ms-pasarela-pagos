@@ -43,7 +43,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ECBannerResDto;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.LocationDTO;
@@ -69,7 +69,7 @@ public class BannerServiceImpl implements BannerService {
     private final BannerRecordRepository bannerRecordRepository;
     private final BillDataService billDataService;
     private final NewPersonCom personCom;
-    private final BannerCom bannerCom;
+    private final ComponentsBannerCom bannerCom;
     private final EnrollmentMapper enrollmentMapper;
 
     // @Value("${continuingEducationTermCode}") private String

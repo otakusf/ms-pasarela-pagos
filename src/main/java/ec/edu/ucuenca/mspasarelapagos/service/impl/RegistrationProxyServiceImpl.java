@@ -10,7 +10,7 @@ import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.StudentRegistrationEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.StudentRegistrationRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.RegistrationProxyService;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.StudentRegistrationDTO;
 import feign.FeignException;
 import jakarta.transaction.Transactional;
@@ -30,7 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 @Transactional
 public class RegistrationProxyServiceImpl implements RegistrationProxyService {
 
-    private final BannerCom bannerComRegistration;
+    private final ComponentsBannerCom bannerComRegistration;
     private final StudentRegistrationRepository studentRegistrationRepository;
     private final StudentRegistrationMapper studentRegistrationMapper;
 

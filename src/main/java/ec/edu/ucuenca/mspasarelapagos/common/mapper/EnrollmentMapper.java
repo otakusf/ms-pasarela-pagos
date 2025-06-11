@@ -1,5 +1,8 @@
 package ec.edu.ucuenca.mspasarelapagos.common.mapper;
 
+import org.mapstruct.Mapper;
+import org.mapstruct.MappingConstants;
+
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ComEnrollmentBannerDto;
 
@@ -9,6 +12,7 @@ import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ComEnroll
  * @author mayra.llanos
  * @version 1.0
  */
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface EnrollmentMapper {
 
     /**
