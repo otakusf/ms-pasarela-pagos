@@ -1,7 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
-import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
-import ec.edu.ucuenca.mspasarelapagos.comunication.UsersCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.NoPendingPaymentsException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PersonNotFoundException;
@@ -14,6 +12,9 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.*;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.BannerDataInformationDTO;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDetailDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,7 +31,7 @@ import java.util.*;
 @Slf4j
 public class PacificoBankServiceImpl implements PacificoBankService {
 
-    private final PersonCom personCom;
+    private final NewPersonCom personCom;
     private final PaymentService paymentService;
     private final ClientSessionService clientSessionService;
     private final PaymentOrderService paymentOrderService;

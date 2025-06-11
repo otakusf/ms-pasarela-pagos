@@ -2,8 +2,6 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentOrderMapper;
-import ec.edu.ucuenca.mspasarelapagos.comunication.AlfrescoCom;
-import ec.edu.ucuenca.mspasarelapagos.comunication.PersonCom;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.OrderTransactionException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
@@ -17,6 +15,13 @@ import ec.edu.ucuenca.mspasarelapagos.service.PaymentReportDetailService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
 import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alfresco.AlfrescoCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alfresco.dto.ResponseAlfrescoDTO;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ECBannerResDto;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDTO;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneConfirmationResDTO;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneTransactionDTO;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import feign.FeignException;
 import jakarta.persistence.EntityManager;
@@ -69,7 +74,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final PaymentTransferRepository paymentTransferRepository;
     private final BillDataRepository billDataRepository;
     private final AlfrescoCom alfrescoCom;
-    private final PersonCom personCom;
+    private final NewPersonCom personCom;
     private final PlataformPayRepository plataformPayRepository;
     private final PaymentOrderMapper paymentOrderMapper;
     private final PaymentTransferService paymentTransferService;
@@ -349,7 +354,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             // education
 
             // This will send the enrollment and save the body
-            BannerResDto bannerRes = bannerService
+            ECBannerResDto bannerRes = bannerService
                     .continuingEducationEnrollment(paymentOrderEntity.getIdPaymentOrder(), bannerRecord);
 
             // Read again from database since bannerRecord ref will not be preserved by the
@@ -756,7 +761,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             jsonToSend.put("nombreCarpetaHijo", paymentOrder.getIdentification());
 
             MultipartFile multipartFile = file;
-            ResponseAlfrescoDto responseAlfrescoDto = alfrescoCom.uploadImage(multipartFile, jsonToSend.toString());
+            ResponseAlfrescoDTO responseAlfrescoDto = alfrescoCom.uploadImage(multipartFile, jsonToSend.toString());
 
             // Actualizar datos en la orden de pago
             paymentOrder.setFechaActualizacion(new Date());
