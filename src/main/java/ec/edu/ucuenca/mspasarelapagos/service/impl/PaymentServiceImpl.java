@@ -67,6 +67,18 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.*;
+
 /**
  * Class service implement for payment
  * 
@@ -79,8 +91,6 @@ import lombok.extern.slf4j.Slf4j;
 @Transactional
 public class PaymentServiceImpl implements PaymentService {
 
-    @Value("${code_file_alfresco}")
-    private String code_file_alfresco;
     @Value("${administratorEmail}")
     private String administratorEmail;
     private final PaymentRepository paymentRepository;
@@ -100,6 +110,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final SubOriginService subOriginService;
     private final ProductVirtualKeyService productVirtualKeyService;
 
+    private final BannerService bannerService;
     @Value("${intercomToken}")
     private String token;
 
@@ -775,7 +786,8 @@ public class PaymentServiceImpl implements PaymentService {
             return paymentMapper.entityTo(paymentEntity);
 
         } catch (MapperException e) {
-            log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
+            log.error("ERROR MAPPING ENTITY FOR" +
+                    " PAYMENT: " + e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
         }
     }
@@ -790,7 +802,12 @@ public class PaymentServiceImpl implements PaymentService {
                     paymentRepository.save(payment);
                 })
                 .map(paymentDataInformationMapper::toPaymentDataInformationDTO)
-                .collect(Collectors.toList());
+                .toList();
+    }
+
+    @Override
+    public List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentificationByNova(String bannerId) {
+        return List.of();
     }
 
     @Override
@@ -986,7 +1003,7 @@ public class PaymentServiceImpl implements PaymentService {
         if (payments.size() == 0)
             throw new PasarelaPagosException("No existe pago relacionado a matricula", HttpStatus.NOT_FOUND);
 
-        return payments.stream().map(paymentMapper::entityTo).collect(Collectors.toList());
+        return payments.stream().map(paymentMapper::entityTo).toList();
     }
 
     @Override

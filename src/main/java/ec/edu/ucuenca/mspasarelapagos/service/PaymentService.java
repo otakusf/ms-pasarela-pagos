@@ -114,6 +114,8 @@ public interface PaymentService {
 
     List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentification(String identification);
 
+    List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentificationByNova(String bannerId);
+
     List<PaymentEntity> findPaymentsByPublicCode(List<String> publicCodes);
 
     void reversePaymentByID(String publicCodePayment);
