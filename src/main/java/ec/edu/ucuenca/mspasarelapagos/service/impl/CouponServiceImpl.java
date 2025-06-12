@@ -3,6 +3,7 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 import com.aventrix.jnanoid.jnanoid.NanoIdUtils;
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.CouponMapper;
+import ec.edu.ucuenca.mspasarelapagos.components.couponValidator.CouponValidator;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCreateDto;
@@ -23,10 +24,12 @@ import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.NewAlumniCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.model.Alumni;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import feign.FeignException;
+import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -36,8 +39,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * Class service implement for coupon
@@ -59,8 +66,17 @@ public class CouponServiceImpl implements CouponService {
     private final CouponCourseRepository couponCourseRepository;
     private final NewAlumniCom alumniCom;
 
+    private final List<CouponValidator> validators;
+    private Map<Long, CouponValidator> validatorMap;
+
     @Value("${intercomToken}")
     private String token;
+
+    @PostConstruct
+    public void initValidatorMap() {
+        this.validatorMap = validators.stream()
+                .collect(Collectors.toMap(CouponValidator::getTypeId, Function.identity()));
+    }
 
     /**
      * Method to create a new coupon
@@ -213,16 +229,20 @@ public class CouponServiceImpl implements CouponService {
         } else {
             CouponCourseEntity couponCourseEntity = couponCourseRepository
                     .findByCourseIdAndCoupon(paymentEntity.getProductId(), couponEntity);
-            if (couponCourseEntity != null) {
-                boolean validate = validateFirstType(couponDto, paymentEntity);
-                boolean validateSecond = validateSecondType(couponDto, paymentEntity);
-                if (validate || validateSecond) {
-                    return true;
-                }
-                return false;
+            if (couponCourseEntity == null) {
+                log.error("ERROR, COUPON NOT MATCH WITH COURSE ");
+                throw new PasarelaPagosException("ERROR, COUPON NOT MATCH WITH COURSE ", HttpStatus.FORBIDDEN);
             }
-            log.error("ERROR, COUPON NOT MATCH WITH COURSE ");
-            throw new PasarelaPagosException("ERROR, COUPON NOT MATCH WITH COURSE ", HttpStatus.FORBIDDEN);
+
+            CouponValidator validator = validatorMap.get(couponEntity.getTypeCoupon().getIdTypeCoupon());
+
+            // boolean validate = validateFirstType(couponDto, paymentEntity);
+            // boolean validateSecond = validateSecondType(couponDto, paymentEntity);
+            // if (validate || validateSecond) {
+            // return true;
+            // }
+
+            return validator.validate(couponEntity, paymentEntity);
         }
     }
 
