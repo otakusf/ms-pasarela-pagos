@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.Comment;
+import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
 
@@ -25,6 +26,7 @@ import java.io.Serializable;
 @Table(name = "plataform_pay")
 @NoArgsConstructor
 @AllArgsConstructor
+@Audited
 public class PlataformPayEntity extends Auditoria implements Serializable {
     /**
      * id plataform pay

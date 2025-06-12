@@ -32,6 +32,7 @@
 			<properties>
 				<VERSION>0.0.1-SNAPSHOT</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
+				<MOVIL_COMMUNICATION>0.0.1-SNAPSHOT</MOVIL_COMMUNICATION>				
 				<spring.profiles.active>development</spring.profiles.active>
 			</properties>
 		</profile>
@@ -40,6 +41,7 @@
 			<properties>
 				<VERSION>0.0.1-test-SNAPSHOT</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
+				<MOVIL_COMMUNICATION>0.0.1-BETA</MOVIL_COMMUNICATION>
 				<spring.profiles.active>test</spring.profiles.active>
 			</properties>
 		</profile>
@@ -56,6 +58,7 @@
 			<properties>
 				<VERSION>0.0.1-cap-SNAPSHOT</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
+				<MOVIL_COMMUNICATION>0.0.1-MAINT</MOVIL_COMMUNICATION>
 				<spring.profiles.active>training</spring.profiles.active>
 			</properties>
 		</profile>
@@ -64,6 +67,7 @@
 			<properties>
 				<VERSION>0.0.1-RELEASE</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
+				<MOVIL_COMMUNICATION>0.0.1-SNAPSHOT</MOVIL_COMMUNICATION>				
 				<spring.profiles.active>services</spring.profiles.active>
 			</properties>
 		</profile>
@@ -72,6 +76,7 @@
 			<properties>
 				<VERSION>0.0.1-RELEASE</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
+				<MOVIL_COMMUNICATION>0.0.1-RELEASE</MOVIL_COMMUNICATION>
 				<spring.profiles.active>production</spring.profiles.active>
 			</properties>
 		</profile>
@@ -172,6 +177,12 @@
 			<artifactId>uc-person-domain</artifactId>
 			<version>${VERSION_UC_PERSON_DOMAIN}</version>
 			<optional>true</optional>
+		</dependency>
+
+		<dependency>
+			<groupId>ec.edu.ucuenca</groupId>
+			<artifactId>ucuenca-comunicacion</artifactId>
+			<version>${MOVIL_COMMUNICATION}</version>
 		</dependency>
 
 		<!-- https://mvnrepository.com/artifact/org.hibernate.orm/hibernate-envers -->

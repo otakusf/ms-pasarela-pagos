@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.Comment;
+import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
 
@@ -26,6 +27,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Audited
 public class AutomaticDiscountConfigEntity extends Auditoria implements Serializable {
 
     /**
@@ -48,5 +50,11 @@ public class AutomaticDiscountConfigEntity extends Auditoria implements Serializ
     @JoinColumn(name = "id_coupon", nullable = false)
     @NotNull
     private CouponEntity coupon;
+
+    @Comment("Property to block a discount after is applied")
+    @NotNull
+    @Column(name = "block_discount")
+    // @Column(name = "block_discount", nullable = false)
+    private Boolean blockDiscount;
 
 }

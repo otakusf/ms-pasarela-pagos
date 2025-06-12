@@ -1,10 +1,11 @@
 package ec.edu.ucuenca.mspasarelapagos.common.mapper;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDetailDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonDataInformationDTO;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.factory.Mappers;
+
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonDataInformationDTO;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDetailDTO;
 
 @Mapper
 public interface PersonDataInformationMapper {

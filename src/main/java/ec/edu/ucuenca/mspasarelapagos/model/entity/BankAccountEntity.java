@@ -20,6 +20,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "bank_account")
+@Audited
 public class BankAccountEntity extends Auditoria {
 
     /**
