@@ -35,7 +35,7 @@ public class ProfessorValidator implements CouponValidator {
         try {
             var apiRes = as400Com.getDataServer(payment.getIdentification(), token);
 
-            if (apiRes.getStatus() != "OK" || apiRes.getObjeto() == null)
+            if (!"OK".equals(apiRes.getStatus()) || apiRes.getObjeto() == null)
                 return false;
 
             EmployeeDataInformation employee = apiRes.getObjeto();
