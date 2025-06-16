@@ -32,6 +32,7 @@ import java.io.Serializable;
 @Table(name = "coupon_course", uniqueConstraints = {
         @UniqueConstraint(columnNames = { "coupon_id", "product_id" })
 })
+@Audited
 public class CouponCourseEntity extends Auditoria implements Serializable {
     /**
      * id coupon course

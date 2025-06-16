@@ -14,6 +14,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.Comment;
+import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -30,6 +31,7 @@ import java.time.LocalDateTime;
 @Setter
 @Entity
 @Table(name = "coupon")
+@Audited
 public class CouponEntity extends Auditoria implements Serializable {
     /**
      * id coupon

@@ -8,6 +8,7 @@ import java.util.Map;
 
 import org.hibernate.annotations.Comment;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.envers.Audited;
 import org.hibernate.type.SqlTypes;
 
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
@@ -19,6 +20,7 @@ import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Audited
 public class PayphoneRecordEntity extends Auditoria {
 
     @Id

@@ -1,7 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
+import ec.edu.ucuenca.mspasarelapagos.model.enums.ProductVirtualKeyTypeEnum;
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -10,9 +12,11 @@ import lombok.Setter;
 import org.hibernate.annotations.Comment;
 
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.envers.Audited;
 import org.hibernate.type.SqlTypes;
 
 import java.io.Serializable;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -25,11 +29,12 @@ import java.util.Map;
 @Setter
 @Getter
 @Entity
-@Table(name = "product_key")
+@Table(name = "product_virtual_key")
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class ProductKeyEntity extends Auditoria implements Serializable {
+@Audited
+public class ProductVirtualKeyEntity extends Auditoria implements Serializable {
 
     // For future maintainers:
     // I just want to say that, in my humble opinion, this is the stupidest and most
@@ -47,10 +52,22 @@ public class ProductKeyEntity extends Auditoria implements Serializable {
     private Long idProductKey;
 
     @Column(name = "key_type", nullable = false)
-    private String keyType;
+    private ProductVirtualKeyTypeEnum keyType;
 
+    @Column(name = "include_origin_email", nullable = false)
+    private boolean includeOriginEmail;
+
+    @Comment("Where the products comes from")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "id_origin", nullable = false)
+    @NotNull
+    private OriginEntity origin;
+
+    @Column(name = "key_body", nullable = false)
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "product_key", nullable = false)
-    private Map<String, Object> productKey;
+    private Map<String, Object> keyBody;
+
+    @OneToMany(mappedBy = "product")
+    List<SubOriginEmailConfigEntity> subOriginConfigs;
 
 }

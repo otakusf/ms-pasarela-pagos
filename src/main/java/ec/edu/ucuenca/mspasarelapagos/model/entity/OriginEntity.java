@@ -11,10 +11,14 @@ import lombok.Setter;
 import org.hibernate.annotations.Comment;
 import org.hibernate.envers.Audited;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import java.io.Serializable;
+import java.util.List;
 
 /**
  * Class model object origin entity
+ * 
  * @author jonnathan.valdez, mayra.llanos
  * @version 1.0
  */
@@ -23,9 +27,9 @@ import java.io.Serializable;
 @Getter
 @Entity
 @Table(name = "origin")
-@Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Audited
 public class OriginEntity extends Auditoria implements Serializable {
     /**
      * id origin
@@ -67,4 +71,10 @@ public class OriginEntity extends Auditoria implements Serializable {
     @NotNull
     @Column(length = 50)
     private String personInCharge;
+
+    @Comment("List of emails")
+    @OneToMany(mappedBy = "origin", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference
+    private List<SubOriginEntity> subOrigins;
+
 }
