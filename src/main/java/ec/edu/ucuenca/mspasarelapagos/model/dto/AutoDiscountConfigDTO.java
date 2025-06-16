@@ -1,6 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
+import java.util.Map;
+
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -9,12 +12,9 @@ import lombok.Setter;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class BannerResDto {
-    private String id;
-    private String crn;
-    private String payOrder;
-    private String program;
-    private String recieprNo;
-    private String status;
-    private String errorMsg;
+@Builder
+public class AutoDiscountConfigDTO {
+
+    private Boolean blockDiscount;
+    private String couponCode;
 }

@@ -1,7 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.common.mapper;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.StudentRegistrationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.StudentRegistrationEntity;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.StudentRegistrationDTO;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;

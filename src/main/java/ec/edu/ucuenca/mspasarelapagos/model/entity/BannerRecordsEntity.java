@@ -9,6 +9,7 @@ import java.util.Map;
 
 import org.hibernate.annotations.Comment;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.envers.Audited;
 
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
@@ -22,6 +23,7 @@ import org.hibernate.type.SqlTypes;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Audited
 public class BannerRecordsEntity extends Auditoria {
 
     @Id

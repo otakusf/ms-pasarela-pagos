@@ -2,7 +2,7 @@ package ec.edu.ucuenca.mspasarelapagos.service;
 
 import java.util.List;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.ContinuingEducationCourse;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ContinuingEducationCourse;
 
 /**
  * Class service to Type coupon

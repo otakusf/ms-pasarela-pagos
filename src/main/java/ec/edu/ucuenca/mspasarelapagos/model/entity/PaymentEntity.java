@@ -35,6 +35,7 @@ import java.util.List;
 @Table(name = "payment")
 @NoArgsConstructor
 @AllArgsConstructor
+@Audited
 public class PaymentEntity extends Auditoria implements Serializable {
     /**
      * id payment
