@@ -14,6 +14,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.Comment;
+import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
@@ -31,6 +32,7 @@ import java.time.LocalDateTime;
 @Table(name = "payment_transfer", uniqueConstraints = {
         @UniqueConstraint(columnNames = { "payment_order_id" })
 })
+@Audited
 public class PaymentTransferEntity extends Auditoria implements Serializable {
     /**
      * id payment coupon

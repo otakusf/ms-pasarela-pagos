@@ -14,8 +14,10 @@ import org.hibernate.annotations.Comment;
 import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
+
 /**
  * Class model object type coupon entity
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
@@ -23,6 +25,7 @@ import java.io.Serializable;
 @Setter
 @Entity
 @Table(name = "type_coupon")
+@Audited
 public class TypeCouponEntity extends Auditoria implements Serializable {
     /**
      * id type coupon

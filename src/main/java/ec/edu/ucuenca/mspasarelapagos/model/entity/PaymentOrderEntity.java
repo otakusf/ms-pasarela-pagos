@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import org.hibernate.annotations.Comment;
+import org.hibernate.envers.Audited;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -28,6 +29,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Audited
 public class PaymentOrderEntity extends Auditoria implements Serializable {
 
     /**
@@ -91,7 +93,6 @@ public class PaymentOrderEntity extends Auditoria implements Serializable {
      */
     @Comment("Observation for the payment order")
     private String observation;
-
 
     /**
      * Date that the order payment was completed

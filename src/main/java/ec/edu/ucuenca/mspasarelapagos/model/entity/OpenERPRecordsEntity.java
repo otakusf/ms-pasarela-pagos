@@ -3,6 +3,7 @@ package ec.edu.ucuenca.mspasarelapagos.model.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.Comment;
+import org.hibernate.envers.Audited;
 
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 
@@ -20,6 +21,7 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Audited
 public class OpenERPRecordsEntity extends Auditoria {
 
     @Id

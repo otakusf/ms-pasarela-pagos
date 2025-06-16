@@ -4,8 +4,8 @@ import java.util.List;
 
 import org.apache.poi.ss.usermodel.Workbook;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.NaturalPersonDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDTO;
 
 /**
  * Class service to Origin

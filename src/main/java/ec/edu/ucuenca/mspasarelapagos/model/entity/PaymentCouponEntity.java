@@ -21,6 +21,7 @@ import java.math.BigDecimal;
 
 /**
  * Class model object payment coupon entity
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
@@ -28,9 +29,10 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @Entity
-@Table(name = "payment_coupon",  uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"payment_id", "coupon_id"})
+@Table(name = "payment_coupon", uniqueConstraints = {
+        @UniqueConstraint(columnNames = { "payment_id", "coupon_id" })
 })
+@Audited
 public class PaymentCouponEntity extends Auditoria implements Serializable {
     /**
      * id payment coupon
@@ -60,7 +62,8 @@ public class PaymentCouponEntity extends Auditoria implements Serializable {
     private CouponEntity coupon;
 
     /**
-     * Discount amount of the total payment value according to the percentage of the related coupon
+     * Discount amount of the total payment value according to the percentage of the
+     * related coupon
      */
     @Comment("Discount amount of the total payment value according to the percentage of the related coupon")
     @Column(name = "discount_amount", precision = 10, scale = 2)

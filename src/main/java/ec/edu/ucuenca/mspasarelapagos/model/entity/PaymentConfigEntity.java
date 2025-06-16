@@ -11,6 +11,7 @@ import lombok.Setter;
 import org.hibernate.annotations.Comment;
 
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.envers.Audited;
 import org.hibernate.type.SqlTypes;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
@@ -31,6 +32,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Audited
 public class PaymentConfigEntity extends Auditoria implements Serializable {
     /**
      * id payment
