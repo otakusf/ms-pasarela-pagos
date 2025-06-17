@@ -16,6 +16,8 @@ public interface OriginService {
      *               an Origin
      * @return OriginDto the created Origin
      */
-    public OriginDto createOrigin(OriginDto origin);
+    OriginDto createOrigin(OriginDto origin);
+
+    SubOriginDTO createOrigin(OriginDto origin);
 
 }
