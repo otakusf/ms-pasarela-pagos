@@ -1,14 +1,18 @@
 package ec.edu.ucuenca.mspasarelapagos.common.mapper;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.OriginDto;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginEmailDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEntity;
+
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 
 /**
  * Mapper for the entity Origin and its DTO ApiResDto.
  * 
- * @author mayra.llanos
+ * @author david.penafiel
  * @version 1.0
  */
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
@@ -20,13 +24,9 @@ public interface SubOriginMapper {
      * @param originEntity the origin entity to transform
      * @return origin with the dto transformed
      */
-    OriginDto entityTo(OriginEntity originEntity);
+    @Mapping(source = "origin.idOrigin", target = "originId")
+    SubOriginDTO entityTo(SubOriginEntity originEntity);
 
-    /**
-     * Convert an origin dto to an origin entity
-     * 
-     * @param origin the origin dto to transform
-     * @return originEntity transformed
-     */
-    OriginEntity toEntity(OriginDto origin);
+    SubOriginEmailDTO emailEntityTo(SubOriginEmailEntity originEntity);
+
 }

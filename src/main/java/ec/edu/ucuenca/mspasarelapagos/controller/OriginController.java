@@ -41,12 +41,13 @@ public class OriginController {
         return ResponseEntity.ok().body(newOrigin);
     }
 
-    @PostMapping("/{originId}/sub-origin")
-    public ResponseEntity<?> createSubOrigin(@PathVariable("originId") Long originId,
-            @Valid @RequestBody CreateSubOriginDTO origin) {
-        OriginDto newOrigin = originService.createOrigin(origin);
-        return ResponseEntity.ok().body(newOrigin);
-    }
+    // @PostMapping("/{originId}/sub-origin")
+    // public ResponseEntity<?> createSubOrigin(@PathVariable("originId") Long
+    // originId,
+    // @Valid @RequestBody CreateSubOriginDTO origin) {
+    // OriginDto newOrigin = originService.createOrigin(origin);
+    // return ResponseEntity.ok().body(newOrigin);
+    // }
 
     @GetMapping("/{originId}/sub-origins")
     public ResponseEntity<?> getSubOrigins(@PathVariable("originId") Long originId,

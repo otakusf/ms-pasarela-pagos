@@ -18,6 +18,4 @@ public interface OriginService {
      */
     OriginDto createOrigin(OriginDto origin);
 
-    SubOriginDTO createOrigin(OriginDto origin);
-
 }
