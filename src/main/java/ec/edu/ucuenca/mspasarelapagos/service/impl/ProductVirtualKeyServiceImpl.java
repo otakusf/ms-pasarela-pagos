@@ -68,7 +68,8 @@ public class ProductVirtualKeyServiceImpl implements ProductVirtualKeyService {
             throw new PasarelaPagosException("ERROR: Duplicate virtual key", HttpStatus.CONFLICT);
         }
 
-        virtualKey = ProductVirtualKeyEntity.builder().includeOriginEmail(true).keyType(type).origin(origin)
+        virtualKey = ProductVirtualKeyEntity.builder().includeOriginEmail(createDTO.getIncludeOriginEmail())
+                .keyType(type).origin(origin)
                 .keyBody(createDTO.getKeyBody()).build();
 
         DatosSession session = new DatosSession();

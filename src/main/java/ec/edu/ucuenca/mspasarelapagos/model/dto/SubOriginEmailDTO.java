@@ -2,6 +2,8 @@ package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,26 +21,16 @@ import org.hibernate.annotations.Comment;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SubOriginEmailDTO {
-    /**
-     * id origin
-     */
-    @Comment("Sub Origin Id")
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_sub_origin_email")
+
     private Long idSubOriginEmail;
 
-    /**
-     * name of the origin
-     */
-    @Comment("Sub origin email")
     @NotNull
-    @Column(length = 50)
+    @NotEmpty
+    @Email
     private String email;
 
-    @Comment("Sub origin email recipient name")
     @NotNull
-    @Column(length = 50)
+    @NotEmpty
     private String recipientName;
 
 }

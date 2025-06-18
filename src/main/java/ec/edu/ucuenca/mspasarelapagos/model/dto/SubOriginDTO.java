@@ -32,7 +32,6 @@ public class SubOriginDTO {
 
     private List<SubOriginEmailDTO> emails;
 
-    // @OneToMany(mappedBy = "subOrigin")
-    // List<SubOriginEmailConfigEntity> subOriginConfigs;
+    private List<SubOriginEmailConfigDTO> subOriginConfigs;
 
 }

@@ -1,12 +1,18 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
+import java.util.List;
+
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateEmailConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateSubOriginDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.OriginDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginEmailConfigDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginEmailDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailConfigEntity;
 
 /**
  * Class service to Origin
  * 
- * @author mayra.llanos
+ * @author david.penafiel
  * @version 1.0
  */
 public interface SubOriginService {
@@ -17,6 +23,17 @@ public interface SubOriginService {
      *               an Origin
      * @return OriginDto the created Origin
      */
-    public OriginDto createSubOrigin(Long originId, CreateSubOriginDTO subOriginDTO);
+    public SubOriginDTO createSubOrigin(Long originId, CreateSubOriginDTO subOriginDTO);
+
+    public List<SubOriginDTO> getSubOrigins(Long originId);
+
+    public SubOriginEmailDTO addEmail(Long originId, Long subOriginId, SubOriginEmailDTO email);
+
+    public List<SubOriginEmailDTO> getSubOriginEmails(Long originId, Long subOriginId);
+
+    public SubOriginEmailConfigDTO addEmailConfig(Long originId, Long subOriginId,
+            CreateEmailConfigDTO emailConfigDTO);
+
+    public List<SubOriginEmailConfigDTO> getSubOriginEmailConfigs(Long originId, Long subOriginId);
 
 }

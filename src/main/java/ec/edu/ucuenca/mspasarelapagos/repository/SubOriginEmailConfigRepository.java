@@ -1,7 +1,11 @@
 package ec.edu.ucuenca.mspasarelapagos.repository;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailConfigEntity;
+
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -10,4 +14,8 @@ public interface SubOriginEmailConfigRepository extends JpaRepository<SubOriginE
     // List<SubOriginEmailConfigEntity> findBySubOriginIdSubOrigin(Long
     // subOriginId);
     // List<SubOriginEmailConfigEntity> findByProductId(Long productId);
+    //
+
+    @Query("select ec from SubOriginEmailConfigEntity ec where ec.estaActivo = 'S' and ec.subOrigin.idSubOrigin = :subOriginId")
+    List<SubOriginEmailConfigEntity> findBySubOriginId(Long subOriginId);
 }
