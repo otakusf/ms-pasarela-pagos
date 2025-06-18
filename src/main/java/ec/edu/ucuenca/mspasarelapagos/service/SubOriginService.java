@@ -25,14 +25,20 @@ public interface SubOriginService {
      */
     public SubOriginDTO createSubOrigin(Long originId, CreateSubOriginDTO subOriginDTO);
 
+    public SubOriginDTO deleteSubOrigin(Long originId, Long subOriginId);
+
     public List<SubOriginDTO> getSubOrigins(Long originId);
 
     public SubOriginEmailDTO addEmail(Long originId, Long subOriginId, SubOriginEmailDTO email);
+
+    public SubOriginEmailDTO deleteEmail(Long originId, Long subOriginId, Long emailId);
 
     public List<SubOriginEmailDTO> getSubOriginEmails(Long originId, Long subOriginId);
 
     public SubOriginEmailConfigDTO addEmailConfig(Long originId, Long subOriginId,
             CreateEmailConfigDTO emailConfigDTO);
+
+    public SubOriginEmailConfigDTO deleteEmailConfig(Long originId, Long subOriginId, Long configId);
 
     public List<SubOriginEmailConfigDTO> getSubOriginEmailConfigs(Long originId, Long subOriginId);
 

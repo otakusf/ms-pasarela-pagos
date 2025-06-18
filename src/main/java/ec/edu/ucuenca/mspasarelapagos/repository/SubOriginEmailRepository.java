@@ -16,4 +16,6 @@ public interface SubOriginEmailRepository extends JpaRepository<SubOriginEmailEn
     @Query("select e from SubOriginEmailEntity e where e.estaActivo = 'S' and e.subOrigin.idSubOrigin = :subOriginId")
     List<SubOriginEmailEntity> findBySubOriginId(Long subOriginId);
 
+    @Query("select e from SubOriginEmailEntity e where e.estaActivo = 'S' and e.subOrigin.idSubOrigin = :subOriginId and e.idSubOriginEmail = :emailId")
+    SubOriginEmailEntity findBySubOriginIdAndEmailId(Long subOriginId, long emailId);
 }

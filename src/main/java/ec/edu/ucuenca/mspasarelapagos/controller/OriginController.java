@@ -6,7 +6,6 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.OriginDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginEmailConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginEmailDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.service.OriginService;
 import ec.edu.ucuenca.mspasarelapagos.service.SubOriginService;
 import jakarta.validation.Valid;
@@ -16,6 +15,7 @@ import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -57,10 +57,25 @@ public class OriginController {
         return ResponseEntity.ok().body(newSubOrigin);
     }
 
+    @DeleteMapping("/{originId}/sub-origin/{subOriginId}")
+    public ResponseEntity<SubOriginDTO> deleteSubOrigin(@PathVariable("originId") Long originId,
+            @PathVariable("subOriginId") Long subOriginId) {
+        SubOriginDTO deletedSubOrigin = subOriginService.deleteSubOrigin(originId, subOriginId);
+        return ResponseEntity.ok().body(deletedSubOrigin);
+    }
+
     @GetMapping("/{originId}/sub-origins")
     public ResponseEntity<List<SubOriginDTO>> getSubOrigins(@PathVariable("originId") Long originId) {
         List<SubOriginDTO> subOrigins = subOriginService.getSubOrigins(originId);
         return ResponseEntity.ok(subOrigins);
+    }
+
+    @DeleteMapping("/{originId}/sub-origin/{subOriginId}/email/{emailId}")
+    public ResponseEntity<SubOriginEmailDTO> addSubOriginEmail(@PathVariable("originId") Long originId,
+            @PathVariable("subOriginId") Long subOriginId,
+            @PathVariable("emailId") Long emailId) {
+        SubOriginEmailDTO deletedEmail = subOriginService.deleteEmail(originId, subOriginId, emailId);
+        return ResponseEntity.ok().body(deletedEmail);
     }
 
     @PostMapping("/{originId}/sub-origin/{subOriginId}/email")
@@ -72,10 +87,18 @@ public class OriginController {
     }
 
     @GetMapping("/{originId}/sub-origin/{subOriginId}/emails")
-    public ResponseEntity<?> getSubOriginEmails(@PathVariable("originId") Long originId,
+    public ResponseEntity<List<SubOriginEmailDTO>> getSubOriginEmails(@PathVariable("originId") Long originId,
             @PathVariable("subOriginId") Long subOriginId) {
         List<SubOriginEmailDTO> emails = subOriginService.getSubOriginEmails(originId, subOriginId);
         return ResponseEntity.ok().body(emails);
+    }
+
+    @DeleteMapping("/{originId}/sub-origin/{subOriginId}/email-config/{configId}")
+    public ResponseEntity<SubOriginEmailConfigDTO> deleteSubOriginEmailConfig(@PathVariable("originId") Long originId,
+            @PathVariable("subOriginId") Long subOriginId,
+            @PathVariable("configId") Long configId) {
+        SubOriginEmailConfigDTO deletedConfig = subOriginService.deleteEmailConfig(originId, subOriginId, configId);
+        return ResponseEntity.ok().body(deletedConfig);
     }
 
     @PostMapping("/{originId}/sub-origin/{subOriginId}/email-config")

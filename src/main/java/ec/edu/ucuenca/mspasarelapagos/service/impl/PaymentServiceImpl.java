@@ -15,7 +15,9 @@ import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
+import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
+import ec.edu.ucuenca.mspasarelapagos.service.SubOriginService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ContinuingEducationCourse;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
@@ -60,14 +62,15 @@ public class PaymentServiceImpl implements PaymentService {
     private final BillDataRepository billDataRepository;
     private final PaymentMapper paymentMapper;
     private final NewPersonCom personCom;
-    private final SendEmailService sendEmailService;
-    // private final WebCom webCom;
     private final PaymentDataInformationMapper paymentDataInformationMapper;
     private final PaymentConfigMapper paymentConfigMapper;
     private final PaymentOrderRepository paymentOrderRepository;
     private final PaymentConfigRepository paymentConfigRepository;
+    private final SubOriginEmailConfigRepository subOriginEmailConfigRepository;
     private final ComponentsBannerCom bannerCom;
-    // private final BannerService bannerService;
+    private final SendEmailService sendEmailService;
+    private final SubOriginService subOriginService;
+    private final ProductVirtualKeyService productVirtualKeyService;
 
     @Value("${intercomToken}")
     private String token;
@@ -562,6 +565,8 @@ public class PaymentServiceImpl implements PaymentService {
 
             ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
                     .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);
+
+            // Send email to user
             sendEmailService.sendCompleteEmail(personDetailDTO.getNames(),
                     Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
@@ -570,16 +575,77 @@ public class PaymentServiceImpl implements PaymentService {
                     paymentEntity.getIdentification(),
                     LocalDate.now(),
                     courseOfferDTO.getCrn().toString());
-            sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
-                    paymentEntity.getPaymentStatus(),
-                    paymentEntity.getTotalAmount(),
-                    origin.getPersonInCharge(),
-                    paymentEntity.getPaymentOrder().getPlataformPay().getName(),
-                    courseOfferDTO.getCrseTitle(),
-                    paymentEntity.getIdPayment(),
-                    paymentEntity.getIdentification(),
-                    LocalDate.now(),
-                    courseOfferDTO.getCrn().toString());
+
+            // In a future the payment will be conected directly to the virtualKey so we
+            // dont have to build this manually
+            Map<String, Object> keyBody = new HashMap<>();
+            keyBody.put("configType", config.getConfigType());
+            keyBody.put("crn", paymentEntity.getProductId());
+            keyBody.put("lvlCode", config.getLvlCode());
+            keyBody.put("termCode", config.getTermCode());
+            keyBody.put("programCode", config.getProgramCode());
+
+            ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getVirtualKey(origin.getIdOrigin(), keyBody);
+
+            if (virtualKey == null) {
+                // Send email to origin/sub-origin
+                sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
+                        paymentEntity.getPaymentStatus(),
+                        paymentEntity.getTotalAmount(),
+                        origin.getPersonInCharge(),
+                        paymentEntity.getPaymentOrder().getPlataformPay().getName(),
+                        courseOfferDTO.getCrseTitle(),
+                        paymentEntity.getIdPayment(),
+                        paymentEntity.getIdentification(),
+                        LocalDate.now(),
+                        courseOfferDTO.getCrn().toString());
+
+                // Early return to avoid extra steps
+                return paymentDto;
+            }
+
+            List<SubOriginEmailConfigEntity> emailConfigs = subOriginEmailConfigRepository
+                    .findByVirtualKeyId(virtualKey.getIdProductKey());
+
+            if (emailConfigs.size() == 0) {
+                // Send email to origin/sub-origin
+                sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
+                        paymentEntity.getPaymentStatus(),
+                        paymentEntity.getTotalAmount(),
+                        origin.getPersonInCharge(),
+                        paymentEntity.getPaymentOrder().getPlataformPay().getName(),
+                        courseOfferDTO.getCrseTitle(),
+                        paymentEntity.getIdPayment(),
+                        paymentEntity.getIdentification(),
+                        LocalDate.now(),
+                        courseOfferDTO.getCrn().toString());
+
+                // Early return to avoid extra steps
+                return paymentDto;
+            }
+
+            // That 'var' makes me kind of uncomfortable
+            for (var emailConfig : emailConfigs) {
+
+                SubOriginEntity subOrigin = emailConfig.getSubOrigin();
+
+                List<String> emails = subOrigin.getEmails().stream()
+                        .map(SubOriginEmailEntity::getEmail).toList();
+
+                // Send email to origin/sub-origin
+                sendEmailService.sendEmailSuppliers(emails,
+                        paymentEntity.getPaymentStatus(),
+                        paymentEntity.getTotalAmount(),
+                        subOrigin.getName(),
+                        paymentEntity.getPaymentOrder().getPlataformPay().getName(),
+                        courseOfferDTO.getCrseTitle(),
+                        paymentEntity.getIdPayment(),
+                        paymentEntity.getIdentification(),
+                        LocalDate.now(),
+                        courseOfferDTO.getCrn().toString());
+
+            }
+
             return paymentDto;
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
@@ -834,7 +900,6 @@ public class PaymentServiceImpl implements PaymentService {
             throw new PasarelaPagosException("No existe pago relacionado a matricula", HttpStatus.NOT_FOUND);
         }
 
-        System.out.println("*******************" + configJson);
         List<PaymentEntity> payments = paymentRepository.findPaymentsByIdentificationAndProductId(identification,
                 productId, configJson);
         // List<PaymentEntity> payments =

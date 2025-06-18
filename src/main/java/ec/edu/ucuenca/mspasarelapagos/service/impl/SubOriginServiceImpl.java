@@ -203,4 +203,118 @@ public class SubOriginServiceImpl implements SubOriginService {
         return subOriginMapper.emailConfigEntityListTo(emailConfigs);
     }
 
+    @Override
+    public SubOriginDTO deleteSubOrigin(Long originId, Long subOriginId) {
+
+        SubOriginEntity subOriginEntity = subOriginRepository.findBySubOriginIdAndOriginId(subOriginId, originId);
+
+        if (subOriginEntity == null)
+            throw new PasarelaPagosException("ERROR: SUBORIGIN NOT FOUND",
+                    HttpStatus.NOT_FOUND);
+
+        DatosSession session = new DatosSession();
+
+        for (var email : subOriginEntity.getEmails()) {
+
+            email.setEstaActivo("N");
+            email.setFechaActualizacion(new Date());
+
+            try {
+                email.setUsuarioActualizacion(session.recuperaUsuario());
+            } catch (UCuencaException e) {
+                email.setUsuarioActualizacion("usuarioSinAuditoria");
+            }
+
+            email = subOriginEmailRepository.save(email);
+        }
+
+        for (var emailConfig : subOriginEntity.getSubOriginConfigs()) {
+
+            emailConfig.setEstaActivo("N");
+            emailConfig.setFechaActualizacion(new Date());
+
+            try {
+                emailConfig.setUsuarioActualizacion(session.recuperaUsuario());
+            } catch (UCuencaException e) {
+                emailConfig.setUsuarioActualizacion("usuarioSinAuditoria");
+            }
+
+            emailConfig = subOriginEmailConfigRepository.save(emailConfig);
+        }
+
+        subOriginEntity.setEstaActivo("N");
+        subOriginEntity.setFechaActualizacion(new Date());
+
+        try {
+            subOriginEntity.setUsuarioActualizacion(session.recuperaUsuario());
+        } catch (UCuencaException e) {
+            subOriginEntity.setUsuarioActualizacion("usuarioSinAuditoria");
+        }
+
+        subOriginEntity = subOriginRepository.save(subOriginEntity);
+
+        return subOriginMapper.entityTo(subOriginEntity);
+    }
+
+    @Override
+    public SubOriginEmailDTO deleteEmail(Long originId, Long subOriginId, Long emailId) {
+
+        SubOriginEntity subOriginEntity = subOriginRepository.findBySubOriginIdAndOriginId(subOriginId, originId);
+
+        if (subOriginEntity == null)
+            throw new PasarelaPagosException("ERROR: SUBORIGIN NOT FOUND",
+                    HttpStatus.NOT_FOUND);
+
+        SubOriginEmailEntity emailEntity = subOriginEmailRepository.findBySubOriginIdAndEmailId(subOriginId, emailId);
+
+        if (emailEntity == null)
+            throw new PasarelaPagosException("ERROR: EMAIL NOT FOUND",
+                    HttpStatus.NOT_FOUND);
+
+        DatosSession session = new DatosSession();
+        emailEntity.setEstaActivo("N");
+        emailEntity.setFechaActualizacion(new Date());
+
+        try {
+            emailEntity.setUsuarioActualizacion(session.recuperaUsuario());
+        } catch (UCuencaException e) {
+            emailEntity.setUsuarioActualizacion("usuarioSinAuditoria");
+        }
+
+        emailEntity = subOriginEmailRepository.save(emailEntity);
+
+        return subOriginMapper.emailEntityTo(emailEntity);
+    }
+
+    @Override
+    public SubOriginEmailConfigDTO deleteEmailConfig(Long originId, Long subOriginId, Long configId) {
+
+        SubOriginEntity subOriginEntity = subOriginRepository.findBySubOriginIdAndOriginId(subOriginId, originId);
+
+        if (subOriginEntity == null)
+            throw new PasarelaPagosException("ERROR: SUBORIGIN NOT FOUND",
+                    HttpStatus.NOT_FOUND);
+
+        SubOriginEmailConfigEntity configEntity = subOriginEmailConfigRepository
+                .findBySubOriginIdAndConfigId(subOriginId, configId);
+
+        if (configEntity == null)
+            throw new PasarelaPagosException("ERROR: EMAIL CONFIG NOT FOUND",
+                    HttpStatus.NOT_FOUND);
+
+        DatosSession session = new DatosSession();
+        configEntity.setEstaActivo("N");
+        configEntity.setFechaActualizacion(new Date());
+
+        try {
+            configEntity.setUsuarioActualizacion(session.recuperaUsuario());
+        } catch (UCuencaException e) {
+            configEntity.setUsuarioActualizacion("usuarioSinAuditoria");
+        }
+
+        configEntity = subOriginEmailConfigRepository.save(configEntity);
+
+        return subOriginMapper.configEmailEntityTo(configEntity);
+    }
+
 }

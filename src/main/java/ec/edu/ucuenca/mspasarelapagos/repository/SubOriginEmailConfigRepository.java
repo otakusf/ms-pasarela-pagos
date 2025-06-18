@@ -18,4 +18,11 @@ public interface SubOriginEmailConfigRepository extends JpaRepository<SubOriginE
 
     @Query("select ec from SubOriginEmailConfigEntity ec where ec.estaActivo = 'S' and ec.subOrigin.idSubOrigin = :subOriginId")
     List<SubOriginEmailConfigEntity> findBySubOriginId(Long subOriginId);
+
+    @Query("select ec from SubOriginEmailConfigEntity ec where ec.estaActivo = 'S' and ec.subOrigin.idSubOrigin = :subOriginId and ec.idEmailConfig = :configId")
+    SubOriginEmailConfigEntity findBySubOriginIdAndConfigId(Long subOriginId, Long configId);
+
+    @Query("select ec from SubOriginEmailConfigEntity ec where ec.estaActivo = 'S' and ec.product.idProductKey= :virtualKeyId")
+    List<SubOriginEmailConfigEntity> findByVirtualKeyId(Long virtualKeyId);
+
 }

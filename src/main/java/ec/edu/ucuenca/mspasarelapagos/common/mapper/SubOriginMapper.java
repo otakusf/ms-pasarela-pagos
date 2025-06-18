@@ -31,7 +31,7 @@ public interface SubOriginMapper {
     @Mapping(source = "origin.idOrigin", target = "originId")
     SubOriginDTO entityTo(SubOriginEntity originEntity);
 
-    SubOriginEmailDTO emailEntityTo(SubOriginEmailEntity originEntity);
+    SubOriginEmailDTO emailEntityTo(SubOriginEmailEntity emailEntity);
 
     @Mapping(target = "subOrigin", ignore = true)
     SubOriginEmailEntity toEmailEntity(SubOriginEmailDTO emailDTO);
