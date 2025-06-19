@@ -29,16 +29,18 @@ public interface SubOriginMapper {
      * @return origin with the dto transformed
      */
     @Mapping(source = "origin.idOrigin", target = "originId")
-    SubOriginDTO entityTo(SubOriginEntity originEntity);
+    SubOriginDTO entityTo(SubOriginEntity subOriginEntity);
 
     SubOriginEmailDTO emailEntityTo(SubOriginEmailEntity emailEntity);
 
     @Mapping(target = "subOrigin", ignore = true)
     SubOriginEmailEntity toEmailEntity(SubOriginEmailDTO emailDTO);
 
+    List<SubOriginEmailEntity> listToEmailEntity(List<SubOriginEmailDTO> emailDTO);
+
     @Mapping(source = "product.keyBody", target = "keyBody")
     @Mapping(source = "product.includeOriginEmail", target = "includeOriginEmail")
-    SubOriginEmailConfigDTO configEmailEntityTo(SubOriginEmailConfigEntity configEntity);
+    SubOriginEmailConfigDTO emailConfigEntityTo(SubOriginEmailConfigEntity configEntity);
 
     List<SubOriginDTO> entityListTo(List<SubOriginEntity> originEntity);
 

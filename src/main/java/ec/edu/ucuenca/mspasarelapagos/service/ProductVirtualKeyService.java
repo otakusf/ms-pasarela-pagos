@@ -24,4 +24,5 @@ public interface ProductVirtualKeyService {
     public ProductVirtualKeyEntity createVirtualKey(CreateVirtualKeyDTO createVirtualKeyDTO);
 
     public ProductVirtualKeyEntity deleteVirtualKey(Long originId, Map<String, Object> key_body);
+
 }
