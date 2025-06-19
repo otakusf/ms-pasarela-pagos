@@ -25,49 +25,69 @@
 
 	<profiles>
 		<profile>
-			<id>des</id>
+			<id>dev</id>
 			<activation>
 				<activeByDefault>true</activeByDefault>
 			</activation>
 			<properties>
 				<VERSION>0.0.1-SNAPSHOT</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
-				<MOVIL_COMMUNICATION>0.0.1-SNAPSHOT</MOVIL_COMMUNICATION>				
+				<MOVIL_COMMUNICATION>0.0.1-SNAPSHOT</MOVIL_COMMUNICATION>	
+				<VERSION_UCUENCA_TOKEN_UTIL>2.0.1-SNAPSHOT</VERSION_UCUENCA_TOKEN_UTIL>					
+				<VERSION_UCUENCA_GENERICO_AUDITORIA>0.0.3-SNAPSHOT</VERSION_UCUENCA_GENERICO_AUDITORIA>
+				<VERSION_APP_UCUENCA_MODELO>0.0.1-SNAPSHOT</VERSION_APP_UCUENCA_MODELO>
+
 				<spring.profiles.active>development</spring.profiles.active>
 			</properties>
 		</profile>
 		<profile>
-			<id>pru</id>
+			<id>test</id>
 			<properties>
 				<VERSION>0.0.1-test-SNAPSHOT</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
 				<MOVIL_COMMUNICATION>0.0.1-BETA</MOVIL_COMMUNICATION>
+				<VERSION_UCUENCA_TOKEN_UTIL>2.0.1-SNAPSHOT</VERSION_UCUENCA_TOKEN_UTIL>
+				<VERSION_UCUENCA_GENERICO_AUDITORIA>0.0.3-SNAPSHOT</VERSION_UCUENCA_GENERICO_AUDITORIA>
+				<VERSION_APP_UCUENCA_MODELO>0.0.1-SNAPSHOT</VERSION_APP_UCUENCA_MODELO>
+
 				<spring.profiles.active>test</spring.profiles.active>
 			</properties>
 		</profile>
 		<profile>
-			<id>preprod</id>
+			<id>maint</id>
 			<properties>
 				<VERSION>0.0.1-preprod-SNAPSHOT</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
+				<VERSION_UCUENCA_TOKEN_UTIL>2.0.1-SNAPSHOT</VERSION_UCUENCA_TOKEN_UTIL>
+				<VERSION_UCUENCA_GENERICO_AUDITORIA>0.0.3-SNAPSHOT</VERSION_UCUENCA_GENERICO_AUDITORIA>
+				<VERSION_APP_UCUENCA_MODELO>0.0.1-SNAPSHOT</VERSION_APP_UCUENCA_MODELO>
+
 				<spring.profiles.active>maintenance</spring.profiles.active>
 			</properties>
 		</profile>
 		<profile>
-			<id>cap</id>
+			<id>cert</id>
 			<properties>
 				<VERSION>0.0.1-cap-SNAPSHOT</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
 				<MOVIL_COMMUNICATION>0.0.1-MAINT</MOVIL_COMMUNICATION>
+				<VERSION_UCUENCA_TOKEN_UTIL>2.0.1-SNAPSHOT</VERSION_UCUENCA_TOKEN_UTIL>
+				<VERSION_UCUENCA_GENERICO_AUDITORIA>0.0.3-SNAPSHOT</VERSION_UCUENCA_GENERICO_AUDITORIA>
+				<VERSION_APP_UCUENCA_MODELO>0.0.1-SNAPSHOT</VERSION_APP_UCUENCA_MODELO>
+
 				<spring.profiles.active>training</spring.profiles.active>
 			</properties>
 		</profile>
 		<profile>
-			<id>ser</id>
+			<id>train</id>
 			<properties>
 				<VERSION>0.0.1-RELEASE</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
 				<MOVIL_COMMUNICATION>0.0.1-SNAPSHOT</MOVIL_COMMUNICATION>				
+				<VERSION_UCUENCA_TOKEN_UTIL>2.0.1-SNAPSHOT</VERSION_UCUENCA_TOKEN_UTIL>
+				<VERSION_UCUENCA_GENERICO_AUDITORIA>0.0.3-SNAPSHOT</VERSION_UCUENCA_GENERICO_AUDITORIA>
+				<VERSION_APP_UCUENCA_MODELO>0.0.1-SNAPSHOT</VERSION_APP_UCUENCA_MODELO>
+
 				<spring.profiles.active>services</spring.profiles.active>
 			</properties>
 		</profile>
@@ -77,6 +97,10 @@
 				<VERSION>0.0.1-RELEASE</VERSION>
 				<VERSION_UC_PERSON_DOMAIN>2.0-SNAPSHOT</VERSION_UC_PERSON_DOMAIN>
 				<MOVIL_COMMUNICATION>0.0.1-RELEASE</MOVIL_COMMUNICATION>
+				<VERSION_UCUENCA_TOKEN_UTIL>2.0.1-SNAPSHOT</VERSION_UCUENCA_TOKEN_UTIL>
+				<VERSION_UCUENCA_GENERICO_AUDITORIA>0.0.3-SNAPSHOT</VERSION_UCUENCA_GENERICO_AUDITORIA>
+				<VERSION_APP_UCUENCA_MODELO>0.0.1-SNAPSHOT</VERSION_APP_UCUENCA_MODELO>
+
 				<spring.profiles.active>production</spring.profiles.active>
 			</properties>
 		</profile>
@@ -170,7 +194,7 @@
 		<dependency>
 			<groupId>ec.edu.ucuenca</groupId>
 			<artifactId>ucuenca-token-util</artifactId>
-			<version>2.0.1-SNAPSHOT</version>
+			<version>${VERSION_UCUENCA_TOKEN_UTIL}</version>
 		</dependency>
 		<dependency>
 			<groupId>ec.edu.ucuenca</groupId>
@@ -184,15 +208,7 @@
 			<artifactId>ucuenca-comunicacion</artifactId>
 			<version>${MOVIL_COMMUNICATION}</version>
 		</dependency>
-
-		<!-- https://mvnrepository.com/artifact/org.hibernate.orm/hibernate-envers -->
-
-
-        <!--<dependency>-->
-        <!--    <groupId>org.hibernate.orm</groupId>-->
-        <!--    <artifactId>hibernate-core</artifactId>-->
-        <!--    <version>6.5.2.Final</version>-->
-        <!--</dependency>-->
+		
 		<dependency>
 			<groupId>org.hibernate.orm</groupId>
 			<artifactId>hibernate-envers</artifactId>
@@ -201,13 +217,13 @@
 		<dependency>
 			<groupId>ec.edu.ucuenca</groupId>
 			<artifactId>ucuenca_generico_auditoria</artifactId>
-			<version>0.0.3-SNAPSHOT</version>
+			<version>${VERSION_UCUENCA_GENERICO_AUDITORIA}</version>
 		</dependency>
 
 		<dependency>
 			<groupId>ec.edu.ucuenca</groupId>
 			<artifactId>ms_app_ucuenca_modelo</artifactId>
-			<version>0.0.1-SNAPSHOT</version>
+			<version>${VERSION_APP_UCUENCA_MODELO}</version>
 		</dependency>
 		<!-- -->
 		<dependency>
