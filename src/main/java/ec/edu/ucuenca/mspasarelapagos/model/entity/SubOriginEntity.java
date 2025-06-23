@@ -19,6 +19,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.Comment;
+import org.hibernate.annotations.Where;
 import org.hibernate.envers.Audited;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
@@ -69,9 +70,12 @@ public class SubOriginEntity extends Auditoria implements Serializable {
     @Comment("List of emails")
     @OneToMany(mappedBy = "subOrigin", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonManagedReference
+    @Where(clause = "esta_activo= 'S' ")
     private List<SubOriginEmailEntity> emails;
 
     @OneToMany(mappedBy = "subOrigin")
+    @Where(clause = "esta_activo= 'S' ")
+    @JsonManagedReference
     List<SubOriginEmailConfigEntity> subOriginConfigs;
 
 }
