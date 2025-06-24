@@ -1,0 +1,35 @@
+package ec.edu.ucuenca.mspasarelapagos.model.dto;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+/**
+ * Class dto object origin
+ * 
+ * @author mayra.llanos
+ * @version 1.0
+ */
+@Setter
+@Getter
+@AllArgsConstructor
+@NoArgsConstructor
+public class UpdateOriginDto {
+
+    @NotNull(message = "THE NAME APPLICATION IS REQUIRED")
+    private String name;
+
+    @NotNull(message = "THE NOTIFICATION EMAIL IS REQUIRED")
+    @Email(message = "THE NOTIFICATION EMAIL IS INVALID")
+    @NotEmpty(message = "THE NOTIFICATION EMAIL IS REQUIRED")
+    private String email;
+
+    @NotNull(message = "THE NAME PERSON RESPONSIBLE IS REQUIRED")
+    @NotEmpty(message = "THE NAME PERSON RESPONSIBLE IS REQUIRED")
+    private String personInCharge;
+
+}

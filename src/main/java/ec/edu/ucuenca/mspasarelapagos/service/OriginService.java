@@ -1,6 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
 import ec.edu.ucuenca.mspasarelapagos.model.dto.OriginDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateOriginDto;
 
 /**
  * Class service to Origin
@@ -17,5 +18,7 @@ public interface OriginService {
      * @return OriginDto the created Origin
      */
     OriginDto createOrigin(OriginDto origin);
+
+    OriginDto updateOrigin(Long originId, UpdateOriginDto origin);
 
 }

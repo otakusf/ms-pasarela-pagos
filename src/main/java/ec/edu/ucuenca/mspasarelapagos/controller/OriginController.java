@@ -6,6 +6,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.OriginDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginEmailConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginEmailDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateOriginDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateSubOriginDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateSubOriginEmailConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateSubOriginEmailDTO;
@@ -51,6 +52,13 @@ public class OriginController {
     @PostMapping()
     public ResponseEntity<OriginDto> createOrigin(@Valid @RequestBody OriginDto origin) {
         OriginDto newOrigin = originService.createOrigin(origin);
+        return ResponseEntity.ok().body(newOrigin);
+    }
+
+    @PutMapping("/{originId}")
+    public ResponseEntity<OriginDto> updateOrigin(@PathVariable("originId") Long originId,
+            @Valid @RequestBody UpdateOriginDto origin) {
+        OriginDto newOrigin = originService.updateOrigin(originId, origin);
         return ResponseEntity.ok().body(newOrigin);
     }
 
