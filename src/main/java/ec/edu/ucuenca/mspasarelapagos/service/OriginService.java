@@ -19,6 +19,8 @@ public interface OriginService {
      */
     OriginDto createOrigin(OriginDto origin);
 
+    OriginDto getOrigin(Long originId);
+
     OriginDto updateOrigin(Long originId, UpdateOriginDto origin);
 
 }

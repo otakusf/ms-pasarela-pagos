@@ -55,11 +55,17 @@ public class OriginController {
         return ResponseEntity.ok().body(newOrigin);
     }
 
+    @GetMapping("/{originId}")
+    public ResponseEntity<OriginDto> getOrigin(@PathVariable("originId") Long originId) {
+        OriginDto origin = originService.getOrigin(originId);
+        return ResponseEntity.ok().body(origin);
+    }
+
     @PutMapping("/{originId}")
     public ResponseEntity<OriginDto> updateOrigin(@PathVariable("originId") Long originId,
             @Valid @RequestBody UpdateOriginDto origin) {
-        OriginDto newOrigin = originService.updateOrigin(originId, origin);
-        return ResponseEntity.ok().body(newOrigin);
+        OriginDto updatedOrigin = originService.updateOrigin(originId, origin);
+        return ResponseEntity.ok().body(updatedOrigin);
     }
 
     @PostMapping("/{originId}/sub-origin")
