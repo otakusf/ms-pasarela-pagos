@@ -71,7 +71,6 @@ public class AutomaticDiscountConfigServiceImpl implements AutomaticDiscountConf
         }
 
         AutomaticDiscountConfigEntity configEntity = AutomaticDiscountConfigEntity.builder()
-                .blockDiscount(config.getBlockDiscount())
                 .productVirtualKey(virtualKey).coupon(coupon).build();
 
         DatosSession session = new DatosSession();
@@ -125,7 +124,7 @@ public class AutomaticDiscountConfigServiceImpl implements AutomaticDiscountConf
 
     private AutoDiscountConfigDTO toCouponCode(AutomaticDiscountConfigEntity configEntity) {
 
-        return AutoDiscountConfigDTO.builder().blockDiscount(configEntity.getBlockDiscount())
+        return AutoDiscountConfigDTO.builder()
                 .couponCode(configEntity.getCoupon().getCode()).build();
 
     }

@@ -19,8 +19,8 @@ import lombok.Setter;
 @AllArgsConstructor
 @NoArgsConstructor
 public class AutoDiscountConfigCreateDTO {
-    @NotNull(message = "blockDiscount paramenter is required")
-    private Boolean blockDiscount;
+
+    // The idea of this is to later add more attributes outside the body.
 
     @NotNull(message = "productBody parameter is required")
     private Map<String, Object> productBody;
