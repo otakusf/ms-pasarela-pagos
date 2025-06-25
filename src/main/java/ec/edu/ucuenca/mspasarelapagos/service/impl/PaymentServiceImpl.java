@@ -45,6 +45,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.TransactionType;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
@@ -55,6 +56,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.SubOriginEmailConfigRepository;
+import ec.edu.ucuenca.mspasarelapagos.service.FinancialTransactionService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
@@ -106,6 +108,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentConfigRepository paymentConfigRepository;
     private final SubOriginEmailConfigRepository subOriginEmailConfigRepository;
     private final ComponentsBannerCom bannerCom;
+    private final FinancialTransactionService financialTransactionService;
     private final SendEmailService sendEmailService;
     private final SubOriginService subOriginService;
     private final ProductVirtualKeyService productVirtualKeyService;
@@ -807,7 +810,7 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentificationByNova(String bannerId) {
-        return List.of();
+        return null;
     }
 
     @Override
