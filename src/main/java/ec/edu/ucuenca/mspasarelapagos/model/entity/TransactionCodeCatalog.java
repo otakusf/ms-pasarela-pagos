@@ -14,16 +14,24 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 public class TransactionCodeCatalog {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column
-    private String codeCatalog;
+    @Column(name = "catalog_code")
+    private String catalogCode;
 
     @Column
     private String description;
 
-    @OneToMany(mappedBy = "category", fetch = FetchType.LAZY)
+    // Relación inversa (bidireccional)
+    @OneToMany(mappedBy = "transactionCodeCatalog", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<PaymentTransactionDetailsEntity> paymentDetails = new ArrayList<>();
+
+    // Método de conveniencia para manejar la relación bidireccional
+    public void addPaymentDetail(PaymentTransactionDetailsEntity detail) {
+        paymentDetails.add(detail);
+        detail.setTransactionCodeCatalog(this);
+    }
 }

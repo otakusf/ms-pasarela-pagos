@@ -1,10 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerFinancialTransaction;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.TransactionType;
-import ec.edu.ucuenca.mspasarelapagos.repository.FinancialTransactionRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.FinancialTransactionService;
-import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,7 +33,7 @@ public class FinancialTransactionServiceImpl implements FinancialTransactionServ
     }
 
     @Override
-    public List<BannerFinancialTransaction> getTransactionsByBannerIdAndType(String bannerId, TransactionType type) {
+    public List<BannerFinancialTransaction> getTransactionsByBannerIdAndType(String bannerId) {
         return List.of();
     }
 

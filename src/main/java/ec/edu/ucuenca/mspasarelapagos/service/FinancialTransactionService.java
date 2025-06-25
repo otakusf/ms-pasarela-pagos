@@ -1,7 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerFinancialTransaction;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.TransactionType;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -37,10 +36,9 @@ public interface FinancialTransactionService {
     /**
      * Retrieves transactions by banner ID and type
      * @param bannerId the student's banner ID
-     * @param type the transaction type
      * @return filtered list of transactions
      */
-    List<BannerFinancialTransaction> getTransactionsByBannerIdAndType(String bannerId, TransactionType type);
+    List<BannerFinancialTransaction> getTransactionsByBannerIdAndType(String bannerId);
 
     /**
      * Retrieves transactions by banner ID and academic term

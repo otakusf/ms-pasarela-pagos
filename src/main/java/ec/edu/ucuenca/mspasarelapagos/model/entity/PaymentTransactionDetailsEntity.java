@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -33,11 +34,8 @@ public class PaymentTransactionDetailsEntity {
     @OneToMany(mappedBy = "paymentTransactionDetails")
     private Set<BannerFinancialTransaction> bannerFinancialTransactions = new HashSet<>();
 
-    @ManyToOne
-    @JoinColumn(
-            name = "catalog_code", // Columna en esta tabla
-            referencedColumnName = "codeCatalog", // Columna en TransactionCodeCatalog
-            insertable = false, updatable = false
-    )
-    private TransactionCodeCatalog category;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "transaction_code_catalog_id")
+    @JsonIgnore
+    private TransactionCodeCatalog transactionCodeCatalog;
 }

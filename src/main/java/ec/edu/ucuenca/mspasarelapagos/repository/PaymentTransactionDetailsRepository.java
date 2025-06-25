@@ -11,5 +11,8 @@ import java.util.Optional;
 public interface PaymentTransactionDetailsRepository extends JpaRepository<PaymentTransactionDetailsEntity, Long> {
     Optional<PaymentTransactionDetailsEntity> findByCodeTransaction(String codeTransaction);
     boolean existsByCodeTransaction(String codeTransaction);
-    List<PaymentTransactionDetailsEntity> findByCategory_CodeCatalog(String catalogCode);
+
+    List<PaymentTransactionDetailsEntity> findByTransactionCodeCatalog_CatalogCode(String catalogCode);
+
+    List<PaymentTransactionDetailsEntity> findByCodeTransactionIn(List<String> codes);
 }
