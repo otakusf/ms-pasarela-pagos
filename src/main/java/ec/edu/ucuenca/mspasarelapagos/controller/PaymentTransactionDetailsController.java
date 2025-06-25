@@ -58,4 +58,10 @@ public class PaymentTransactionDetailsController {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/batch")
+    public ResponseEntity<List<PaymentTransactionDetailsEntity>> createBatch(
+            @RequestBody List<PaymentTransactionDetailsDto> dtos) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createBatch(dtos));
+    }
 }

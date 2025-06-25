@@ -14,4 +14,5 @@ public interface PaymentTransactionDetailsService {
     List<PaymentTransactionDetailsEntity> findByCatalog(String catalogCode);
     PaymentTransactionDetailsEntity update(Long id, PaymentTransactionDetailsDto dto);
     void delete(Long id);
+    List<PaymentTransactionDetailsEntity> createBatch(List<PaymentTransactionDetailsDto> dtos);
 }

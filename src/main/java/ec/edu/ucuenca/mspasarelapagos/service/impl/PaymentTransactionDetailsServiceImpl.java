@@ -8,10 +8,11 @@ import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransactionDetailsService;
 import ec.edu.ucuenca.mspasarelapagos.service.TransactionCodeCatalogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -33,7 +34,7 @@ public class PaymentTransactionDetailsServiceImpl implements PaymentTransactionD
                 .description(dto.getDescription())
                 .transactionType(dto.getTransactionType())
                 .transactionPriority(dto.getTransactionPriority())
-                .category(catalog)
+                .transactionCodeCatalog(catalog)
                 .build();
 
         return repository.save(entity);
@@ -56,7 +57,7 @@ public class PaymentTransactionDetailsServiceImpl implements PaymentTransactionD
 
     @Override
     public List<PaymentTransactionDetailsEntity> findByCatalog(String catalogCode) {
-        return repository.findByCategory_CodeCatalog(catalogCode);
+        return repository.findByTransactionCodeCatalog_CatalogCode(catalogCode);
     }
 
     @Override
@@ -76,7 +77,7 @@ public class PaymentTransactionDetailsServiceImpl implements PaymentTransactionD
         entity.setDescription(dto.getDescription());
         entity.setTransactionType(dto.getTransactionType());
         entity.setTransactionPriority(dto.getTransactionPriority());
-        entity.setCategory(catalog);
+        entity.setTransactionCodeCatalog(catalog);
 
         return repository.save(entity);
     }
@@ -91,5 +92,60 @@ public class PaymentTransactionDetailsServiceImpl implements PaymentTransactionD
         }
 
         repository.delete(entity);
+    }
+
+    @Override
+    @Transactional
+    public List<PaymentTransactionDetailsEntity> createBatch(List<PaymentTransactionDetailsDto> dtos) {
+        // Validar códigos duplicados en la lista de entrada
+        Set<String> inputCodes = new HashSet<>();
+        for (PaymentTransactionDetailsDto dto : dtos) {
+            if (inputCodes.contains(dto.getCodeTransaction())) {
+                throw new RuntimeException("Código duplicado en la lista de entrada: " + dto.getCodeTransaction());
+            }
+            inputCodes.add(dto.getCodeTransaction());
+        }
+
+        // Verificar si alguno de los códigos ya existe en la base de datos
+        List<String> existingCodes = repository.findByCodeTransactionIn(inputCodes.stream().toList())
+                .stream()
+                .map(PaymentTransactionDetailsEntity::getCodeTransaction)
+                .toList();
+
+        if (!existingCodes.isEmpty()) {
+            throw new RuntimeException("Los siguientes códigos ya existen: " + existingCodes);
+        }
+
+        // Pre-cargar todos los catálogos necesarios para optimización
+        Set<String> catalogCodes = dtos.stream()
+                .map(PaymentTransactionDetailsDto::getCatalogCode)
+                .collect(Collectors.toSet());
+
+        Map<String, TransactionCodeCatalog> catalogsMap = catalogService.findByCodeIn(catalogCodes.stream().toList())
+                .stream()
+                .collect(Collectors.toMap(
+                        TransactionCodeCatalog::getCatalogCode,
+                        catalog -> catalog));
+
+        // Convertir DTOs a entidades
+        List<PaymentTransactionDetailsEntity> entities = dtos.stream()
+                .map(dto -> {
+                    TransactionCodeCatalog catalog = catalogsMap.get(dto.getCatalogCode());
+                    if (catalog == null) {
+                        throw new RuntimeException("Catálogo no encontrado: " + dto.getCatalogCode());
+                    }
+
+                    return PaymentTransactionDetailsEntity.builder()
+                            .codeTransaction(dto.getCodeTransaction())
+                            .description(dto.getDescription())
+                            .transactionType(dto.getTransactionType())
+                            .transactionPriority(dto.getTransactionPriority())
+                            .transactionCodeCatalog(catalog)
+                            .build();
+                })
+                .toList();
+
+        // Guardar todos los registros
+        return repository.saveAll(entities);
     }
 }

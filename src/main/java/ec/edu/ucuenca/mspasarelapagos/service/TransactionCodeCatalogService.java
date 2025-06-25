@@ -14,4 +14,5 @@ public interface TransactionCodeCatalogService {
     TransactionCodeCatalog update(Long id, TransactionCatalogDTO updatedCatalog);
     void delete(Long id);
     List<TransactionCodeCatalog> createBatch(List<TransactionCatalogDTO> catalogs);
+    List<TransactionCodeCatalog> findByCodeIn(List<String> codes);
 }

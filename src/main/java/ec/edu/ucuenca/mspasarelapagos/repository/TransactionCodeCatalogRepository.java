@@ -9,11 +9,7 @@ import java.util.Optional;
 
 @Repository
 public interface TransactionCodeCatalogRepository extends JpaRepository<TransactionCodeCatalog, Long> {
-    // Buscar por código de catálogo
-    Optional<TransactionCodeCatalog> findByCodeCatalog(String codeCatalog);
-
-    // Verificar si un código existe
-    boolean existsByCodeCatalog(String codeCatalog);
-
-    List<TransactionCodeCatalog> findByCodeCatalogIn(List<String> codes);
+    Optional<TransactionCodeCatalog> findByCatalogCode(String catalogCode);
+    boolean existsByCatalogCode(String catalogCode);
+    List<TransactionCodeCatalog> findByCatalogCodeIn(List<String> codes);
 }

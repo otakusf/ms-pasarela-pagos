@@ -23,12 +23,12 @@ public class TransactionCodeCatalogServiceImpl implements TransactionCodeCatalog
     @Transactional
     public TransactionCodeCatalog create(TransactionCatalogDTO catalog) {
         String code = catalog.getCodeCatalog().toUpperCase();
-        if (repository.existsByCodeCatalog(code)) {
+        if (repository.existsByCatalogCode(code)) {
             throw new IllegalArgumentException("El código ya existe: " + code);
         }
 
         TransactionCodeCatalog newCatalog = new TransactionCodeCatalog();
-        newCatalog.setCodeCatalog(code);
+        newCatalog.setCatalogCode(code);
         newCatalog.setDescription(catalog.getDescription());
 
         return repository.save(newCatalog);
@@ -46,7 +46,7 @@ public class TransactionCodeCatalogServiceImpl implements TransactionCodeCatalog
 
     @Override
     public Optional<TransactionCodeCatalog> findByCode(String codeCatalog) {
-        return repository.findByCodeCatalog(codeCatalog);
+        return repository.findByCatalogCode(codeCatalog);
     }
 
     @Override
@@ -56,11 +56,11 @@ public class TransactionCodeCatalogServiceImpl implements TransactionCodeCatalog
                 .orElseThrow(() -> new IllegalArgumentException("Categoría no encontrada con ID: " + id));
 
         String code = updatedCatalog.getCodeCatalog().toUpperCase();
-        if (!existingCatalog.getCodeCatalog().equals(code) && repository.existsByCodeCatalog(code)) {
+        if (!existingCatalog.getCatalogCode().equals(code) && repository.existsByCatalogCode(code)) {
             throw new IllegalArgumentException("El código ya existe: " + code);
         }
 
-        existingCatalog.setCodeCatalog(code);
+        existingCatalog.setCatalogCode(code);
         existingCatalog.setDescription(updatedCatalog.getDescription());
         return repository.save(existingCatalog);
     }
@@ -88,9 +88,9 @@ public class TransactionCodeCatalogServiceImpl implements TransactionCodeCatalog
         }
 
         // Verificar que ninguno de los códigos ya exista en la base de datos
-        List<String> existingCodes = repository.findByCodeCatalogIn(codes.stream().toList())
+        List<String> existingCodes = repository.findByCatalogCodeIn(codes.stream().toList())
                 .stream()
-                .map(TransactionCodeCatalog::getCodeCatalog)
+                .map(TransactionCodeCatalog::getCatalogCode)
                 .toList();
 
         if (!existingCodes.isEmpty()) {
@@ -101,7 +101,7 @@ public class TransactionCodeCatalogServiceImpl implements TransactionCodeCatalog
         List<TransactionCodeCatalog> entities = catalogs.stream()
                 .map(dto -> {
                     TransactionCodeCatalog entity = new TransactionCodeCatalog();
-                    entity.setCodeCatalog(dto.getCodeCatalog().toUpperCase());
+                    entity.setCatalogCode(dto.getCodeCatalog().toUpperCase());
                     entity.setDescription(dto.getDescription());
                     return entity;
                 })
@@ -109,5 +109,10 @@ public class TransactionCodeCatalogServiceImpl implements TransactionCodeCatalog
 
         // Guardar todos los registros
         return repository.saveAll(entities);
+    }
+
+    @Override
+    public List<TransactionCodeCatalog> findByCodeIn(List<String> codes) {
+        return repository.findByCatalogCodeIn(codes);
     }
 }
