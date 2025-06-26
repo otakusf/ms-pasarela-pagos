@@ -25,7 +25,6 @@ public class TransactionCodeCatalog {
     @Column
     private String description;
 
-    // Relación inversa (bidireccional)
     @OneToMany(mappedBy = "transactionCodeCatalog", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     private List<PaymentTransactionDetailsEntity> paymentDetails = new ArrayList<>();
 
