@@ -33,7 +33,7 @@ public class BannerFinancialTransaction {
     private double balance;
 
     @Column
-    private String descripción;
+    private String description;
 
     @Column
     private LocalDateTime createdAt;
@@ -41,10 +41,7 @@ public class BannerFinancialTransaction {
     @Column
     private LocalDateTime updatedAt;
 
-    @Column
-    private LocalDateTime maximumPaymentDate;
-
     @ManyToOne
-    @JoinColumn(name = "detail_code", referencedColumnName = "code_transaction")
+    @JoinColumn(name = "payment_details_id")
     private PaymentTransactionDetailsEntity paymentTransactionDetails;
 }

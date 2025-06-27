@@ -1,6 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.security;
 
+import ec.edu.ucuenca.mspasarelapagos.common.util.faker.BannerFinancialTransactionFaker;
+import ec.edu.ucuenca.mspasarelapagos.repository.BannerFinancialTransactionRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
