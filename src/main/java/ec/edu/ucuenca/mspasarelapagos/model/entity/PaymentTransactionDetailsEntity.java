@@ -31,7 +31,7 @@ public class PaymentTransactionDetailsEntity {
     @Column
     private String transactionPriority;
 
-    @OneToMany(mappedBy = "paymentTransactionDetails")
+    @OneToMany(mappedBy = "paymentTransactionDetails", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<BannerFinancialTransaction> bannerFinancialTransactions = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY)

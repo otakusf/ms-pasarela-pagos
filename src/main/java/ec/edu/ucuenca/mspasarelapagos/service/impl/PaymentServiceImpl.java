@@ -112,7 +112,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final SubOriginService subOriginService;
     private final ProductVirtualKeyService productVirtualKeyService;
 
-    private final BannerService bannerService;
+    // private final BannerService bannerService;
     @Value("${intercomToken}")
     private String token;
 
