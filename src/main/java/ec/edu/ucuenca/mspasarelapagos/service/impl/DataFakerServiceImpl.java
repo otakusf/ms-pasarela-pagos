@@ -21,7 +21,7 @@ public class DataFakerServiceImpl implements DataFakerService {
     @Transactional
     public void generateAndSaveFakeTransactions(int count) {
         BannerFinancialTransactionFaker faker = new BannerFinancialTransactionFaker(detailsService);
-        List<BannerFinancialTransaction> transactions = faker.generateFakeTransactions(count);
+        List<BannerFinancialTransaction> transactions = faker.generateTransactionsWithBalances();
         transactionRepository.saveAll(transactions);
     }
 }
