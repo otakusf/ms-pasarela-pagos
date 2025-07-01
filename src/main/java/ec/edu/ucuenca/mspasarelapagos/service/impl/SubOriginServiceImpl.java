@@ -294,6 +294,7 @@ public class SubOriginServiceImpl implements SubOriginService {
         }
 
         try {
+
             configEntityList = subOriginEmailConfigRepository.saveAll(configEntityList);
 
         } catch (DataIntegrityViolationException e) {

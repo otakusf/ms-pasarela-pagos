@@ -21,6 +21,8 @@ public interface OriginService {
 
     OriginDto getOrigin(Long originId);
 
+    OriginDto getOriginByUnitId(Long unitId);
+
     OriginDto updateOrigin(Long originId, UpdateOriginDto origin);
 
 }

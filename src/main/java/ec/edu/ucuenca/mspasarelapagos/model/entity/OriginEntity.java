@@ -72,6 +72,14 @@ public class OriginEntity extends Auditoria implements Serializable {
     @Column(length = 50)
     private String personInCharge;
 
+    @Comment("Id that maps the origin back to GAS units")
+    @Column(name = "unit_id")
+    private Long unitId;
+
+    @Comment("In theory this is the standard termCode we use for payments and it should change... at least I hope so")
+    @Column(name = "term_code")
+    private String termCode;
+
     @Comment("List of emails")
     @OneToMany(mappedBy = "origin", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonManagedReference

@@ -103,4 +103,16 @@ public class OriginServiceImpl implements OriginService {
         return originMapper.entityTo(origin);
     }
 
+    @Override
+    public OriginDto getOriginByUnitId(Long unitId) {
+        OriginEntity origin = originRepository.findByUnitId(unitId);
+
+        if (origin == null) {
+            log.error("ERROR: ORIGIN WITH ID " + unitId + " NOT FOUND");
+            throw new PasarelaPagosException("ERROR: ORIGIN NOT FOUND", HttpStatus.NOT_FOUND);
+        }
+
+        return originMapper.entityTo(origin);
+    }
+
 }

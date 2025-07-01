@@ -61,6 +61,12 @@ public class OriginController {
         return ResponseEntity.ok().body(origin);
     }
 
+    @GetMapping("/unit-id/{unitId}")
+    public ResponseEntity<OriginDto> getOriginByUnitId(@PathVariable("unitId") Long unitId) {
+        OriginDto origin = originService.getOriginByUnitId(unitId);
+        return ResponseEntity.ok().body(origin);
+    }
+
     @PutMapping("/{originId}")
     public ResponseEntity<OriginDto> updateOrigin(@PathVariable("originId") Long originId,
             @Valid @RequestBody UpdateOriginDto origin) {
