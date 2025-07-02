@@ -41,6 +41,12 @@ public class BannerFinancialTransaction {
     @Column
     private LocalDateTime updatedAt;
 
+    @Column
+    private String receiptNumber;
+
+    @Column(name = "tran_number_paid")
+    private Long tranNumberPaid;
+
     @ManyToOne
     @JoinColumn(name = "payment_details_id")
     private PaymentTransactionDetailsEntity paymentTransactionDetails;

@@ -13,6 +13,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.*;
+import ec.edu.ucuenca.mspasarelapagos.service.BannerFinancialTransactionService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
@@ -57,13 +58,12 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentMapper paymentMapper;
     private final NewPersonCom personCom;
     private final SendEmailService sendEmailService;
-    // private final WebCom webCom;
     private final PaymentDataInformationMapper paymentDataInformationMapper;
     private final PaymentConfigMapper paymentConfigMapper;
     private final PaymentOrderRepository paymentOrderRepository;
     private final PaymentConfigRepository paymentConfigRepository;
     private final ComponentsBannerCom bannerCom;
-    // private final BannerService bannerService;
+    private final BannerFinancialTransactionService bannerFinancialTransactionService;
 
     @Value("${intercomToken}")
     private String token;
@@ -662,8 +662,27 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentificationByNova(String bannerId) {
-        return null;
+        log.info("Buscando pagos pendientes por Banner ID: {}", bannerId);
+
+        // 1. Obtener las deudas pendientes de Banner (tipo C sin recibo)
+        List<BannerFinancialTransaction> outstandingDebts = bannerFinancialTransactionService
+                .getTransactionsTypeCWithoutReceiptByBannerId(bannerId);
+
+        // 2. Obtener todos los descuentos del estudiante
+        List<BannerFinancialTransaction> allDiscounts = bannerFinancialTransactionService.getDiscountsByBannerId(bannerId);
+
+        // 3. Filtrar descuentos no aplicados (tranNumberPaid == null)
+        List<BannerFinancialTransaction> unappliedDiscounts = allDiscounts.stream()
+                .filter(d -> d.getTranNumberPaid() == null)
+                .toList();
+
+        // DEBUG
+        log.info("Deudas encontradas: {}", outstandingDebts.size());
+        log.info("Descuentos no aplicados: {}", unappliedDiscounts.size());
+
+        return Collections.emptyList();
     }
+
 
     @Override
     public List<PaymentEntity> findPaymentsByPublicCode(List<String> publicCodes) {

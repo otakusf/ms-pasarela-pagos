@@ -1,125 +1,46 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerFinancialTransaction;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransactionDetailsEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.BannerFinancialTransactionRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentTransactionDetailsRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerFinancialTransactionService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class BannerFinancialTransactionServiceImpl implements BannerFinancialTransactionService {
+    private final BannerFinancialTransactionRepository bannerFinancialTransactionRepository;
 
-    private final BannerFinancialTransactionRepository transactionRepository;
-    private final PaymentTransactionDetailsRepository detailsRepository;
-
-    public BannerFinancialTransactionServiceImpl(
-            BannerFinancialTransactionRepository transactionRepository,
-            PaymentTransactionDetailsRepository detailsRepository) {
-        this.transactionRepository = transactionRepository;
-        this.detailsRepository = detailsRepository;
+    @Override
+    public List<BannerFinancialTransaction> getOutstandingDebtsByBannerId(String bannerId) {
+        return bannerFinancialTransactionRepository.findByBannerIdAndBalanceGreaterThan(bannerId, 0.0);
     }
 
     @Override
-    public BannerFinancialTransaction saveTransaction(BannerFinancialTransaction transaction) {
-        // Verificar si el detalle de transacción existe
-        if (transaction.getPaymentTransactionDetails() != null &&
-                transaction.getPaymentTransactionDetails().getCodeTransaction() != null) {
+    public double getTotalOutstandingDebtByBannerId(String bannerId) {
+        List<BannerFinancialTransaction> outstandingDebts = getOutstandingDebtsByBannerId(bannerId);
 
-            PaymentTransactionDetailsEntity detail = detailsRepository
-                    .findByCodeTransaction(transaction.getPaymentTransactionDetails().getCodeTransaction())
-                    .orElseThrow(() -> new RuntimeException("Transaction code not found"));
-
-            transaction.setPaymentTransactionDetails(detail);
-        }
-
-        transaction.setCreatedAt(LocalDateTime.now());
-        transaction.setUpdatedAt(LocalDateTime.now());
-        return transactionRepository.save(transaction);
+        // Sumamos los balances de todas las deudas pendientes
+        return outstandingDebts.stream()
+                .mapToDouble(BannerFinancialTransaction::getBalance)
+                .sum();
     }
 
     @Override
-    public List<BannerFinancialTransaction> getAllTransactions() {
-        return transactionRepository.findAll();
+    public List<BannerFinancialTransaction> getTransactionsTypeCWithoutReceiptByBannerId(String bannerId) {
+        return bannerFinancialTransactionRepository.findPendingChargesNativeByBannerId(bannerId);
     }
 
     @Override
-    public BannerFinancialTransaction getTransactionById(Long id) {
-        return transactionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Transaction not found with id: " + id));
+    public List<BannerFinancialTransaction> getDiscountsByBannerId(String bannerId) {
+        List<String> codigosDescuento = List.of(
+                "DETN", "DEPS", "DEID", "DEDS", "DEAA", "DEAB", "DWEC"
+        );
+        return bannerFinancialTransactionRepository.findDiscountsByBannerId(bannerId, codigosDescuento);
     }
 
-    @Override
-    public void deleteTransaction(Long id) {
-        transactionRepository.deleteById(id);
-    }
-
-    @Override
-    public List<BannerFinancialTransaction> getTransactionsByBannerId(String bannerId) {
-        return transactionRepository.findByBannerId(bannerId);
-    }
-
-    @Override
-    public List<BannerFinancialTransaction> getTransactionsByTermCode(String termCode) {
-        return transactionRepository.findByTermCode(termCode);
-    }
-
-    @Override
-    public List<BannerFinancialTransaction> getTransactionsByDateRange(LocalDateTime start, LocalDateTime end) {
-        return transactionRepository.findByCreatedAtBetween(start, end);
-    }
-
-    @Override
-    public List<BannerFinancialTransaction> getTransactionsByTransactionCode(String code) {
-        return transactionRepository.findByTransactionCode(code);
-    }
-
-    @Override
-    public List<BannerFinancialTransaction> getPendingTransactions(double minBalance) {
-        return transactionRepository.findByBalanceGreaterThan(minBalance);
-    }
-
-    @Override
-    public List<BannerFinancialTransaction> getStudentTransactionsByTerm(String bannerId, String termCode) {
-        return transactionRepository.findByBannerIdAndTermCode(bannerId, termCode);
-    }
-
-    @Override
-    public BannerFinancialTransaction updateTransaction(Long id, BannerFinancialTransaction transaction) {
-        BannerFinancialTransaction existing = getTransactionById(id);
-
-        if (transaction.getAmount() != 0) {
-            existing.setAmount(transaction.getAmount());
-        }
-
-        if (transaction.getBalance() != 0) {
-            existing.setBalance(transaction.getBalance());
-        }
-
-        if (transaction.getTermCode() != null) {
-            existing.setTermCode(transaction.getTermCode());
-        }
-
-        if (transaction.getDescription() != null) {
-            existing.setDescription(transaction.getDescription());
-        }
-
-        if (transaction.getPaymentTransactionDetails() != null &&
-                transaction.getPaymentTransactionDetails().getCodeTransaction() != null) {
-
-            PaymentTransactionDetailsEntity detail = detailsRepository
-                    .findByCodeTransaction(transaction.getPaymentTransactionDetails().getCodeTransaction())
-                    .orElseThrow(() -> new RuntimeException("Transaction code not found"));
-
-            existing.setPaymentTransactionDetails(detail);
-        }
-
-        existing.setUpdatedAt(LocalDateTime.now());
-        return transactionRepository.save(existing);
-    }
 }
