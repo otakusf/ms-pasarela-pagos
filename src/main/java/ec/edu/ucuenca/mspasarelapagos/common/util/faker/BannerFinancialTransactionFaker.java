@@ -3,16 +3,21 @@ package ec.edu.ucuenca.mspasarelapagos.common.util.faker;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerFinancialTransaction;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransactionDetailsEntity;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransactionDetailsService;
+import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.*;
 
+@Repository
 public class BannerFinancialTransactionFaker {
 
     private final PaymentTransactionDetailsService detailsService;
+    private long receiptCounter = 1000L;
+    private final Map<String, Long> transferNumberCounters;
 
     public BannerFinancialTransactionFaker(PaymentTransactionDetailsService detailsService) {
         this.detailsService = detailsService;
+        this.transferNumberCounters = new HashMap<>();
     }
 
     public List<BannerFinancialTransaction> generateTransactionsWithBalances() {
@@ -20,9 +25,7 @@ public class BannerFinancialTransactionFaker {
         Random random = new Random();
         LocalDateTime now = LocalDateTime.now();
 
-        // 1. Obtener todos los detalles existentes
         List<PaymentTransactionDetailsEntity> allDetails = detailsService.findAll();
-
         if (allDetails.isEmpty()) {
             throw new IllegalStateException("No existen PaymentTransactionDetails en la base de datos");
         }
@@ -37,20 +40,23 @@ public class BannerFinancialTransactionFaker {
                 "C00058646", "C00020535", "C00058785", "C00058812", "C00029501", "C00110415", "C00110415", "C00059459",
                 "C00059610", "C00059673", "C00059710"
         };
+        String[] termCodes = {"202500", "202533", "202550", "202564", "202573"};
 
-        String[] termCodes = {"202500", "202533", "202550", "202561", "202571", "202573", "202564"};
+        // Seleccionar estudiantes que tendrán deudas (mitad aleatoria)
+        Set<String> conDeuda = new HashSet<>();
+        List<String> shuffled = new ArrayList<>(Arrays.asList(bannerIds));
+        Collections.shuffle(shuffled);
+        conDeuda.addAll(shuffled.subList(0, shuffled.size() / 2));
 
-        // Mapa para trackear el balance actual de cada usuario
         Map<String, Double> balances = new HashMap<>();
-        Arrays.stream(bannerIds).forEach(id -> balances.put(id, 0.0));
+        Map<String, List<BannerFinancialTransaction>> pendingCharges = new HashMap<>();
 
-        // Nuevo: Mapa para trackear los cargos pendientes de cada usuario
-        // Key: bannerId, Value: List de Map<String, Object> donde cada map tiene "detail" y "amount" del cargo
-        Map<String, List<Map<String, Object>>> pendingCharges = new HashMap<>();
-        Arrays.stream(bannerIds).forEach(id -> pendingCharges.put(id, new ArrayList<>()));
+        for (String id : bannerIds) {
+            balances.put(id, 0.0);
+            transferNumberCounters.put(id, 0L);
+            pendingCharges.put(id, new ArrayList<>());
+        }
 
-
-        // Separar detalles de transacciones en cargos (C) y pagos (otros)
         List<PaymentTransactionDetailsEntity> chargeDetails = allDetails.stream()
                 .filter(d -> "C".equalsIgnoreCase(d.getTransactionType()))
                 .toList();
@@ -59,112 +65,91 @@ public class BannerFinancialTransactionFaker {
                 .toList();
 
         for (String bannerId : bannerIds) {
-            // Generar cargos iniciales para cada estudiante
-            int initialCharges = random.nextInt(2) + 1; // 1 o 2 cargos iniciales
-            for (int i = 0; i < initialCharges; i++) {
-                if (chargeDetails.isEmpty()) continue;
+            String termCode = termCodes[random.nextInt(termCodes.length)];
 
-                PaymentTransactionDetailsEntity detail = chargeDetails.get(random.nextInt(chargeDetails.size()));
-                // Generar un monto para el cargo (siempre positivo y aumenta el balance)
-                double amount = roundToTwoDecimals(generateAmountForCharge(detail.getCodeTransaction()));
+            int numCargos = random.nextInt(3) + 1;
+            for (int i = 0; i < numCargos; i++) {
+                PaymentTransactionDetailsEntity chargeDetail = chargeDetails.get(random.nextInt(chargeDetails.size()));
+                double amount = roundToTwoDecimals(generateAmountForCharge(chargeDetail.getCodeTransaction()));
+                double newBalance = balances.get(bannerId) + amount;
 
-                double currentBalance = balances.get(bannerId);
-                double newBalance = roundToTwoDecimals(currentBalance + amount);
+                transferNumberCounters.computeIfPresent(bannerId, (k, v) -> v + 1);
+                long transferNumber = transferNumberCounters.get(bannerId);
+
+                BannerFinancialTransaction charge = createTransaction(
+                        bannerId, termCode, chargeDetail, amount, newBalance, now, null, transferNumber, null
+                );
+
+                transactions.add(charge);
                 balances.put(bannerId, newBalance);
-
-                // Agregar el cargo a la lista de pendientes para este usuario
-                Map<String, Object> chargeInfo = new HashMap<>();
-                chargeInfo.put("detail", detail);
-                chargeInfo.put("amount", amount);
-                pendingCharges.get(bannerId).add(chargeInfo);
-
-                transactions.add(createTransaction(bannerId, termCodes, detail, amount, newBalance, now, random));
+                pendingCharges.get(bannerId).add(charge);
             }
 
-            // Luego, generar transacciones adicionales (pueden ser nuevos cargos o pagos de cargos existentes)
-            int numAdditionalTransactions = random.nextInt(4) + 1; // 1 a 4 transacciones adicionales
-            for (int i = 0; i < numAdditionalTransactions; i++) {
-                double currentBalance = balances.get(bannerId);
-                double newBalance;
+            // Si está en la lista de con deuda, NO se generan pagos para algunos cargos
+            if (conDeuda.contains(bannerId)) {
+                continue;
+            }
 
-                // Decidir si la próxima transacción es un nuevo cargo o un pago de un cargo existente
-                // Priorizar pagos si hay cargos pendientes y el balance es positivo, o si el random lo indica
-                if (!pendingCharges.get(bannerId).isEmpty() && (random.nextBoolean() || currentBalance > 500)) {
-                    // Intentar realizar un pago completo de un cargo pendiente
-                    if (paymentDetails.isEmpty()) continue;
+            int pagos = Math.min(random.nextInt(3) + 1, pendingCharges.get(bannerId).size());
+            for (int i = 0; i < pagos; i++) {
+                BannerFinancialTransaction chargeToPay = pendingCharges.get(bannerId).get(i);
+                PaymentTransactionDetailsEntity paymentDetail = paymentDetails.get(random.nextInt(paymentDetails.size()));
+                double amount = -chargeToPay.getAmount();
+                double newBalance = balances.get(bannerId) + amount;
 
-                    // Seleccionar un cargo pendiente al azar
-                    Map<String, Object> chargeToPayInfo = pendingCharges.get(bannerId).get(random.nextInt(pendingCharges.get(bannerId).size()));
-                    PaymentTransactionDetailsEntity chargeDetail = (PaymentTransactionDetailsEntity) chargeToPayInfo.get("detail");
-                    double paymentAmount = (double) chargeToPayInfo.get("amount");
+                transferNumberCounters.computeIfPresent(bannerId, (k, v) -> v + 1);
+                long transferNumber = transferNumberCounters.get(bannerId);
 
-                    // Usar un detalle de transacción de pago (ej. "PA")
-                    PaymentTransactionDetailsEntity paymentDetail = paymentDetails.get(random.nextInt(paymentDetails.size()));
+                String receipt = generateReceiptNumber();
 
-                    newBalance = roundToTwoDecimals(currentBalance - paymentAmount);
-                    balances.put(bannerId, newBalance);
+                BannerFinancialTransaction payment = createTransaction(
+                        bannerId, termCode, paymentDetail, amount, newBalance, now.plusDays(1), receipt, transferNumber, chargeToPay.getTransferNumber()
+                );
 
-                    // Eliminar el cargo de la lista de pendientes (ya fue pagado)
-                    pendingCharges.get(bannerId).remove(chargeToPayInfo);
+                chargeToPay.setReceiptNumber(receipt);
+                chargeToPay.setBalance(0.0);
 
-                    transactions.add(createTransaction(bannerId, termCodes, paymentDetail, paymentAmount, newBalance, now, random));
-
-                } else {
-                    // Generar un nuevo cargo
-                    if (chargeDetails.isEmpty()) continue;
-                    PaymentTransactionDetailsEntity detail = chargeDetails.get(random.nextInt(chargeDetails.size()));
-                    double amount = roundToTwoDecimals(generateAmountForCharge(detail.getCodeTransaction()));
-
-                    currentBalance = balances.get(bannerId); // Re-obtener currentBalance por si cambió
-                    newBalance = roundToTwoDecimals(currentBalance + amount);
-                    balances.put(bannerId, newBalance);
-
-                    // Agregar el nuevo cargo a la lista de pendientes
-                    Map<String, Object> chargeInfo = new HashMap<>();
-                    chargeInfo.put("detail", detail);
-                    chargeInfo.put("amount", amount);
-                    pendingCharges.get(bannerId).add(chargeInfo);
-
-                    transactions.add(createTransaction(bannerId, termCodes, detail, amount, newBalance, now, random));
-                }
+                transactions.add(payment);
+                balances.put(bannerId, newBalance);
             }
         }
+
         return transactions;
     }
 
-    private BannerFinancialTransaction createTransaction(
-            String bannerId, String[] termCodes, PaymentTransactionDetailsEntity detail,
-            double amount, double newBalance, LocalDateTime now, Random random) {
-
-        BannerFinancialTransaction transaction = new BannerFinancialTransaction();
-        transaction.setBannerId(bannerId);
-        transaction.setTransferNumber(100000L + random.nextInt(900000));
-        transaction.setTermCode(termCodes[random.nextInt(termCodes.length)]);
-        transaction.setPaymentTransactionDetails(detail);
-        transaction.setDescription(detail.getDescription());
-        transaction.setAmount(amount);
-        transaction.setBalance(newBalance);
-
-        LocalDateTime created = now.minusDays(random.nextInt(30))
-                .minusHours(random.nextInt(24));
-        transaction.setCreatedAt(created);
-        transaction.setUpdatedAt(created.plusHours(random.nextInt(48)));
-        return transaction;
+    private BannerFinancialTransaction createTransaction(String bannerId, String termCode,
+                                                         PaymentTransactionDetailsEntity detail,
+                                                         double amount, double balance,
+                                                         LocalDateTime timestamp, String receiptNumber,
+                                                         Long transferNumber, Long tranNumberPaid) {
+        return BannerFinancialTransaction.builder()
+                .bannerId(bannerId)
+                .termCode(termCode)
+                .paymentTransactionDetails(detail)
+                .description(detail.getDescription())
+                .amount(amount)
+                .balance(balance)
+                .receiptNumber(receiptNumber)
+                .transferNumber(transferNumber)
+                .tranNumberPaid(tranNumberPaid)
+                .createdAt(timestamp)
+                .updatedAt(timestamp.plusHours(1))
+                .build();
     }
 
-    // Nuevo método para generar montos específicos para cargos
-    private double generateAmountForCharge(String code) {
-        Random random = new Random();
-        return switch (code.substring(0, 2)) {
-            case "MA" -> 500 + (3000 - 500) * random.nextDouble(); // Matrículas
-            case "AR" -> 100 + (1000 - 100) * random.nextDouble(); // Aranceles
-            case "BE" -> 200 + (2000 - 200) * random.nextDouble(); // Becas (si se registran como cargo para luego ser descontadas)
-            case "PE" -> 50 + (250 - 50) * random.nextDouble(); // Penalidades (si son cargos)
-            default -> 50 + (500 - 50) * random.nextDouble();    // Otros cargos
-        };
+    private String generateReceiptNumber() {
+        return "REC-" + (receiptCounter++);
     }
 
     private double roundToTwoDecimals(double value) {
         return Math.round(value * 100.0) / 100.0;
+    }
+
+    private double generateAmountForCharge(String codeTransaction) {
+        return switch (codeTransaction) {
+            case "ARTN" -> 173.25;
+            case "DEAA" -> 57.75;
+            default -> 100.00 + new Random().nextInt(100);
+        };
     }
 }

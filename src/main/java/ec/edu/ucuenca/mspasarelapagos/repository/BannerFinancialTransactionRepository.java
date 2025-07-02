@@ -6,28 +6,50 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Repository
 public interface BannerFinancialTransactionRepository extends JpaRepository<BannerFinancialTransaction, Long> {
 
-    // Buscar transacciones por bannerId
-    List<BannerFinancialTransaction> findByBannerId(String bannerId);
+    /**
+     * Busca todas las transacciones financieras asociadas a un bannerId específico
+     * y que aún tienen un balance pendiente (mayor a 0).
+     *
+     * @param bannerId El ID de Banner de la persona.
+     * @return Una lista de BannerFinancialTransaction que representan deudas.
+     */
+    List<BannerFinancialTransaction> findByBannerIdAndBalanceGreaterThan(String bannerId, double balance);
 
-    // Buscar transacciones por código de término
-    List<BannerFinancialTransaction> findByTermCode(String termCode);
+    /**
+     * Busca todas las transacciones financieras asociadas a un bannerId específico,
+     * ordenadas por fecha de creación descendente.
+     * Esto podría ser útil para ver el historial completo de transacciones de una persona.
+     *
+     * @param bannerId El ID de Banner de la persona.
+     * @return Una lista de BannerFinancialTransaction.
+     */
+    List<BannerFinancialTransaction> findByBannerIdOrderByCreatedAtDesc(String bannerId);
 
-    // Buscar transacciones por rango de fechas
-    List<BannerFinancialTransaction> findByCreatedAtBetween(LocalDateTime startDate, LocalDateTime endDate);
+    @Query(value = """
+        SELECT bft.*
+        FROM banner_financial_transactions bft
+        INNER JOIN payment_transaction_details ptd ON bft.payment_details_id = ptd.id
+        WHERE ptd.transaction_type = 'C'
+        AND bft.receipt_number IS NULL
+        AND bft.banner_id = :bannerId
+        """, nativeQuery = true)
+    List<BannerFinancialTransaction> findPendingChargesNativeByBannerId(@Param("bannerId") String bannerId);
 
-    // Buscar transacciones por tipo de transacción
-    @Query("SELECT t FROM BannerFinancialTransaction t WHERE t.paymentTransactionDetails.codeTransaction = :code")
-    List<BannerFinancialTransaction> findByTransactionCode(@Param("code") String code);
 
-    // Buscar transacciones con balance pendiente (balance > 0)
-    List<BannerFinancialTransaction> findByBalanceGreaterThan(double amount);
-
-    // Buscar transacciones por bannerId y término
-    List<BannerFinancialTransaction> findByBannerIdAndTermCode(String bannerId, String termCode);
+    @Query("""
+        SELECT bft
+        FROM BannerFinancialTransaction bft
+        JOIN bft.paymentTransactionDetails ptd
+        WHERE ptd.codeTransaction IN (:discountCodes)
+        AND bft.bannerId = :bannerId
+    """)
+    List<BannerFinancialTransaction> findDiscountsByBannerId(
+            @Param("bannerId") String bannerId,
+            @Param("discountCodes") List<String> discountCodes
+    );
 }
