@@ -7,8 +7,10 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+
 /**
  * Class dto coupon course create dto by create new coupon course.
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
@@ -34,11 +36,15 @@ public class CouponCourseCreateDto {
      */
     @NotNull(message = "THE PRODUCT IS REQUIRED")
     private String productId;
+
+    @NotNull(message = "AN AUTOCONFIG IS REQUIRED")
+    private Boolean autoApply;
+
     /**
      * Person limit of the coupon course by course.
      */
     @NotNull(message = "THE NUMBER PERSON LIMIT IS REQUIRED")
     @Min(value = 0, message = "THE PERSON LIMIT MUST BE NUMBER POSITIVE")
-    @Digits(integer = 6, fraction = 0,message = "THE PERSON LIMIIT MUST BE A WHOLE NUMBER")
+    @Digits(integer = 6, fraction = 0, message = "THE PERSON LIMIIT MUST BE A WHOLE NUMBER")
     private Integer personLimit;
 }
