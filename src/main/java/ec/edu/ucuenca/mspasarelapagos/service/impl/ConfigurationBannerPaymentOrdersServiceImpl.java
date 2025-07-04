@@ -10,7 +10,9 @@ import ec.edu.ucuenca.mspasarelapagos.service.ConfigurationBannerPaymentOrdersSe
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -92,4 +94,18 @@ public class ConfigurationBannerPaymentOrdersServiceImpl implements Configuratio
                 .map(mapper::toDto)
                 .toList();
     }
+
+    @Override
+    public Optional<LocalDateTime> getMaxDateIfAfterNowByTermCode(String termCode) {
+        ConfigurationBannerPaymentOrdersEntity paymentOrdersEntity = repository.findRecordWithMaxDatePaymentByTermCode(termCode);
+
+        if (paymentOrdersEntity != null && paymentOrdersEntity.getMaximumDatePayment().isAfter(LocalDateTime.now())) {
+            return Optional.of(
+                paymentOrdersEntity.getMaximumDatePayment()
+            );
+        }
+
+        return Optional.empty();
+    }
+
 }
