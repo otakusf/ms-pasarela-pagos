@@ -114,7 +114,7 @@ public interface PaymentService {
 
     List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentification(String identification);
 
-    List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentificationByNova(String bannerId);
+    List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentificationByNova(String bannerId, String cedula);
 
     List<PaymentEntity> findPaymentsByPublicCode(List<String> publicCodes);
 

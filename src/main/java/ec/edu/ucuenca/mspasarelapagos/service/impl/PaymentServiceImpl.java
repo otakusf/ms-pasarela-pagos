@@ -46,6 +46,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaPaymentConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
@@ -112,6 +113,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final SendEmailService sendEmailService;
     private final SubOriginService subOriginService;
     private final ProductVirtualKeyService productVirtualKeyService;
+    private final ConfigurationBannerPaymentOrdersService configurationBannerPaymentOrdersService;
 
     private final BannerFinancialTransactionService bannerFinancialTransactionService;
     // private final BannerService bannerService;
@@ -810,10 +812,13 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentificationByNova(String bannerId) {
+    public List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentificationByNova(String bannerId,
+            String identification) {
         log.info("Buscando pagos pendientes por Banner ID: {}", bannerId);
 
-        // 1. Obtener las deudas pendientes de Banner (tipo C sin recibo)
+        List<PaymentDataInformationDTO> result = new ArrayList<>();
+
+        // 1. Deudas pendientes (tipo C sin recibo)
         List<BannerFinancialTransaction> outstandingDebts = bannerFinancialTransactionService
                 .getTransactionsTypeCWithoutReceiptByBannerId(bannerId);
 
@@ -828,9 +833,98 @@ public class PaymentServiceImpl implements PaymentService {
 
         // DEBUG
         log.info("Deudas encontradas: {}", outstandingDebts.size());
-        log.info("Descuentos no aplicados: {}", unappliedDiscounts.size());
 
-        return Collections.emptyList();
+        for (BannerFinancialTransaction debt : outstandingDebts) {
+            String productId = String.valueOf(debt.getTransferNumber());
+
+            // ⬇️ Verificar fecha máxima de pago para el termCode
+            Optional<LocalDateTime> maxDateOpt = configurationBannerPaymentOrdersService
+                    .getMaxDateIfAfterNowByTermCode(debt.getTermCode());
+
+            if (maxDateOpt.isEmpty()) {
+                log.info("La fecha máxima de pago para termCode={} ya expiró. Se omite la deuda: {}",
+                        debt.getTermCode(), productId);
+                continue; // no incluimos esta deuda
+            }
+
+            // 2. Creamos NovaPaymentConfiguration
+            NovaPaymentConfiguration config = new NovaPaymentConfiguration();
+            config.setTermCode(debt.getTermCode());
+            config.setBannerId(bannerId);
+            config.setTransferNumber(debt.getTransferNumber());
+            config.setConfigType(PaymentConfigurationEnum.NOVA_PAYMENT.name());
+
+            String configJson;
+            try {
+                ObjectMapper mapper = new ObjectMapper();
+                configJson = mapper.writeValueAsString(config);
+            } catch (Exception e) {
+                throw new RuntimeException("Error serializando configuración a JSON", e);
+            }
+
+            // 3. Verificamos si ya existe un pago con esta configuración
+            List<PaymentEntity> existingPayments = paymentRepository.findPaymentsByIdentificationAndProductId(bannerId,
+                    productId, configJson);
+
+            PaymentEntity paymentEntity;
+
+            if (existingPayments.isEmpty()) {
+                log.info("Creando nuevo Payment para deuda: {}", productId);
+
+                OriginEntity origin = originRepository.findByIdOrigin(4L);
+
+                BigDecimal amount = BigDecimal.valueOf(debt.getAmount());
+                BigDecimal discountAmount = BigDecimal.ZERO;
+
+                LocalDateTime vigent = maxDateOpt.get();
+                String usuario = "system";
+                NaturalPersonDetailDTO person = personCom.searchNaturalPersonDetailByIdentification(identification,
+                        token);
+
+                // 4. Creamos y guardamos el PaymentEntity
+                paymentEntity = setPaymentNew(
+                        identification,
+                        person.getPersonId(),
+                        PaymentStatus.PENDING,
+                        origin,
+                        amount,
+                        discountAmount,
+                        amount,
+                        vigent,
+                        usuario,
+                        productId,
+                        debt.getDescription());
+
+                paymentEntity = paymentRepository.save(paymentEntity);
+
+                // 5. Creamos y guardamos PaymentConfigEntity
+                PaymentConfigEntity configEntity = PaymentConfigEntity.builder()
+                        .payment(paymentEntity)
+                        .configType(PaymentConfigurationEnum.NOVA_PAYMENT.name())
+                        .config(config)
+                        .build();
+
+                configEntity.setFechaCreacion(new Date());
+                configEntity.setUsuarioCreacion(usuario);
+
+                configEntity = paymentConfigRepository.save(configEntity);
+
+                paymentEntity.setConfigs(List.of(configEntity));
+
+                log.info("Payment creado con ID: {}", paymentEntity.getIdPayment());
+
+            } else {
+                paymentEntity = existingPayments.get(0);
+                log.info("Payment ya existente para deuda: {}", productId);
+            }
+
+            // 6. Mapear a DTO para respuesta
+            PaymentDataInformationDTO dto = paymentDataInformationMapper.toPaymentDataInformationDTO(paymentEntity);
+
+            result.add(dto);
+        }
+
+        return result;
     }
 
     @Override

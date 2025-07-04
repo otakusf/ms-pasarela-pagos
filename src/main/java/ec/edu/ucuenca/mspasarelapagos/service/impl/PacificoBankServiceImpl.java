@@ -283,7 +283,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                         throw new PersonNotFoundException(
                                 "Person found, but identification is missing for banner ID: " + identification);
                     }
-                    paymentService.listAllPaymentsPendingByIdentificationByNova(identification);
+                    paymentService.listAllPaymentsPendingByIdentificationByNova(identification, personIdentification);
                     yield paymentService.listAllPaymentsPendingByIdentification(personIdentification);
                 } catch (feign.FeignException.BadRequest e) {
                     throw new PersonNotFoundException(
