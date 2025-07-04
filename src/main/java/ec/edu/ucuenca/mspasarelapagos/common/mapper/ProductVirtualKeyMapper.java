@@ -23,6 +23,6 @@ public interface ProductVirtualKeyMapper {
      * @param paymentCoupon payment coupon dto
      * @return payment coupon entity converted
      */
-    // ProductVirtualKeyEntity toEntity(CreateVirtualKeyDTO virtualKey);
+    ProductVirtualKeyEntity toEntity(CreateVirtualKeyDTO virtualKey);
 
 }

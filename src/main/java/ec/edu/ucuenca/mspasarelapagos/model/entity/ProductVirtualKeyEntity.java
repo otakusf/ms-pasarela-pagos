@@ -51,6 +51,7 @@ public class ProductVirtualKeyEntity extends Auditoria implements Serializable {
     @Column(name = "id_product_key")
     private Long idProductKey;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "key_type", nullable = false)
     private ProductVirtualKeyTypeEnum keyType;
 

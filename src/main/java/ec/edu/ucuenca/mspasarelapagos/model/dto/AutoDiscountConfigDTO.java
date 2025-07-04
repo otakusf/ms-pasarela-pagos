@@ -15,6 +15,5 @@ import lombok.Setter;
 @Builder
 public class AutoDiscountConfigDTO {
 
-    private Boolean blockDiscount;
     private String couponCode;
 }

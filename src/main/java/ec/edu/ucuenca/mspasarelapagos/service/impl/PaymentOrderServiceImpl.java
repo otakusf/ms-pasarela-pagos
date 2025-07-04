@@ -402,9 +402,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             // HttpStatus.FAILED_DEPENDENCY);
             throw new OrderTransactionException("NOVA_COM_ERR", "ERROR, NOVA FEIGN ENROLLMENT FAILED",
                     "nova_registration", HttpStatus.FAILED_DEPENDENCY);
-        } catch (
-
-        JsonProcessingException e) {
+        } catch (JsonProcessingException e) {
             log.info("NOCA_JSON_ERR - ORDER ID: " + paymentCompleteDto.getIdPaymentOrder() + e.toString());
             throw new OrderTransactionException("NOVA_JSON_ERR", "ERROR, UNEXPECTED ENROLLMENT ERROR",
                     "nova_registration", HttpStatus.INTERNAL_SERVER_ERROR);
@@ -412,8 +410,11 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             log.info("UC_ERR - ORDER ID: " + paymentCompleteDto.getIdPaymentOrder() + e.toString());
             throw new OrderTransactionException("UC_ERR", "ERROR, UNEXPECTED UCUENCA ERROR",
                     "nova_registration", HttpStatus.INTERNAL_SERVER_ERROR);
+        } catch (OrderTransactionException e) {
+            throw e;
         } catch (Exception e) {
-            log.info("UNX_ERR - ORDER ID: " + paymentCompleteDto.getIdPaymentOrder() + e.toString());
+            log.info("UNX_ERR - ORDER ID: " + paymentCompleteDto.getIdPaymentOrder() +
+                    e.toString());
             throw new OrderTransactionException("UNX_ERR", "ERROR, UNEXPECTED ERROR",
                     "nova_registration", HttpStatus.INTERNAL_SERVER_ERROR);
         }

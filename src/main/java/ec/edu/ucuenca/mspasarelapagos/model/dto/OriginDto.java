@@ -10,6 +10,7 @@ import lombok.Setter;
 
 /**
  * Class dto object origin
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
@@ -23,6 +24,10 @@ public class OriginDto {
      * Id origin
      */
     private Long idOrigin;
+    private Long unitId;
+
+    private String termCode;
+
     /**
      * id application origin
      */

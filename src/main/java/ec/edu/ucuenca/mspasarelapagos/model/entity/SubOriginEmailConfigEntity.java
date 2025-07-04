@@ -12,6 +12,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -34,16 +35,17 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 @Audited
+@Builder
 public class SubOriginEmailConfigEntity extends Auditoria implements Serializable {
 
     // This could also be just a simple many to many relationship.... but the
     // "Auditoria" frameworks is requiered so an entity it is
 
-    @Comment("Sub Origin Id")
+    @Comment("Config id")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_sub_origin_virtual_key")
-    private Long idSubOriginVirtualKey;
+    @Column(name = "id_email_config")
+    private Long idEmailConfig;
 
     @ManyToOne
     @JoinColumn(name = "product_virtual_key_id")

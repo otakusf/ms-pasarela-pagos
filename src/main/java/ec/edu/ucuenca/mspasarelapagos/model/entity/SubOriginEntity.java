@@ -14,10 +14,12 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.Comment;
+import org.hibernate.annotations.Where;
 import org.hibernate.envers.Audited;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
@@ -40,6 +42,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Audited
+@Builder
 public class SubOriginEntity extends Auditoria implements Serializable {
     /**
      * id origin
@@ -67,9 +70,12 @@ public class SubOriginEntity extends Auditoria implements Serializable {
     @Comment("List of emails")
     @OneToMany(mappedBy = "subOrigin", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonManagedReference
+    @Where(clause = "esta_activo= 'S' ")
     private List<SubOriginEmailEntity> emails;
 
     @OneToMany(mappedBy = "subOrigin")
+    @Where(clause = "esta_activo= 'S' ")
+    @JsonManagedReference
     List<SubOriginEmailConfigEntity> subOriginConfigs;
 
 }

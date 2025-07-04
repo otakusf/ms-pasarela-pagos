@@ -5,6 +5,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.TypeCouponDto;
 import ec.edu.ucuenca.mspasarelapagos.service.AutomaticDiscountConfigService;
 import ec.edu.ucuenca.mspasarelapagos.service.TypeCouponService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
@@ -44,8 +45,7 @@ public class AutoDiscountConfigController {
      */
     @PostMapping("/createAutoConfig/origin/{originId}/coupon/{couponId}")
     public ResponseEntity<?> createTypeCoupon(@PathVariable Long originId, @PathVariable Long couponId,
-            @RequestBody AutoDiscountConfigCreateDTO config) {
-
+            @Valid @RequestBody AutoDiscountConfigCreateDTO config) {
         return ResponseEntity.ok().body(
                 autoConfigService.createConfig(couponId, originId, config));
     }
