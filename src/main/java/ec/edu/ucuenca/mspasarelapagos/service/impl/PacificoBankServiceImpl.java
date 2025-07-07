@@ -267,7 +267,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
             case IDENTIFICACION -> {
                 UsersDataDTO usersData = usersCom.getUserByPersonalIdentification(identification,
                         tokenUsersMicroservice);
-                paymentService.listAllPaymentsPendingByIdentificationByNova(usersData.getBannerId());
+                paymentService.createPaymentsPendingByIdentificationByNova(usersData.getBannerId(), identification);
                 yield paymentService.listAllPaymentsPendingByIdentification(identification);
             }
             case BANNER_ID -> {
@@ -283,7 +283,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                         throw new PersonNotFoundException(
                                 "Person found, but identification is missing for banner ID: " + identification);
                     }
-                    paymentService.listAllPaymentsPendingByIdentificationByNova(identification, personIdentification);
+                    paymentService.createPaymentsPendingByIdentificationByNova(identification, personIdentification);
                     yield paymentService.listAllPaymentsPendingByIdentification(personIdentification);
                 } catch (feign.FeignException.BadRequest e) {
                     throw new PersonNotFoundException(
