@@ -38,7 +38,7 @@ public interface CouponCourseRepository extends JpaRepository<CouponCourseEntity
             @Param("couponId") Long couponId);
 
     @Query(value = "SELECT * FROM coupon_course WHERE product_id = :productId AND coupon_id = :couponId", nativeQuery = true)
-    CouponCourseEntity findByCourseIdAndCouponIdWithoutActive(@Param("productId") String productId,
+    CouponCourseEntity findByCourseIdAndCouponIdWithoutActive(@Param("productId") Long productId,
             @Param("couponId") Long couponId);
 
     /**
