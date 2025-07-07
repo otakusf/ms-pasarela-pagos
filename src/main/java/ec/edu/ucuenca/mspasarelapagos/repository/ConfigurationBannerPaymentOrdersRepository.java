@@ -16,14 +16,14 @@ public interface ConfigurationBannerPaymentOrdersRepository extends JpaRepositor
     List<ConfigurationBannerPaymentOrdersEntity> findByOrderTypeCode(String orderTypeCode);
     List<ConfigurationBannerPaymentOrdersEntity> findByProgramCode(String programCode);
     @Query("""
-           SELECT c
-           FROM ConfigurationBannerPaymentOrdersEntity c
-           WHERE c.termCode = :termCode
-           AND c.maximumDatePayment = (
-               SELECT MAX(c2.maximumDatePayment)
-               FROM ConfigurationBannerPaymentOrdersEntity c2
-               WHERE c2.termCode = :termCode
-           )
-           """)
-    ConfigurationBannerPaymentOrdersEntity findRecordWithMaxDatePaymentByTermCode(@Param("termCode") String termCode);
+       SELECT c
+       FROM ConfigurationBannerPaymentOrdersEntity c
+       WHERE c.termCode = :termCode
+       AND c.maximumDatePayment = (
+           SELECT MAX(c2.maximumDatePayment)
+           FROM ConfigurationBannerPaymentOrdersEntity c2
+           WHERE c2.termCode = :termCode
+       )
+       """)
+    List<ConfigurationBannerPaymentOrdersEntity> findRecordsWithMaxDatePaymentByTermCode(@Param("termCode") String termCode);
 }

@@ -244,27 +244,24 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     /**
      * Obtiene los pagos pendientes según el tipo de identificación.
      */
-    private List<PaymentDataInformationDTO> getPendingPaymentsByType(String identification,
-            IdentificationTypeDTO type) {
+    private List<PaymentDataInformationDTO> getPendingPaymentsByType(String identification, IdentificationTypeDTO type) {
         return switch (type) {
             case IDENTIFICACION -> {
                 UsersDataDTO usersData = usersCom.getUserByPersonalIdentification(identification, tokenUsersMicroservice);
-                paymentService.listAllPaymentsPendingByIdentificationByNova(usersData.getBannerId(), identification);
+                paymentService.createPaymentsPendingByIdentificationByNova(usersData.getBannerId(), identification);
                 yield paymentService.listAllPaymentsPendingByIdentification(identification);
             }
             case BANNER_ID -> {
-                try{
-                    BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification,
-                            token);
+                try {
+                    BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification, token);
                     if (bannerData == null) {
                         throw new PersonNotFoundException("Person not found for the given banner ID: " + identification);
                     }
                     String personIdentification = bannerData.getIdentification();
                     if (personIdentification == null || personIdentification.isEmpty()) {
-                        throw new PersonNotFoundException(
-                                "Person found, but identification is missing for banner ID: " + identification);
+                        throw new PersonNotFoundException("Person found, but identification is missing for banner ID: " + identification);
                     }
-                    paymentService.listAllPaymentsPendingByIdentificationByNova(identification, personIdentification);
+                    paymentService.createPaymentsPendingByIdentificationByNova(identification, personIdentification);
                     yield paymentService.listAllPaymentsPendingByIdentification(personIdentification);
                 } catch (feign.FeignException.BadRequest e) {
                     throw new PersonNotFoundException(

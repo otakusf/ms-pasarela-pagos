@@ -97,15 +97,13 @@ public class ConfigurationBannerPaymentOrdersServiceImpl implements Configuratio
 
     @Override
     public Optional<LocalDateTime> getMaxDateIfAfterNowByTermCode(String termCode) {
-        ConfigurationBannerPaymentOrdersEntity paymentOrdersEntity = repository.findRecordWithMaxDatePaymentByTermCode(termCode);
+        List<ConfigurationBannerPaymentOrdersEntity> entities =
+                repository.findRecordsWithMaxDatePaymentByTermCode(termCode);
 
-        if (paymentOrdersEntity != null && paymentOrdersEntity.getMaximumDatePayment().isAfter(LocalDateTime.now())) {
-            return Optional.of(
-                paymentOrdersEntity.getMaximumDatePayment()
-            );
-        }
-
-        return Optional.empty();
+        return entities.stream()
+                .map(ConfigurationBannerPaymentOrdersEntity::getMaximumDatePayment)
+                .filter(date -> date.isAfter(LocalDateTime.now()))
+                .findFirst();
     }
 
 }

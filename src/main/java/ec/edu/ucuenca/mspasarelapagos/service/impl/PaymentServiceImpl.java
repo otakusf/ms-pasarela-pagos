@@ -35,6 +35,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Class service implement for payment
@@ -720,38 +721,33 @@ public class PaymentServiceImpl implements PaymentService {
                 .peek(payment -> {
                     if (payment.getPublicCode() == null || payment.getPublicCode().isEmpty()) {
                         payment.setPublicCode(UUID.randomUUID().toString());
+                        paymentRepository.save(payment);
                     }
-                    paymentRepository.save(payment);
                 })
                 .map(paymentDataInformationMapper::toPaymentDataInformationDTO)
-                .toList();
+                .collect(Collectors.toList());
     }
 
     @Override
-    public List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentificationByNova(String bannerId, String identification) {
-        log.info("Buscando pagos pendientes por Banner ID: {}", bannerId);
+    public void createPaymentsPendingByIdentificationByNova(String bannerId, String cedula) {
+        log.info("Buscando y creando pagos pendientes por Banner ID: {}", bannerId);
 
-        List<PaymentDataInformationDTO> result = new ArrayList<>();
-
-        // 1. Deudas pendientes (tipo C sin recibo)
         List<BannerFinancialTransaction> outstandingDebts =
                 bannerFinancialTransactionService.getTransactionsTypeCWithoutReceiptByBannerId(bannerId);
 
         log.info("Deudas encontradas: {}", outstandingDebts.size());
 
         for (BannerFinancialTransaction debt : outstandingDebts) {
-            String productId = String.valueOf(debt.getTransferNumber());
+            String productId = debt.getTransferNumber() + "-" + debt.getBannerId();
 
-            // ⬇️ Verificar fecha máxima de pago para el termCode
             Optional<LocalDateTime> maxDateOpt =
                     configurationBannerPaymentOrdersService.getMaxDateIfAfterNowByTermCode(debt.getTermCode());
 
             if (maxDateOpt.isEmpty()) {
-                log.info("La fecha máxima de pago para termCode={} ya expiró. Se omite la deuda: {}", debt.getTermCode(), productId);
-                continue; // no incluimos esta deuda
+                log.info("Fecha máxima para termCode={} vencida. Omitiendo deuda: {}", debt.getTermCode(), productId);
+                continue;
             }
 
-            // 2. Creamos NovaPaymentConfiguration
             NovaPaymentConfiguration config = new NovaPaymentConfiguration();
             config.setTermCode(debt.getTermCode());
             config.setBannerId(bannerId);
@@ -766,71 +762,59 @@ public class PaymentServiceImpl implements PaymentService {
                 throw new RuntimeException("Error serializando configuración a JSON", e);
             }
 
-            // 3. Verificamos si ya existe un pago con esta configuración
             List<PaymentEntity> existingPayments =
-                    paymentRepository.findPaymentsByIdentificationAndProductId(bannerId, productId, configJson);
+                    paymentRepository.findPaymentsByIdentificationAndProductId(cedula, productId, configJson);
 
-            PaymentEntity paymentEntity;
+            // Verificar si ya existe un pago válido
+            boolean hasValidPayment = existingPayments.stream()
+                    .anyMatch(p -> p.getPaymentOrder() == null ||
+                            !PaymentOrderStatus.COMPLETED.equals(p.getPaymentOrder().getPaymentOrderStatus()));
 
-            if (existingPayments.isEmpty()) {
-                log.info("Creando nuevo Payment para deuda: {}", productId);
-
-                OriginEntity origin = originRepository.findByIdOrigin(4L);
-
-                BigDecimal amount = BigDecimal.valueOf(debt.getAmount());
-                BigDecimal discountAmount = BigDecimal.ZERO;
-
-                LocalDateTime vigent = maxDateOpt.get();
-                String usuario = "system";
-                NaturalPersonDetailDTO person = personCom.searchNaturalPersonDetailByIdentification(identification, token);
-
-                // 4. Creamos y guardamos el PaymentEntity
-                paymentEntity = setPaymentNew(
-                        identification,
-                        person.getPersonId(),
-                        PaymentStatus.PENDING,
-                        origin,
-                        amount,
-                        discountAmount,
-                        amount,
-                        vigent,
-                        usuario,
-                        productId,
-                        debt.getDescription()
-                );
-
-                paymentEntity = paymentRepository.save(paymentEntity);
-
-                // 5. Creamos y guardamos PaymentConfigEntity
-                PaymentConfigEntity configEntity = PaymentConfigEntity.builder()
-                        .payment(paymentEntity)
-                        .configType(PaymentConfigurationEnum.NOVA_PAYMENT.name())
-                        .config(config)
-                        .build();
-
-                configEntity.setFechaCreacion(new Date());
-                configEntity.setUsuarioCreacion(usuario);
-
-                configEntity = paymentConfigRepository.save(configEntity);
-
-                paymentEntity.setConfigs(List.of(configEntity));
-
-                log.info("Payment creado con ID: {}", paymentEntity.getIdPayment());
-
-            } else {
-                paymentEntity = existingPayments.get(0);
-                log.info("Payment ya existente para deuda: {}", productId);
+            if (hasValidPayment) {
+                log.info("Ya existe un Payment válido para deuda: {}. No se crea uno nuevo.", productId);
+                continue;
             }
 
-            // 6. Mapear a DTO para respuesta
-            PaymentDataInformationDTO dto = paymentDataInformationMapper.toPaymentDataInformationDTO(paymentEntity);
+            log.info("Creando nuevo Payment para deuda: {}", productId);
 
-            result.add(dto);
+            OriginEntity origin = originRepository.findByIdOrigin(4L);
+
+            BigDecimal amount = BigDecimal.valueOf(debt.getAmount());
+            String usuario = "system";
+            NaturalPersonDetailDTO person = personCom.searchNaturalPersonDetailByIdentification(cedula, token);
+
+            PaymentEntity paymentEntity = setPaymentNew(
+                    cedula,
+                    person.getPersonId(),
+                    PaymentStatus.PENDING,
+                    origin,
+                    amount,
+                    BigDecimal.ZERO,
+                    amount,
+                    maxDateOpt.get(),
+                    usuario,
+                    productId,
+                    debt.getDescription()
+            );
+
+            paymentEntity = paymentRepository.save(paymentEntity);
+
+            PaymentConfigEntity configEntity = PaymentConfigEntity.builder()
+                    .payment(paymentEntity)
+                    .configType(PaymentConfigurationEnum.NOVA_PAYMENT.name())
+                    .config(config)
+                    .build();
+
+            configEntity.setFechaCreacion(new Date());
+            configEntity.setUsuarioCreacion(usuario);
+
+            paymentConfigRepository.save(configEntity);
+
+            log.info("Payment creado con ID: {}", paymentEntity.getIdPayment());
         }
 
-        return result;
+        log.info("Proceso de creación de pagos finalizado para bannerId={}", bannerId);
     }
-
 
 
     @Override

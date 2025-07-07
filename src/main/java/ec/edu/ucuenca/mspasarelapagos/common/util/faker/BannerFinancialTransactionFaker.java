@@ -40,7 +40,7 @@ public class BannerFinancialTransactionFaker {
                 "C00058646", "C00020535", "C00058785", "C00058812", "C00029501", "C00110415", "C00110415", "C00059459",
                 "C00059610", "C00059673", "C00059710"
         };
-        String[] termCodes = {"202500", "202533", "202550", "202564", "202573"};
+        String[] termCodes = {"202571", "202573", "202564", "202561", "202500","202533","202550"};
 
         // Seleccionar estudiantes que tendrán deudas (mitad aleatoria)
         Set<String> conDeuda = new HashSet<>();
