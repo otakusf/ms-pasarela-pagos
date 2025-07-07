@@ -45,6 +45,15 @@ import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.users.dto.UsersDataD
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.*;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -102,6 +111,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     }
 
     @Override
+    @Transactional
     public PaymentOrderStatusDTO createPaymentOrder(CreatePaymentOrderPacificoBankDTO paymentOrderDTO) {
         // Validar la sesión del cliente
         var clientSession = clientSessionService.isSessionValid(paymentOrderDTO.getSessionId());
@@ -111,9 +121,6 @@ public class PacificoBankServiceImpl implements PacificoBankService {
 
         // Obtener los pagos correspondientes
         var payments = paymentService.findPaymentsByPublicCode(paymentOrderDTO.getPaymentIds());
-
-        // Cambiar la plataforma de pago
-        changePlataformPay(payments);
 
         NaturalPersonDetailDTO personDetailDTO = personCom
                 .searchNaturalPersonDetailByIdentification(paymentOrderDTO.getIdentification(), token);
@@ -128,6 +135,9 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         // Completar los pagos
         completePayments(payments, paymentOrderEntity.getIdPaymentOrder());
 
+        // Cambiar la plataforma de pago
+        changePlataformPay(payments);
+
         // Retornar el estado de la orden
         return new PaymentOrderStatusDTO(paymentOrderEntity.getPublicCode(),
                 paymentOrderEntity.getPaymentOrderStatus());
@@ -139,6 +149,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     }
 
     @Override
+    @Transactional
     public PaymentOrderStatusDTO reversePaymentOrder(String paymentOrderId, String observation) {
         // Obtener la orden de pago
         PaymentOrderEntity paymentOrder = paymentOrderService.getPaymentOrderByPublicCode(paymentOrderId);
@@ -207,7 +218,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     private void changePlataformPay(List<PaymentEntity> payments) {
         payments.forEach(payment -> {
             try {
-                paymentOrderService.changeTypePlataformPay(payment.getIdPayment(), 3L);
+                paymentOrderService.changeTypePlataformPay(payment.getIdPayment(), 4L);
             } catch (Exception e) {
                 log.error("Error changing plataform pay with ID: {}", payment.getIdPayment(), e);
                 throw new PasarelaPagosException(
