@@ -9,8 +9,9 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 @JsonSubTypes({
         @JsonSubTypes.Type(value = NovaCourseConfigDTO.class, name = "NOVA_COURSE"),
         @JsonSubTypes.Type(value = TicketConfigDTO.class, name = "TICKET"),
+        @JsonSubTypes.Type(value = NovaPaymentConfigDTO.class, name = "NOVA_PAYMENT")
 })
 public interface PaymentConfigDTO {
-
     PaymentConfigurationEnum getConfigType();
 }
+

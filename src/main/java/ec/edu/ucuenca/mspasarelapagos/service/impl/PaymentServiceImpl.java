@@ -765,15 +765,18 @@ public class PaymentServiceImpl implements PaymentService {
             List<PaymentEntity> existingPayments =
                     paymentRepository.findPaymentsByIdentificationAndProductId(cedula, productId, configJson);
 
-            // Verificar si ya existe un pago válido
-            boolean hasValidPayment = existingPayments.stream()
-                    .anyMatch(p -> p.getPaymentOrder() == null ||
-                            !PaymentOrderStatus.COMPLETED.equals(p.getPaymentOrder().getPaymentOrderStatus()));
+            boolean alreadyExists = existingPayments.stream()
+                    .anyMatch(p ->
+                            ("S".equals(p.getEstaActivo())) &&
+                                    (PaymentStatus.PENDING.equals(p.getPaymentStatus()) ||
+                                            PaymentStatus.COMPLETED.equals(p.getPaymentStatus()))
+                    );
 
-            if (hasValidPayment) {
-                log.info("Ya existe un Payment válido para deuda: {}. No se crea uno nuevo.", productId);
+            if (alreadyExists) {
+                log.info("Ya existe un Payment con estado PENDING o COMPLETED para deuda: {}. No se crea uno nuevo.", productId);
                 continue;
             }
+
 
             log.info("Creando nuevo Payment para deuda: {}", productId);
 
