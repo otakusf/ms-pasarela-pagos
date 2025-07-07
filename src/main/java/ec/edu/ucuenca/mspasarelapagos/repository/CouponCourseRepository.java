@@ -34,7 +34,7 @@ public interface CouponCourseRepository extends JpaRepository<CouponCourseEntity
      * @return coupon course entity
      */
     @Query(value = "SELECT * FROM coupon_course WHERE esta_Activo = 'S' AND product_id = :productId AND coupon_id = :couponId", nativeQuery = true)
-    CouponCourseEntity findByCourseIdAndCouponId(@Param("productId") String productId,
+    CouponCourseEntity findByCourseIdAndCouponId(@Param("productId") Long productId,
             @Param("couponId") Long couponId);
 
     @Query(value = "SELECT * FROM coupon_course WHERE product_id = :productId AND coupon_id = :couponId", nativeQuery = true)
@@ -49,4 +49,7 @@ public interface CouponCourseRepository extends JpaRepository<CouponCourseEntity
      */
     @Query(value = "SELECT * FROM coupon_course WHERE esta_Activo = 'S' AND coupon_id = :couponId", nativeQuery = true)
     List<CouponCourseEntity> listCouponCourseByCouponId(@Param("couponId") Long couponId);
+
+    @Query(value = "SELECT * FROM coupon_course WHERE esta_Activo = 'S' AND  product_id = :productId AND auto_apply", nativeQuery = true)
+    List<CouponCourseEntity> listAutoCouponCourseByProductIdAndCouponId(@Param("productId") Long productId);
 }

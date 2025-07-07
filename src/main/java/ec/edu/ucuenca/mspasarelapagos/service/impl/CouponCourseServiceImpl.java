@@ -59,8 +59,6 @@ public class CouponCourseServiceImpl implements CouponCourseService {
     private final CouponCourseMapper couponCourseMapper;
     private final ProductVirtualKeyService productVirtualKeyService;
 
-    private final AutomaticDiscountConfigService autoConfigService;
-
     /**
      * Method that creates new Coupon Course
      * 
@@ -96,13 +94,16 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             System.out.println(couponCourseEntity);
 
             if (couponCourseEntity != null) {
-                return updateActiveCouponCourse(couponCourseEntity);
+                CouponCourseDto dto = updateActiveCouponCourse(couponCourseEntity);
+                dto.setProductId(couponCourse.getProductId());
+                return dto;
             }
 
             // CouponCourseDto couponCourseNew = null;
 
             couponCourseEntity = couponCourseRepository.save(
-                    setCouponCourse(couponEntity, productVirtualKeyEntity, couponCourse.getPersonLimit()));
+                    setCouponCourse(couponEntity, productVirtualKeyEntity, couponCourse.getPersonLimit(),
+                            couponCourse.getAutoApply()));
 
             // couponCourseNew = couponCourseMapper.entityTo(couponCourseEntity);
             // couponCourseNew.setAutoApply(couponCourse.getAutoApply());
@@ -110,26 +111,31 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             // TODO: The coupon course at some point should be tied to virtual key to it can
             // be applied to another other origins. For now its just EC
             //
-            if (couponCourse.getAutoApply()) {
+            // if (couponCourse.getAutoApply()) {
+            //
+            // Map<String, Object> keyBody = new HashMap<>();
+            // keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
+            // keyBody.put("crn", couponCourseEntity.getProductId());
+            // keyBody.put("lvlCode", "EC");
+            // keyBody.put("termCode", "202500");
+            // keyBody.put("programCode", "ECECPGENE01");
+            //
+            // AutoDiscountConfigCreateDTO autoConfigCreateDto =
+            // AutoDiscountConfigCreateDTO.builder()
+            // .productBody(keyBody).build();
+            //
+            // // The originID should come from some kind of DTO but for now 1L (EC origin)
+            // is
+            // // fine
+            // autoConfigService.createConfig(couponCourseEntity.getCoupon().getIdCoupon(),
+            // 1L, autoConfigCreateDto);
+            //
+            // }
 
-                Map<String, Object> keyBody = new HashMap<>();
-                keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
-                keyBody.put("crn", couponCourseEntity.getProductId());
-                keyBody.put("lvlCode", "EC");
-                keyBody.put("termCode", "202500");
-                keyBody.put("programCode", "ECECPGENE01");
-
-                AutoDiscountConfigCreateDTO autoConfigCreateDto = AutoDiscountConfigCreateDTO.builder()
-                        .productBody(keyBody).build();
-
-                // The originID should come from some kind of DTO but for now 1L (EC origin) is
-                // fine
-                autoConfigService.createConfig(couponCourseEntity.getCoupon().getIdCoupon(), 1L, autoConfigCreateDto);
-
-            }
-
-            log.info("SUCCESS CREATE COUPON COURSE WITH ID: " + couponCourseNew.getIdCouponCourse());
-            return couponCourseNew;
+            log.info("SUCCESS CREATE COUPON COURSE WITH ID: " + couponCourseEntity.getIdCouponCourse());
+            CouponCourseDto dto = couponCourseMapper.entityTo(couponCourseEntity);
+            dto.setProductId(couponCourse.getProductId());
+            return dto;
 
         } catch (MapperException exe) {
             log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourse.getCouponId());
@@ -151,7 +157,23 @@ public class CouponCourseServiceImpl implements CouponCourseService {
     @Override
     public CouponCourseDto deleteCouponCourse(long idCoupon, String idProduct) {
         try {
-            CouponCourseEntity entity = couponCourseRepository.findByCourseIdAndCouponId(idProduct, idCoupon);
+
+            Map<String, Object> keyBody = new HashMap<>();
+            keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
+            keyBody.put("crn", idProduct);
+            keyBody.put("lvlCode", "EC");
+            keyBody.put("termCode", "202500");
+            keyBody.put("programCode", "ECECPGENE01");
+
+            ProductVirtualKeyEntity productVirtualKeyEntity = productVirtualKeyService.getVirtualKey(1L, keyBody);
+
+            if (productVirtualKeyEntity == null) {
+                log.error("ERROR, COUPONCOURSE NOT FOUND");
+                throw new PasarelaPagosException("ERROR, COUPONCOURSE", HttpStatus.NOT_FOUND);
+            }
+
+            CouponCourseEntity entity = couponCourseRepository
+                    .findByCourseIdAndCouponId(productVirtualKeyEntity.getIdProductKey(), idCoupon);
             if (entity == null) {
                 log.error("ERROR, COUPONCOURSE NOT FOUND");
                 throw new PasarelaPagosException("ERROR, COUPONCOURSE", HttpStatus.NOT_FOUND);
@@ -182,6 +204,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             CouponCourseDto dto = couponCourseMapper.entityTo(couponCourseRepository
                     .save(entity));
             log.info("SUCCESS DELETE COUPONCOURSE WITH ID: " + entity.getIdCouponCourse());
+            dto.setProductId(idProduct);
             return dto;
         } catch (MapperException exe) {
             log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: " + idCoupon + " - " + idProduct);
@@ -201,8 +224,24 @@ public class CouponCourseServiceImpl implements CouponCourseService {
      */
     @Override
     public CouponCourseDto updateCouponCourse(CouponCourseUpdateDto couponCourseUpdate) {
+
+        Map<String, Object> keyBody = new HashMap<>();
+        keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
+        keyBody.put("crn", couponCourseUpdate.getProductId());
+        keyBody.put("lvlCode", "EC");
+        keyBody.put("termCode", "202500");
+        keyBody.put("programCode", "ECECPGENE01");
+
+        ProductVirtualKeyEntity productVirtualKeyEntity = productVirtualKeyService.getVirtualKey(1L, keyBody);
+
+        if (productVirtualKeyEntity == null) {
+            log.error("ERROR, COUPONCOURSE NOT FOUND");
+            throw new PasarelaPagosException("ERROR, COUPONCOURSE", HttpStatus.NOT_FOUND);
+        }
+
         CouponCourseEntity couponCourseEntity = couponCourseRepository
-                .findByCourseIdAndCouponId(couponCourseUpdate.getProductId(), couponCourseUpdate.getCouponId());
+                .findByCourseIdAndCouponId(productVirtualKeyEntity.getIdProductKey(), couponCourseUpdate.getCouponId());
+
         if (couponCourseEntity == null) {
             log.error("ERROR, COUPON COURSE NOT FOUND");
             throw new PasarelaPagosException("ERROR, COUPON COURSE NOT FOUND", HttpStatus.NOT_FOUND);
@@ -211,6 +250,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
         try {
             CouponCourseDto couponCourseNew = couponCourseMapper
                     .entityTo(couponCourseRepository.save(couponCourseEntity));
+            couponCourseNew.setProductId(couponCourseUpdate.getProductId());
             log.info("SUCCESS UPDATE COUPON COURSE WITH ID: " + couponCourseNew.getIdCouponCourse());
             return couponCourseNew;
         } catch (MapperException exe) {
@@ -235,11 +275,12 @@ public class CouponCourseServiceImpl implements CouponCourseService {
      * @return coupon course
      */
     public CouponCourseEntity setCouponCourse(CouponEntity couponEntity, ProductVirtualKeyEntity productKey,
-            int personLimit) {
+            int personLimit, Boolean autoApply) {
         CouponCourseEntity couponCourseEntity = new CouponCourseEntity();
         couponCourseEntity.setCoupon(couponEntity);
         couponCourseEntity.setProductId(productKey);
         couponCourseEntity.setPersonLimit(personLimit);
+        couponCourseEntity.setAutoApply(autoApply);
         couponCourseEntity.setFechaCreacion(new Date());
         try {
             couponCourseEntity.setUsuarioCreacion(new DatosSession().recuperaUsuario());
@@ -263,40 +304,43 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             log.error("ERROR, COUPON COURSE NOT FOUND WITH ID COPUON: " + idCoupon);
             throw new PasarelaPagosException("ERROR, COUPON COURSE NOT FOUND WITH ID COUPON: " + idCoupon,
                     HttpStatus.NOT_FOUND);
-        } else {
-            List<CouponCourseListDto> listCouponCourseListDto = new ArrayList<>();
-            for (CouponCourseEntity couponCourseEntity : listCouponCourse) {
-                try {
-                    CouponCourseListDto couponCourse = couponCourseMapper.entityCourseTo(couponCourseEntity);
-                    couponCourse.setCouponUsed(false);
-
-                    // Check which course the coupon was used for
-                    // First we need to know the payments made for the course
-                    List<PaymentEntity> paymentsList = paymentRepository
-                            .ListPaymentsByIdCourse(couponCourseEntity.getProductId());
-
-                    // Now we want to know if a relationship exist between the coupon and the
-                    // payment
-                    for (PaymentEntity payment : paymentsList) {
-                        PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
-                                .findPaymentCouponByIdPaymentandIdCoupon(payment.getIdPayment(), idCoupon);
-
-                        // If there is at least one relation, we set the used as true and continue
-                        if (paymentCouponEntity != null) {
-                            couponCourse.setCouponUsed(true);
-                            break;
-                        }
-                    }
-
-                    listCouponCourseListDto.add(couponCourse);
-                } catch (MapperException exe) {
-                    log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourseEntity.getIdCouponCourse());
-                    throw new MapperException(
-                            "ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourseEntity.getIdCouponCourse(), exe);
-                }
-            }
-            return listCouponCourseListDto;
         }
+        List<CouponCourseListDto> listCouponCourseListDto = new ArrayList<>();
+        for (CouponCourseEntity couponCourseEntity : listCouponCourse) {
+            try {
+                CouponCourseListDto couponCourse = couponCourseMapper.entityCourseTo(couponCourseEntity);
+                couponCourse.setCouponUsed(false);
+
+                // This is a dangerous cast
+                couponCourse.setProductId(couponCourseEntity.getProductId().getKeyBody().get("crn").toString());
+
+                // Check which course the coupon was used for
+                // First we need to know the payments made for the course
+                List<PaymentEntity> paymentsList = paymentRepository
+                        .ListPaymentsByIdCourse(couponCourse.getProductId());
+
+                // Now we want to know if a relationship exist between the coupon and the
+                // payment
+                for (PaymentEntity payment : paymentsList) {
+                    PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
+                            .findPaymentCouponByIdPaymentandIdCoupon(payment.getIdPayment(), idCoupon);
+
+                    // If there is at least one relation, we set the used as true and continue
+                    if (paymentCouponEntity != null) {
+                        couponCourse.setCouponUsed(true);
+                        break;
+                    }
+                }
+
+                listCouponCourseListDto.add(couponCourse);
+            } catch (MapperException exe) {
+                log.error("ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourseEntity.getIdCouponCourse());
+                throw new MapperException(
+                        "ERROR MAPPING ENTITY FOR COUPON COURSE: " + couponCourseEntity.getIdCouponCourse(), exe);
+            }
+        }
+        return listCouponCourseListDto;
+
     }
 
     /**
@@ -311,8 +355,8 @@ public class CouponCourseServiceImpl implements CouponCourseService {
         if (couponCourse.getPersonLimit() != null) {
             couponCourseEntity.setPersonLimit(couponCourse.getPersonLimit());
         }
-        if (couponCourse.getProductIdNew() != null) {
-            couponCourseEntity.setProductId(String.valueOf(couponCourse.getProductIdNew()));
+        if (couponCourse.getAutoApply() != null) {
+            couponCourseEntity.setAutoApply(couponCourse.getAutoApply());
         }
         couponCourseEntity.setFechaActualizacion(new Date());
         try {

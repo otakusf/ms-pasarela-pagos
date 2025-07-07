@@ -287,7 +287,6 @@ public class BannerServiceImpl implements BannerService {
                 .admissionTypeCode("AG")
                 .studentTypeCode("N")
                 .residenceCode("L")
-                // FIXME: Change this to a process to get the course entryTerm
                 .entryTermCode(novaConfig.getTermCode())
                 .levelCode(novaConfig.getLvlCode())
                 .campusCode(BannerCampusCode.CEN.toString())

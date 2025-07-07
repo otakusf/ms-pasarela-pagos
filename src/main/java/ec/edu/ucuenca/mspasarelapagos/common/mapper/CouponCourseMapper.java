@@ -30,7 +30,8 @@ public interface CouponCourseMapper {
      */
     @Mapping(source = "idCouponCourse", target = "idCouponCourse")
     @Mapping(source = "coupon.idCoupon", target = "couponId")
-    @Mapping(source = "productId.idProductKey", target = "productId")
+    // @Mapping(source = "productId.idProductKey", target = "productId")
+    @Mapping(target = "productId", ignore = true)
     @Mapping(source = "personLimit", target = "personLimit")
     CouponCourseListDto entityCourseTo(CouponCourseEntity couponCourseEntity);
 }

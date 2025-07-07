@@ -28,7 +28,7 @@ public class CouponCourseListDto {
     /**
      * id of course
      */
-    private Long productId;
+    private String productId;
 
     private Boolean autoApply;
     /**

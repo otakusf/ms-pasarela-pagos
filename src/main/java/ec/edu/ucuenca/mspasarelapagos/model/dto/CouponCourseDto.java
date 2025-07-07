@@ -35,7 +35,7 @@ public class CouponCourseDto {
      * id course related with coupon
      */
     @NotNull(message = "THE PRODUCT IS REQUIRED")
-    private Long productId;
+    private String productId;
     /**
      * person limit of the coupon course by course.
      */
