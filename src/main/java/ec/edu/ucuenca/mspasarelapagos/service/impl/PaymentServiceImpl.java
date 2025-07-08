@@ -8,6 +8,7 @@ import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
@@ -199,6 +200,17 @@ public class PaymentServiceImpl implements PaymentService {
                 PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                         .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
 
+                Map<String, Object> keyBody = new HashMap<>();
+                keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
+                keyBody.put("crn", paymentEntity.getProductId());
+                keyBody.put("lvlCode", "EC");
+                keyBody.put("termCode", "202500");
+                keyBody.put("programCode", "ECECPGENE01");
+
+                ProductVirtualKeyEntity productVirtualKeyEntity = productVirtualKeyService.getOrCreateVirtualKey(
+                        paymentEntity.getOrigin().getIdOrigin(),
+                        keyBody);
+
                 if (paymentCouponEntity != null) {
                     // paymentCouponEntity.setEstaActivo("N");
                     // paymentCouponEntity.setFechaActualizacion(new Date());
@@ -207,7 +219,7 @@ public class PaymentServiceImpl implements PaymentService {
                     // What a horrible line I just wrote. I just want to add one to the limit of the
                     // coupon since the payment is being rejected
                     CouponCourseEntity couponCourseEntity = this.couponCourseRepository.findByCourseIdAndCouponId(
-                            paymentEntity.getProductId(), paymentCouponEntity.getCoupon().getIdCoupon());
+                            productVirtualKeyEntity.getIdProductKey(), paymentCouponEntity.getCoupon().getIdCoupon());
                     couponCourseEntity.setPersonLimit(couponCourseEntity.getPersonLimit() + 1);
 
                     // The idea is simple, since the payment its rejected, we have to put back the
@@ -692,13 +704,26 @@ public class PaymentServiceImpl implements PaymentService {
                         "ERROR, PAYMENT Is NOT PENDING", HttpStatus.BAD_REQUEST);
             }
 
+            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+                    .getConfig();
+
             PaymentCouponEntity paymentCouponEntity = paymentCouponRepository.findPaymentCouponByIdPayment(paymentId);
+
+            Map<String, Object> keyBody = new HashMap<>();
+            keyBody.put("configType", config.getConfigType());
+            keyBody.put("crn", paymentEntity.getProductId());
+            keyBody.put("lvlCode", config.getLvlCode());
+            keyBody.put("termCode", config.getTermCode());
+            keyBody.put("programCode", config.getProgramCode());
+
+            ProductVirtualKeyEntity virtualKey = productVirtualKeyService
+                    .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
 
             // If the payment had a coupon applied we have to remove it
             if (paymentCouponEntity != null) {
                 paymentCouponEntity.setEstaActivo("N");
                 CouponCourseEntity couponCourseEntity = couponCourseRepository.findByCourseIdAndCouponId(
-                        paymentEntity.getProductId(), paymentCouponEntity.getCoupon().getIdCoupon());
+                        virtualKey.getIdProductKey(), paymentCouponEntity.getCoupon().getIdCoupon());
                 couponCourseEntity.setPersonLimit(couponCourseEntity.getPersonLimit() + 1);
 
                 paymentCouponRepository.save(paymentCouponEntity);
@@ -751,11 +776,24 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                 .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
 
+        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+                .getConfig();
+
+        Map<String, Object> keyBody = new HashMap<>();
+        keyBody.put("configType", config.getConfigType());
+        keyBody.put("crn", paymentEntity.getProductId());
+        keyBody.put("lvlCode", config.getLvlCode());
+        keyBody.put("termCode", config.getTermCode());
+        keyBody.put("programCode", config.getProgramCode());
+
+        ProductVirtualKeyEntity virtualKey = productVirtualKeyService
+                .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
+
         // If the payment had a coupon applied we have to remove it
         if (paymentCouponEntity != null) {
             paymentCouponEntity.setEstaActivo("N");
             CouponCourseEntity couponCourseEntity = couponCourseRepository.findByCourseIdAndCouponId(
-                    paymentEntity.getProductId(), paymentCouponEntity.getCoupon().getIdCoupon());
+                    virtualKey.getIdProductKey(), paymentCouponEntity.getCoupon().getIdCoupon());
             couponCourseEntity.setPersonLimit(couponCourseEntity.getPersonLimit() + 1);
 
             paymentCouponRepository.save(paymentCouponEntity);
