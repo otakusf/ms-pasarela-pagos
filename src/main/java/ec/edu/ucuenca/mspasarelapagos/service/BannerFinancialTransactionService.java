@@ -31,5 +31,9 @@ public interface BannerFinancialTransactionService {
      */
     List<BannerFinancialTransaction> getDiscountsByBannerId(String bannerId);
 
+    BannerFinancialTransaction generateDebt(String bannerId, String termCode, double amount);
 
+    BannerFinancialTransaction payDebtByTransferNumber(Long debtId);
+
+    BannerFinancialTransaction applyDiscount(String bannerId, String termCode, double discountAmount);
 }

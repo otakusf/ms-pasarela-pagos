@@ -19,6 +19,15 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneTransactionDTO;
 
+import ec.edu.ucuenca.util.exception.UCuencaException;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.Date;
+import java.util.List;
+
 public interface PaymentOrderService {
         PaymentOrderDto createPaymentOrder(CreatePayentOrderDTO paymentOrder);
 
@@ -45,9 +54,10 @@ public interface PaymentOrderService {
 
         PaymentOrderDto changeTypePlataformPay(Long idPaymentOrder, Long idTypePlataformPay);
 
-        PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto);
+        PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto) throws UCuencaException;
 
-        PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO);
+        PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO)
+                        throws UCuencaException;
 
         PaymentOrderDto rejectPaymentOrder(RejectPaymentOrderDto rejectPayment);
 
