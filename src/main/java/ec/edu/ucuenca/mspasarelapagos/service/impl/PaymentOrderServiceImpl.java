@@ -329,7 +329,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         log.info("SUCCESS: PAYMENT COMPLETE {} — STARTING CONFIG PROCESSING",
                 paymentCompleteDto.getIdPaymentOrder());
 
-        // 👇 Obtener configType desde plataformPay.name directamente
+        //Obtener configType desde plataformPay.name directamente
         String configTypeStr = paymentOrderEntity.getPlataformPay().getName();
         PaymentConfigurationEnum configType;
         try {
@@ -358,7 +358,6 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
         return paymentOrderMapper.entityToDto(paymentOrderEntity);
     }
-
 
     @Transactional
     @Override

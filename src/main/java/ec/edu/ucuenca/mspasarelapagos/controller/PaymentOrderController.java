@@ -6,6 +6,7 @@ import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneConfirmationResDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneTransactionDTO;
+import ec.edu.ucuenca.util.exception.UCuencaException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -100,7 +101,7 @@ public class PaymentOrderController {
 
     @PutMapping("/completePaymentOrder")
     public ResponseEntity<PaymentOrderDto> completePaymentOrder(
-            @Valid @RequestBody PaymentOrderCompleteDto paymentCompleteDto) {
+            @Valid @RequestBody PaymentOrderCompleteDto paymentCompleteDto) throws UCuencaException {
         PaymentOrderDto completedPaymentOrder = paymentOrderService.completePaymentOrder(paymentCompleteDto);
         return ResponseEntity.ok(completedPaymentOrder);
     }
@@ -249,7 +250,7 @@ public class PaymentOrderController {
 
     @PostMapping("/completePayphonePaymentOrder")
     public ResponseEntity<PaymentOrderDto> completePayphonePaymentOrder(
-            @Valid @RequestBody PayphoneTransactionDTO transaction) {
+            @Valid @RequestBody PayphoneTransactionDTO transaction) throws UCuencaException {
 
         PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(transaction);
         // After confirmation payphone wont reverse the payment so we better make damn

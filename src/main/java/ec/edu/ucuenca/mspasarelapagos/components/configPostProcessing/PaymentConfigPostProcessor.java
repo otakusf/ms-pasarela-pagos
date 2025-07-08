@@ -17,6 +17,14 @@ public interface PaymentConfigPostProcessor {
                        String payphoneTransactionId,
                        BillDataEntity billData,
                        DatosSession datosSession) throws UCuencaException;
+
+    default PaymentDto changeStatusPayment(PaymentEntity paymentEntity,
+                                           PaymentCouponEntity paymentCouponEntity,
+                                           String payphoneTransactionId,
+                                           BillDataEntity billData,
+                                           DatosSession datosSession) {
+        throw new UnsupportedOperationException("ChangeStatus not supported for config: " + getConfigType());
+    }
 }
 
 

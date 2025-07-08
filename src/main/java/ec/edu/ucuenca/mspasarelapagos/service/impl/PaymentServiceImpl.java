@@ -4,6 +4,7 @@ import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentConfigMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentDataInformationMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
+import ec.edu.ucuenca.mspasarelapagos.components.configPostProcessing.PaymentConfigPostProcessor;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
@@ -65,10 +66,9 @@ public class PaymentServiceImpl implements PaymentService {
     private final SubOriginEmailConfigRepository subOriginEmailConfigRepository;
     private final ComponentsBannerCom bannerCom;
     private final SendEmailService sendEmailService;
-    private final SubOriginService subOriginService;
-    private final ProductVirtualKeyService productVirtualKeyService;
     private final BannerFinancialTransactionService bannerFinancialTransactionService;
     private final ConfigurationBannerPaymentOrdersService configurationBannerPaymentOrdersService;
+    private final List<PaymentConfigPostProcessor> postProcessors;
 
     @Value("${intercomToken}")
     private String token;
@@ -448,32 +448,6 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     /**
-     * Method that update payment to canceled
-     * 
-     * @param discountValue
-     * @param paymentEntity
-     * @param userUpdate
-     * @param payphoneTransactionId
-     * @return paymentEntity
-     */
-    public PaymentEntity updateCanceledPay(BigDecimal discountValue, PaymentEntity paymentEntity, String userUpdate,
-            String payphoneTransactionId) {
-        PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
-        paymentEntity.setTotalDiscountAmount(discountValue);
-
-        // When a payment is in review, the discount from a coupon was already processed
-        // so no need to add the discount again
-        if (!paymentEntity.getPaymentStatus().equals(PaymentStatus.REVIEW))
-            paymentEntity.setTotalAmount(paymentEntity.getTotalAmount().subtract(discountValue));
-        paymentEntity.setPaymentStatus(paymentStatus);
-        paymentEntity.setPaymentDate(LocalDateTime.now());
-        paymentEntity.setPublicCode(payphoneTransactionId);
-        paymentEntity.setFechaActualizacion(new Date());
-        paymentEntity.setUsuarioActualizacion(userUpdate);
-        return paymentRepository.save(paymentEntity);
-    }
-
-    /**
      * Method that return origin by id origin
      * 
      * @param originId
@@ -532,126 +506,26 @@ public class PaymentServiceImpl implements PaymentService {
      * @param payphoneTransactionId
      * @return
      */
-    public PaymentDto changeStatusPayment(PaymentEntity paymentEntity, PaymentCouponEntity paymentCouponEntity,
-            String payphoneTransactionId, BillDataEntity billData) {
+    public PaymentDto changeStatusPayment(PaymentEntity paymentEntity,
+                                          PaymentCouponEntity paymentCouponEntity,
+                                          String payphoneTransactionId,
+                                          BillDataEntity billData) {
         DatosSession datosSession = new DatosSession();
-        NaturalPersonDetailDTO personDetailDTO = personCom
-                .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
-        OriginEntity origin = paymentEntity.getOrigin();
+        PaymentConfigurationEnum configType =
+                PaymentConfigurationEnum.valueOf(paymentEntity.getConfigs().get(0).getConfigType());
 
-        try {
+        PaymentConfigPostProcessor processor = postProcessors.stream()
+                .filter(p -> p.getConfigType() == configType)
+                .findFirst()
+                .orElseThrow(() -> new PasarelaPagosException(
+                        "No processor found for config: " + configType, HttpStatus.INTERNAL_SERVER_ERROR));
 
-            BigDecimal amontDiscount = (paymentCouponEntity == null) ? BigDecimal.valueOf(0L)
-                    : paymentCouponEntity.getDiscountAmount();
+        log.info("Invocando changeStatusPayment de processor {}", processor.getClass().getSimpleName());
 
-            PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
-                    datosSession.recuperaUsuario(), payphoneTransactionId));
-
-            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
-                    .getConfig();
-            // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
-
-            // For the record, we had to launch this in a hurry, payments before 27/03/2025
-            // where made specifically for "Idiomas" so the term will be 202550, I dont like
-            // this fix but for now is ok
-            // Parse March 26, 2025 into a Date
-            // SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-            // Date march272025 = sdf.parse("27/03/2025");
-            // if (paymentEntity.getFechaCreacion().before(march272025))
-            // currentTerm = "202550";
-
-            ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
-                    .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);
-
-            // Send email to user
-            sendEmailService.sendCompleteEmail(personDetailDTO.getNames(),
-                    Collections.singletonList(billData.getEmail()),
-                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
-                    paymentEntity.getPaymentOrder().getPlataformPay().getName(), courseOfferDTO.getCrseTitle(),
-                    paymentEntity.getIdPayment(),
-                    paymentEntity.getIdentification(),
-                    LocalDate.now(),
-                    courseOfferDTO.getCrn().toString());
-
-            // In a future the payment will be conected directly to the virtualKey so we
-            // dont have to build this manually
-            Map<String, Object> keyBody = new HashMap<>();
-            keyBody.put("configType", config.getConfigType());
-            keyBody.put("crn", paymentEntity.getProductId());
-            keyBody.put("lvlCode", config.getLvlCode());
-            keyBody.put("termCode", config.getTermCode());
-            keyBody.put("programCode", config.getProgramCode());
-
-            ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getVirtualKey(origin.getIdOrigin(), keyBody);
-
-            if (virtualKey == null) {
-                // Send email to origin/sub-origin
-                sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
-                        paymentEntity.getPaymentStatus(),
-                        paymentEntity.getTotalAmount(),
-                        origin.getPersonInCharge(),
-                        paymentEntity.getPaymentOrder().getPlataformPay().getName(),
-                        courseOfferDTO.getCrseTitle(),
-                        paymentEntity.getIdPayment(),
-                        paymentEntity.getIdentification(),
-                        LocalDate.now(),
-                        courseOfferDTO.getCrn().toString());
-
-                // Early return to avoid extra steps
-                return paymentDto;
-            }
-
-            List<SubOriginEmailConfigEntity> emailConfigs = subOriginEmailConfigRepository
-                    .findByVirtualKeyId(virtualKey.getIdProductKey());
-
-            if (emailConfigs.size() == 0) {
-                // Send email to origin/sub-origin
-                sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
-                        paymentEntity.getPaymentStatus(),
-                        paymentEntity.getTotalAmount(),
-                        origin.getPersonInCharge(),
-                        paymentEntity.getPaymentOrder().getPlataformPay().getName(),
-                        courseOfferDTO.getCrseTitle(),
-                        paymentEntity.getIdPayment(),
-                        paymentEntity.getIdentification(),
-                        LocalDate.now(),
-                        courseOfferDTO.getCrn().toString());
-
-                // Early return to avoid extra steps
-                return paymentDto;
-            }
-
-            // That 'var' makes me kind of uncomfortable
-            for (var emailConfig : emailConfigs) {
-
-                SubOriginEntity subOrigin = emailConfig.getSubOrigin();
-
-                List<String> emails = subOrigin.getEmails().stream()
-                        .map(SubOriginEmailEntity::getEmail).toList();
-
-                // Send email to origin/sub-origin
-                sendEmailService.sendEmailSuppliers(emails,
-                        paymentEntity.getPaymentStatus(),
-                        paymentEntity.getTotalAmount(),
-                        subOrigin.getName(),
-                        paymentEntity.getPaymentOrder().getPlataformPay().getName(),
-                        courseOfferDTO.getCrseTitle(),
-                        paymentEntity.getIdPayment(),
-                        paymentEntity.getIdentification(),
-                        LocalDate.now(),
-                        courseOfferDTO.getCrn().toString());
-
-            }
-
-            return paymentDto;
-        } catch (MapperException e) {
-            log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
-            throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT: ", e);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        return processor.changeStatusPayment(paymentEntity, paymentCouponEntity, payphoneTransactionId, billData, datosSession);
     }
+
 
     /**
      * 
