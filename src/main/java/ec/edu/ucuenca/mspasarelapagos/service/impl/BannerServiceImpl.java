@@ -286,7 +286,7 @@ public class BannerServiceImpl implements BannerService {
                 .entryTermCode(novaConfig.getTermCode())
                 .levelCode(novaConfig.getLvlCode())
                 // .campusCode(BannerCampusCode.CEN.toString())
-                .campusCode(auxInfo.get(0).getCampus())
+                .campusCode(auxInfo.get(0).getCodigoCampus())
                 .program(novaConfig.getProgramCode())
                 .crnCourse(payment.getProductId())
                 // Rembeber that 1 is a transfer
