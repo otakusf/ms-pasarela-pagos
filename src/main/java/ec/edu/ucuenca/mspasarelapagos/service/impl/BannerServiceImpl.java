@@ -229,7 +229,7 @@ public class BannerServiceImpl implements BannerService {
         }
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-        String bannerToken = bannerEthosCom.getToken(ethosToken);
+        String bannerToken = bannerEthosCom.getToken("Authorization " + ethosToken);
         String criteria = "%7Bperiodo%3A%22" + novaConfig.getTermCode() + "%22%2Cprograma%3A%22"
                 + novaConfig.getProgramCode() + "%22%2Cnrc%3A%22" + payment.getProductId() + "%22%7D";
 
