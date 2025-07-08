@@ -84,8 +84,8 @@ public class BannerServiceImpl implements BannerService {
     @Value("${intercomToken}")
     private String token;
 
-    @Value("${ethosToken}")
-    private String ethosToken;
+    // @Value("${ethosToken}")
+    private String ethosToken = "84b9e665-fe36-4630-a050-c7320625e016";
 
     @Override
     public ECBannerResDto retryEducationEnrollment(Long paymentOrderId)
