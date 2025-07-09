@@ -229,7 +229,6 @@ public class CouponServiceImpl implements CouponService {
     public boolean validCoupon(Long idPayment, String codeCoupon) {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(idPayment);
         CouponEntity couponEntity = couponRepository.findByCodeAndCouponValid(codeCoupon);
-        CouponDto couponDto = couponMapper.entityTo(couponEntity);
         if (couponEntity == null) {
             log.error("ERROR, COUPON NOT FOUND OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, COUPON NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
