@@ -17,6 +17,7 @@ import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.Banner
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDetailDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.users.UsersCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.users.dto.UsersDataDTO;
+import ec.edu.ucuenca.util.exception.UCuencaException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -87,7 +88,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
 
     @Override
     @Transactional
-    public PaymentOrderStatusDTO createPaymentOrder(CreatePaymentOrderPacificoBankDTO paymentOrderDTO) {
+    public PaymentOrderStatusDTO createPaymentOrder(CreatePaymentOrderPacificoBankDTO paymentOrderDTO) throws UCuencaException {
         // Validar la sesión del cliente
         var clientSession = clientSessionService.isSessionValid(paymentOrderDTO.getSessionId());
 
@@ -97,26 +98,43 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         // Obtener los pagos correspondientes
         var payments = paymentService.findPaymentsByPublicCode(paymentOrderDTO.getPaymentIds());
 
+        // Obtener detalles de la persona
         NaturalPersonDetailDTO personDetailDTO = personCom
                 .searchNaturalPersonDetailByIdentification(paymentOrderDTO.getIdentification(), token);
 
         // Crear la orden de pago
-        var paymentOrderEntity = createOrderFromPayments(payments, clientSession.getIdClientSession(),
-                paymentOrderDTO.getIdentification(), personDetailDTO.getEmail());
+        var paymentOrderEntity = createOrderFromPayments(
+                payments,
+                clientSession.getIdClientSession(),
+                paymentOrderDTO.getIdentification(),
+                personDetailDTO.getEmail()
+        );
 
         // Crear los datos de la factura
         createBillData(personDetailDTO, paymentOrderEntity);
 
-        // Completar los pagos
-        completePayments(payments, paymentOrderEntity.getIdPaymentOrder());
+        // Cambiar la plataforma de pago en la orden (Opción 1: por orden, no por cada pago)
+        paymentOrderService.changeTypePlataformPay(
+                paymentOrderEntity.getIdPaymentOrder(),
+                4L // aquí ajusta el id de plataforma según tu lógica
+        );
 
-        // Cambiar la plataforma de pago
-        changePlataformPay(payments);
+        // Completar la orden de pago
+        PaymentOrderCompleteDto completeDto = PaymentOrderCompleteDto.builder()
+                .idPaymentOrder(paymentOrderEntity.getIdPaymentOrder())
+                .publicCode(paymentOrderEntity.getPublicCode())
+                .build();
+
+        paymentOrderService.completePaymentOrder(completeDto);
 
         // Retornar el estado de la orden
-        return new PaymentOrderStatusDTO(paymentOrderEntity.getPublicCode(),
-                paymentOrderEntity.getPaymentOrderStatus());
+        return new PaymentOrderStatusDTO(
+                paymentOrderEntity.getPublicCode(),
+                paymentOrderEntity.getPaymentOrderStatus()
+        );
     }
+
+
 
     @Override
     public PaymentOrderStatusDTO getPaymentOrderStatus(String paymentOrderId) {
@@ -190,19 +208,6 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         return new PaymentOrderStatusDTO(paymentOrder.getPublicCode(), paymentOrder.getPaymentOrderStatus());
     }
 
-    private void changePlataformPay(List<PaymentEntity> payments) {
-        payments.forEach(payment -> {
-            try {
-                paymentOrderService.changeTypePlataformPay(payment.getIdPayment(), 4L);
-            } catch (Exception e) {
-                log.error("Error changing plataform pay with ID: {}", payment.getIdPayment(), e);
-                throw new PasarelaPagosException(
-                        "Error changing plataform pay with ID: " + payment.getPublicCode(),
-                        HttpStatus.INTERNAL_SERVER_ERROR);
-            }
-        });
-    }
-
     private void createBillData(NaturalPersonDetailDTO personDetailDTO, PaymentOrderEntity paymentOrderEntity) {
         // Crear los datos de la factura
         BillDataCreateDto billDataCreateDto = new BillDataCreateDto();
@@ -216,20 +221,6 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         billDataCreateDto.setPaymentOrderId(paymentOrderEntity.getIdPaymentOrder());
 
         billDataService.createBillData(billDataCreateDto);
-    }
-
-    private void completePayments(List<PaymentEntity> payments, Long orderId) {
-        payments.forEach(payment -> {
-            try {
-                var paymentComplete = new PaymentCompleteDto(payment.getIdPayment(), payment.getPublicCode());
-                paymentService.completePayment(paymentComplete, orderId);
-            } catch (Exception e) {
-                log.error("Error completing payment with ID: {}", payment.getIdPayment(), e);
-                throw new PasarelaPagosException(
-                        "Error completing payment with ID: " + payment.getPublicCode(),
-                        HttpStatus.INTERNAL_SERVER_ERROR);
-            }
-        });
     }
 
     private void validatePaymentIds(ClientSessionEntity clientSessionEntity, List<String> paymentIds) {
