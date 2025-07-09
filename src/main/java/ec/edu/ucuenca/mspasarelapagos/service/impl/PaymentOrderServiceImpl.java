@@ -150,7 +150,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     @Transactional
     public PaymentOrderEntity createPaymentOrderPacificoBank(List<PaymentEntity> payments, String id,
             String identification, String notificationEmail) {
-        return createPaymentOrderInternal(payments, id, identification, PaymentOrderStatus.COMPLETED,
+        return createPaymentOrderInternal(payments, id, identification, PaymentOrderStatus.PENDING,
                 "Pago realizado por Pacifico Bank", notificationEmail);
     }
 
@@ -383,6 +383,9 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
         //Obtener configType desde plataformPay.name directamente
         String configTypeStr = paymentOrderEntity.getPlataformPay().getName();
+        if(configTypeStr.equals("BANCO PACIFICO")) {
+            configTypeStr = "NOVA_PAYMENT";
+        }
         PaymentConfigurationEnum configType;
         try {
             configType = PaymentConfigurationEnum.valueOf(configTypeStr);

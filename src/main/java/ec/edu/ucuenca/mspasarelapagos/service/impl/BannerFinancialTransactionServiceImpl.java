@@ -74,10 +74,6 @@ public class BannerFinancialTransactionServiceImpl implements BannerFinancialTra
                 .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException("Deuda no encontrada para transferNumber: " + transferNumber));
 
-        if (debt.getBalance() <= 0) {
-            throw new IllegalStateException("La deuda ya está pagada");
-        }
-
         PaymentTransactionDetailsEntity paymentDetail = detailsService.findAll().stream()
                 .filter(d -> "PAEF".equalsIgnoreCase(d.getCodeTransaction()))
                 .findFirst()
