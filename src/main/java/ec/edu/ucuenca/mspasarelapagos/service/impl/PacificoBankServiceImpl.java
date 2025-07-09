@@ -123,6 +123,17 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         // Obtener los pagos correspondientes
         var payments = paymentService.findPaymentsByPublicCode(paymentOrderDTO.getPaymentIds());
 
+        // ✅ Verificar si alguno ya está pagado
+        payments.stream()
+                .filter(p -> p.getPaymentStatus() != null)
+                .filter(p -> p.getPaymentStatus().name().equals("COMPLETED"))
+                .findFirst()
+                .ifPresent(p -> {
+                    throw new PasarelaPagosException(
+                            "Uno o más pagos ya están completados. PublicCode: " + p.getPublicCode(),
+                            HttpStatus.BAD_REQUEST);
+                });
+
         // Obtener detalles de la persona
         NaturalPersonDetailDTO personDetailDTO = personCom
                 .searchNaturalPersonDetailByIdentification(paymentOrderDTO.getIdentification(), token);
@@ -138,10 +149,10 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         // Crear los datos de la factura
         createBillData(personDetailDTO, paymentOrderEntity);
 
-        // Cambiar la plataforma de pago en la orden (Opción 1: por orden, no por cada pago)
+        // Cambiar la plataforma de pago en la orden
         paymentOrderService.changeTypePlataformPay(
                 paymentOrderEntity.getIdPaymentOrder(),
-                4L // aquí ajusta el id de plataforma según tu lógica
+                4L // ajusta el id de plataforma
         );
 
         // Completar la orden de pago
