@@ -2,6 +2,8 @@ package ec.edu.ucuenca.mspasarelapagos.repository;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -23,7 +25,7 @@ public interface CouponCourseRepository extends JpaRepository<CouponCourseEntity
      * @return
      */
     @Query("FROM CouponCourseEntity c WHERE c.estaActivo = 'S' AND c.productId = :productId AND c.coupon = :coupon")
-    CouponCourseEntity findByCourseIdAndCoupon(@Param("productId") String courseId,
+    CouponCourseEntity findByCourseIdAndCoupon(@Param("productId") ProductVirtualKeyEntity product,
             @Param("coupon") CouponEntity coupon);
 
     /**
