@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import org.hibernate.annotations.Comment;
-import org.hibernate.annotations.Table;
+// import org.hibernate.annotations.Comment;
 import org.hibernate.envers.Audited;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
@@ -26,6 +26,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
