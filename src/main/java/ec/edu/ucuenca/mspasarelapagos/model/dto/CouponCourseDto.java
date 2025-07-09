@@ -10,6 +10,7 @@ import lombok.Setter;
 
 /**
  * Class dto coupon course dto by return after created.
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
@@ -24,7 +25,7 @@ public class CouponCourseDto {
      */
     private Long idCouponCourse;
     /**
-     * id coupon for relation  with course.
+     * id coupon for relation with course.
      */
     @NotNull(message = "THE COUPON IS REQUIRED")
     @Min(value = 0, message = "THE COUPON MUST BE NUMBER POSITIVE")
@@ -34,11 +35,13 @@ public class CouponCourseDto {
      * id course related with coupon
      */
     @NotNull(message = "THE PRODUCT IS REQUIRED")
-    private String produtId;
+    private String productId;
     /**
      * person limit of the coupon course by course.
      */
     @Min(value = 0, message = "THE PERSON LIMIT MUST BE NUMBER POSITIVE")
-    @Digits(integer = 6, fraction = 0,message = "THE PERSON LIMIIT MUST BE A WHOLE NUMBER")
+    @Digits(integer = 6, fraction = 0, message = "THE PERSON LIMIIT MUST BE A WHOLE NUMBER")
     private Integer personLimit;
+
+    private Boolean autoApply;
 }

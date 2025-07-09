@@ -1,9 +1,28 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.NoPendingPaymentsException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PersonNotFoundException;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.BillDataCreateDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePaymentOrderPacificoBankDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDataInformationDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PendingPaymentsDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonDataInformationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ClientSessionEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
@@ -11,7 +30,13 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.IdentificationTypeDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
-import ec.edu.ucuenca.mspasarelapagos.service.*;
+import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
+import ec.edu.ucuenca.mspasarelapagos.service.ClientSessionService;
+import ec.edu.ucuenca.mspasarelapagos.service.PacificoBankService;
+import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
+import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
+import ec.edu.ucuenca.mspasarelapagos.service.PersonService;
+import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.BannerDataInformationDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDetailDTO;
@@ -88,7 +113,8 @@ public class PacificoBankServiceImpl implements PacificoBankService {
 
     @Override
     @Transactional
-    public PaymentOrderStatusDTO createPaymentOrder(CreatePaymentOrderPacificoBankDTO paymentOrderDTO) throws UCuencaException {
+    public PaymentOrderStatusDTO createPaymentOrder(CreatePaymentOrderPacificoBankDTO paymentOrderDTO)
+            throws UCuencaException {
         // Validar la sesión del cliente
         var clientSession = clientSessionService.isSessionValid(paymentOrderDTO.getSessionId());
 
@@ -118,8 +144,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                 payments,
                 clientSession.getIdClientSession(),
                 paymentOrderDTO.getIdentification(),
-                personDetailDTO.getEmail()
-        );
+                personDetailDTO.getEmail());
 
         // Crear los datos de la factura
         createBillData(personDetailDTO, paymentOrderEntity);
@@ -141,11 +166,8 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         // Retornar el estado de la orden
         return new PaymentOrderStatusDTO(
                 paymentOrderEntity.getPublicCode(),
-                paymentOrderEntity.getPaymentOrderStatus()
-        );
+                paymentOrderEntity.getPaymentOrderStatus());
     }
-
-
 
     @Override
     public PaymentOrderStatusDTO getPaymentOrderStatus(String paymentOrderId) {
@@ -249,29 +271,34 @@ public class PacificoBankServiceImpl implements PacificoBankService {
     /**
      * Obtiene los pagos pendientes según el tipo de identificación.
      */
-    private List<PaymentDataInformationDTO> getPendingPaymentsByType(String identification, IdentificationTypeDTO type) {
+    private List<PaymentDataInformationDTO> getPendingPaymentsByType(String identification,
+            IdentificationTypeDTO type) {
         return switch (type) {
             case IDENTIFICACION -> {
-                UsersDataDTO usersData = usersCom.getUserByPersonalIdentification(identification, tokenUsersMicroservice);
+                UsersDataDTO usersData = usersCom.getUserByPersonalIdentification(identification,
+                        tokenUsersMicroservice);
                 paymentService.createPaymentsPendingByIdentificationByNova(usersData.getBannerId(), identification);
                 yield paymentService.listAllPaymentsPendingByIdentification(identification);
             }
             case BANNER_ID -> {
                 try {
-                    BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification, token);
+                    BannerDataInformationDTO bannerData = personCom.searchNaturalPersonByBannerId(identification,
+                            token);
                     if (bannerData == null) {
-                        throw new PersonNotFoundException("Person not found for the given banner ID: " + identification);
+                        throw new PersonNotFoundException(
+                                "Person not found for the given banner ID: " + identification);
                     }
                     String personIdentification = bannerData.getIdentification();
                     if (personIdentification == null || personIdentification.isEmpty()) {
-                        throw new PersonNotFoundException("Person found, but identification is missing for banner ID: " + identification);
+                        throw new PersonNotFoundException(
+                                "Person found, but identification is missing for banner ID: " + identification);
                     }
                     paymentService.createPaymentsPendingByIdentificationByNova(identification, personIdentification);
                     yield paymentService.listAllPaymentsPendingByIdentification(personIdentification);
                 } catch (feign.FeignException.BadRequest e) {
                     throw new PersonNotFoundException(
-                            "No identification information available for the person associated with banner ID: '" + identification + "'."
-                    );
+                            "No identification information available for the person associated with banner ID: '"
+                                    + identification + "'.");
                 }
             }
         };

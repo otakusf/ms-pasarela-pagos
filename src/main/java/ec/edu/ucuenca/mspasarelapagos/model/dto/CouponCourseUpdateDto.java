@@ -37,6 +37,9 @@ public class CouponCourseUpdateDto {
      */
     @NotNull(message = "THE COURSE IS REQUIRED")
     private String productIdNew;
+
+    private Boolean autoApply;
+
     /**
      * person limit of the coupon course to update
      */

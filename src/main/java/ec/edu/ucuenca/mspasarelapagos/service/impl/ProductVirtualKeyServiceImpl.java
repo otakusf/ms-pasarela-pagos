@@ -108,4 +108,29 @@ public class ProductVirtualKeyServiceImpl implements ProductVirtualKeyService {
         return virtualKeyRepository.findByFootPrint(originId, jsonKeyBody);
     }
 
+    @Override
+    public ProductVirtualKeyEntity getOrCreateVirtualKey(Long originId, Map<String, Object> keyBody) {
+
+        String jsonKeyBody = "";
+        try {
+            jsonKeyBody = new ObjectMapper().writeValueAsString(keyBody);
+        } catch (JsonProcessingException e) {
+            throw new PasarelaPagosException("Malformed Key body", HttpStatus.BAD_REQUEST);
+        }
+
+        ProductVirtualKeyEntity virtualKeyEntity = virtualKeyRepository.findByFootPrint(originId, jsonKeyBody);
+
+        if (virtualKeyEntity == null) {
+
+            // I may regret this but im in a hurry, lets keep just the "NOVA_COURSE" hard
+            // coded for now
+            CreateVirtualKeyDTO createDTO = CreateVirtualKeyDTO.builder().keyBody(keyBody)
+                    .originId(originId).keyType(ProductVirtualKeyTypeEnum.NOVA_COURSE.toString()).build();
+
+            virtualKeyEntity = this.createVirtualKey(createDTO);
+        }
+
+        return virtualKeyEntity;
+    }
+
 }

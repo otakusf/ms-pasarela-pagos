@@ -1,20 +1,24 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
-import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneTransactionDTO;
+import java.io.IOException;
+import java.util.Date;
+import java.util.List;
 
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Date;
-import java.util.List;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePayentOrderDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.OnAppelPaymentOrderDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderTransferPendingDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentOrderDto;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneTransactionDTO;
 
 public interface PaymentOrderService {
     PaymentOrderDto createPaymentOrder(CreatePayentOrderDTO paymentOrder);

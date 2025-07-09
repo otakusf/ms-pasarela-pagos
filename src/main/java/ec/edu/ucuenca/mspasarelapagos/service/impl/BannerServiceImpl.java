@@ -43,7 +43,9 @@ import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.AuxInfoCourseDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ECBannerResDto;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.LocationDTO;
@@ -70,6 +72,7 @@ public class BannerServiceImpl implements BannerService {
     private final BillDataService billDataService;
     private final NewPersonCom personCom;
     private final ComponentsBannerCom bannerCom;
+    private final BannerCom bannerEthosCom;
     private final EnrollmentMapper enrollmentMapper;
 
     // @Value("${continuingEducationTermCode}") private String
@@ -80,6 +83,9 @@ public class BannerServiceImpl implements BannerService {
 
     @Value("${intercomToken}")
     private String token;
+
+    // @Value("${ethosToken}")
+    private String ethosToken = "84b9e665-fe36-4630-a050-c7320625e016";
 
     @Override
     public ECBannerResDto retryEducationEnrollment(Long paymentOrderId)
@@ -223,23 +229,12 @@ public class BannerServiceImpl implements BannerService {
         }
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-        // String lvlCode;
-        // String programCode;
+        String bannerToken = bannerEthosCom.getToken("Authorization " + ethosToken);
+        String criteria = "%7Bperiodo%3A%22" + novaConfig.getTermCode() + "%22%2Cprograma%3A%22"
+                + novaConfig.getProgramCode() + "%22%2Cnrc%3A%22" + payment.getProductId() + "%22%7D";
 
-        // switch (paymentMode) {
-        // case "EC":
-        // lvlCode = BannerLvlCode.EC.getCode();
-        // programCode = BannerProgramCode.ECECPGENE01.toString();
-        // break;
-        // case "ID":
-        // lvlCode = BannerLvlCode.ID.getCode();
-        // programCode = BannerProgramCode.IDIDPSRGN01.toString();
-        // break;
-        // default:
-        // lvlCode = BannerLvlCode.ID.getCode();
-        // programCode = BannerProgramCode.IDIDPSRGN01.toString();
-        // break;
-        // }
+        List<AuxInfoCourseDTO> auxInfo = bannerEthosCom.getAuxCourseInfo(criteria, "bearer " + bannerToken,
+                "application/vnd.hedtech.integration.v1.0.0+json", "application/json;charset=utf-8");
 
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
                 .firstName(person.getFirstName())
@@ -287,10 +282,10 @@ public class BannerServiceImpl implements BannerService {
                 .admissionTypeCode("AG")
                 .studentTypeCode("N")
                 .residenceCode("L")
-                // FIXME: Change this to a process to get the course entryTerm
                 .entryTermCode(novaConfig.getTermCode())
                 .levelCode(novaConfig.getLvlCode())
-                .campusCode(BannerCampusCode.CEN.toString())
+                // .campusCode(BannerCampusCode.CEN.toString())
+                .campusCode(auxInfo.get(0).getCodigoCampus())
                 .program(novaConfig.getProgramCode())
                 .crnCourse(payment.getProductId())
                 // Rembeber that 1 is a transfer

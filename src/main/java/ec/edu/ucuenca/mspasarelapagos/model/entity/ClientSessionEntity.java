@@ -1,14 +1,18 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
-import jakarta.persistence.*;
+import java.util.List;
+
+import org.hibernate.envers.Audited;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
-import java.util.List;
-
-import org.hibernate.envers.Audited;
 
 /**
  * Class model object that represents the client session.

@@ -15,10 +15,12 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigCreateDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateVirtualKeyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.AutomaticDiscountConfigEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.ProductVirtualKeyTypeEnum;
 import ec.edu.ucuenca.mspasarelapagos.repository.AutomaticDiscountConfigRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.AutomaticDiscountConfigService;
 import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
@@ -39,6 +41,8 @@ import lombok.extern.slf4j.Slf4j;
 public class AutomaticDiscountConfigServiceImpl implements AutomaticDiscountConfigService {
 
     private final CouponRepository couponRepository;
+    private final CouponCourseRepository couponCourseRepository;
+
     private final ProductVirtualKeyService virtualKeyService;
     private final AutomaticDiscountConfigRepository automaticDiscountRepository;
 
@@ -116,13 +120,16 @@ public class AutomaticDiscountConfigServiceImpl implements AutomaticDiscountConf
         if (virtualKey == null)
             return List.of();
 
-        List<AutomaticDiscountConfigEntity> configEntities = automaticDiscountRepository
-                .findByIdProductKey(virtualKey.getIdProductKey());
+        // List<AutomaticDiscountConfigEntity> configEntities =
+        // automaticDiscountRepository
+        // .findByIdProductKey(virtualKey.getIdProductKey());
+        List<CouponCourseEntity> configEntities = couponCourseRepository
+                .listAutoCouponCourseByProductIdAndCouponId(virtualKey.getIdProductKey());
 
         return configEntities.stream().map(this::toCouponCode).toList();
     }
 
-    private AutoDiscountConfigDTO toCouponCode(AutomaticDiscountConfigEntity configEntity) {
+    private AutoDiscountConfigDTO toCouponCode(CouponCourseEntity configEntity) {
 
         return AutoDiscountConfigDTO.builder()
                 .couponCode(configEntity.getCoupon().getCode()).build();

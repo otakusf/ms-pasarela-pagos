@@ -1,16 +1,20 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
-import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-
 /**
  * Class dto coupon by return after created coupon
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
@@ -37,8 +41,8 @@ public class CouponDto {
      * discount percentage for coupon
      */
     @NotNull(message = "THE DISCOUNT PERCENTAGE IS REQUIRED")
-    @DecimalMin(value = "0.00",message = "THE DISCOUNT PERCENTAGE MUST BE NUMBER POSITIVE")
-    @Digits(integer = 12, fraction = 2,message = "THE DISCOUNT PERCENTAGE MUST BE DECIMAL WITH 2 DECIMALS")
+    @DecimalMin(value = "0.00", message = "THE DISCOUNT PERCENTAGE MUST BE NUMBER POSITIVE")
+    @Digits(integer = 12, fraction = 2, message = "THE DISCOUNT PERCENTAGE MUST BE DECIMAL WITH 2 DECIMALS")
     private BigDecimal discountPercentage;
     /**
      * description for coupon
