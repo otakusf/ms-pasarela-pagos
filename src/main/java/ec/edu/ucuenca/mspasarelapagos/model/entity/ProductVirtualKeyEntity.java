@@ -67,7 +67,7 @@ public class ProductVirtualKeyEntity extends Auditoria implements Serializable {
     private ProductVirtualKeyTypeEnum keyType;
 
     @Column(name = "include_origin_email", nullable = false)
-    private boolean includeOriginEmail;
+    private Boolean includeOriginEmail;
 
     @Comment("Where the products comes from")
     @ManyToOne(fetch = FetchType.LAZY)

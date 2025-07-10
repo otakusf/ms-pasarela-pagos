@@ -627,6 +627,7 @@ public class PaymentServiceImpl implements PaymentService {
             ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getVirtualKey(origin.getIdOrigin(), keyBody);
 
             if (virtualKey == null) {
+                log.info("INFO: NO VIRTUAL KEY FOUND");
                 // Send email to origin/sub-origin
                 sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
                         paymentEntity.getPaymentStatus(),
@@ -648,6 +649,7 @@ public class PaymentServiceImpl implements PaymentService {
 
             if (emailConfigs.size() == 0) {
                 // Send email to origin/sub-origin
+                log.info("INFO: NO VIRTUAL KEY FOUND WITH NO CONFIGS");
                 sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
                         paymentEntity.getPaymentStatus(),
                         paymentEntity.getTotalAmount(),
@@ -665,11 +667,16 @@ public class PaymentServiceImpl implements PaymentService {
 
             // That 'var' makes me kind of uncomfortable
             for (var emailConfig : emailConfigs) {
+                log.info("INFO: USING EMAIL CONFIGS");
 
                 SubOriginEntity subOrigin = emailConfig.getSubOrigin();
 
                 List<String> emails = subOrigin.getEmails().stream()
                         .map(SubOriginEmailEntity::getEmail).toList();
+
+                if (virtualKey.getIncludeOriginEmail()) {
+                    emails.add(origin.getEmail());
+                }
 
                 // Send email to origin/sub-origin
                 sendEmailService.sendEmailSuppliers(emails,
