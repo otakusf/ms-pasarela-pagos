@@ -8,6 +8,7 @@ import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -32,6 +33,8 @@ import java.io.Serializable;
 @Entity
 @Table(name = "coupon_course", uniqueConstraints = {
         @UniqueConstraint(columnNames = { "coupon_id", "product_id" })
+}, indexes = {
+        @Index(name = "idx_coupon_course_product_auto_activo", columnList = "product_id, auto_apply, esta_activo")
 })
 @Audited
 public class CouponCourseEntity extends Auditoria implements Serializable {
