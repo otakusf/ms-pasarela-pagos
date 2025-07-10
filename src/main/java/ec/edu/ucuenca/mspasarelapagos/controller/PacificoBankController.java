@@ -36,10 +36,10 @@ public class PacificoBankController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/create-payment-order")
-    public ResponseEntity<PaymentOrderStatusDTO> createPaymentOrder(
+    @PostMapping("/pay-pending-payments")
+    public ResponseEntity<PaymentOrderStatusDTO> payPendingPayments(
             @RequestBody @Valid CreatePaymentOrderPacificoBankDTO paymentOrderEntity) throws UCuencaException {
-        PaymentOrderStatusDTO response = pacificoBankService.createPaymentOrder(paymentOrderEntity);
+        PaymentOrderStatusDTO response = pacificoBankService.payPendingPayments(paymentOrderEntity);
         return ResponseEntity.ok(response);
     }
 

@@ -10,7 +10,7 @@ import ec.edu.ucuenca.util.exception.UCuencaException;
 
 public interface PacificoBankService {
     PendingPaymentsDTO getPendingPayments(String identification, IdentificationTypeDTO indentificationType);
-    PaymentOrderStatusDTO createPaymentOrder(CreatePaymentOrderPacificoBankDTO paymentOrderEntity) throws UCuencaException;
+    PaymentOrderStatusDTO payPendingPayments(CreatePaymentOrderPacificoBankDTO paymentOrderEntity) throws UCuencaException;
     PaymentOrderStatusDTO getPaymentOrderStatus(String paymentOrderId);
     PaymentOrderStatusDTO reversePaymentOrder(String paymentOrderId, String observation);
 }

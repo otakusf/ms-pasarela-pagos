@@ -88,7 +88,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
 
     @Override
     @Transactional
-    public PaymentOrderStatusDTO createPaymentOrder(CreatePaymentOrderPacificoBankDTO paymentOrderDTO) throws UCuencaException {
+    public PaymentOrderStatusDTO payPendingPayments(CreatePaymentOrderPacificoBankDTO paymentOrderDTO) throws UCuencaException {
         // Validar la sesión del cliente
         var clientSession = clientSessionService.isSessionValid(paymentOrderDTO.getSessionId());
 
@@ -127,7 +127,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         // Cambiar la plataforma de pago en la orden
         paymentOrderService.changeTypePlataformPay(
                 paymentOrderEntity.getIdPaymentOrder(),
-                4L // ajusta el id de plataforma
+                4L
         );
 
         // Completar la orden de pago
