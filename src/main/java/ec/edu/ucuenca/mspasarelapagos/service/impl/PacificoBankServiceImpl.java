@@ -3,7 +3,13 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.NoPendingPaymentsException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PersonNotFoundException;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PendingPaymentsDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDataInformationDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonDataInformationDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.BillDataCreateDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePaymentOrderPacificoBankDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ClientSessionEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
@@ -11,7 +17,13 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.IdentificationTypeDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
-import ec.edu.ucuenca.mspasarelapagos.service.*;
+import ec.edu.ucuenca.mspasarelapagos.service.PacificoBankService;
+import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
+import ec.edu.ucuenca.mspasarelapagos.service.ClientSessionService;
+import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
+import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
+import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
+import ec.edu.ucuenca.mspasarelapagos.service.PersonService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.BannerDataInformationDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDetailDTO;
@@ -98,7 +110,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         // Obtener los pagos correspondientes
         var payments = paymentService.findPaymentsByPublicCode(paymentOrderDTO.getPaymentIds());
 
-        // ✅ Verificar si alguno ya está pagado
+        // Verificar si alguno ya está pagado
         payments.stream()
                 .filter(p -> p.getPaymentStatus() != null)
                 .filter(p -> p.getPaymentStatus().name().equals("COMPLETED"))
@@ -144,8 +156,6 @@ public class PacificoBankServiceImpl implements PacificoBankService {
                 paymentOrderEntity.getPaymentOrderStatus()
         );
     }
-
-
 
     @Override
     public PaymentOrderStatusDTO getPaymentOrderStatus(String paymentOrderId) {
