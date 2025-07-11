@@ -235,6 +235,10 @@ public class BannerServiceImpl implements BannerService {
 
         List<AuxInfoCourseDTO> auxInfo = bannerEthosCom.getAuxCourseInfo(criteria, "bearer " + bannerToken,
                 "application/vnd.hedtech.integration.v1.0.0+json", "application/json;charset=utf-8");
+        String campusCode = BannerCampusCode.CEN.toString();
+        if (auxInfo.size() > 0) {
+            campusCode = auxInfo.get(0).getCodigoCampus();
+        }
 
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
                 .firstName(person.getFirstName())
@@ -285,7 +289,7 @@ public class BannerServiceImpl implements BannerService {
                 .entryTermCode(novaConfig.getTermCode())
                 .levelCode(novaConfig.getLvlCode())
                 // .campusCode(BannerCampusCode.CEN.toString())
-                .campusCode(auxInfo.get(0).getCodigoCampus())
+                .campusCode(campusCode)
                 .program(novaConfig.getProgramCode())
                 .crnCourse(payment.getProductId())
                 // Rembeber that 1 is a transfer
