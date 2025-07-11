@@ -8,7 +8,15 @@ import ec.edu.ucuenca.mspasarelapagos.components.configPostProcessing.PaymentCon
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.OrderTransactionException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailConfigEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
