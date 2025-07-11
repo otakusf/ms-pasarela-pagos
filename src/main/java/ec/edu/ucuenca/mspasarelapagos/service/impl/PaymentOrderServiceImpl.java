@@ -151,7 +151,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     public PaymentOrderEntity createPaymentOrderPacificoBank(List<PaymentEntity> payments, String id,
             String identification, String notificationEmail) {
         return createPaymentOrderInternal(payments, id, identification, PaymentOrderStatus.PENDING,
-                "Pago realizado por Pacifico Bank", notificationEmail);
+                "Pago realizado por Banco del Pacifico", notificationEmail);
     }
 
     private PaymentOrderEntity createPaymentOrderInternal(List<PaymentEntity> payments, String publicCode,
