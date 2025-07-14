@@ -233,12 +233,12 @@ public class BannerServiceImpl implements BannerService {
         String criteria = "%7Bperiodo%3A%22" + novaConfig.getTermCode() + "%22%2Cprograma%3A%22"
                 + novaConfig.getProgramCode() + "%22%2Cnrc%3A%22" + payment.getProductId() + "%22%7D";
 
-        List<AuxInfoCourseDTO> auxInfo = bannerEthosCom.getAuxCourseInfo(criteria, "bearer " + bannerToken,
-                "application/vnd.hedtech.integration.v1.0.0+json", "application/json;charset=utf-8");
+        // List<AuxInfoCourseDTO> auxInfo = bannerEthosCom.getAuxCourseInfo(criteria, "bearer " + bannerToken,
+        //         "application/vnd.hedtech.integration.v1.0.0+json", "application/json;charset=utf-8");
         String campusCode = BannerCampusCode.CEN.toString();
-        if (auxInfo.size() > 0) {
-            campusCode = auxInfo.get(0).getCodigoCampus();
-        }
+        // if (auxInfo.size() > 0) {
+        //     campusCode = auxInfo.get(0).getCodigoCampus();
+        // }
 
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
                 .firstName(person.getFirstName())
