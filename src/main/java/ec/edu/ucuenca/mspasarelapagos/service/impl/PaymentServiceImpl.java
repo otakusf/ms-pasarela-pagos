@@ -672,7 +672,9 @@ public class PaymentServiceImpl implements PaymentService {
                 SubOriginEntity subOrigin = emailConfig.getSubOrigin();
 
                 List<String> emails = subOrigin.getEmails().stream()
-                        .map(SubOriginEmailEntity::getEmail).toList();
+                    .map(SubOriginEmailEntity::getEmail)
+                    .collect(Collectors.toCollection(ArrayList::new));
+
 
                 if (virtualKey.getIncludeOriginEmail()) {
                     emails.add(origin.getEmail());
