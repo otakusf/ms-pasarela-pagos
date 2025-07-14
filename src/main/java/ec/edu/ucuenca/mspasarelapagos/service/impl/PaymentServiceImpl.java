@@ -38,6 +38,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerFinancialTransactionService;
 import ec.edu.ucuenca.mspasarelapagos.service.ConfigurationBannerPaymentOrdersService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
+import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
@@ -51,6 +52,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentConfigEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerFinancialTransaction;
 import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
@@ -66,26 +68,6 @@ import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.Natura
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Date;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Optional;
-import java.util.UUID;
-
-import java.util.stream.Collectors;
 
 /**
  * Class service implement for payment

@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MicroserviceCommunicationException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.NoPendingPaymentsException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PersonNotFoundException;
