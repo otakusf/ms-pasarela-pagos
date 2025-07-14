@@ -108,6 +108,15 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         // Validar la sesión del cliente
         var clientSession = clientSessionService.isSessionValid(paymentOrderDTO.getSessionId());
 
+        // Verificar que la sesión no tenga más de 1 hora
+        LocalDateTime ahora = LocalDateTime.now();
+        if (clientSession.getCreateDate().plusHours(1).isBefore(ahora)) {
+            throw new PasarelaPagosException(
+                    "La sesión ha expirado. Por favor, obtenga una nueva sesión para realizar el pago.",
+                    HttpStatus.BAD_REQUEST
+            );
+        }
+
         // Validar los IDs de pago
         validatePaymentIds(clientSession, paymentOrderDTO.getPaymentIds());
 
