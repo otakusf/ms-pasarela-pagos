@@ -1,12 +1,23 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
-import jakarta.persistence.*;
-import lombok.*;
 
 import java.math.BigInteger;
 import java.time.LocalDate;
 import java.util.Map;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Column;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.Comment;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.envers.Audited;

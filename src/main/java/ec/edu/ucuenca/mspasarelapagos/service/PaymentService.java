@@ -1,6 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDataInformationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
 
