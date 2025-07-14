@@ -10,6 +10,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.hibernate.envers.Audited;
+
 /**
  * Class model object that represents the client session.
  *
@@ -39,4 +44,7 @@ public class ClientSessionEntity {
      */
     @Column(name = "pending_id_payment")
     private List<String> pendingIdPayments;
+
+    @Column(name = "create_date", updatable = false, nullable = false)
+    private LocalDateTime createDate = LocalDateTime.now();
 }
