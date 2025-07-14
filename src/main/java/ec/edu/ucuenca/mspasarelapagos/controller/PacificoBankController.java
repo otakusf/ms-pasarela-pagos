@@ -12,13 +12,13 @@ import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 
 /**
  * Class Pacifico Bank controller by different process by comunnication with
@@ -42,10 +42,10 @@ public class PacificoBankController {
         return ResponseEntity.ok(response);
     }
 
-    @PostMapping("/create-payment-order")
-    public ResponseEntity<PaymentOrderStatusDTO> createPaymentOrder(
+    @PostMapping("/pay-pending-payments")
+    public ResponseEntity<PaymentOrderStatusDTO> payPendingPayments(
             @RequestBody @Valid CreatePaymentOrderPacificoBankDTO paymentOrderEntity) throws UCuencaException {
-        PaymentOrderStatusDTO response = pacificoBankService.createPaymentOrder(paymentOrderEntity);
+        PaymentOrderStatusDTO response = pacificoBankService.payPendingPayments(paymentOrderEntity);
         return ResponseEntity.ok(response);
     }
 

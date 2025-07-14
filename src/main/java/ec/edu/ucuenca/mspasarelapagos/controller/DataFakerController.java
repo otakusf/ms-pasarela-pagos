@@ -1,7 +1,11 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
 import ec.edu.ucuenca.mspasarelapagos.service.DataFakerService;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.GetMapping;
 
 @RestController
 @RequestMapping("/faker")

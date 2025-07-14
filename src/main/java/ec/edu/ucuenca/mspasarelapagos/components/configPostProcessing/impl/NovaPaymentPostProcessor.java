@@ -7,13 +7,16 @@ import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.OriginDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PlataformPayDto;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerFinancialTransaction;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerFinancialTransactionService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDetailDTO;
 import lombok.RequiredArgsConstructor;
@@ -36,7 +39,6 @@ public class NovaPaymentPostProcessor implements PaymentConfigPostProcessor {
     private final NewPersonCom personCom;
     private final SendEmailService sendEmailService;
     private final PaymentMapper paymentMapper;
-    private final ComponentsBannerCom bannerCom;
     private final PaymentRepository paymentRepository;
 
     @Value("${intercomToken}")

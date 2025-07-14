@@ -1,16 +1,16 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.Future;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import javax.validation.constraints.DecimalMin;
+import javax.validation.constraints.Digits;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Future;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 /**
  * Class dto coupon by return after created coupon

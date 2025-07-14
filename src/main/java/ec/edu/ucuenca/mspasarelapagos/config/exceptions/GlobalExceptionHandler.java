@@ -57,8 +57,6 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception exception, WebRequest webRequest) {
-
-        System.out.println(exception);
         ErrorResponse errorResponse = ErrorResponse.builder()
                 .httpStatus(HttpStatus.INTERNAL_SERVER_ERROR)
                 .ex(exception)
