@@ -18,6 +18,8 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
+import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
@@ -43,19 +45,8 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentOrderDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePayentOrderDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.OnAppelPaymentOrderDto;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentTransferRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
@@ -125,6 +116,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final BannerRecordRepository bannerRecordRepository;
     private final Map<String, ExcelReportService> reportServices;
     private final List<PaymentConfigPostProcessor> postProcessors;
+    private final PaymentConfigRepository paymentConfigRepository;
 
     @PersistenceContext // Spring will inject the EntityManager
     private EntityManager entityManager;
@@ -382,11 +374,16 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         log.info("SUCCESS: PAYMENT COMPLETE {} — STARTING CONFIG PROCESSING",
                 paymentCompleteDto.getIdPaymentOrder());
 
+        // Tomamos el primer pago asociado para buscar la configuración
+        PaymentEntity payment = paymentOrderEntity.getPayments().stream()
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No payments associated with order"));
+
+        PaymentConfigEntity configEntity = paymentConfigRepository.findByPayment(payment)
+                .orElseThrow(() -> new IllegalStateException("No configuration found for payment: " + payment.getPublicCode()));
+
         // Obtener configType desde plataformPay.name directamente
-        String configTypeStr = paymentOrderEntity.getPlataformPay().getName();
-        if (configTypeStr.equals("BANCO PACIFICO")) {
-            configTypeStr = "NOVA_PAYMENT";
-        }
+        String configTypeStr = configEntity.getConfigType();
         PaymentConfigurationEnum configType;
         try {
             configType = PaymentConfigurationEnum.valueOf(configTypeStr);
