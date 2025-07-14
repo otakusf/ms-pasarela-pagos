@@ -6,12 +6,12 @@ import org.hibernate.annotations.Comment;
 import org.hibernate.envers.Audited;
 
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.Column;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

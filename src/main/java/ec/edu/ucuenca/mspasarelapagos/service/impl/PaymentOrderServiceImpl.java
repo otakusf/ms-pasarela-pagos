@@ -36,33 +36,30 @@ import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentOrderMapper;
 import ec.edu.ucuenca.mspasarelapagos.components.configPostProcessing.PaymentConfigPostProcessor;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.OrderTransactionException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePayentOrderDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.OnAppelPaymentOrderDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderTransferPendingDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentOrderDto;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePayentOrderDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.OnAppelPaymentOrderDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
-import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentTransferRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
+import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
-import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
 import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
@@ -101,9 +98,16 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.*;
-import java.util.concurrent.CompletableFuture;
+import java.util.UUID;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 @Slf4j
@@ -381,9 +385,9 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         log.info("SUCCESS: PAYMENT COMPLETE {} — STARTING CONFIG PROCESSING",
                 paymentCompleteDto.getIdPaymentOrder());
 
-        //Obtener configType desde plataformPay.name directamente
+        // Obtener configType desde plataformPay.name directamente
         String configTypeStr = paymentOrderEntity.getPlataformPay().getName();
-        if(configTypeStr.equals("BANCO PACIFICO")) {
+        if (configTypeStr.equals("BANCO PACIFICO")) {
             configTypeStr = "NOVA_PAYMENT";
         }
         PaymentConfigurationEnum configType;

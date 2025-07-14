@@ -1,9 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
-import java.util.List;
-
-import org.hibernate.envers.Audited;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
