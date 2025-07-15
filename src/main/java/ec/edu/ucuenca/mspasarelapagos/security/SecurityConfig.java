@@ -44,15 +44,14 @@ public class SecurityConfig {
         // Creamos una instancia de nuestro filtro pasándole los valores inyectados
         ApiKeyTimeFilter apiKeyTimeFilter = new ApiKeyTimeFilter(apiKey, startTime, endTime);
 
-        http
-                .csrf(AbstractHttpConfigurer::disable)
+        http.csrf(AbstractHttpConfigurer::disable)
+                .cors(Customizer.withDefaults()) // <--- This line is missing
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 // Usamos la instancia del filtro que acabamos de crear
                 .addFilterBefore(apiKeyTimeFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(authz -> authz
                         .requestMatchers("/api/pacificoBank/**").authenticated()
-                        .anyRequest().permitAll()
-                );
+                        .anyRequest().permitAll());
 
         return http.build();
     }
@@ -68,4 +67,3 @@ public class SecurityConfig {
         return source;
     }
 }
-

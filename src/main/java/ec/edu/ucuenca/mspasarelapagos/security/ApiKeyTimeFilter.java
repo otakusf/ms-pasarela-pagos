@@ -20,9 +20,11 @@ public class ApiKeyTimeFilter extends OncePerRequestFilter {
 
     /**
      * Constructor que recibe los valores de configuración.
-     * @param apiKeySecret La API Key secreta leída desde las propiedades.
-     * @param horaInicioStr La hora de inicio permitida como un String (ej. "08:00").
-     * @param horaFinStr La hora de fin permitida como un String (ej. "17:00").
+     * 
+     * @param apiKeySecret  La API Key secreta leída desde las propiedades.
+     * @param horaInicioStr La hora de inicio permitida como un String (ej.
+     *                      "08:00").
+     * @param horaFinStr    La hora de fin permitida como un String (ej. "17:00").
      */
     public ApiKeyTimeFilter(String apiKeySecret, String horaInicioStr, String horaFinStr) {
         this.apiKeySecret = apiKeySecret;
@@ -34,12 +36,12 @@ public class ApiKeyTimeFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
         String path = request.getRequestURI();
-        return !path.startsWith("/api/pacificoBank/");
+        return !path.startsWith("/api/pacificoBank/") || request.getMethod().equals("OPTIONS");
     }
 
-
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
         // 1. Extraer la API Key de la cabecera
         String apiKey = request.getHeader("X-API-KEY");
         // 2. Validar la API Key usando el valor de las propiedades
