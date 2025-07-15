@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -37,15 +38,14 @@ public class SecurityConfig {
         // Creamos una instancia de nuestro filtro pasándole los valores inyectados
         ApiKeyTimeFilter apiKeyTimeFilter = new ApiKeyTimeFilter(apiKey, startTime, endTime);
 
-        http
-                .csrf(AbstractHttpConfigurer::disable)
+        http.csrf(AbstractHttpConfigurer::disable)
+                .cors(Customizer.withDefaults()) // <--- This line is missing
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 // Usamos la instancia del filtro que acabamos de crear
                 .addFilterBefore(apiKeyTimeFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(authz -> authz
                         .requestMatchers("/api/pacificoBank/**").authenticated()
-                        .anyRequest().permitAll()
-                );
+                        .anyRequest().permitAll());
 
         return http.build();
     }
@@ -61,4 +61,3 @@ public class SecurityConfig {
         return source;
     }
 }
-
