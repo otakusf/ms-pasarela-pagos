@@ -4,9 +4,11 @@ import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
@@ -31,6 +33,8 @@ import java.io.Serializable;
 @Entity
 @Table(name = "coupon_course", uniqueConstraints = {
         @UniqueConstraint(columnNames = { "coupon_id", "product_id" })
+}, indexes = {
+        @Index(name = "idx_coupon_course_product_auto_activo", columnList = "product_id, auto_apply, esta_activo")
 })
 @Audited
 public class CouponCourseEntity extends Auditoria implements Serializable {
@@ -57,8 +61,10 @@ public class CouponCourseEntity extends Auditoria implements Serializable {
      */
     @Comment("Course ID related with coupon")
     @NotNull
-    @Column(name = "product_id", nullable = false)
-    private String productId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id", nullable = false, foreignKey = @ForeignKey(name = "fk_virtual_key"))
+    private ProductVirtualKeyEntity productId;
+    // private String productId;
 
     /**
      * person limit of coupon by course
@@ -67,4 +73,8 @@ public class CouponCourseEntity extends Auditoria implements Serializable {
     @NotNull
     @Column(name = "person_limite")
     private Integer personLimit;
+
+    @Comment("Flag to autoapply coupons on new payments")
+    @Column(name = "auto_apply")
+    private Boolean autoApply;
 }

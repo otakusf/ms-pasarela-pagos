@@ -24,6 +24,9 @@ public class CreateVirtualKeyDTO {
     @NotNull(message = "Origin ID cannot be null")
     private Long originId;
 
+    @Builder.Default
+    private Boolean includeOriginEmail = true;
+
     @NotNull(message = "Key body cannot be null")
     private Map<String, Object> keyBody;
 }
