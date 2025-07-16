@@ -1,6 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.common.mapper;
 
-
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseListDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
@@ -10,24 +9,29 @@ import org.mapstruct.MappingConstants;
 
 /**
  * Mapper for the entity coupon course and its DTO ApiResDto.
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
 public interface CouponCourseMapper {
+
+    @Mapping(target = "productId", ignore = true)
     CouponCourseEntity toEntity(CouponCourseDto couponCourse);
 
+    @Mapping(source = "productId.idProductKey", target = "productId")
     CouponCourseDto entityTo(CouponCourseEntity couponCourseEntity);
 
     /**
      * Convert an entity coupon course to coupon course dto.
+     * 
      * @param couponCourseEntity the coupon course entity
      * @return CouponCourseListDto with coupon course dto
      */
     @Mapping(source = "idCouponCourse", target = "idCouponCourse")
     @Mapping(source = "coupon.idCoupon", target = "couponId")
-    @Mapping(source = "productId", target = "productId")
+    // @Mapping(source = "productId.idProductKey", target = "productId")
+    @Mapping(target = "productId", ignore = true)
     @Mapping(source = "personLimit", target = "personLimit")
     CouponCourseListDto entityCourseTo(CouponCourseEntity couponCourseEntity);
 }
-

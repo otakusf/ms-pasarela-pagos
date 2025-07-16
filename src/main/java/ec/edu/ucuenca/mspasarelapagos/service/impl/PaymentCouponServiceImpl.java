@@ -11,7 +11,10 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
@@ -19,6 +22,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentCouponService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
+import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +33,8 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * Class service implement for payment coupon
@@ -49,6 +55,7 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     private final PaymentCouponMapper paymentCouponMapper;
     private final CouponMapper couponMapper;
     private final PaymentOrderRepository paymentOrderRepository;
+    private final ProductVirtualKeyService productVirtualKeyService;
 
     /**
      * Method that create payment coupon
@@ -214,8 +221,24 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
      * @return coupon course entity
      */
     private CouponCourseEntity getCouponCourseEntity(CouponEntity couponEntity, PaymentEntity paymentEntity) {
+
+        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0).getConfig();
+
+        Map<String, Object> keyBody = new HashMap<>();
+        keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
+        keyBody.put("crn", paymentEntity.getProductId());
+        keyBody.put("lvlCode", "EC");
+        keyBody.put("termCode", "202500");
+        keyBody.put("programCode", config.getProgramCode());
+
+        ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService
+                .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
+
+        if (virtualKeyEntity == null)
+            return null;
+
         CouponCourseEntity couponCourseEntity = couponCourseRepository
-                .findByCourseIdAndCoupon(paymentEntity.getProductId(), couponEntity);
+                .findByCourseIdAndCoupon(virtualKeyEntity, couponEntity);
         if (couponCourseEntity != null && couponCourseEntity.getPersonLimit() > 0) {
             return couponCourseEntity;
         }
@@ -235,9 +258,26 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
             CouponEntity couponEntity = getCouponEntity(idCoupon);
             // CouponCourseEntity couponCourseEntity = getCouponCourseEntity(couponEntity,
             // paymentEntity);
+            //
+            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0).getConfig();
+
+            Map<String, Object> keyBody = new HashMap<>();
+            keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
+            keyBody.put("crn", paymentEntity.getProductId());
+            keyBody.put("lvlCode", "EC");
+            keyBody.put("termCode", "202500");
+            keyBody.put("programCode", config.getProgramCode());
+
+            ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService
+                    .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
+
+            if (virtualKeyEntity == null) {
+                log.error("COUPON-COURSE NOT FOUND");
+                throw new PasarelaPagosException("COUPON-COURSE NOT FOUND", HttpStatus.NOT_FOUND);
+            }
 
             CouponCourseEntity couponCourseEntity = couponCourseRepository
-                    .findByCourseIdAndCoupon(paymentEntity.getProductId(), couponEntity);
+                    .findByCourseIdAndCoupon(virtualKeyEntity, couponEntity);
 
             if (couponCourseEntity == null) {
                 log.error("COUPON-COURSE NOT FOUND");

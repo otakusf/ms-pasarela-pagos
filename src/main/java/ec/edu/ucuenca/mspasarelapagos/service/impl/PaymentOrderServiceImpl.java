@@ -1,17 +1,63 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
+
+import org.apache.poi.ss.usermodel.Workbook;
+import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentOrderMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.OrderTransactionException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePayentOrderDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.OnAppelPaymentOrderDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderTransferPendingDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentOrderDto;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
-import ec.edu.ucuenca.mspasarelapagos.repository.*;
+import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentTransferRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
-import ec.edu.ucuenca.mspasarelapagos.service.PaymentReportDetailService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
 import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
@@ -35,33 +81,6 @@ import jakarta.persistence.criteria.Root;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.json.JSONObject;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.scheduling.annotation.Async;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.math.BigInteger;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.*;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.stream.Collectors;
 
 @Service
 @Slf4j

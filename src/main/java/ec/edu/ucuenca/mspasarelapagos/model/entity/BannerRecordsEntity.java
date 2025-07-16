@@ -1,8 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
-import jakarta.persistence.*;
-import lombok.*;
-
 import java.math.BigInteger;
 import java.time.LocalDate;
 import java.util.Map;
@@ -10,11 +7,23 @@ import java.util.Map;
 import org.hibernate.annotations.Comment;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.envers.Audited;
+import org.hibernate.type.SqlTypes;
 
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
-
-import org.hibernate.type.SqlTypes;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "banner_records")

@@ -12,7 +12,10 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponUpdateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.TypeCouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.StudentRegistrationEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
@@ -20,6 +23,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.StudentRegistrationRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.TypeCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
+import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.NewAlumniCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.model.Alumni;
 import ec.edu.ucuenca.util.exception.UCuencaException;
@@ -29,15 +33,18 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
+import org.hibernate.exception.spi.ViolatedConstraintNameExtractor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.io.Console;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -64,6 +71,7 @@ public class CouponServiceImpl implements CouponService {
     private final StudentRegistrationRepository studentRegistrationRepository;
     private final PaymentRepository paymentRepository;
     private final CouponCourseRepository couponCourseRepository;
+    private final ProductVirtualKeyService productVirtualKeyService;
     private final NewAlumniCom alumniCom;
 
     private final List<CouponValidator> validators;
@@ -222,13 +230,30 @@ public class CouponServiceImpl implements CouponService {
     public boolean validCoupon(Long idPayment, String codeCoupon) {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(idPayment);
         CouponEntity couponEntity = couponRepository.findByCodeAndCouponValid(codeCoupon);
-        CouponDto couponDto = couponMapper.entityTo(couponEntity);
         if (couponEntity == null) {
             log.error("ERROR, COUPON NOT FOUND OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, COUPON NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
         } else {
+
+            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0).getConfig();
+
+            Map<String, Object> keyBody = new HashMap<>();
+            keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
+            keyBody.put("crn", paymentEntity.getProductId());
+            keyBody.put("lvlCode", "EC");
+            keyBody.put("termCode", "202500");
+            keyBody.put("programCode", config.getProgramCode());
+
+            ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService
+                    .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
+
+            if (virtualKeyEntity == null) {
+                log.error("ERROR, COUPON NOT MATCH WITH COURSE ");
+                throw new PasarelaPagosException("ERROR, COUPON NOT MATCH WITH COURSE ", HttpStatus.FORBIDDEN);
+            }
+
             CouponCourseEntity couponCourseEntity = couponCourseRepository
-                    .findByCourseIdAndCoupon(paymentEntity.getProductId(), couponEntity);
+                    .findByCourseIdAndCoupon(virtualKeyEntity, couponEntity);
             if (couponCourseEntity == null) {
                 log.error("ERROR, COUPON NOT MATCH WITH COURSE ");
                 throw new PasarelaPagosException("ERROR, COUPON NOT MATCH WITH COURSE ", HttpStatus.FORBIDDEN);
@@ -369,8 +394,10 @@ public class CouponServiceImpl implements CouponService {
             couponEntity.setDescription(coupon.getDescription());
 
             // Yes, 5 hours to avoid any issues with timezones
-            couponEntity.setValidFrom(coupon.getValidFrom().withHour(5).withMinute(0).withSecond(0).withNano(0));
-            couponEntity.setValidTo(coupon.getValidTo().withHour(5).withMinute(0).withSecond(0).withNano(0));
+            // couponEntity.setValidFrom(coupon.getValidFrom().withHour(5).withMinute(0).withSecond(0).withNano(0));
+            // couponEntity.setValidTo(coupon.getValidTo().withHour(5).withMinute(0).withSecond(0).withNano(0));
+            couponEntity.setValidFrom(coupon.getValidFrom().with(LocalTime.MIN)); // 00:00
+            couponEntity.setValidTo(coupon.getValidTo().with(LocalTime.MAX));
             couponEntity.setStatus(coupon.getStatus());
             couponEntity.setIdFaculty(coupon.getIdFaculty());
             couponEntity.setFechaCreacion(new Date());

@@ -1,28 +1,17 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
-import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
-import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentConfigMapper;
-import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentDataInformationMapper;
-import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
-import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
-import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.*;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
-import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
-import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
-import ec.edu.ucuenca.mspasarelapagos.repository.*;
-import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
-import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
-import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ContinuingEducationCourse;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDetailDTO;
-import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -31,11 +20,52 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.*;
-import java.util.stream.Collectors;
+import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentConfigMapper;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentDataInformationMapper;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDataInformationDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentConfigEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailConfigEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
+import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentConfigRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.SubOriginEmailConfigRepository;
+import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
+import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
+import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
+import ec.edu.ucuenca.mspasarelapagos.service.SubOriginService;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ContinuingEducationCourse;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDetailDTO;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Class service implement for payment
@@ -60,14 +90,15 @@ public class PaymentServiceImpl implements PaymentService {
     private final BillDataRepository billDataRepository;
     private final PaymentMapper paymentMapper;
     private final NewPersonCom personCom;
-    private final SendEmailService sendEmailService;
-    // private final WebCom webCom;
     private final PaymentDataInformationMapper paymentDataInformationMapper;
     private final PaymentConfigMapper paymentConfigMapper;
     private final PaymentOrderRepository paymentOrderRepository;
     private final PaymentConfigRepository paymentConfigRepository;
+    private final SubOriginEmailConfigRepository subOriginEmailConfigRepository;
     private final ComponentsBannerCom bannerCom;
-    // private final BannerService bannerService;
+    private final SendEmailService sendEmailService;
+    private final SubOriginService subOriginService;
+    private final ProductVirtualKeyService productVirtualKeyService;
 
     @Value("${intercomToken}")
     private String token;
@@ -196,6 +227,17 @@ public class PaymentServiceImpl implements PaymentService {
                 PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                         .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
 
+                Map<String, Object> keyBody = new HashMap<>();
+                keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
+                keyBody.put("crn", paymentEntity.getProductId());
+                keyBody.put("lvlCode", "EC");
+                keyBody.put("termCode", "202500");
+                keyBody.put("programCode", "ECECPGENE01");
+
+                ProductVirtualKeyEntity productVirtualKeyEntity = productVirtualKeyService.getOrCreateVirtualKey(
+                        paymentEntity.getOrigin().getIdOrigin(),
+                        keyBody);
+
                 if (paymentCouponEntity != null) {
                     // paymentCouponEntity.setEstaActivo("N");
                     // paymentCouponEntity.setFechaActualizacion(new Date());
@@ -204,7 +246,7 @@ public class PaymentServiceImpl implements PaymentService {
                     // What a horrible line I just wrote. I just want to add one to the limit of the
                     // coupon since the payment is being rejected
                     CouponCourseEntity couponCourseEntity = this.couponCourseRepository.findByCourseIdAndCouponId(
-                            paymentEntity.getProductId(), paymentCouponEntity.getCoupon().getIdCoupon());
+                            productVirtualKeyEntity.getIdProductKey(), paymentCouponEntity.getCoupon().getIdCoupon());
                     couponCourseEntity.setPersonLimit(couponCourseEntity.getPersonLimit() + 1);
 
                     // The idea is simple, since the payment its rejected, we have to put back the
@@ -562,6 +604,8 @@ public class PaymentServiceImpl implements PaymentService {
 
             ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
                     .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);
+
+            // Send email to user
             sendEmailService.sendCompleteEmail(personDetailDTO.getNames(),
                     Collections.singletonList(billData.getEmail()),
                     paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
@@ -570,16 +614,86 @@ public class PaymentServiceImpl implements PaymentService {
                     paymentEntity.getIdentification(),
                     LocalDate.now(),
                     courseOfferDTO.getCrn().toString());
-            sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
-                    paymentEntity.getPaymentStatus(),
-                    paymentEntity.getTotalAmount(),
-                    origin.getPersonInCharge(),
-                    paymentEntity.getPaymentOrder().getPlataformPay().getName(),
-                    courseOfferDTO.getCrseTitle(),
-                    paymentEntity.getIdPayment(),
-                    paymentEntity.getIdentification(),
-                    LocalDate.now(),
-                    courseOfferDTO.getCrn().toString());
+
+            // In a future the payment will be conected directly to the virtualKey so we
+            // dont have to build this manually
+            Map<String, Object> keyBody = new HashMap<>();
+            keyBody.put("configType", config.getConfigType());
+            keyBody.put("crn", paymentEntity.getProductId());
+            keyBody.put("lvlCode", config.getLvlCode());
+            keyBody.put("termCode", config.getTermCode());
+            keyBody.put("programCode", config.getProgramCode());
+
+            ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getVirtualKey(origin.getIdOrigin(), keyBody);
+
+            if (virtualKey == null) {
+                log.info("INFO: NO VIRTUAL KEY FOUND");
+                // Send email to origin/sub-origin
+                sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
+                        paymentEntity.getPaymentStatus(),
+                        paymentEntity.getTotalAmount(),
+                        origin.getPersonInCharge(),
+                        paymentEntity.getPaymentOrder().getPlataformPay().getName(),
+                        courseOfferDTO.getCrseTitle(),
+                        paymentEntity.getIdPayment(),
+                        paymentEntity.getIdentification(),
+                        LocalDate.now(),
+                        courseOfferDTO.getCrn().toString());
+
+                // Early return to avoid extra steps
+                return paymentDto;
+            }
+
+            List<SubOriginEmailConfigEntity> emailConfigs = subOriginEmailConfigRepository
+                    .findByVirtualKeyId(virtualKey.getIdProductKey());
+
+            if (emailConfigs.size() == 0) {
+                // Send email to origin/sub-origin
+                log.info("INFO: NO VIRTUAL KEY FOUND WITH NO CONFIGS");
+                sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
+                        paymentEntity.getPaymentStatus(),
+                        paymentEntity.getTotalAmount(),
+                        origin.getPersonInCharge(),
+                        paymentEntity.getPaymentOrder().getPlataformPay().getName(),
+                        courseOfferDTO.getCrseTitle(),
+                        paymentEntity.getIdPayment(),
+                        paymentEntity.getIdentification(),
+                        LocalDate.now(),
+                        courseOfferDTO.getCrn().toString());
+
+                // Early return to avoid extra steps
+                return paymentDto;
+            }
+
+            // That 'var' makes me kind of uncomfortable
+            for (var emailConfig : emailConfigs) {
+                log.info("INFO: USING EMAIL CONFIGS");
+
+                SubOriginEntity subOrigin = emailConfig.getSubOrigin();
+
+                List<String> emails = subOrigin.getEmails().stream()
+                    .map(SubOriginEmailEntity::getEmail)
+                    .collect(Collectors.toCollection(ArrayList::new));
+
+
+                if (virtualKey.getIncludeOriginEmail()) {
+                    emails.add(origin.getEmail());
+                }
+
+                // Send email to origin/sub-origin
+                sendEmailService.sendEmailSuppliers(emails,
+                        paymentEntity.getPaymentStatus(),
+                        paymentEntity.getTotalAmount(),
+                        subOrigin.getName(),
+                        paymentEntity.getPaymentOrder().getPlataformPay().getName(),
+                        courseOfferDTO.getCrseTitle(),
+                        paymentEntity.getIdPayment(),
+                        paymentEntity.getIdentification(),
+                        LocalDate.now(),
+                        courseOfferDTO.getCrn().toString());
+
+            }
+
             return paymentDto;
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
@@ -626,13 +740,26 @@ public class PaymentServiceImpl implements PaymentService {
                         "ERROR, PAYMENT Is NOT PENDING", HttpStatus.BAD_REQUEST);
             }
 
+            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+                    .getConfig();
+
             PaymentCouponEntity paymentCouponEntity = paymentCouponRepository.findPaymentCouponByIdPayment(paymentId);
+
+            Map<String, Object> keyBody = new HashMap<>();
+            keyBody.put("configType", config.getConfigType());
+            keyBody.put("crn", paymentEntity.getProductId());
+            keyBody.put("lvlCode", config.getLvlCode());
+            keyBody.put("termCode", config.getTermCode());
+            keyBody.put("programCode", config.getProgramCode());
+
+            ProductVirtualKeyEntity virtualKey = productVirtualKeyService
+                    .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
 
             // If the payment had a coupon applied we have to remove it
             if (paymentCouponEntity != null) {
                 paymentCouponEntity.setEstaActivo("N");
                 CouponCourseEntity couponCourseEntity = couponCourseRepository.findByCourseIdAndCouponId(
-                        paymentEntity.getProductId(), paymentCouponEntity.getCoupon().getIdCoupon());
+                        virtualKey.getIdProductKey(), paymentCouponEntity.getCoupon().getIdCoupon());
                 couponCourseEntity.setPersonLimit(couponCourseEntity.getPersonLimit() + 1);
 
                 paymentCouponRepository.save(paymentCouponEntity);
@@ -685,11 +812,24 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                 .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
 
+        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+                .getConfig();
+
+        Map<String, Object> keyBody = new HashMap<>();
+        keyBody.put("configType", config.getConfigType());
+        keyBody.put("crn", paymentEntity.getProductId());
+        keyBody.put("lvlCode", config.getLvlCode());
+        keyBody.put("termCode", config.getTermCode());
+        keyBody.put("programCode", config.getProgramCode());
+
+        ProductVirtualKeyEntity virtualKey = productVirtualKeyService
+                .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
+
         // If the payment had a coupon applied we have to remove it
         if (paymentCouponEntity != null) {
             paymentCouponEntity.setEstaActivo("N");
             CouponCourseEntity couponCourseEntity = couponCourseRepository.findByCourseIdAndCouponId(
-                    paymentEntity.getProductId(), paymentCouponEntity.getCoupon().getIdCoupon());
+                    virtualKey.getIdProductKey(), paymentCouponEntity.getCoupon().getIdCoupon());
             couponCourseEntity.setPersonLimit(couponCourseEntity.getPersonLimit() + 1);
 
             paymentCouponRepository.save(paymentCouponEntity);
@@ -834,7 +974,6 @@ public class PaymentServiceImpl implements PaymentService {
             throw new PasarelaPagosException("No existe pago relacionado a matricula", HttpStatus.NOT_FOUND);
         }
 
-        System.out.println("*******************" + configJson);
         List<PaymentEntity> payments = paymentRepository.findPaymentsByIdentificationAndProductId(identification,
                 productId, configJson);
         // List<PaymentEntity> payments =

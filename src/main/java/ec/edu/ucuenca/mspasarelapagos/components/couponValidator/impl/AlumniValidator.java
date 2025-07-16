@@ -1,17 +1,14 @@
 package ec.edu.ucuenca.mspasarelapagos.components.couponValidator.impl;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 import ec.edu.ucuenca.mspasarelapagos.components.couponValidator.CouponValidator;
-import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.ResourceNotFoundException;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.NewAlumniCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.model.Alumni;
 import feign.FeignException;
-import javassist.bytecode.stackmap.BasicBlock.Catch;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
