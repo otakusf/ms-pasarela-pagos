@@ -59,7 +59,7 @@ public class GradStudentValidator implements CouponValidator {
                     HttpStatus.FORBIDDEN);
         }
 
-        String token = bannerCom.getToken(ethosToken);
+        String token = bannerCom.getToken("Authorization " + ethosToken);
 
         Map<String, Object> criteriaMap = new HashMap<>();
 
