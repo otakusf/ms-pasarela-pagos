@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -90,7 +91,27 @@ public class PostgradStudentValidator implements CouponValidator {
                     HttpStatus.FORBIDDEN);
         }
 
-        enrrollInfo.sort(Comparator.comparing(
+        List<InformacionAcademicaEstudianteBanner> filteredList = enrrollInfo.stream()
+                .filter(info -> {
+                    String codPerEfec = info.getCodPerEfec();
+                    if (codPerEfec == null || codPerEfec.length() < 2)
+                        return false;
+                    try {
+                        int lastTwoDigits = Integer.parseInt(codPerEfec.substring(codPerEfec.length() - 2));
+                        return lastTwoDigits >= 60 && lastTwoDigits <= 79;
+                    } catch (NumberFormatException e) {
+                        return false;
+                    }
+                })
+                .collect(Collectors.toList());
+
+        if (filteredList.size() == 0) {
+            log.error("ERROR, NO VALID ACADEMIC DATA FOUND");
+            throw new PasarelaPagosException("ERROR, NO VALID ACADEMIC DATA FOUND",
+                    HttpStatus.FORBIDDEN);
+        }
+
+        filteredList.sort(Comparator.comparing(
                 InformacionAcademicaEstudianteBanner::getCodPerEfec,
                 Comparator.nullsLast(Comparator.reverseOrder())));
 
