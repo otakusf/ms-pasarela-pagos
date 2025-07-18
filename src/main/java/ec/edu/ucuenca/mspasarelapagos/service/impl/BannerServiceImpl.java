@@ -273,7 +273,7 @@ public class BannerServiceImpl implements BannerService {
                 .maritalStatusCode(
                         BannerMaritalStatusCode.fromDescription(person.getMaritalStatus().getDescription()).getCode())
                 .sexCode(BannerSexCode.fromDescription(person.getSex().getDescription()).getCode())
-                .emailAddress(person.getPerson().getEmail())
+                .emailAddress(person.getPerson().getEmail().toLowerCase())
                 .documentCode(identificationDTO.getCode())
                 .documentNumber(identificationDTO.getIdentification())
                 .tutorFirstLastName(billData.getLastName())
