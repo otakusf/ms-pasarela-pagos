@@ -11,6 +11,9 @@ public enum BannerNationCode {
 
     US("US", "Estados Unidos"),
     _00("00", "No Disponible"),
+    // While doing something complete unrealated I found that, in the "uc-persons"
+    // system have their country as NO CONOCIDO
+    _00_("00", "NO CONOCIDO"),
     AF("AF", "Afganistán"),
     AX("AX", "Alandia"),
     AL("AL", "Albania"),
