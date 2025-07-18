@@ -240,14 +240,20 @@ public class BannerServiceImpl implements BannerService {
             campusCode = auxInfo.get(0).getCodigoCampus();
         }
 
+        String personAddress = "No Disponible";
+        if (!person.getPerson().getMainAddressLine().isEmpty()) {
+            personAddress = person.getPerson().getMainAddressLine().trim();
+        }
+
+        if (personAddress.length() > 70)
+            personAddress = personAddress.substring(0, 70);
+
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
                 .firstName(person.getFirstName())
                 .middleName(person.getSecondName() != null ? person.getSecondName() : " ")
                 .firstLastName(person.getFirstLastName())
                 .secondLastName(person.getSecondLastName() != null ? person.getSecondLastName() : " ")
-                .persMainStreet(
-                        !person.getPerson().getMainAddressLine().isEmpty() ? person.getPerson().getMainAddressLine()
-                                : "No Disponible")
+                .persMainStreet(personAddress)
                 // If the city and country have the same id, that means that we have only the
                 // country
                 .persAddressCity(city.getLocationId() == country.getLocationId() ? "No Disponible" : city.getName())
