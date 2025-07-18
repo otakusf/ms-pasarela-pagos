@@ -3,6 +3,7 @@ package ec.edu.ucuenca.mspasarelapagos.components.couponValidator.impl;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import ec.edu.ucuenca.ms_app_ucuenca.dto.Empleado;
 import ec.edu.ucuenca.mspasarelapagos.components.couponValidator.CouponValidator;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
@@ -43,9 +44,14 @@ public class ProfessorValidator implements CouponValidator {
             if (employee.getServidorSGP().getTipoServidorSGP() == null)
                 return false;
 
+            String modEmpleo = employee.getServidorSGP().getModalidadEmpleoSGP().getDescripcion();
+
             // The order is kind of weird but this way the request wont cause an exception
             // if the description for any odd reason is null
-            return "DOCENTE".equals(employee.getServidorSGP().getTipoServidorSGP().getDescripcion());
+            return "ACTIVO".equals(employee.getCodigoEstadoServidor()) &&
+                    "DOCENTE".equals(employee.getServidorSGP().getTipoServidorSGP().getDescripcion()) &&
+                    ("TITULAR".equals(modEmpleo) ||
+                            "CONTRATADO".equals(modEmpleo));
 
         } catch (FeignException e) {
             return false;

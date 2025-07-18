@@ -40,6 +40,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import java.io.Console;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
@@ -393,8 +394,10 @@ public class CouponServiceImpl implements CouponService {
             couponEntity.setDescription(coupon.getDescription());
 
             // Yes, 5 hours to avoid any issues with timezones
-            couponEntity.setValidFrom(coupon.getValidFrom().withHour(5).withMinute(0).withSecond(0).withNano(0));
-            couponEntity.setValidTo(coupon.getValidTo().withHour(5).withMinute(0).withSecond(0).withNano(0));
+            // couponEntity.setValidFrom(coupon.getValidFrom().withHour(5).withMinute(0).withSecond(0).withNano(0));
+            // couponEntity.setValidTo(coupon.getValidTo().withHour(5).withMinute(0).withSecond(0).withNano(0));
+            couponEntity.setValidFrom(coupon.getValidFrom().with(LocalTime.MIN)); // 00:00
+            couponEntity.setValidTo(coupon.getValidTo().with(LocalTime.MAX));
             couponEntity.setStatus(coupon.getStatus());
             couponEntity.setIdFaculty(coupon.getIdFaculty());
             couponEntity.setFechaCreacion(new Date());

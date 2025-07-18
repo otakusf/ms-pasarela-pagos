@@ -105,6 +105,7 @@ public class ProductVirtualKeyServiceImpl implements ProductVirtualKeyService {
             throw new PasarelaPagosException("Malformed Key body", HttpStatus.BAD_REQUEST);
         }
 
+        log.info("SEARCHING KEY: " + jsonKeyBody + " in origin " + originId);
         return virtualKeyRepository.findByFootPrint(originId, jsonKeyBody);
     }
 

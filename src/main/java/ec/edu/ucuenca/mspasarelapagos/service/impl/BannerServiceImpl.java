@@ -84,8 +84,8 @@ public class BannerServiceImpl implements BannerService {
     @Value("${intercomToken}")
     private String token;
 
-    // @Value("${ethosToken}")
-    private String ethosToken = "84b9e665-fe36-4630-a050-c7320625e016";
+    @Value("${ethosToken}")
+    private String ethosToken;
 
     @Override
     public ECBannerResDto retryEducationEnrollment(Long paymentOrderId)
@@ -235,15 +235,25 @@ public class BannerServiceImpl implements BannerService {
 
         List<AuxInfoCourseDTO> auxInfo = bannerEthosCom.getAuxCourseInfo(criteria, "bearer " + bannerToken,
                 "application/vnd.hedtech.integration.v1.0.0+json", "application/json;charset=utf-8");
+        String campusCode = BannerCampusCode.CEN.toString();
+        if (auxInfo.size() > 0) {
+            campusCode = auxInfo.get(0).getCodigoCampus();
+        }
+
+        String personAddress = "No Disponible";
+        if (!person.getPerson().getMainAddressLine().isEmpty()) {
+            personAddress = person.getPerson().getMainAddressLine().trim();
+        }
+
+        if (personAddress.length() > 70)
+            personAddress = personAddress.substring(0, 70);
 
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
                 .firstName(person.getFirstName())
                 .middleName(person.getSecondName() != null ? person.getSecondName() : " ")
                 .firstLastName(person.getFirstLastName())
                 .secondLastName(person.getSecondLastName() != null ? person.getSecondLastName() : " ")
-                .persMainStreet(
-                        !person.getPerson().getMainAddressLine().isEmpty() ? person.getPerson().getMainAddressLine()
-                                : "No Disponible")
+                .persMainStreet(personAddress)
                 // If the city and country have the same id, that means that we have only the
                 // country
                 .persAddressCity(city.getLocationId() == country.getLocationId() ? "No Disponible" : city.getName())
@@ -285,7 +295,7 @@ public class BannerServiceImpl implements BannerService {
                 .entryTermCode(novaConfig.getTermCode())
                 .levelCode(novaConfig.getLvlCode())
                 // .campusCode(BannerCampusCode.CEN.toString())
-                .campusCode(auxInfo.get(0).getCodigoCampus())
+                .campusCode(campusCode)
                 .program(novaConfig.getProgramCode())
                 .crnCourse(payment.getProductId())
                 // Rembeber that 1 is a transfer
