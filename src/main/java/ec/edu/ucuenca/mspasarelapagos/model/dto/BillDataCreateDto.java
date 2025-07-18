@@ -1,8 +1,10 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -38,6 +40,7 @@ public class BillDataCreateDto {
      * First name of the bill data.
      */
     @NotNull(message = "THE FIRST NAME IS REQUIRED")
+    @NotEmpty
     private String firstName;
     /**
      * Second name of the bill data.
@@ -47,16 +50,20 @@ public class BillDataCreateDto {
      * Last name of the bill data.
      */
     @NotNull(message = "THE LAST NAME IS REQUIRED")
+    @NotEmpty
     private String lastName;
     /**
      * Second last name of the bill data.
      */
     @NotNull(message = "THE ADDRESS IS REQUIRED")
+    @NotEmpty
+    @Size(min = 1, max = 70)
     private String address;
     /**
      * Phone number of the bill data.
      */
     @NotNull(message = "THE PHONE NUMBER IS REQUIRED")
+    @NotEmpty
     private String phoneNumber;
     /**
      * Email of the bill data.
