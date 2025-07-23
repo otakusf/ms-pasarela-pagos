@@ -67,4 +67,6 @@ public class CouponDto {
      * idfaculty relation by type coupon of student by faculty
      */
     private Long idFaculty;
+
+    private Long idOrigin;
 }

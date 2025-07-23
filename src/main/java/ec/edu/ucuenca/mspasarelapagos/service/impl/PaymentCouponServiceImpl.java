@@ -264,8 +264,8 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
             Map<String, Object> keyBody = new HashMap<>();
             keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
             keyBody.put("crn", paymentEntity.getProductId());
-            keyBody.put("lvlCode", "EC");
-            keyBody.put("termCode", "202500");
+            keyBody.put("lvlCode", config.getLvlCode());
+            keyBody.put("termCode", config.getTermCode());
             keyBody.put("programCode", config.getProgramCode());
 
             ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService

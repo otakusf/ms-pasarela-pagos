@@ -11,6 +11,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponUpdateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.TypeCouponEntity;
@@ -19,10 +20,12 @@ import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.StudentRegistrationEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.StudentRegistrationRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.TypeCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
+import ec.edu.ucuenca.mspasarelapagos.service.OriginService;
 import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.NewAlumniCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.model.Alumni;
@@ -70,6 +73,7 @@ public class CouponServiceImpl implements CouponService {
     private final TypeCouponRepository typeCouponRepository;
     private final StudentRegistrationRepository studentRegistrationRepository;
     private final PaymentRepository paymentRepository;
+    private final OriginRepository originRepository;
     private final CouponCourseRepository couponCourseRepository;
     private final ProductVirtualKeyService productVirtualKeyService;
     private final NewAlumniCom alumniCom;
@@ -96,18 +100,25 @@ public class CouponServiceImpl implements CouponService {
     public CouponDto createCoupon(CouponCreateDto coupon) {
         try {
             TypeCouponEntity typeCoupon = typeCouponRepository.findByIdTypeCoupon(coupon.getTypeCoupon());
-            System.out.println(coupon.getTypeCoupon());
-            System.out.println(coupon.getIdFaculty());
+
+            OriginEntity origin = originRepository.findByIdOrigin(coupon.getIdOrigin());
+
+            if (origin == null) {
+                log.error("ERROR ORIGIN NOT FOIND");
+                throw new PasarelaPagosException("ERROR ORIGIN NOT FOIND", HttpStatus.BAD_REQUEST);
+            }
+
             if ((typeCoupon.getIdTypeCoupon() == 4 && coupon.getIdFaculty() == null)
                     || (typeCoupon.getIdTypeCoupon() != 4 && coupon.getIdFaculty() != null)) {
                 log.error("ERROR, FACULTY ID FOR THIS TYPE OF COUPON: " + coupon.getTypeCoupon());
                 throw new PasarelaPagosException("ERROR, FACULTY ID FOR THIS TYPE OF COUPON", HttpStatus.BAD_REQUEST);
-            } else {
-                CouponEntity couponEntityNew = setCouponNew(coupon, typeCoupon);
-                CouponDto couponNew = couponMapper.entityTo(couponRepository.save(couponEntityNew));
-                log.info("SUCCESS CREATE COUPON WITH ID: " + couponNew.getIdCoupon());
-                return couponNew;
             }
+
+            CouponEntity couponEntityNew = setCouponNew(coupon, typeCoupon, origin);
+            CouponDto couponNew = couponMapper.entityTo(couponRepository.save(couponEntityNew));
+            log.info("SUCCESS CREATE COUPON WITH ID: " + couponNew.getIdCoupon());
+            return couponNew;
+
         } catch (MapperException ex) {
             log.error("ERROR MAPPING ENTITY FOR COUPON: " + coupon.getTypeCoupon() + " " + ex.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR COUPON: " + coupon.getTypeCoupon(), ex);
@@ -240,8 +251,8 @@ public class CouponServiceImpl implements CouponService {
             Map<String, Object> keyBody = new HashMap<>();
             keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
             keyBody.put("crn", paymentEntity.getProductId());
-            keyBody.put("lvlCode", "EC");
-            keyBody.put("termCode", "202500");
+            keyBody.put("lvlCode", config.getLvlCode());
+            keyBody.put("termCode", config.getTermCode());
             keyBody.put("programCode", config.getProgramCode());
 
             ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService
@@ -298,6 +309,25 @@ public class CouponServiceImpl implements CouponService {
     public List<CouponDto> listAllCoupons() {
         try {
             List<CouponEntity> couponEntities = couponRepository.findAll();
+            List<CouponDto> listCoupons = new ArrayList<>();
+            if (couponEntities != null) {
+                for (CouponEntity couponEntity : couponEntities) {
+                    listCoupons.add(couponMapper.entityTo(couponEntity));
+                }
+            }
+            log.info("SUCCESS LIST ALL COUPONS");
+            return listCoupons;
+        } catch (MapperException e) {
+            log.error("ERROR MAPPING ENTITY FOR COUPON");
+            throw new MapperException("ERROR MAPPING ENTITY FOR COUPON", e);
+        }
+    }
+
+    @Override
+    public List<CouponDto> listAllCouponsByOrigin(Long originId) {
+        try {
+
+            List<CouponEntity> couponEntities = couponRepository.findAllByOrigin(originId);
             List<CouponDto> listCoupons = new ArrayList<>();
             if (couponEntities != null) {
                 for (CouponEntity couponEntity : couponEntities) {
@@ -383,13 +413,15 @@ public class CouponServiceImpl implements CouponService {
      * @param typeCouponEntityNew
      * @return couponEntity
      */
-    public CouponEntity setCouponNew(CouponCreateDto coupon, TypeCouponEntity typeCouponEntityNew) {
+    public CouponEntity setCouponNew(CouponCreateDto coupon, TypeCouponEntity typeCouponEntityNew,
+            OriginEntity origin) {
         try {
             CouponEntity couponEntity = new CouponEntity();
             DatosSession datosSession = new DatosSession();
 
             couponEntity.setCode(generateCodeCoupon());
             couponEntity.setTypeCoupon(typeCouponEntityNew);
+            couponEntity.setOrigin(origin);
             couponEntity.setDiscountPercentage(coupon.getDiscountPercentage());
             couponEntity.setDescription(coupon.getDescription());
 

@@ -10,8 +10,10 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+
 /**
  * Class dto couponCreate by create new coupon
+ * 
  * @author mayra.llanos
  * @version 1.0
  */
@@ -33,12 +35,15 @@ public class CouponCreateDto {
      */
     @NotNull(message = "THE TYPE COUPON IS REQUIRED")
     private Long typeCoupon;
+
+    @NotNull(message = "ORIGIN ID IS REQUIRED")
+    private Long idOrigin;
     /**
      * discount percentage for coupon
      */
     @NotNull(message = "THE DISCOUNT PERCENTAGE IS REQUIRED")
-    @DecimalMin(value = "0.00",message = "THE DISCOUNT PERCENTAGE MUST BE NUMBER POSITIVE")
-    @Digits(integer = 12, fraction = 2,message = "THE DISCOUNT PERCENTAGE MUST BE DECIMAL WITH 2 DECIMALS")
+    @DecimalMin(value = "0.00", message = "THE DISCOUNT PERCENTAGE MUST BE NUMBER POSITIVE")
+    @Digits(integer = 12, fraction = 2, message = "THE DISCOUNT PERCENTAGE MUST BE DECIMAL WITH 2 DECIMALS")
     private BigDecimal discountPercentage;
     /**
      * description for coupon

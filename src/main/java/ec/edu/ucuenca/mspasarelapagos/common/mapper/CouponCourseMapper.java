@@ -13,7 +13,7 @@ import org.mapstruct.MappingConstants;
  * @author mayra.llanos
  * @version 1.0
  */
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, uses = CouponMapper.class)
 public interface CouponCourseMapper {
 
     @Mapping(target = "productId", ignore = true)
