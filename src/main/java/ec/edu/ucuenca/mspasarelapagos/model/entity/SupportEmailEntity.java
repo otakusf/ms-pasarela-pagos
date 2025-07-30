@@ -3,7 +3,6 @@ package ec.edu.ucuenca.mspasarelapagos.model.entity;
 import java.io.Serializable;
 
 import org.hibernate.annotations.Comment;
-import org.hibernate.boot.jaxb.Origin;
 import org.hibernate.envers.Audited;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
@@ -34,7 +33,7 @@ import lombok.Setter;
 @Setter
 @Getter
 @Entity
-@Table(name = "sub_origin_email")
+@Table(name = "support_origin_email")
 @NoArgsConstructor
 @AllArgsConstructor
 @Audited
@@ -66,6 +65,7 @@ public class SupportEmailEntity extends Auditoria implements Serializable {
     @ManyToOne
     @JoinColumn(name = "id_origin")
     @JsonBackReference
+    @NotNull
     private OriginEntity origin;
 
 }
