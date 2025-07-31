@@ -332,7 +332,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     public PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO)
             throws UCuencaException {
         // NOTE: I really hope this abstraction doesn't blow up later but error handling
-        // is supose to be handled through throwning errors.
+        // is supose to be through throwning errors.
 
         // The service takes care of throwing errors if the transaction is not confirmed
         PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(payphoneTransactionDTO);
