@@ -101,10 +101,10 @@ public class EnrollmentFailEventHandler implements GatewayEventHandler {
                 EventBreakerEntity eventBreaker;
 
                 try {
-                        eventBreaker = eventBreakerRepository.saveEventBreaker(eventEntity.getEventType(),
+                        eventBreaker = eventBreakerRepository.saveEventBreaker(eventEntity.getEventType().toString(),
                                         virtualKey.getIdProductKey(), session.recuperaUsuario());
                 } catch (UCuencaException e) {
-                        eventBreaker = eventBreakerRepository.saveEventBreaker(eventEntity.getEventType(),
+                        eventBreaker = eventBreakerRepository.saveEventBreaker(eventEntity.getEventType().toString(),
                                         virtualKey.getIdProductKey(), "usuarioSinAuditoria");
                 }
 
