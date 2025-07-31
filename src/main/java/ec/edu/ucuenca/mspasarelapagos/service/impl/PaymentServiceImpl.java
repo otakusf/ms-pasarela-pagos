@@ -595,16 +595,6 @@ public class PaymentServiceImpl implements PaymentService {
 
             NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
                     .getConfig();
-            // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
-
-            // For the record, we had to launch this in a hurry, payments before 27/03/2025
-            // where made specifically for "Idiomas" so the term will be 202550, I dont like
-            // this fix but for now is ok
-            // Parse March 26, 2025 into a Date
-            // SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
-            // Date march272025 = sdf.parse("27/03/2025");
-            // if (paymentEntity.getFechaCreacion().before(march272025))
-            // currentTerm = "202550";
 
             ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
                     .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);

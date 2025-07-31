@@ -2,6 +2,7 @@ package ec.edu.ucuenca.mspasarelapagos.components.gatewayEventHandler.impl;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -9,6 +10,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
 
+import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.components.gatewayEventHandler.GatewayEventHandler;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.EventBreakerEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.EventEntity;
@@ -26,6 +28,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.EventRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.SubOriginEmailConfigRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
+import ec.edu.ucuenca.util.exception.UCuencaException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -83,10 +86,27 @@ public class EnrollmentFailEventHandler implements GatewayEventHandler {
                                 .virtualKey(virtualKey)
                                 .build();
 
+                DatosSession session = new DatosSession();
+
+                eventEntity.setEstaActivo("S");
+                eventEntity.setFechaCreacion(new Date());
+                try {
+                        eventEntity.setUsuarioCreacion(session.recuperaUsuario());
+                } catch (UCuencaException e) {
+                        eventEntity.setUsuarioCreacion("usuarioSinAuditoria");
+                }
+
                 eventEntity = eventRepository.save(eventEntity);
 
-                EventBreakerEntity eventBreaker = eventBreakerRepository.saveEventBreaker(eventEntity.getEventType(),
-                                virtualKey.getIdProductKey(), "usuarioSinAuditoria");
+                EventBreakerEntity eventBreaker;
+
+                try {
+                        eventBreaker = eventBreakerRepository.saveEventBreaker(eventEntity.getEventType(),
+                                        virtualKey.getIdProductKey(), session.recuperaUsuario());
+                } catch (UCuencaException e) {
+                        eventBreaker = eventBreakerRepository.saveEventBreaker(eventEntity.getEventType(),
+                                        virtualKey.getIdProductKey(), "usuarioSinAuditoria");
+                }
 
                 // When saving the event braker, if the threshold is equal to 3 (the only time
                 // the alert should be send), then notify the origin (or suborigin if exists)
