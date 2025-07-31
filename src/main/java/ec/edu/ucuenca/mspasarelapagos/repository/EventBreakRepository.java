@@ -36,7 +36,7 @@ public interface EventBreakRepository extends JpaRepository<EventBreakerEntity, 
             END ,
             fecha_actualizacion = NOW(),
             usuario_actualizacion = :user
-          RETURNING *
+          --RETURNING *
       """)
   EventBreakerEntity saveEventBreaker(GatewayEventType eventType, Long productVirtualKeyId, String user);
 

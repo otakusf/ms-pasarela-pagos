@@ -82,7 +82,7 @@ public class EnrollmentFailEventHandler implements GatewayEventHandler {
                 EventEntity eventEntity = EventEntity.builder()
                                 .eventType(GatewayEventType.ENROLLENT_FAIL)
                                 .cleared(false)
-                                .order(payment.getPaymentOrder())
+                                .order(payment)
                                 .virtualKey(virtualKey)
                                 .build();
 
