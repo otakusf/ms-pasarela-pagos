@@ -22,7 +22,7 @@ public interface EventBreakRepository extends JpaRepository<EventBreakerEntity, 
           INSERT INTO public.event_breaker
             (id_counter, cleared, current_count, event_type, last_event_at, id_product_key, fecha_creacion, usuario_creacion, esta_activo, notified)
           VALUES
-            (nextval('event_breaker_id_counter_seq'::regclass), false, 1, :eventType , NOW(), :productVirtualKeyId, NOW(), :user, 'S', false)
+            (nextval('event_breaker_id_counter_seq'\\:\\:regclass), false, 1, :eventType , NOW(), :productVirtualKeyId, NOW(), :user, 'S', false)
           ON CONFLICT (id_product_key, event_type)
           WHERE cleared = false AND esta_activo = 'S'
           DO UPDATE SET
