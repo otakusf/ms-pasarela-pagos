@@ -1,7 +1,10 @@
 package ec.edu.ucuenca.mspasarelapagos.repository;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.EventBreakerEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
+
+import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -20,9 +23,9 @@ public interface EventBreakRepository extends JpaRepository<EventBreakerEntity, 
   // concurrency its not an issue.
   @Query(nativeQuery = true, value = """
           INSERT INTO public.event_breaker
-            (id_counter, cleared, current_count, event_type, last_event_at, id_product_key, fecha_creacion, usuario_creacion, esta_activo, notified)
+            (id_event_breaker, cleared, current_count, event_type, last_event_at, id_product_key, fecha_creacion, usuario_creacion, esta_activo, notified)
           VALUES
-            (nextval('event_breaker_id_counter_seq'\\:\\:regclass), false, 1, :eventType , NOW(), :productVirtualKeyId, NOW(), :user, 'S', false)
+            (nextval(CAST('event_breaker_id_event_breaker_seq' AS regclass)), false, 1, :eventType , NOW(), :productVirtualKeyId, NOW(), :user, 'S', false)
           ON CONFLICT (id_product_key, event_type)
           WHERE cleared = false AND esta_activo = 'S'
           DO UPDATE SET
@@ -38,5 +41,11 @@ public interface EventBreakRepository extends JpaRepository<EventBreakerEntity, 
           RETURNING *
       """)
   EventBreakerEntity saveEventBreaker(String eventType, Long productVirtualKeyId, String user);
+
+  @Query("FROM EventBreakerEntity e WHERE e.estaActivo = 'S' and not e.cleared")
+  List<EventBreakerEntity> findAll();
+
+  @Query("FROM EventBreakerEntity e WHERE e.estaActivo = 'S' and not e.cleared and e.virtualKey in :keys")
+  List<EventBreakerEntity> findByVirtualKey(List<ProductVirtualKeyEntity> keys);
 
 }
