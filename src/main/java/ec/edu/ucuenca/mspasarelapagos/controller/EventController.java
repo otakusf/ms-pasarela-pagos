@@ -2,8 +2,12 @@ package ec.edu.ucuenca.mspasarelapagos.controller;
 
 import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigCreateDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.EventBreakerDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.ProductVirtualKeyBodyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.TypeCouponDto;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.ProductVirtualKeyBody;
 import ec.edu.ucuenca.mspasarelapagos.service.AutomaticDiscountConfigService;
+import ec.edu.ucuenca.mspasarelapagos.service.EventsService;
 import ec.edu.ucuenca.mspasarelapagos.service.TypeCouponService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,14 +31,14 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/autoConfig")
-public class AutoDiscountConfigController {
-    private final AutomaticDiscountConfigService autoConfigService;
+@RequestMapping("/event")
+public class EventController {
+    private final EventsService eventsService;
 
-    @PostMapping("/fetchConfigs/origin/{originId}")
-    public ResponseEntity<List<AutoDiscountConfigDTO>> fetchAllConfigs(@PathVariable Long originId,
-            @RequestBody Map<String, Object> keyBody) {
-        return ResponseEntity.ok().body(autoConfigService.getAutoConfigCoupons(originId, keyBody));
+    @PostMapping("/find/breaker")
+    public ResponseEntity<List<EventBreakerDTO>> fetchAllConfigs(
+            @RequestBody List<ProductVirtualKeyBodyDTO> keyBodyList) {
+        return ResponseEntity.ok().body(eventsService.listEventBrakers(keyBodyList));
     }
 
     /**
@@ -43,10 +47,11 @@ public class AutoDiscountConfigController {
      * @param typeCoupon, object type coupon
      * @return typeCoupon, new type coupon
      */
-    @PostMapping("/createAutoConfig/origin/{originId}/coupon/{couponId}")
-    public ResponseEntity<?> createTypeCoupon(@PathVariable Long originId, @PathVariable Long couponId,
-            @Valid @RequestBody AutoDiscountConfigCreateDTO config) {
-        return ResponseEntity.ok().body(
-                autoConfigService.createConfig(couponId, originId, config));
-    }
+    // @PostMapping("/createAutoConfig/origin/{originId}/coupon/{couponId}")
+    // public ResponseEntity<?> createTypeCoupon(@PathVariable Long originId,
+    // @PathVariable Long couponId,
+    // @Valid @RequestBody AutoDiscountConfigCreateDTO config) {
+    // return ResponseEntity.ok().body(
+    // autoConfigService.createConfig(couponId, originId, config));
+    // }
 }

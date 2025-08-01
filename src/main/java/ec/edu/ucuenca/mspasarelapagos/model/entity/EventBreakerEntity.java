@@ -18,7 +18,7 @@ import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 public class EventBreakerEntity extends Auditoria implements Serializable {
 
     // README: This implementation relies on a partial unique index to enforce
-    // uniqueness for event breakers. At the time of writing, we didn't have
+    // uniqueness for event breakers. We didn't have
     // a migration tool like Flyway or Liquibase in place, so the index is created
     // manually.
     //
@@ -33,8 +33,8 @@ public class EventBreakerEntity extends Auditoria implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_counter")
-    private Long idCounter;
+    @Column(name = "id_event_breaker")
+    private Long idEventBreaker;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "event_type", nullable = false)

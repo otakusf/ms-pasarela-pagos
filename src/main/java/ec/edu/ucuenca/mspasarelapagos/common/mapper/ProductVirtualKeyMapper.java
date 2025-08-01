@@ -1,12 +1,11 @@
 package ec.edu.ucuenca.mspasarelapagos.common.mapper;
 
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateVirtualKeyDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.ProductVirtualKeyBodyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
+import jakarta.inject.Named;
 
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 
 /**

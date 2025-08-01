@@ -1,5 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
+import java.util.List;
+
+import ec.edu.ucuenca.mspasarelapagos.model.dto.EventBreakerDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.ProductVirtualKeyBodyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.EventEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
@@ -14,4 +18,5 @@ public interface EventsService {
 
     EventEntity saveEvent(GatewayEventType type, PaymentEntity payment);
 
+    List<EventBreakerDTO> listEventBrakers(List<ProductVirtualKeyBodyDTO> keyList);
 }

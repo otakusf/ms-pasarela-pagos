@@ -110,6 +110,20 @@ public class ProductVirtualKeyServiceImpl implements ProductVirtualKeyService {
     }
 
     @Override
+    public ProductVirtualKeyEntity getVirtualKey(Map<String, Object> keyBody) {
+
+        String jsonKeyBody = "";
+        try {
+            jsonKeyBody = new ObjectMapper().writeValueAsString(keyBody);
+        } catch (JsonProcessingException e) {
+            throw new PasarelaPagosException("Malformed Key body", HttpStatus.BAD_REQUEST);
+        }
+
+        log.info("SEARCHING KEY: " + jsonKeyBody);
+        return virtualKeyRepository.findByFootPrint(jsonKeyBody);
+    }
+
+    @Override
     public ProductVirtualKeyEntity getOrCreateVirtualKey(Long originId, Map<String, Object> keyBody) {
 
         String jsonKeyBody = "";
