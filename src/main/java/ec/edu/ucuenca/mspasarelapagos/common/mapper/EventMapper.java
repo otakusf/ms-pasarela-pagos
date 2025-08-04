@@ -27,6 +27,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public interface EventMapper {
 
     @Mapping(target = "virtualKey", source = "virtualKey", qualifiedByName = "mapEventBreakerKeyBody")
+    @Mapping(target = "payments", ignore = true)
     EventBreakerDTO toDTO(EventBreakerEntity event);
 
     List<EventBreakerDTO> toListDTO(List<EventBreakerEntity> event);

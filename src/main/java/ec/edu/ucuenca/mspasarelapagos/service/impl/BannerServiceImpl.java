@@ -26,6 +26,7 @@ import java.util.Comparator;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.EnrollmentMapper;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.OrderTransactionException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.BillDataDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
@@ -40,6 +41,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerMaritalStatusCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerNationCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerSexCode;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentProjection;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentStatusProjection;
@@ -48,6 +50,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
+import ec.edu.ucuenca.mspasarelapagos.service.EventsService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.AuxInfoCourseDTO;
@@ -82,6 +85,7 @@ public class BannerServiceImpl implements BannerService {
     private final BannerCom bannerEthosCom;
     private final EnrollmentMapper enrollmentMapper;
     private final DinarpClient dinnarpCom;
+    private final EventsService eventsService;
 
     // @Value("${continuingEducationTermCode}") private String
     // continuingEducationTermCode;
@@ -135,8 +139,15 @@ public class BannerServiceImpl implements BannerService {
             if (!bannerRes.getStatus().equals("Success")) {
                 bannerRecord.setRequestStatus(HttpStatus.FAILED_DEPENDENCY.value());
                 bannerRecord = bannerRecordRepository.save(bannerRecord);
+
                 log.info("BANNER ENROLLMENT FAIL RES: " + m.writeValueAsString(bannerRes));
-                throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
+                // FIXME: Again, this sill apply only for continuing and will have more than one
+                // payment per order
+
+                PaymentOrderEntity order = paymentOrderRepository.findById(paymentOrderId).orElse(null);
+                eventsService.saveEvent(GatewayEventType.ENROLLENT_FAIL, order.getPayments().get(0));
+                throw new OrderTransactionException("NOVA_ENR_ERR", "ERROR, NOVA FEIGN ENROLLMENT FAILED",
+                        "nova_registration", HttpStatus.FAILED_DEPENDENCY);
             }
 
             // Otherwise the enrollment worked
@@ -166,6 +177,9 @@ public class BannerServiceImpl implements BannerService {
             bannerRecord = bannerRecordRepository.save(bannerRecord);
 
             log.info(e.toString());
+
+            PaymentOrderEntity order = paymentOrderRepository.findById(paymentOrderId).orElse(null);
+            eventsService.saveEvent(GatewayEventType.ENROLLENT_FAIL, order.getPayments().get(0));
             throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
         } catch (JsonProcessingException e) {
             log.info(e.toString());

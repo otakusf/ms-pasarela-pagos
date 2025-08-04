@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -21,7 +22,9 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.EventEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
+import ec.edu.ucuenca.mspasarelapagos.model.projections.BreakPaymentProjection;
 import ec.edu.ucuenca.mspasarelapagos.repository.EventBreakRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.EventRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.EventsService;
 import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import jakarta.annotation.PostConstruct;
@@ -43,6 +46,7 @@ public class EventsServiceImpl implements EventsService {
     private final List<GatewayEventHandler> handlers;
     private Map<GatewayEventType, GatewayEventHandler> handlersMap;
     private final EventBreakRepository eventBreakRepository;
+    private final EventRepository eventRepository;
     private final EventMapper eventsMapper;
     private final ProductVirtualKeyService productVirtualKeyService;
 
@@ -63,10 +67,15 @@ public class EventsServiceImpl implements EventsService {
     public List<EventBreakerDTO> listEventBrakers(List<ProductVirtualKeyBodyDTO> keyList) {
 
         if (keyList == null || keyList.isEmpty()) {
-            log.info("SEARCHING ALL BREAKERS");
             List<EventBreakerEntity> eventsList = eventBreakRepository.findAll();
-            log.info("CALLING BREAK MAPPERS");
-            return eventsMapper.toListDTO(eventsList);
+            List<EventBreakerDTO> dtoList = new ArrayList<>();
+            for (EventBreakerEntity breaker : eventsList) {
+                var payments = eventRepository.findBreakPaymentsByProductKey(breaker.getVirtualKey());
+                var dto = eventsMapper.toDTO(breaker);
+                dto.setPayments(payments);
+                dtoList.add(dto);
+            }
+            return dtoList;
         }
 
         ObjectMapper mapper = new ObjectMapper();
@@ -81,7 +90,15 @@ public class EventsServiceImpl implements EventsService {
         }).filter(Objects::nonNull).toList();
 
         List<EventBreakerEntity> eventsList = eventBreakRepository.findByVirtualKey(productKeys);
-        return eventsMapper.toListDTO(eventsList);
+        List<EventBreakerDTO> dtoList = new ArrayList<>();
+        for (EventBreakerEntity breaker : eventsList) {
+            var payments = eventRepository.findBreakPaymentsByProductKey(breaker.getVirtualKey());
+            var dto = eventsMapper.toDTO(breaker);
+            dto.setPayments(payments);
+            dtoList.add(dto);
+        }
+
+        return dtoList;
     }
 
 }
