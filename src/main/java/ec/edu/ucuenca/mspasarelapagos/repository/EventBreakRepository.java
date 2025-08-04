@@ -1,13 +1,12 @@
 package ec.edu.ucuenca.mspasarelapagos.repository;
 
-import ec.edu.ucuenca.mspasarelapagos.model.entity.EventBreakerEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
-
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+
+import ec.edu.ucuenca.mspasarelapagos.model.entity.EventBreakerEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 
 /**
  * Class repository of origin
@@ -42,10 +41,10 @@ public interface EventBreakRepository extends JpaRepository<EventBreakerEntity, 
       """)
   EventBreakerEntity saveEventBreaker(String eventType, Long productVirtualKeyId, String user);
 
-  @Query("FROM EventBreakerEntity e WHERE e.estaActivo = 'S' and not e.cleared")
+  @Query("FROM EventBreakerEntity e WHERE e.estaActivo = 'S' and not e.cleared and e.currentCount >= 3")
   List<EventBreakerEntity> findAll();
 
-  @Query("FROM EventBreakerEntity e WHERE e.estaActivo = 'S' and not e.cleared and e.virtualKey in :keys")
+  @Query("FROM EventBreakerEntity e WHERE e.estaActivo = 'S' and not e.cleared and e.currentCount >= 3 and e.virtualKey in :keys")
   List<EventBreakerEntity> findByVirtualKey(List<ProductVirtualKeyEntity> keys);
 
 }
