@@ -1,8 +1,10 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
+import ec.edu.ucuenca.mspasarelapagos.model.projections.BreakPaymentProjection;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -20,4 +22,5 @@ public class EventBreakerDTO {
     private LocalDateTime lastEventAt;
     private Boolean cleared;
     private Boolean notified;
+    private List<BreakPaymentProjection> payments;
 }

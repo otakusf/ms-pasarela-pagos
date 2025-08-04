@@ -27,7 +27,7 @@ public class EventEntity extends Auditoria implements Serializable {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_payment", referencedColumnName = "id_payment")
-    private PaymentEntity order;
+    private PaymentEntity payment;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_product_key", referencedColumnName = "id_product_key")
