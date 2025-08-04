@@ -59,7 +59,7 @@ public class EnrollmentFailEventHandler implements GatewayEventHandler {
 
                 key_body.put("crn", payment.getProductId());
                 key_body.put("termCode", config.termCode);
-                key_body.put("levelCode", config.lvlCode);
+                key_body.put("lvlCode", config.lvlCode);
                 key_body.put("configType", config.getConfigType());
                 key_body.put("programCode", config.programCode);
 
