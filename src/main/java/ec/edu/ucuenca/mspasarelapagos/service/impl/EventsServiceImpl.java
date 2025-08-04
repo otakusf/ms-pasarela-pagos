@@ -42,9 +42,9 @@ public class EventsServiceImpl implements EventsService {
 
     private final List<GatewayEventHandler> handlers;
     private Map<GatewayEventType, GatewayEventHandler> handlersMap;
-    private EventBreakRepository eventBreakRepository;
-    private EventMapper eventsMapper;
-    private ProductVirtualKeyService productVirtualKeyService;
+    private final EventBreakRepository eventBreakRepository;
+    private final EventMapper eventsMapper;
+    private final ProductVirtualKeyService productVirtualKeyService;
 
     @PostConstruct
     public void initEventHandlerMap() {
@@ -63,7 +63,9 @@ public class EventsServiceImpl implements EventsService {
     public List<EventBreakerDTO> listEventBrakers(List<ProductVirtualKeyBodyDTO> keyList) {
 
         if (keyList == null || keyList.isEmpty()) {
+            log.info("SEARCHING ALL BREAKERS");
             List<EventBreakerEntity> eventsList = eventBreakRepository.findAll();
+            log.info("CALLING BREAK MAPPERS");
             return eventsMapper.toListDTO(eventsList);
         }
 
