@@ -268,7 +268,7 @@ public class BannerServiceImpl implements BannerService {
                 .persAddressNation(BannerNationCode.fromCountry(country.getName()).getCode())
                 .cellPhoneNumber(person.getPerson().getCellphoneNumber() == null
                         || person.getPerson().getCellphoneNumber().isEmpty() ? "0000000000"
-                                : person.getPerson().getCellphoneNumber())
+                                : person.getPerson().getCellphoneNumber().replace("+", ""))
                 .birthdate(person.getPerson().getBirthDate().format(formatter))
                 .maritalStatusCode(
                         BannerMaritalStatusCode.fromDescription(person.getMaritalStatus().getDescription()).getCode())
@@ -283,7 +283,7 @@ public class BannerServiceImpl implements BannerService {
                 .tutorDocumentCode(billDataIdentificationType.getCode())
                 .tutorDocumentNumber(billData.getIdentifierDocument())
                 .tutorReltCode("H")
-                .billPhoneNumber(billData.getPhoneNumber())
+                .billPhoneNumber(billData.getPhoneNumber().replace("+", ""))
                 .billMainStreet(billData.getAddress())
                 .billAddressCity("CUENCA")
                 .billAddressNation(BannerNationCode.EC.getCode())
