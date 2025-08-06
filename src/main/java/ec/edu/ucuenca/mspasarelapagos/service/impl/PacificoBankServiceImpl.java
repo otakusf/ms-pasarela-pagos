@@ -250,7 +250,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
 
     private List<PaymentDataInformationDTO> getByIdentification(String identification) {
         try {
-            AcademicDataDTO academicData = personCom.searchAcademicDataByIdentification(identification, token);
+            AcademicDataDTO academicData = personCom.findByIdentificationAcademicDataDTO(identification, token);
             if (academicData.getBannerId() == null || academicData.getBannerId().isEmpty()) {
                 throw new PersonNotFoundException("Person not found for identification: " + identification);
             }
