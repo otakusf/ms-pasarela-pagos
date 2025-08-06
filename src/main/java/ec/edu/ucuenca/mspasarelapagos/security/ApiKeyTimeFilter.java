@@ -13,44 +13,39 @@ import java.io.IOException;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
+
 public class ApiKeyTimeFilter extends OncePerRequestFilter {
     private final String apiKeySecret;
     private final LocalTime horaInicio;
     private final LocalTime horaFin;
+    private final String fullPathPrefix;
 
-    /**
-     * Constructor que recibe los valores de configuración.
-     * 
-     * @param apiKeySecret  La API Key secreta leída desde las propiedades.
-     * @param horaInicioStr La hora de inicio permitida como un String (ej.
-     *                      "08:00").
-     * @param horaFinStr    La hora de fin permitida como un String (ej. "17:00").
-     */
-    public ApiKeyTimeFilter(String apiKeySecret, String horaInicioStr, String horaFinStr) {
+    public ApiKeyTimeFilter(String apiKeySecret, String horaInicioStr, String horaFinStr, String contextPath, String pathSuffix) {
         this.apiKeySecret = apiKeySecret;
-        // Parseamos los strings de tiempo a objetos LocalTime
         this.horaInicio = LocalTime.parse(horaInicioStr, DateTimeFormatter.ISO_LOCAL_TIME);
         this.horaFin = LocalTime.parse(horaFinStr, DateTimeFormatter.ISO_LOCAL_TIME);
+        // Ensamblar la ruta completa: ej. "/api/pacificoBank/"
+        if (!contextPath.endsWith("/")) contextPath += "/";
+        if (pathSuffix.startsWith("/")) pathSuffix = pathSuffix.substring(1);
+        this.fullPathPrefix = contextPath + pathSuffix;
     }
 
     @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) throws ServletException {
+    protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return !path.startsWith("/api/pacificoBank/") || request.getMethod().equals("OPTIONS");
+        return !path.startsWith(fullPathPrefix) || request.getMethod().equalsIgnoreCase("OPTIONS");
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        // 1. Extraer la API Key de la cabecera
         String apiKey = request.getHeader("X-API-KEY");
-        // 2. Validar la API Key usando el valor de las propiedades
         if (apiKey == null || !apiKey.equals(this.apiKeySecret)) {
             response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-            response.getWriter().write("API Key invalida o no proporcionada");
+            response.getWriter().write("API Key inválida o no proporcionada");
             return;
         }
-        // 3. Validar el Horario usando los valores de las propiedades
+
         LocalTime horaActual = LocalTime.now();
         if (horaActual.isBefore(this.horaInicio) || horaActual.isAfter(this.horaFin)) {
             response.setStatus(HttpServletResponse.SC_FORBIDDEN);
@@ -66,3 +61,4 @@ public class ApiKeyTimeFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 }
+

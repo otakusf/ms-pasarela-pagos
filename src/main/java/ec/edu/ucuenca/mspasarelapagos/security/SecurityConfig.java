@@ -26,7 +26,6 @@ import java.util.Arrays;
 @EnableWebSecurity
 public class SecurityConfig {
 
-    // Inyectamos los valores desde application.properties usando @Value
     @Value("${api.security.key}")
     private String apiKey;
 
@@ -36,21 +35,26 @@ public class SecurityConfig {
     @Value("${api.security.allowed-end-time}")
     private String endTime;
 
-    // @Autowired
-    // private JwtTokenFilter jwtTokenFilter;
+    @Value("${server.servlet.context-path:/}")
+    private String contextPath;
+
+    @Value("${api.security.path-suffix:/pacificoBank/}")
+    private String pathSuffix;
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        // Creamos una instancia de nuestro filtro pasándole los valores inyectados
-        ApiKeyTimeFilter apiKeyTimeFilter = new ApiKeyTimeFilter(apiKey, startTime, endTime);
+        ApiKeyTimeFilter apiKeyTimeFilter = new ApiKeyTimeFilter(
+                apiKey, startTime, endTime, contextPath, pathSuffix
+        );
+
+        String pathPattern = contextPath + (pathSuffix.startsWith("/") ? pathSuffix : "/" + pathSuffix) + "**";
 
         http.csrf(AbstractHttpConfigurer::disable)
-                .cors(Customizer.withDefaults()) // <--- This line is missing
+                .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // Usamos la instancia del filtro que acabamos de crear
                 .addFilterBefore(apiKeyTimeFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers("/api/pacificoBank/**").authenticated()
+                        .requestMatchers(pathPattern).authenticated()
                         .anyRequest().permitAll());
 
         return http.build();
@@ -67,3 +71,4 @@ public class SecurityConfig {
         return source;
     }
 }
+
