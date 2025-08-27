@@ -2,6 +2,7 @@ package ec.edu.ucuenca.mspasarelapagos.repository;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.EventEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
 import ec.edu.ucuenca.mspasarelapagos.model.projections.BreakPaymentProjection;
 import feign.Param;
 
@@ -30,5 +31,15 @@ public interface EventRepository extends JpaRepository<EventEntity, Long> {
                 ) AND p.estaActivo = 'S'
             """)
     List<BreakPaymentProjection> findBreakPaymentsByProductKey(@Param("productKey") ProductVirtualKeyEntity productKey);
+
+    @Query("""
+                SELECT e FROM EventEntity e
+                WHERE e.virtualKey= :productKey
+                    AND e.estaActivo = 'S'
+                    AND NOT e.cleared
+                    AND e.eventType = :eventType
+            """)
+    List<EventEntity> findByProductKeyAndEventType(@Param("productKey") ProductVirtualKeyEntity productKey,
+            @Param("eventType") GatewayEventType eventType);
 
 }

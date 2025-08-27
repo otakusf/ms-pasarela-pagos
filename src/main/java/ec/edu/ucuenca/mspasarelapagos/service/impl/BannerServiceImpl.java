@@ -2,7 +2,6 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
@@ -10,12 +9,14 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import org.bouncycastle.est.EnrollmentResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Async;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -28,12 +29,9 @@ import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.BillDataDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentConfigEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCampusCode;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCountryCode;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerLvlCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerMaritalStatusCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerNationCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
@@ -43,6 +41,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
 import ec.edu.ucuenca.mspasarelapagos.service.EventsService;
@@ -71,6 +70,7 @@ import lombok.extern.slf4j.Slf4j;
 public class BannerServiceImpl implements BannerService {
 
     private final PaymentOrderRepository paymentOrderRepository;
+    private final PaymentRepository paymentRepository;
     private final BannerRecordRepository bannerRecordRepository;
     private final BillDataService billDataService;
     private final NewPersonCom personCom;
@@ -337,6 +337,30 @@ public class BannerServiceImpl implements BannerService {
         }
 
         return bannerCom.postContinuingEducationEnrollment(enrollmentMapper.modelToCom(enrollmentBannerDto));
+    }
+
+    @Override
+    @Async
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void backgroundRetryEducationEnrollment(List<Long> paymentIds) {
+
+        List<PaymentEntity> payments = paymentRepository.findByIdPaymentIn(paymentIds);
+
+        for (var payment : payments) {
+
+            log.info("From async method: " + payment.getIdPayment());
+
+            try {
+                // TODO: at some point we should focus only on payments rather than orders
+                var enrollmentEC = this.retryEducationEnrollment(payment.getPaymentOrder().getIdPaymentOrder());
+                log.info("ENROLLMENT RETRY RES: " + enrollmentEC.getStatus());
+            } catch (Exception e) {
+                log.error("ERROR PROCESSING BACKGROUND ENROLLMENT RETRY: " + e.toString());
+            }
+
+        }
+
+        return;
     }
 
     /**

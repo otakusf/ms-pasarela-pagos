@@ -1,11 +1,13 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -13,8 +15,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.util.function.Function;
 
+import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.EventMapper;
 import ec.edu.ucuenca.mspasarelapagos.components.gatewayEventHandler.GatewayEventHandler;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EventBreakerDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ProductVirtualKeyBodyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.EventBreakerEntity;
@@ -22,7 +26,6 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.EventEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
-import ec.edu.ucuenca.mspasarelapagos.model.projections.BreakPaymentProjection;
 import ec.edu.ucuenca.mspasarelapagos.repository.EventBreakRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.EventRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.EventsService;
@@ -64,7 +67,7 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
-    public List<EventBreakerDTO> listEventBrakers(List<ProductVirtualKeyBodyDTO> keyList) {
+    public List<EventBreakerDTO> listEventBreaker(List<ProductVirtualKeyBodyDTO> keyList) {
 
         if (keyList == null || keyList.isEmpty()) {
             List<EventBreakerEntity> eventsList = eventBreakRepository.findAll();
