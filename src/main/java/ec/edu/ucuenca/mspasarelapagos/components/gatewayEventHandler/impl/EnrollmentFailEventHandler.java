@@ -110,7 +110,7 @@ public class EnrollmentFailEventHandler implements GatewayEventHandler {
                                 eventEntity.getEventType().toString(),
                                 virtualKey.getIdProductKey(), user);
 
-                log.info("Event breaker result: " + eventBreaker.getCurrentCount());
+                log.info("Event breaker result: " + eventBreaker.getIdEventBreaker());
 
                 // When saving the event braker, if the threshold is equal to 3 (the only time
                 // the alert should be send), then notify the origin (or suborigin if exists)
