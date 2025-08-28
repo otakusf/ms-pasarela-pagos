@@ -23,6 +23,7 @@ public interface BannerService {
 
         public void backgroundRetryEducationEnrollment(List<Long> payments);
 
+        public void processSinglePaymentRetry(Long paymentId);
         // public String getCurrentCountinuingEducationTerm();
 
 }

@@ -15,6 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationContextAware;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Async;
 
@@ -68,7 +70,7 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class BannerServiceImpl implements BannerService {
+public class BannerServiceImpl implements BannerService, ApplicationContextAware {
 
     private final PaymentOrderRepository paymentOrderRepository;
     private final PaymentRepository paymentRepository;
@@ -80,6 +82,7 @@ public class BannerServiceImpl implements BannerService {
     private final EnrollmentMapper enrollmentMapper;
     private final EventsService eventsService;
     private final EntityManager entityManager;
+    private ApplicationContext applicationContext;
 
     // @Value("${continuingEducationTermCode}") private String
     // continuingEducationTermCode;
@@ -92,6 +95,11 @@ public class BannerServiceImpl implements BannerService {
 
     @Value("${ethosToken}")
     private String ethosToken;
+
+    @Override
+    public void setApplicationContext(ApplicationContext applicationContext) {
+        this.applicationContext = applicationContext;
+    }
 
     @Override
     public ECBannerResDto retryEducationEnrollment(Long paymentOrderId)
@@ -343,29 +351,39 @@ public class BannerServiceImpl implements BannerService {
 
     @Override
     @Async
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void backgroundRetryEducationEnrollment(List<Long> paymentIds) {
+        // List<PaymentEntity> payments =
+        // paymentRepository.findByIdPaymentIn(paymentIds);
 
-        List<PaymentEntity> payments = paymentRepository.findByIdPaymentIn(paymentIds);
+        BannerService proxy = applicationContext.getBean(BannerService.class);
 
-        for (var payment : payments) {
-
-            log.info("From async method: " + payment.getIdPayment());
-
-            try {
-                // TODO: at some point we should focus only on payments rather than orders
-                var enrollmentEC = this.retryEducationEnrollment(payment.getPaymentOrder().getIdPaymentOrder());
-                log.info("ENROLLMENT RETRY RES: " + enrollmentEC.getStatus());
-            } catch (Exception e) {
-                log.error("ERROR PROCESSING BACKGROUND ENROLLMENT RETRY: " + e.toString());
-            }
-            // Force flush after each retry to ensure conflicts are detected
-            entityManager.flush();
-            entityManager.clear(); // Optional: clear persistence context to avoid cache issue
-
+        for (var payment : paymentIds) {
+            // try {
+            // Each payment processed in its own transaction
+            proxy.processSinglePaymentRetry(payment);
+            log.info("Payment retried " + payment);
+            // } catch (Exception e) {
+            // log.error("Failed to process payment {}: {}", payment.getIdPayment(),
+            // e.getMessage());
+            // // Continue with other payments
+            // }
         }
+    }
 
-        return;
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void processSinglePaymentRetry(Long paymentId) {
+
+        var payment = paymentRepository.findByIdPaymentIgnoreCurrent(paymentId);
+
+        log.info("Processing payment retry: {}", payment.getIdPayment());
+        try {
+            var enrollmentEC = this.retryEducationEnrollment(payment.getPaymentOrder().getIdPaymentOrder());
+            log.info("ENROLLMENT RETRY RES: {}", enrollmentEC.getStatus());
+
+        } catch (Exception e) {
+            log.error("Error in payment retry {}: {}", payment.getIdPayment(), e.toString());
+        }
     }
 
     /**
