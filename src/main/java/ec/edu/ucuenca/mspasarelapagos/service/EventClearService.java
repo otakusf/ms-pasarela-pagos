@@ -15,5 +15,5 @@ public interface EventClearService {
 
     List<BreakPaymentProjection> clearEventBreaker(Long breakerId, List<BreakPaymentProjection> skipList);
 
-    // EventBreakerDTO allowBrokenEvent(Long breakerId);
+    EventBreakerDTO toggleAllowBroken(Long breakerId);
 }

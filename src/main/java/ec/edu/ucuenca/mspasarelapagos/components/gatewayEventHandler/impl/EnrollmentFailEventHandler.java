@@ -98,24 +98,28 @@ public class EnrollmentFailEventHandler implements GatewayEventHandler {
 
                 eventEntity = eventRepository.save(eventEntity);
 
-                EventBreakerEntity eventBreaker;
+                String user = "usuarioSinAuditoria";
 
                 try {
-                        eventBreaker = eventBreakerRepository.saveEventBreaker(eventEntity.getEventType().toString(),
-                                        virtualKey.getIdProductKey(), session.recuperaUsuario());
+                        user = session.recuperaUsuario();
                 } catch (UCuencaException e) {
-                        eventBreaker = eventBreakerRepository.saveEventBreaker(eventEntity.getEventType().toString(),
-                                        virtualKey.getIdProductKey(), "usuarioSinAuditoria");
+                        user = "usuarioSinAuditoria";
                 }
+
+                EventBreakerEntity eventBreaker = eventBreakerRepository.saveEventBreaker(
+                                eventEntity.getEventType().toString(),
+                                virtualKey.getIdProductKey(), user);
+
+                log.info("Event breaker result: " + eventBreaker.getCurrentCount());
 
                 // When saving the event braker, if the threshold is equal to 3 (the only time
                 // the alert should be send), then notify the origin (or suborigin if exists)
                 // and a support related email list
                 if (eventBreaker.getCurrentCount() != 3) {
-                        log.info("Notifying break for payments");
                         return eventEntity;
                 }
 
+                log.info("Notifying break for payments");
                 // This whould have like its own handler per config type but because time
                 // constrains manual it is for now
                 Map<String, Object> productDetail = new HashMap<>();

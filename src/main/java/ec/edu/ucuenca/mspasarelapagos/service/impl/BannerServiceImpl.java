@@ -62,6 +62,7 @@ import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.Natura
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.PersonIdentificationDTO;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import feign.FeignException;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -86,6 +87,7 @@ public class BannerServiceImpl implements BannerService {
     private final EnrollmentMapper enrollmentMapper;
     private final DinarpClient dinnarpCom;
     private final EventsService eventsService;
+    private final EntityManager entityManager;
 
     // @Value("${continuingEducationTermCode}") private String
     // continuingEducationTermCode;
@@ -417,6 +419,9 @@ public class BannerServiceImpl implements BannerService {
             } catch (Exception e) {
                 log.error("ERROR PROCESSING BACKGROUND ENROLLMENT RETRY: " + e.toString());
             }
+            // Force flush after each retry to ensure conflicts are detected
+            entityManager.flush();
+            entityManager.clear(); // Optional: clear persistence context to avoid cache issue
 
         }
 

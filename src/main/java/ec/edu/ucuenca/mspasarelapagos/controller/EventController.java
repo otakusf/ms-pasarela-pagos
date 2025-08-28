@@ -30,17 +30,23 @@ public class EventController {
     private final EventsService eventsService;
     private final EventClearService eventClearService;
 
-    @PostMapping("/find/breaker")
+    @PostMapping("/breaker/find")
     public ResponseEntity<List<EventBreakerDTO>> fetchAllConfigs(
             @RequestBody List<ProductVirtualKeyBodyDTO> keyBodyList) {
         return ResponseEntity.ok().body(eventsService.listEventBreaker(keyBodyList));
     }
 
-    @PutMapping("/{breakId}/clear")
+    @PutMapping("breaker/{breakId}/clear")
     public ResponseEntity<List<BreakPaymentProjection>> clearEvent(
             @PathVariable Long breakId,
             @RequestBody List<BreakPaymentProjection> skipEvents) {
         return ResponseEntity.ok().body(eventClearService.clearEventBreaker(breakId, skipEvents));
+    }
+
+    @PutMapping("breaker/{breakId}/toggleAllowBroken")
+    public ResponseEntity<EventBreakerDTO> toggleAllowBroken(
+            @PathVariable Long breakId) {
+        return ResponseEntity.ok().body(eventClearService.toggleAllowBroken(breakId));
     }
 
 }
