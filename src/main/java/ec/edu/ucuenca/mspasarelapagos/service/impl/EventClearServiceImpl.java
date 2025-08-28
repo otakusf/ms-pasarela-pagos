@@ -29,8 +29,10 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
 import ec.edu.ucuenca.mspasarelapagos.model.projections.BreakPaymentProjection;
 import ec.edu.ucuenca.mspasarelapagos.repository.EventBreakRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.EventRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.ProductVirtualKeyRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.EventClearService;
+import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -49,6 +51,8 @@ public class EventClearServiceImpl implements EventClearService {
     private final EventBreakRepository eventBreakRepository;
     private final EventRepository eventRepository;
     private final BannerService bannerService;
+    private final ProductVirtualKeyRepository productVirtualKeyRepository;
+    private final EventMapper eventsMapper;
 
     @Override
     public List<BreakPaymentProjection> clearEventBreaker(Long breakId, List<BreakPaymentProjection> skipList) {
@@ -116,74 +120,43 @@ public class EventClearServiceImpl implements EventClearService {
         return skipList;
     }
 
-    // @Override
-    // public EventBreakerDTO allowBrokenEvent(Long breakId) {
+    @Override
+    public EventBreakerDTO toggleAllowBroken(Long breakId) {
 
-    // EventBreakerEntity breaker =
-    // eventBreakRepository.findByEventBrakerId(breakId);
+        EventBreakerEntity breaker = eventBreakRepository.findByEventBrakerId(breakId);
 
-    // if (breaker == null) {
-    // log.error("ERROR, BREAKER NOT FOUND");
-    // throw new PasarelaPagosException("ERROR, BREAKER NOT FOUND",
-    // HttpStatus.NOT_FOUND);
-    // }
+        if (breaker == null) {
+            log.error("ERROR, BREAKER NOT FOUND");
+            throw new PasarelaPagosException("ERROR, BREAKER NOT FOUND",
+                    HttpStatus.NOT_FOUND);
+        }
 
-    // if (breaker.getCleared()) {
-    // log.error("ERROR, BREAKER ALREADY CLEARED");
-    // throw new PasarelaPagosException("ERROR, BREAKER ALREADY CLEARED",
-    // HttpStatus.BAD_REQUEST);
-    // }
+        if (breaker.getCleared()) {
+            log.error("ERROR, BREAKER ALREADY CLEARED");
+            throw new PasarelaPagosException("ERROR, BREAKER ALREADY CLEARED",
+                    HttpStatus.BAD_REQUEST);
+        }
 
-    // ProductVirtualKeyEntity virtualKeyEntity = breaker.getVirtualKey();
+        ProductVirtualKeyEntity virtualKeyEntity = breaker.getVirtualKey();
 
-    // List<EventEntity> eventList =
-    // eventRepository.findByProductKeyAndEventType(virtualKeyEntity,
-    // GatewayEventType.ENROLLENT_FAIL);
+        DatosSession session = new DatosSession();
+        String user;
 
-    // DatosSession session = new DatosSession();
-    // String user;
+        try {
+            user = session.recuperaUsuario();
+        } catch (Exception e) {
+            user = "usuarioSinAuditoria";
+        }
 
-    // try {
-    // user = session.recuperaUsuario();
-    // } catch (Exception e) {
-    // user = "usuarioSinAuditoria";
-    // }
+        virtualKeyEntity.setAllowBrokenEnrollment(!virtualKeyEntity.getAllowBrokenEnrollment());
+        virtualKeyEntity.setFechaActualizacion(new Date());
+        virtualKeyEntity.setUsuarioActualizacion(user);
 
-    // Date currentDate = new Date();
+        log.info("Saving virtual key with allow broken as " + virtualKeyEntity.getAllowBrokenEnrollment()
+                + " by breaker with ID : " + breakId);
+        productVirtualKeyRepository.save(virtualKeyEntity);
 
-    // breaker.setCleared(true);
-    // breaker.setFechaActualizacion(currentDate);
-    // breaker.setUsuarioActualizacion(user);
-
-    // for (var event : eventList) {
-    // event.setCleared(true);
-    // event.setFechaActualizacion(currentDate);
-    // event.setUsuarioActualizacion(user);
-
-    // }
-
-    // eventBreakRepository.save(breaker);
-    // eventRepository.saveAll(eventList);
-
-    // log.info("EVENTS CLEARED");
-    // log.info("Skiping {} orders: {}",
-    // skipList.size(),
-    // skipList.stream()
-    // .map(BreakPaymentProjection::getPaymentOrderId)
-    // .collect(Collectors.toList()));
-
-    // List<Long> skipPaymentIdList =
-    // skipList.stream().map(BreakPaymentProjection::getPaymentId).toList();
-    // List<Long> retryPaymentIds = eventList.stream().map((event) ->
-    // event.getPayment().getIdPayment())
-    // .filter((paymentId) -> {
-    // return !skipPaymentIdList.contains(paymentId);
-    // }).toList();
-
-    // log.info("STARTING BACKGROUND RETRY: " + retryPaymentIds.size());
-    // this.bannerService.backgroundRetryEducationEnrollment(retryPaymentIds);
-
-    // return null;
-    // }
+        return eventsMapper.toDTO(breaker);
+    }
 
 }

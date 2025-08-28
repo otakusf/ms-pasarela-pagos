@@ -22,9 +22,9 @@ public interface EventBreakRepository extends JpaRepository<EventBreakerEntity, 
   // concurrency its not an issue.
   @Query(nativeQuery = true, value = """
           INSERT INTO public.event_breaker
-            (id_event_breaker, cleared, current_count, event_type, last_event_at, id_product_key, fecha_creacion, usuario_creacion, esta_activo, notified)
+            ( cleared, current_count, event_type, last_event_at, id_product_key, fecha_creacion, usuario_creacion, esta_activo, notified)
           VALUES
-            (nextval(CAST('event_breaker_id_event_breaker_seq' AS regclass)), false, 1, :eventType , NOW(), :productVirtualKeyId, NOW(), :user, 'S', false)
+            (false, 1, :eventType , NOW(), :productVirtualKeyId, NOW(), :user, 'S', false)
           ON CONFLICT (id_product_key, event_type)
           WHERE cleared = false AND esta_activo = 'S'
           DO UPDATE SET

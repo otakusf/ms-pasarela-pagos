@@ -69,6 +69,10 @@ public class ProductVirtualKeyEntity extends Auditoria implements Serializable {
     @Column(name = "include_origin_email", nullable = false)
     private Boolean includeOriginEmail;
 
+    @Column(name = "allow_broken_enrollment", nullable = false)
+    @Builder.Default
+    private Boolean allowBrokenEnrollment = false;
+
     @Comment("Where the products comes from")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_origin", nullable = false)
