@@ -36,6 +36,11 @@ public class EventController {
         return ResponseEntity.ok().body(eventsService.listEventBreaker(keyBodyList));
     }
 
+    @PostMapping("/breaker/isActive")
+    public ResponseEntity<Boolean> isBreakActive(@RequestBody ProductVirtualKeyBodyDTO keyBody) {
+        return ResponseEntity.ok().body(eventsService.isBreakActive(keyBody));
+    }
+
     @PutMapping("breaker/{breakId}/clear")
     public ResponseEntity<List<BreakPaymentProjection>> clearEvent(
             @PathVariable Long breakId,
