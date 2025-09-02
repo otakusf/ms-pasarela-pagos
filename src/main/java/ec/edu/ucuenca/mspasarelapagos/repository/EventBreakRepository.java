@@ -47,6 +47,9 @@ public interface EventBreakRepository extends JpaRepository<EventBreakerEntity, 
   @Query("FROM EventBreakerEntity e WHERE e.estaActivo = 'S' and not e.cleared and e.currentCount >= 3 and e.virtualKey in :keys")
   List<EventBreakerEntity> findByVirtualKey(List<ProductVirtualKeyEntity> keys);
 
+  @Query("FROM EventBreakerEntity e WHERE e.estaActivo = 'S' and not e.cleared and e.currentCount >= 3 and e.virtualKey = :key")
+  EventBreakerEntity findActiveByVirtualKey(ProductVirtualKeyEntity key);
+
   @Query("FROM EventBreakerEntity e WHERE e.estaActivo = 'S' and  e.idEventBreaker = :breakerId")
   EventBreakerEntity findByEventBrakerId(Long breakerId);
 }

@@ -61,6 +61,12 @@ public class SupportEmailEntity extends Auditoria implements Serializable {
     @Column(length = 50)
     private String recipientName;
 
+    @Comment("Support email recipient name")
+    @NotNull
+    @Column(length = 50)
+    @Builder.Default
+    private boolean allowUIDelete = true;
+
     @Comment("Related origin")
     @ManyToOne
     @JoinColumn(name = "id_origin")

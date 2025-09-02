@@ -67,6 +67,30 @@ public class EventsServiceImpl implements EventsService {
     }
 
     @Override
+    public Boolean isBreakActive(ProductVirtualKeyBodyDTO virtualKeyDto) {
+
+        ObjectMapper mapper = new ObjectMapper();
+
+        Map<String, Object> keyBody = mapper.convertValue(virtualKeyDto, new TypeReference<Map<String, Object>>() {
+        });
+
+        ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getVirtualKey(keyBody);
+
+        if (virtualKey == null || virtualKey.getAllowBrokenEnrollment()) {
+            log.info("Virtual key null or with allow broken enable, returning true");
+            return false;
+        }
+
+        log.info("Looking for breaker");
+        EventBreakerEntity breaker = eventBreakRepository.findActiveByVirtualKey(virtualKey);
+        log.info("Repository got breaker with id " + (breaker == null ? "- actually no breaker found"
+                : breaker.getIdEventBreaker().toString()));
+
+        // We want to know if we have an active breaker
+        return breaker != null;
+    }
+
+    @Override
     public List<EventBreakerDTO> listEventBreaker(List<ProductVirtualKeyBodyDTO> keyList) {
 
         if (keyList == null || keyList.isEmpty()) {
