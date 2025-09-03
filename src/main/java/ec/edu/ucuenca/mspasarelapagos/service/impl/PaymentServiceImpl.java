@@ -229,12 +229,15 @@ public class PaymentServiceImpl implements PaymentService {
                 PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                         .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
 
+                NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+                        .getConfig();
+
                 Map<String, Object> keyBody = new HashMap<>();
                 keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
                 keyBody.put("crn", paymentEntity.getProductId());
-                keyBody.put("lvlCode", "EC");
-                keyBody.put("termCode", "202500");
-                keyBody.put("programCode", "ECECPGENE01");
+                keyBody.put("lvlCode", config.getLvlCode());
+                keyBody.put("termCode", config.getTermCode());
+                keyBody.put("programCode", config.getProgramCode());
 
                 ProductVirtualKeyEntity productVirtualKeyEntity = productVirtualKeyService.getOrCreateVirtualKey(
                         paymentEntity.getOrigin().getIdOrigin(),
@@ -260,8 +263,9 @@ public class PaymentServiceImpl implements PaymentService {
                 }
 
                 PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-                NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
-                        .getConfig();
+                // NovaCourseConfiguration config = (NovaCourseConfiguration)
+                // paymentEntity.getConfigs().get(0)
+                // .getConfig();
                 // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
                 ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
                         .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);

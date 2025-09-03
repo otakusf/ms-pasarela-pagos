@@ -88,9 +88,14 @@ public class OriginEntity extends Auditoria implements Serializable {
     @Column(name = "term_code")
     private String termCode;
 
-    @Comment("List of emails")
+    @Comment("List of configured origins")
     @OneToMany(mappedBy = "origin", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonManagedReference
     private List<SubOriginEntity> subOrigins;
+
+    @Comment("List of emails")
+    @OneToMany(mappedBy = "origin", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference
+    private List<SupportEmailEntity> supportEmails;
 
 }

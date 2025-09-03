@@ -74,6 +74,8 @@ public interface CouponService {
 
     public List<CouponDto> listAllCoupons();
 
+    public List<CouponDto> listAllCouponsByOrigin(Long originId);
+
     public CouponDto findCouponByProductIdAndTypeId(Long idCoupon, Long typeId);
 
 }

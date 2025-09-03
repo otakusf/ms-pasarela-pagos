@@ -1,6 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
+import java.util.List;
+
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ECBannerResDto;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 
@@ -12,12 +15,15 @@ import ec.edu.ucuenca.util.exception.UCuencaException;
  */
 public interface BannerService {
 
-    public ECBannerResDto continuingEducationEnrollment(Long paymentOrderId, BannerRecordsEntity record)
-            throws UCuencaException;
+        public ECBannerResDto continuingEducationEnrollment(Long paymentOrderId, BannerRecordsEntity record)
+                        throws UCuencaException;
 
-    public ECBannerResDto retryEducationEnrollment(Long paymentOrderId)
-            throws UCuencaException;
+        public ECBannerResDto retryEducationEnrollment(Long paymentOrderId)
+                        throws UCuencaException;
 
-    // public String getCurrentCountinuingEducationTerm();
+        public void backgroundRetryEducationEnrollment(List<Long> payments);
+
+        public void processSinglePaymentRetry(Long paymentId);
+        // public String getCurrentCountinuingEducationTerm();
 
 }

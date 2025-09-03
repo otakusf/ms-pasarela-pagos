@@ -2,7 +2,6 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
@@ -10,12 +9,16 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import org.bouncycastle.est.EnrollmentResponse;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.ApplicationContextAware;
 import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Async;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -23,26 +26,27 @@ import java.util.Comparator;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.EnrollmentMapper;
+import ec.edu.ucuenca.mspasarelapagos.config.exceptions.OrderTransactionException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.BillDataDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentConfigEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCampusCode;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCountryCode;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerLvlCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerMaritalStatusCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerNationCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerSexCode;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.mspasarelapagos.service.BillDataService;
+import ec.edu.ucuenca.mspasarelapagos.service.EventsService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.AuxInfoCourseDTO;
@@ -53,6 +57,7 @@ import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.Natura
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.PersonIdentificationDTO;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import feign.FeignException;
+import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -65,15 +70,19 @@ import lombok.extern.slf4j.Slf4j;
 @Service
 @Slf4j
 @RequiredArgsConstructor
-public class BannerServiceImpl implements BannerService {
+public class BannerServiceImpl implements BannerService, ApplicationContextAware {
 
     private final PaymentOrderRepository paymentOrderRepository;
+    private final PaymentRepository paymentRepository;
     private final BannerRecordRepository bannerRecordRepository;
     private final BillDataService billDataService;
     private final NewPersonCom personCom;
     private final ComponentsBannerCom bannerCom;
     private final BannerCom bannerEthosCom;
     private final EnrollmentMapper enrollmentMapper;
+    private final EventsService eventsService;
+    private final EntityManager entityManager;
+    private ApplicationContext applicationContext;
 
     // @Value("${continuingEducationTermCode}") private String
     // continuingEducationTermCode;
@@ -86,6 +95,11 @@ public class BannerServiceImpl implements BannerService {
 
     @Value("${ethosToken}")
     private String ethosToken;
+
+    @Override
+    public void setApplicationContext(ApplicationContext applicationContext) {
+        this.applicationContext = applicationContext;
+    }
 
     @Override
     public ECBannerResDto retryEducationEnrollment(Long paymentOrderId)
@@ -127,8 +141,15 @@ public class BannerServiceImpl implements BannerService {
             if (!bannerRes.getStatus().equals("Success")) {
                 bannerRecord.setRequestStatus(HttpStatus.FAILED_DEPENDENCY.value());
                 bannerRecord = bannerRecordRepository.save(bannerRecord);
+
                 log.info("BANNER ENROLLMENT FAIL RES: " + m.writeValueAsString(bannerRes));
-                throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
+                // FIXME: Again, this sill apply only for continuing and will have more than one
+                // payment per order
+
+                PaymentOrderEntity order = paymentOrderRepository.findById(paymentOrderId).orElse(null);
+                eventsService.saveEvent(GatewayEventType.ENROLLENT_FAIL, order.getPayments().get(0));
+                throw new OrderTransactionException("NOVA_ENR_ERR", "ERROR, NOVA FEIGN ENROLLMENT FAILED",
+                        "nova_registration", HttpStatus.FAILED_DEPENDENCY);
             }
 
             // Otherwise the enrollment worked
@@ -158,6 +179,9 @@ public class BannerServiceImpl implements BannerService {
             bannerRecord = bannerRecordRepository.save(bannerRecord);
 
             log.info(e.toString());
+
+            PaymentOrderEntity order = paymentOrderRepository.findById(paymentOrderId).orElse(null);
+            eventsService.saveEvent(GatewayEventType.ENROLLENT_FAIL, order.getPayments().get(0));
             throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
         } catch (JsonProcessingException e) {
             log.info(e.toString());
@@ -323,6 +347,43 @@ public class BannerServiceImpl implements BannerService {
         }
 
         return bannerCom.postContinuingEducationEnrollment(enrollmentMapper.modelToCom(enrollmentBannerDto));
+    }
+
+    @Override
+    @Async
+    public void backgroundRetryEducationEnrollment(List<Long> paymentIds) {
+        // List<PaymentEntity> payments =
+        // paymentRepository.findByIdPaymentIn(paymentIds);
+
+        BannerService proxy = applicationContext.getBean(BannerService.class);
+
+        for (var payment : paymentIds) {
+            // try {
+            // Each payment processed in its own transaction
+            proxy.processSinglePaymentRetry(payment);
+            log.info("Payment retried " + payment);
+            // } catch (Exception e) {
+            // log.error("Failed to process payment {}: {}", payment.getIdPayment(),
+            // e.getMessage());
+            // // Continue with other payments
+            // }
+        }
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void processSinglePaymentRetry(Long paymentId) {
+
+        var payment = paymentRepository.findByIdPaymentIgnoreCurrent(paymentId);
+
+        log.info("Processing payment retry: {}", payment.getIdPayment());
+        try {
+            var enrollmentEC = this.retryEducationEnrollment(payment.getPaymentOrder().getIdPaymentOrder());
+            log.info("ENROLLMENT RETRY RES: {}", enrollmentEC.getStatus());
+
+        } catch (Exception e) {
+            log.error("Error in payment retry {}: {}", payment.getIdPayment(), e.toString());
+        }
     }
 
     /**

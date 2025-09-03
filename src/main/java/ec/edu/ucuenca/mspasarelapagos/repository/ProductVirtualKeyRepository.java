@@ -22,4 +22,7 @@ public interface ProductVirtualKeyRepository extends JpaRepository<ProductVirtua
     @Query(nativeQuery = true, value = "select * from product_virtual_key pvk where pvk.esta_activo = 'S' and pvk.id_origin = :originId and pvk.key_body = cast(:keyBody as jsonb)")
     ProductVirtualKeyEntity findByFootPrint(Long originId, String keyBody);
 
+    @Query(nativeQuery = true, value = "select * from product_virtual_key pvk where pvk.esta_activo = 'S' and pvk.key_body = cast(:keyBody as jsonb)")
+    ProductVirtualKeyEntity findByFootPrint(String keyBody);
+
 }

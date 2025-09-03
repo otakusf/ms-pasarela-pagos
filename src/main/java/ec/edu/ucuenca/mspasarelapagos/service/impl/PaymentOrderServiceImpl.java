@@ -49,6 +49,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
+import ec.edu.ucuenca.mspasarelapagos.service.EventsService;
 import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
@@ -114,6 +115,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final PaymentTransferService paymentTransferService;
     private final BannerService bannerService;
     private final BannerRecordRepository bannerRecordRepository;
+    private final EventsService eventsService;
     private final Map<String, ExcelReportService> reportServices;
     private final List<PaymentConfigPostProcessor> postProcessors;
     private final PaymentConfigRepository paymentConfigRepository;
@@ -327,7 +329,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     public PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO)
             throws UCuencaException {
         // NOTE: I really hope this abstraction doesn't blow up later but error handling
-        // is supose to be handled through throwning errors.
+        // is supose to be through throwning errors.
 
         // The service takes care of throwing errors if the transaction is not confirmed
         PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(payphoneTransactionDTO);
@@ -380,7 +382,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                 .orElseThrow(() -> new IllegalStateException("No payments associated with order"));
 
         PaymentConfigEntity configEntity = paymentConfigRepository.findByPayment(payment)
-                .orElseThrow(() -> new IllegalStateException("No configuration found for payment: " + payment.getPublicCode()));
+                .orElseThrow(() -> new IllegalStateException(
+                        "No configuration found for payment: " + payment.getPublicCode()));
 
         // Obtener configType desde plataformPay.name directamente
         String configTypeStr = configEntity.getConfigType();

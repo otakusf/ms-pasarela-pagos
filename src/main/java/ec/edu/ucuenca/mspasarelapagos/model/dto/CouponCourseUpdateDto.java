@@ -1,5 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
+import java.util.Map;
+
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -30,13 +32,8 @@ public class CouponCourseUpdateDto {
     /**
      * id course to update
      */
-    @NotNull(message = "THE COURSE IS REQUIRED")
-    private String productId;
-    /**
-     * id coupon to update
-     */
-    @NotNull(message = "THE COURSE IS REQUIRED")
-    private String productIdNew;
+    @NotNull(message = "THE PRODUCT IS REQUIRED")
+    private Map<String, Object> product;
 
     private Boolean autoApply;
 
