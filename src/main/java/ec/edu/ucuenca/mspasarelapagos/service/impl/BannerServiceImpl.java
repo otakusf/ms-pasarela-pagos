@@ -263,8 +263,8 @@ public class BannerServiceImpl implements BannerService {
         String cellPhone = fullCellphone.replace("+", "").substring(0, 13);
 
         if (matcher.matches()) {
-            cellPhoneCountry = matcher.group(1);
-            cellPhoneCountry = String.join("", matcher.group(2).split(" "));
+            cellPhoneCountry = matcher.group(1).replace("+", "");
+            cellPhone = String.join("", matcher.group(2).split(" "));
         }
 
         // Do the same check for bill phone
@@ -273,7 +273,7 @@ public class BannerServiceImpl implements BannerService {
         String billPhone = billData.getPhoneNumber().replace("+", "").substring(0, 13);
         matcher = pattern.matcher(fullBillPhone);
         if (matcher.matches()) {
-            billCellPhoneCountry = matcher.group(1);
+            billCellPhoneCountry = matcher.group(1).replace("+", "");
             billPhone = String.join("", matcher.group(2).split(" "));
         }
 
