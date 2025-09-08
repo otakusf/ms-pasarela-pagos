@@ -289,6 +289,7 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         if (matcher.matches()) {
             cellPhoneCountry = matcher.group(1).replace("+", "");
             cellPhone = String.join("", matcher.group(2).split(" "));
+            log.info("NEW NUMBER " + cellPhoneCountry + " " + cellPhone);
         }
 
         // Do the same check for bill phone
@@ -299,6 +300,7 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         if (matcher.matches()) {
             billCellPhoneCountry = matcher.group(1).replace("+", "");
             billPhone = String.join("", matcher.group(2).split(" "));
+            log.info("NEW NUMBER " + billCellPhoneCountry + " " + billPhone);
         }
 
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
