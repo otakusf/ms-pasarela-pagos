@@ -132,6 +132,12 @@ public class PaymentOrderController {
         return ResponseEntity.ok(canceledPaymentOrder);
     }
 
+    @PutMapping("/waitingConfirmationPaymentOrder/{idPaymentOrder}")
+    public ResponseEntity<PaymentOrderDto> waitingConfirmationPaymentOrder(@PathVariable Long idPaymentOrder) {
+        PaymentOrderDto waitingConfirmationPaymentOrder = paymentOrderService.waitingConfirmationPaymentOrder(idPaymentOrder);
+        return ResponseEntity.ok(waitingConfirmationPaymentOrder);
+    }
+
     @PutMapping("/onAppelPaymentOrder")
     public ResponseEntity<PaymentOrderDto> onAppelPaymentOrder(
             @Valid @RequestBody OnAppelPaymentOrderDto onAppelPaymentOrderDto) {

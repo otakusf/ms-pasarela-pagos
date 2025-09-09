@@ -781,6 +781,25 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
+    public PaymentDto waitingConfirmationPaymentById(Long paymentId) {
+        PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentId);
+        if (paymentEntity == null) {
+            log.info("ERROR, PAYMENT NOT FOUND OR NOT VIGENT");
+            throw new PasarelaPagosException(
+                    "ERROR, PAYMENT NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
+        }
+
+        if (paymentEntity.getPaymentStatus() != PaymentStatus.PENDING) {
+            log.info("ERROR, PAYMENT IS NOT PENDING");
+            throw new PasarelaPagosException(
+                    "ERROR, PAYMENT Is NOT PENDING", HttpStatus.BAD_REQUEST);
+        }
+        paymentEntity.setPaymentStatus(PaymentStatus.WAITING_CONFIRMATION);
+        paymentEntity = paymentRepository.save(paymentEntity);
+        return  paymentMapper.entityTo(paymentEntity);
+    }
+
+    @Override
     public List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentification(String identification) {
         return paymentRepository.findPendingPaymentsByIdentification(identification).stream()
                 .peek(payment -> {

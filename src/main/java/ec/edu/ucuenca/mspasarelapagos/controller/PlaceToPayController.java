@@ -3,6 +3,7 @@ package ec.edu.ucuenca.mspasarelapagos.controller;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.CreateSessionControllerResponse;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.CreateSessionRequest;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.CreateSessionResponse;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.QuerySessionResponse;
 import ec.edu.ucuenca.mspasarelapagos.service.PlaceToPayService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -38,6 +39,20 @@ public class PlaceToPayController {
                 resp.getRequestId(),
                 resp.getProcessUrl()
         ));
+    }
+
+    @PostMapping("/status-session/{requestId}")
+    public ResponseEntity<QuerySessionResponse> getSessionStatus(@PathVariable Long requestId) {
+        QuerySessionResponse resp = placeToPayService.querySession(requestId);
+        return ResponseEntity.ok(resp);
+    }
+
+    @GetMapping("/validate-session")
+    public ResponseEntity<Boolean> validateSession(
+            @RequestParam Long requestId,
+            @RequestParam String referenceCode) {
+        boolean valid = placeToPayService.isValidSession(requestId, referenceCode);
+        return ResponseEntity.ok(valid);
     }
 
     private String getClientIp(HttpServletRequest request) {

@@ -112,6 +112,8 @@ public interface PaymentService {
      */
     public PaymentDto cancelPaymentById(Long paymentId);
 
+    PaymentDto waitingConfirmationPaymentById(Long paymentId);
+
     List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentification(String identification);
 
     List<PaymentEntity> findPaymentsByPublicCode(List<String> publicCodes);

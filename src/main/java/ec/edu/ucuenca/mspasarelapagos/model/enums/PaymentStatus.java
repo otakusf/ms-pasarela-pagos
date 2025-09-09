@@ -15,7 +15,8 @@ public enum PaymentStatus {
     REVERSED("Pago reversado"),
     ON_APPEAL("Pago en apelación"),
     EXPIRED("Pago expirado"),
-    APPEAL_UNDER_REVIEW("Pago en revisión apelación");
+    APPEAL_UNDER_REVIEW("Pago en revisión apelación"),
+    WAITING_CONFIRMATION("Pago esperando confirmación");
 
     private final String description;
 

@@ -52,6 +52,8 @@ public interface PaymentOrderService {
 
     PaymentOrderDto cancelPaymentOrder(Long idPaymentOrder);
 
+    PaymentOrderDto waitingConfirmationPaymentOrder(Long idPaymentOrder);
+
     PaymentOrderDto onAppelPaymentOrder(OnAppelPaymentOrderDto onAppelPaymentOrderDto);
 
     PaymentOrderDto setAppealUnderReview(Long idPaymentOrder, MultipartFile fileImage);

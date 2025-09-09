@@ -470,6 +470,19 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     @Override
+    public PaymentOrderDto waitingConfirmationPaymentOrder(Long idPaymentOrder) {
+        PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(idPaymentOrder);
+
+        paymentOrderEntity.setFechaActualizacion(new Date());
+        paymentOrderEntity.setUsuarioActualizacion(obtenerUsuarioSesion());
+        paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.WAITING_CONFIRMATION);
+        paymentOrderRepository.save(paymentOrderEntity);
+        paymentOrderEntity.getPayments().parallelStream()
+                .forEach(paymentEntity -> paymentService.waitingConfirmationPaymentById(paymentEntity.getIdPayment()));
+        return paymentOrderMapper.entityToDto(paymentOrderEntity);
+    }
+
+    @Override
     public List<PaymentOrderDto> listAllPaymentOrderByIdentification(String identification) {
         return paymentOrderMapper.entitiesToDtos(paymentOrderRepository.findByIdentification(identification));
     }
