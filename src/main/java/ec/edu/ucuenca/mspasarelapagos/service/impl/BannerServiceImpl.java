@@ -260,7 +260,11 @@ public class BannerServiceImpl implements BannerService {
         Matcher matcher = pattern.matcher(fullCellphone);
         String cellPhoneCountry = "";
         // Make sure that at most phones are 12 characters long
-        String cellPhone = fullCellphone.replace("+", "").substring(0, 13);
+        String cellPhone = fullCellphone.replace("+", "");
+
+        if (cellPhone.length() > 12) {
+            cellPhone = cellPhone.substring(0, 13);
+        }
 
         if (matcher.matches()) {
             cellPhoneCountry = matcher.group(1).replace("+", "");
@@ -276,7 +280,12 @@ public class BannerServiceImpl implements BannerService {
         // Do the same check for bill phone
         String fullBillPhone = billData.getPhoneNumber();
         String billCellPhoneCountry = "";
-        String billPhone = billData.getPhoneNumber().replace("+", "").substring(0, 13);
+        String billPhone = billData.getPhoneNumber().replace("+", "");
+
+        if (billPhone.length() > 12) {
+            billPhone = billPhone.substring(0, 13);
+        }
+
         matcher = pattern.matcher(fullBillPhone);
         if (matcher.matches()) {
             billCellPhoneCountry = matcher.group(1).replace("+", "");
