@@ -268,9 +268,9 @@ public class BannerServiceImpl implements BannerService {
             log.info("NEW NUMBER " + cellPhoneCountry + " " + cellPhone);
         }
 
-        if (fullCellphone.startsWith("+593")) {
+        if (fullCellphone.startsWith("\\+593")) {
             cellPhoneCountry = "593";
-            cellPhone = fullCellphone.replaceFirst("+593", "");
+            cellPhone = fullCellphone.replaceFirst("\\+593", "");
         }
 
         // Do the same check for bill phone
@@ -284,9 +284,9 @@ public class BannerServiceImpl implements BannerService {
             log.info("NEW NUMBER " + billCellPhoneCountry + " " + billPhone);
         }
 
-        if (fullBillPhone.startsWith("+593")) {
+        if (fullBillPhone.startsWith("\\+593")) {
             billCellPhoneCountry = "593";
-            billPhone = fullBillPhone.replaceFirst("+593", "");
+            billPhone = fullBillPhone.replaceFirst("\\+593", "");
         }
 
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
