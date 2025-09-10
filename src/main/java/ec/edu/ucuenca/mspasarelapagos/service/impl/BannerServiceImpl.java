@@ -7,6 +7,8 @@ import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
@@ -248,27 +250,66 @@ public class BannerServiceImpl implements BannerService {
         if (personAddress.length() > 70)
             personAddress = personAddress.substring(0, 70);
 
+        String fullCellphone = person.getPerson().getCellphoneNumber() == null
+                || person.getPerson().getCellphoneNumber().isEmpty() ? "0000000000"
+                        : person.getPerson().getCellphoneNumber();
+
+        // Phone regex
+        String regex = "(\\+\\d+)\\s(.+)";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(fullCellphone);
+        String cellPhoneCountry = "";
+        // Make sure that at most phones are 12 characters long
+        String cellPhone = fullCellphone.replace("+", "");
+
+        if (cellPhone.length() > 12) {
+            cellPhone = cellPhone.substring(0, 13);
+        }
+
+        if (matcher.matches()) {
+            cellPhoneCountry = matcher.group(1).replace("+", "");
+            cellPhone = String.join("", matcher.group(2).split(" "));
+            log.info("NEW NUMBER " + cellPhoneCountry + " " + cellPhone);
+        }
+
+        if (!matcher.matches() && fullCellphone.startsWith("+593")) {
+            cellPhoneCountry = "593";
+            cellPhone = fullCellphone.replaceFirst("^\\+593", "");
+        }
+
+        // Do the same check for bill phone
+        String fullBillPhone = billData.getPhoneNumber();
+        String billCellPhoneCountry = "";
+        String billPhone = billData.getPhoneNumber().replace("+", "");
+
+        if (billPhone.length() > 12) {
+            billPhone = billPhone.substring(0, 13);
+        }
+
+        matcher = pattern.matcher(fullBillPhone);
+        if (matcher.matches()) {
+            billCellPhoneCountry = matcher.group(1).replace("+", "");
+            billPhone = String.join("", matcher.group(2).split(" "));
+            log.info("NEW NUMBER " + billCellPhoneCountry + " " + billPhone);
+        }
+
+        if (!matcher.matches() && fullBillPhone.startsWith("+593")) {
+            billCellPhoneCountry = "593";
+            billPhone = fullBillPhone.replaceFirst("^\\+593", "");
+        }
+
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
                 .firstName(person.getFirstName())
-                .middleName(person.getSecondName() != null ? person.getSecondName() : " ")
+                .middleName(person.getSecondName() != null ? person.getSecondName() : ".")
                 .firstLastName(person.getFirstLastName())
-                .secondLastName(person.getSecondLastName() != null ? person.getSecondLastName() : " ")
+                .secondLastName(person.getSecondLastName() != null ? person.getSecondLastName() : ".")
                 .persMainStreet(personAddress)
                 // If the city and country have the same id, that means that we have only the
                 // country
                 .persAddressCity(city.getLocationId() == country.getLocationId() ? "No Disponible" : city.getName())
-                // We need the banner code declared in the enum.... this is just getting
-                // worstjust getting worst
-                // .persAddressCountry(
-                // city.getLocationId() == country.getLocationId() ?
-                // BannerCountryCode.NO_DISPONIBLE.getCode()
-                // : BannerCountryCode.fromCountry(city.getName()).getCode())
-                //
-                // .persAddressCountry(BannerCountryCode.CUENCA.getCode())
                 .persAddressNation(BannerNationCode.fromCountry(country.getName()).getCode())
-                .cellPhoneNumber(person.getPerson().getCellphoneNumber() == null
-                        || person.getPerson().getCellphoneNumber().isEmpty() ? "0000000000"
-                                : person.getPerson().getCellphoneNumber().replace("+", ""))
+                .cellPhoneCountry(cellPhoneCountry)
+                .cellPhoneNumber(cellPhone)
                 .birthdate(person.getPerson().getBirthDate().format(formatter))
                 .maritalStatusCode(
                         BannerMaritalStatusCode.fromDescription(person.getMaritalStatus().getDescription()).getCode())
@@ -283,7 +324,8 @@ public class BannerServiceImpl implements BannerService {
                 .tutorDocumentCode(billDataIdentificationType.getCode())
                 .tutorDocumentNumber(billData.getIdentifierDocument())
                 .tutorReltCode("H")
-                .billPhoneNumber(billData.getPhoneNumber().replace("+", ""))
+                .billPhoneCountry(billCellPhoneCountry)
+                .billPhoneNumber(billPhone)
                 .billMainStreet(billData.getAddress())
                 .billAddressCity("CUENCA")
                 .billAddressNation(BannerNationCode.EC.getCode())
