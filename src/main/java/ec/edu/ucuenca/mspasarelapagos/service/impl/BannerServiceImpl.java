@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
@@ -40,6 +41,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerNationCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerSexCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentProjection;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
@@ -365,6 +367,26 @@ public class BannerServiceImpl implements BannerService {
         }
 
         return bannerCom.postContinuingEducationEnrollment(enrollmentMapper.modelToCom(enrollmentBannerDto));
+    }
+
+    @Override
+    public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds) {
+
+        System.out.println(filterIds);
+
+        if (filterIds != null && filterIds.isEmpty()) {
+            filterIds = null;
+        }
+
+        System.out.println(filterIds);
+
+        var payphoneSummary = bannerRecordRepository.findEnrollmentPayphoneDetails(filterIds);
+        System.out.println(payphoneSummary.get(0).getBannerId());
+        var transferSummary = bannerRecordRepository.findEnrollmentTransferDetails(filterIds);
+
+        return Stream.of(payphoneSummary, transferSummary)
+                .flatMap(List::stream)
+                .collect(Collectors.toList());
     }
 
     /**
