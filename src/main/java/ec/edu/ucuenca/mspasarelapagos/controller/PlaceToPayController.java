@@ -1,9 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.CreateSessionControllerResponse;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.CreateSessionRequest;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.CreateSessionResponse;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.QuerySessionResponse;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.SessionMapper;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.*;
 import ec.edu.ucuenca.mspasarelapagos.service.PlaceToPayService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -31,7 +29,8 @@ public class PlaceToPayController {
                 requestDto.getPayment(),
                 requestDto.getReturnUrl(),
                 ipAddress,
-                userAgent
+                userAgent,
+                requestDto.getIdPaymentOrder()
         );
 
         // Devuelve al front solo lo que necesita para abrir el checkout
@@ -50,9 +49,16 @@ public class PlaceToPayController {
     @GetMapping("/validate-session")
     public ResponseEntity<Boolean> validateSession(
             @RequestParam Long requestId,
-            @RequestParam String referenceCode) {
+            @RequestParam String referenceCode
+    ) {
         boolean valid = placeToPayService.isValidSession(requestId, referenceCode);
         return ResponseEntity.ok(valid);
+    }
+
+    @GetMapping("/session-summary/{requestId}")
+    public ResponseEntity<SessionSummaryDTO> getSessionSummary(@PathVariable Long requestId) {
+        QuerySessionResponse resp = placeToPayService.querySession(requestId);
+        return ResponseEntity.ok(SessionMapper.toSummary(resp));
     }
 
     private String getClientIp(HttpServletRequest request) {

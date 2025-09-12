@@ -138,4 +138,7 @@ public class PaymentOrderEntity extends Auditoria implements Serializable {
     @JoinColumn(name = "plataform_pay_id")
     private PlataformPayEntity plataformPay;
 
+    @Comment("RequestId associated with the payment in PlacetoPay")
+    @Column(name = "request_id", unique = true)
+    private Long requestId;
 }

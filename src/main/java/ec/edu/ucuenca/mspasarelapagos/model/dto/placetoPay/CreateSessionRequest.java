@@ -20,4 +20,7 @@ public class CreateSessionRequest {
 
     @NotBlank(message = "El returnUrl es obligatorio")
     private String returnUrl;
+
+    @NotNull(message = "El id de la orden de pago es obligatorio")
+    private Long idPaymentOrder;
 }

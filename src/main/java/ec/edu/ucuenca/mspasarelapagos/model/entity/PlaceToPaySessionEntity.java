@@ -21,10 +21,10 @@ public class PlaceToPaySessionEntity {
     private Long id;
 
     @Comment("PlaceToPay Request Id")
-    @Column(name = "request_id", unique = true)
+    @Column(name = "request_id")
     private Long requestId;
 
     @Comment("PlaceToPay Reference Code")
-    @Column(name = "reference_code", unique = true)
+    @Column(name = "reference_code")
     private String referenceCode;
 }

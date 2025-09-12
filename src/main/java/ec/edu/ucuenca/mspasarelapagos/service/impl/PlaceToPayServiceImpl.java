@@ -4,7 +4,9 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.AuthRequest;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.CreateSessionResponse;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.PaymentRequest;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.QuerySessionResponse;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlaceToPaySessionEntity;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlaceToPaySessionRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PlaceToPayService;
 import jakarta.ws.rs.core.HttpHeaders;
@@ -13,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.reactive.function.client.WebClient;
 import org.springframework.web.reactive.function.client.WebClientResponseException;
 
@@ -32,6 +35,7 @@ import java.util.UUID;
 public class PlaceToPayServiceImpl implements PlaceToPayService {
 
     private final PlaceToPaySessionRepository placeToPaySessionRepository;
+    private final PaymentOrderRepository paymentOrderRepository;
 
     @Value("${placeToPay.login}")
     private String login;
@@ -68,11 +72,13 @@ public class PlaceToPayServiceImpl implements PlaceToPayService {
         }
     }
 
+    @Transactional
     @Override
     public CreateSessionResponse createSession(PaymentRequest payment,
                                                String returnUrl,
                                                String ipAddress,
-                                               String userAgent) {
+                                               String userAgent,
+                                               Long idPaymentOrder) {
 
         var body = new LinkedHashMap<String, Object>();
         body.put("auth", login());
@@ -120,6 +126,11 @@ public class PlaceToPayServiceImpl implements PlaceToPayService {
                         entity.setReferenceCode(payment.getReference());
                         placeToPaySessionRepository.save(entity);
                     });
+
+            PaymentOrderEntity paymentOrder = paymentOrderRepository.findById(idPaymentOrder)
+                    .orElseThrow(() -> new IllegalStateException("No se encontró PaymentOrder con id: " + idPaymentOrder));
+            paymentOrder.setRequestId(resp.getRequestId());
+            paymentOrderRepository.save(paymentOrder);
 
             return resp;
 
@@ -174,7 +185,7 @@ public class PlaceToPayServiceImpl implements PlaceToPayService {
 
     @Override
     public boolean isValidSession(Long requestId, String referenceCode) {
-        return false;
+        return placeToPaySessionRepository.existsByRequestIdAndReferenceCode(requestId, referenceCode);
     }
 
 }
