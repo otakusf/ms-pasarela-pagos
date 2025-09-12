@@ -263,7 +263,7 @@ public class BannerServiceImpl implements BannerService {
         String cellPhone = fullCellphone.replace("+", "");
 
         if (cellPhone.length() > 12) {
-            cellPhone = cellPhone.substring(0, 13);
+            cellPhone = cellPhone.substring(0, 12);
         }
 
         if (matcher.matches()) {
@@ -283,7 +283,7 @@ public class BannerServiceImpl implements BannerService {
         String billPhone = billData.getPhoneNumber().replace("+", "");
 
         if (billPhone.length() > 12) {
-            billPhone = billPhone.substring(0, 13);
+            billPhone = billPhone.substring(0, 12);
         }
 
         matcher = pattern.matcher(fullBillPhone);
@@ -300,9 +300,9 @@ public class BannerServiceImpl implements BannerService {
 
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
                 .firstName(person.getFirstName())
-                .middleName(person.getSecondName() != null ? person.getSecondName() : ".")
+                .middleName(person.getSecondName() != null && !person.getSecondName().isEmpty() ? person.getSecondName() : ".")
                 .firstLastName(person.getFirstLastName())
-                .secondLastName(person.getSecondLastName() != null ? person.getSecondLastName() : ".")
+                .secondLastName(person.getSecondLastName() != null && !person.getSecondLastName().isEmpty() ? person.getSecondLastName() : ".")
                 .persMainStreet(personAddress)
                 // If the city and country have the same id, that means that we have only the
                 // country
