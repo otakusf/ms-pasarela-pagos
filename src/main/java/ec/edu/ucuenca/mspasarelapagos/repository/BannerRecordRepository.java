@@ -2,6 +2,7 @@ package ec.edu.ucuenca.mspasarelapagos.repository;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentProjection;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentStatusProjection;
 import feign.Param;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -87,5 +88,21 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
             )
             """, nativeQuery = true)
     List<EnrollmentProjection> findEnrollmentTransferDetails(@Param("filterIds") List<String> filterIds);
+
+    @Query("""
+            SELECT
+                FUNCTION('jsonb_extract_path', br.enrollmentResponse, 'id') as bannerId,
+                FUNCTION('jsonb_extract_path', br.enrollmentBannerDto, 'program') as program,
+                FUNCTION('jsonb_extract_path', br.enrollmentBannerDto, 'levelCode') as levelCode,
+                FUNCTION('jsonb_extract_path', br.enrollmentBannerDto, 'crnCourse') as crn,
+                FUNCTION('jsonb_extract_path', br.enrollmentResponse, 'receiptNo') as receiptNo,
+                FUNCTION('jsonb_extract_path', br.enrollmentResponse, 'payOrder') as payOrder,
+                br.requestStatus as status,
+                bd.paymentOrder.idPaymentOrder as gatewayOrderId
+            FROM BannerRecordsEntity br
+            JOIN BillDataEntity bd ON br.billData.idBillData = bd.idBillData
+            WHERE :filterIds IS NULL OR bd.paymentOrder.idPaymentOrder IN :filterIds
+            """)
+    List<EnrollmentStatusProjection> findEnrollmentStatusDetailsByIds(@Param("filterIds") List<Long> filterIds);
 
 }

@@ -42,6 +42,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerSexCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentProjection;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentStatusProjection;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
@@ -372,21 +373,28 @@ public class BannerServiceImpl implements BannerService {
     @Override
     public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds) {
 
-        System.out.println(filterIds);
-
         if (filterIds != null && filterIds.isEmpty()) {
             filterIds = null;
         }
 
-        System.out.println(filterIds);
-
         var payphoneSummary = bannerRecordRepository.findEnrollmentPayphoneDetails(filterIds);
-        System.out.println(payphoneSummary.get(0).getBannerId());
         var transferSummary = bannerRecordRepository.findEnrollmentTransferDetails(filterIds);
 
         return Stream.of(payphoneSummary, transferSummary)
                 .flatMap(List::stream)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<EnrollmentStatusProjection> fetchEnrollmentStatus(List<Long> filterIds) {
+
+        if (filterIds != null && filterIds.isEmpty()) {
+            filterIds = null;
+        }
+
+        var enrollmentSummary = bannerRecordRepository.findEnrollmentStatusDetailsByIds(filterIds);
+
+        return enrollmentSummary;
     }
 
     /**

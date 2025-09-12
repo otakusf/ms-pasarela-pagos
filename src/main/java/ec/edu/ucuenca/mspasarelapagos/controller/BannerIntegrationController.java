@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ContinuingEducationIntegrationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentProjection;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentStatusProjection;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ECBannerResDto;
 import ec.edu.ucuenca.util.exception.UCuencaException;
@@ -34,9 +35,15 @@ public class BannerIntegrationController {
     }
 
     @GetMapping("/enrollment-summary")
-    public ResponseEntity<List<EnrollmentProjection>> fetchEnrrollmentSummary(
+    public ResponseEntity<List<EnrollmentProjection>> fetchEnrollmentSummary(
             @RequestParam(name = "id", required = false) List<String> ids) throws UCuencaException {
         return ResponseEntity.ok().body(bannerService.fetchEnrollmentSummary(ids));
+    }
+
+    @GetMapping("/enrollment-status")
+    public ResponseEntity<List<EnrollmentStatusProjection>> fetchEnrollmentStatus(
+            @RequestParam(name = "id", required = false) List<Long> ids) {
+        return ResponseEntity.ok().body(bannerService.fetchEnrollmentStatus(ids));
     }
 
 }
