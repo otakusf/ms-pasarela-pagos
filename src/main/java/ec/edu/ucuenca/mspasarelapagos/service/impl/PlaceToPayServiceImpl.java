@@ -148,7 +148,7 @@ public class PlaceToPayServiceImpl implements PlaceToPayService {
     public QuerySessionResponse querySession(Long requestId) {
         try {
             WebClient client = WebClient.builder()
-                    .baseUrl(baseUrl) // p.ej. https://checkout-test.placetopay.com
+                    .baseUrl(baseUrl)
                     .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                     .build();
 
