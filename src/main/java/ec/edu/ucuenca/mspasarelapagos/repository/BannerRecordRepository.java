@@ -1,6 +1,8 @@
 package ec.edu.ucuenca.mspasarelapagos.repository;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentProjection;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentStatusProjection;
 import feign.Param;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -34,5 +36,73 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
             + " (select * from bill_data bd where bd.id_payment_order = :orderId ) bd "
             + "join banner_records br on br.id_bill_data = bd.id_bill_data")
     List<BannerRecordsEntity> findByOrderId(@Param("orderId") long orderId);
+
+    @Query(value = """
+            SELECT DISTINCT ON (pr.id_payment_order)
+                (br.enrollment_response ->> 'id') as bannerId,
+                (br.enrollment_request ->> 'program') as program,
+                (br.enrollment_request ->> 'levelCode') as levelCode,
+                br.fecha_creacion as fechaEnvio,
+                (pr.payphone_res ->> 'document') as cardIdentification,
+                (pr.payphone_res ->> 'optionalParameter4') as cardName,
+                (br.enrollment_request ->> 'crnCourse') as crn,
+                (pr.payphone_res ->> 'recap') as voucher,
+                (pr.payphone_res ->> 'authorizationCode') as authorizationCode,
+                bd.id_payment_order as gatewayOrderId,
+                'payphone' as paymentMethod
+            FROM banner_records br
+            JOIN bill_data bd ON br.id_bill_data = bd.id_bill_data
+            JOIN payphone_record pr ON bd.id_payment_order = pr.id_payment_order
+            WHERE :filterIds IS NULL
+            OR (br.enrollment_response ->> 'id' IN (:filterIds))
+            OR EXISTS (
+                SELECT 1 FROM payment_order po
+                WHERE po.id_payment_order = bd.id_payment_order
+                AND po.identification IN (:filterIds)
+            )
+            """, nativeQuery = true)
+    List<EnrollmentProjection> findEnrollmentPayphoneDetails(@Param("filterIds") List<String> filterIds);
+
+    @Query(value = """
+            SELECT DISTINCT ON (pt.payment_order_id)
+                (br.enrollment_response ->> 'id') as bannerId,
+                (br.enrollment_request ->> 'program') as program,
+                (br.enrollment_request ->> 'levelCode') as levelCode,
+                br.fecha_creacion as fechaEnvio,
+                pt.valid_from  as cardIdentification,
+                pt.account_holder as cardName,
+                (br.enrollment_request ->> 'crnCourse') as crn,
+                pt.reference_number as voucher,
+                bd.id_payment_order  as authorizationCode,
+                bd.id_payment_order  as gatewayOrderId,
+                'transferencia' as paymentMethod
+            FROM banner_records br
+            JOIN bill_data bd ON br.id_bill_data = bd.id_bill_data
+            JOIN payment_transfer pt ON bd.id_payment_order = pt.payment_order_id
+            WHERE :filterIds IS NULL
+            OR (br.enrollment_response ->> 'id' IN (:filterIds))
+            OR EXISTS (
+                SELECT 1 FROM payment_order po
+                WHERE po.id_payment_order = bd.id_payment_order
+                AND po.identification IN (:filterIds)
+            )
+            """, nativeQuery = true)
+    List<EnrollmentProjection> findEnrollmentTransferDetails(@Param("filterIds") List<String> filterIds);
+
+    @Query("""
+            SELECT
+                FUNCTION('jsonb_extract_path', br.enrollmentResponse, 'id') as bannerId,
+                FUNCTION('jsonb_extract_path', br.enrollmentBannerDto, 'program') as program,
+                FUNCTION('jsonb_extract_path', br.enrollmentBannerDto, 'levelCode') as levelCode,
+                FUNCTION('jsonb_extract_path', br.enrollmentBannerDto, 'crnCourse') as crn,
+                FUNCTION('jsonb_extract_path', br.enrollmentResponse, 'receiptNo') as receiptNo,
+                FUNCTION('jsonb_extract_path', br.enrollmentResponse, 'payOrder') as payOrder,
+                br.requestStatus as status,
+                bd.paymentOrder.idPaymentOrder as gatewayOrderId
+            FROM BannerRecordsEntity br
+            JOIN BillDataEntity bd ON br.billData.idBillData = bd.idBillData
+            WHERE :filterIds IS NULL OR bd.paymentOrder.idPaymentOrder IN :filterIds
+            """)
+    List<EnrollmentStatusProjection> findEnrollmentStatusDetailsByIds(@Param("filterIds") List<Long> filterIds);
 
 }
