@@ -1,23 +1,22 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
-import ec.edu.ucuenca.mspasarelapagos.common.mapper.SessionMapper;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.SessionSummaryMapper;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.*;
 import ec.edu.ucuenca.mspasarelapagos.service.PlaceToPayService;
-import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService; // 👈 importar
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto; // 👈 importar
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/placeToPay")
+@Slf4j
 public class PlaceToPayController {
 
     private final PlaceToPayService placeToPayService;
-    private final PaymentOrderService paymentOrderService; // 👈 inyectamos
 
     @PostMapping("/create-session")
     public ResponseEntity<CreateSessionControllerResponse> createSession(
@@ -48,48 +47,37 @@ public class PlaceToPayController {
             @PathVariable String publicCode
     ) {
         QuerySessionResponse resp = placeToPayService.querySession(requestId);
-        handleSideEffects(idPaymentOrder, publicCode, resp);
         return ResponseEntity.ok(resp);
     }
 
     @GetMapping("/session-summary/{requestId}/{idPaymentOrder}/{publicCode}")
-    public ResponseEntity<SessionSummaryDTO> getSessionSummary(
+    public ResponseEntity<SessionSummaryDto> getSessionSummary(
             @PathVariable Long requestId,
             @PathVariable Long idPaymentOrder,
             @PathVariable String publicCode
     ) {
         QuerySessionResponse resp = placeToPayService.querySession(requestId);
-        handleSideEffects(idPaymentOrder, publicCode, resp); // 👈 idem
-        return ResponseEntity.ok(SessionMapper.toSummary(resp));
+
+        SessionSummaryDto summary = SessionSummaryMapper.toSummary(resp);
+        if (summary == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(summary);
     }
 
-    private void handleSideEffects(Long idPaymentOrder, String publicCode, QuerySessionResponse resp) {
-        if (resp == null || resp.getStatus() == null || resp.getStatus().getStatus() == null) return;
-
-        String status = resp.getStatus().getStatus();
-        switch (status) {
-            case "APPROVED":
-            case "APPROVED_PARTIAL":
-                paymentOrderService.completePaymentOrder(
-                        PaymentOrderCompleteDto.builder()
-                                .idPaymentOrder(idPaymentOrder)
-                                .publicCode(publicCode)
-                                .build()
-                );
-                break;
-
-            case "PENDING":
-            case "WAITING_CONFIRMATION":
-            case "PENDING_VALIDATION":
-                paymentOrderService.waitingConfirmationPaymentOrder(idPaymentOrder);
-                break;
-
-            case "REJECTED":
-            case "FAILED":
-            case "CANCELLED":
-            default:
-                break;
-        }
+    @PostMapping("/review-waiting-confirmation")
+    public ResponseEntity<WaitingConfirmationReviewResponse> reviewWaitingConfirmation(
+            @RequestParam(name = "dryRun", defaultValue = "true") boolean dryRun
+    ) {
+        log.info("Invocando revisión de WAITING_CONFIRMATION dryRun={}", dryRun);
+        WaitingConfirmationReviewResponse summary = placeToPayService.reviewWaitingConfirmation(dryRun);
+        log.info("Revisión completada: totalReviewed={} approved={} rejected={} noAction={} errors={}",
+                summary.getTotalReviewed(),
+                summary.getTotalApproved(),
+                summary.getTotalRejected(),
+                summary.getTotalNoAction(),
+                summary.getTotalErrors());
+        return ResponseEntity.ok(summary);
     }
 
     private String getClientIp(HttpServletRequest request) {

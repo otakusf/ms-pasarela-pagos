@@ -1,13 +1,14 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.AuthRequest;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.CreateSessionResponse;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.PaymentRequest;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.QuerySessionResponse;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentOrderDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.placetoPay.*;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlaceToPaySessionEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PlaceToPaySessionRepository;
+import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.PlaceToPayService;
 import jakarta.ws.rs.core.HttpHeaders;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +28,10 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -36,6 +40,7 @@ public class PlaceToPayServiceImpl implements PlaceToPayService {
 
     private final PlaceToPaySessionRepository placeToPaySessionRepository;
     private final PaymentOrderRepository paymentOrderRepository;
+    private final PaymentOrderService paymentOrderService;
 
     @Value("${placeToPay.login}")
     private String login;
@@ -186,6 +191,122 @@ public class PlaceToPayServiceImpl implements PlaceToPayService {
     @Override
     public boolean isValidSession(Long requestId, String referenceCode) {
         return placeToPaySessionRepository.existsByRequestIdAndReferenceCode(requestId, referenceCode);
+    }
+
+    @Transactional
+    @Override
+    public WaitingConfirmationReviewResponse reviewWaitingConfirmation(boolean dryRun) {
+        List<PaymentOrderEntity> waiting = paymentOrderRepository.findByStatus(PaymentOrderStatus.WAITING_CONFIRMATION);
+
+        AtomicInteger approved = new AtomicInteger(0);
+        AtomicInteger rejected = new AtomicInteger(0);
+        AtomicInteger noAction = new AtomicInteger(0);
+        AtomicInteger errors   = new AtomicInteger(0);
+
+        List<WaitingConfirmationItemDto> items = waiting.stream()
+                .map(order -> {
+                    String prevStatus = order.getPaymentOrderStatus() != null ? order.getPaymentOrderStatus().name() : null;
+                    String action = "NONE";
+                    String message = "Sin cambios";
+                    String p2pStatus = null;
+
+                    try {
+                        if (order.getRequestId() == null) {
+                            errors.incrementAndGet();
+                            message = "Orden sin requestId asociado; no se puede consultar PlaceToPay";
+                            log.warn("WAITING CHECK - idPaymentOrder={} publicCode={} prevStatus={} ERROR: {}",
+                                    order.getIdPaymentOrder(), order.getPublicCode(), prevStatus, message);
+
+                            return WaitingConfirmationItemDto.builder()
+                                    .idPaymentOrder(order.getIdPaymentOrder())
+                                    .publicCode(order.getPublicCode())
+                                    .requestId(null)
+                                    .previousStatus(prevStatus)
+                                    .newStatus(order.getPaymentOrderStatus() != null ? order.getPaymentOrderStatus().name() : null)
+                                    .p2pStatus(null)
+                                    .actionTaken(action)
+                                    .message(message)
+                                    .build();
+                        }
+
+                        QuerySessionResponse response = querySession(order.getRequestId());
+                        p2pStatus = response.getStatus() != null ? response.getStatus().getStatus() : null;
+
+                        // Logs de auditoría previos a accionar
+                        log.info("WAITING CHECK - idPaymentOrder={} publicCode={} requestId={} prevStatus={} p2pStatus={} dryRun={}",
+                                order.getIdPaymentOrder(), order.getPublicCode(), order.getRequestId(), prevStatus, p2pStatus, dryRun);
+
+                        if ("APPROVED".equalsIgnoreCase(p2pStatus)) {
+                            if (!dryRun) {
+                                paymentOrderService.completePaymentOrder(
+                                        PaymentOrderCompleteDto.builder()
+                                                .publicCode(order.getPublicCode())
+                                                .idPaymentOrder(order.getIdPaymentOrder())
+                                                .build()
+                                );
+                            }
+                            action = "COMPLETED";
+                            approved.incrementAndGet();
+                            message = dryRun ? "Simulado: marcar como COMPLETED" : "Marcado como COMPLETED";
+                            log.info("WAITING CHECK - idPaymentOrder={} acción={}", order.getIdPaymentOrder(), action);
+
+                        } else if ("REJECTED".equalsIgnoreCase(p2pStatus)) {
+                            if (!dryRun) {
+                                paymentOrderService.rejectPaymentOrder(
+                                        RejectPaymentOrderDto.builder()
+                                                .idPaymentOrder(order.getIdPaymentOrder())
+                                                .observation("El pago fue rechazado desde PlaceToPay")
+                                                .build()
+                                );
+                            }
+                            action = "REJECTED";
+                            rejected.incrementAndGet();
+                            message = dryRun ? "Simulado: marcar como REJECTED" : "Marcado como REJECTED";
+                            log.info("WAITING CHECK - idPaymentOrder={} acción={}", order.getIdPaymentOrder(), action);
+
+                        } else {
+                            noAction.incrementAndGet();
+                            message = "Sin acción (estado P2P: " + p2pStatus + ")";
+                            log.info("WAITING CHECK - idPaymentOrder={} sin acción (p2pStatus={})", order.getIdPaymentOrder(), p2pStatus);
+                        }
+
+                    } catch (Exception e) {
+                        errors.incrementAndGet();
+                        message = "Error: " + e.getMessage();
+                        log.error("WAITING CHECK - idPaymentOrder={} ERROR {}", order.getIdPaymentOrder(), e.getMessage(), e);
+                    }
+
+                    // Recargar estado actual por si cambió (en dryRun no cambia)
+                    String newStatus = order.getPaymentOrderStatus() != null ? order.getPaymentOrderStatus().name() : null;
+                    if (!dryRun && ("COMPLETED".equals(action) || "REJECTED".equals(action))) {
+                        // opcional: volver a leer desde repo si deseas el estado final persistido
+                        newStatus = paymentOrderRepository.findById(order.getIdPaymentOrder())
+                                .map(o -> o.getPaymentOrderStatus() != null ? o.getPaymentOrderStatus().name() : null)
+                                .orElse(newStatus);
+                    }
+
+                    return WaitingConfirmationItemDto.builder()
+                            .idPaymentOrder(order.getIdPaymentOrder())
+                            .publicCode(order.getPublicCode())
+                            .requestId(order.getRequestId())
+                            .previousStatus(prevStatus)
+                            .newStatus(newStatus)
+                            .p2pStatus(p2pStatus)
+                            .actionTaken(action)
+                            .message(message)
+                            .build();
+                })
+                .collect(Collectors.toList());
+
+        return WaitingConfirmationReviewResponse.builder()
+                .dryRun(dryRun)
+                .totalReviewed(items.size())
+                .totalApproved(approved.get())
+                .totalRejected(rejected.get())
+                .totalNoAction(noAction.get())
+                .totalErrors(errors.get())
+                .items(items)
+                .build();
     }
 
 }
