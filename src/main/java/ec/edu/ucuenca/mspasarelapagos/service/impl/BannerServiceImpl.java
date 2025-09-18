@@ -52,6 +52,8 @@ import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.AuxInfoCourseDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ECBannerResDto;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.dinarp.DinarpClient;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.dinarp.dto.AcademicDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.LocationDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDTO;
@@ -79,6 +81,7 @@ public class BannerServiceImpl implements BannerService {
     private final ComponentsBannerCom bannerCom;
     private final BannerCom bannerEthosCom;
     private final EnrollmentMapper enrollmentMapper;
+    private final DinarpClient dinnarpCom;
 
     // @Value("${continuingEducationTermCode}") private String
     // continuingEducationTermCode;
@@ -301,11 +304,23 @@ public class BannerServiceImpl implements BannerService {
             billPhone = fullBillPhone.replaceFirst("^\\+593", "");
         }
 
+        String sexCode;
+
+        try {
+            sexCode = BannerSexCode.fromDescription(person.getSex().getDescription()).getCode();
+        } catch (IllegalArgumentException e) {
+            AcademicDTO perData = dinnarpCom.getPersonDataById(identificationDTO.getIdentification());
+            sexCode = BannerSexCode.fromDescription(perData.getDemograficos().get(0).getSexo()).getCode();
+        }
+
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
                 .firstName(person.getFirstName())
-                .middleName(person.getSecondName() != null && !person.getSecondName().isEmpty() ? person.getSecondName() : ".")
+                .middleName(person.getSecondName() != null && !person.getSecondName().isEmpty() ? person.getSecondName()
+                        : ".")
                 .firstLastName(person.getFirstLastName())
-                .secondLastName(person.getSecondLastName() != null && !person.getSecondLastName().isEmpty() ? person.getSecondLastName() : ".")
+                .secondLastName(person.getSecondLastName() != null && !person.getSecondLastName().isEmpty()
+                        ? person.getSecondLastName()
+                        : ".")
                 .persMainStreet(personAddress)
                 // If the city and country have the same id, that means that we have only the
                 // country
@@ -316,7 +331,7 @@ public class BannerServiceImpl implements BannerService {
                 .birthdate(person.getPerson().getBirthDate().format(formatter))
                 .maritalStatusCode(
                         BannerMaritalStatusCode.fromDescription(person.getMaritalStatus().getDescription()).getCode())
-                .sexCode(BannerSexCode.fromDescription(person.getSex().getDescription()).getCode())
+                .sexCode(sexCode)
                 .emailAddress(person.getPerson().getEmail().toLowerCase())
                 .documentCode(identificationDTO.getCode())
                 .documentNumber(identificationDTO.getIdentification())
