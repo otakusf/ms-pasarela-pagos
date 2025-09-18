@@ -31,6 +31,7 @@ public interface BannerService {
                         throws UCuencaException;
 
         public List<EnrollmentStatusProjection> fetchEnrollmentStatus(List<Long> filterIds);
+
         // public String getCurrentCountinuingEducationTerm();
 
 }

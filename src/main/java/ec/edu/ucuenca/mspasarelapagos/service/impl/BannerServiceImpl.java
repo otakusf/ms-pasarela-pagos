@@ -486,6 +486,33 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         }
     }
 
+    @Override
+    public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds) {
+
+        if (filterIds != null && filterIds.isEmpty()) {
+            filterIds = null;
+        }
+
+        var payphoneSummary = bannerRecordRepository.findEnrollmentPayphoneDetails(filterIds);
+        var transferSummary = bannerRecordRepository.findEnrollmentTransferDetails(filterIds);
+
+        return Stream.of(payphoneSummary, transferSummary)
+                .flatMap(List::stream)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<EnrollmentStatusProjection> fetchEnrollmentStatus(List<Long> filterIds) {
+
+        if (filterIds != null && filterIds.isEmpty()) {
+            filterIds = null;
+        }
+
+        var enrollmentSummary = bannerRecordRepository.findEnrollmentStatusDetailsByIds(filterIds);
+
+        return enrollmentSummary;
+    }
+
     // public String getCurrentCountinuingEducationTerm() {
     // String currentYear = String.valueOf(LocalDate.now().getYear());
     //
