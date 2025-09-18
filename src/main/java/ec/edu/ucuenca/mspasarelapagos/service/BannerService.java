@@ -23,6 +23,10 @@ public interface BannerService {
         public ECBannerResDto retryEducationEnrollment(Long paymentOrderId)
                         throws UCuencaException;
 
+        public void backgroundRetryEducationEnrollment(List<Long> payments);
+
+        public void processSinglePaymentRetry(Long paymentId);
+
         // public String getCurrentCountinuingEducationTerm();
 
 }
