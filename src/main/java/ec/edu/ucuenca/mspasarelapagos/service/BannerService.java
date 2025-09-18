@@ -27,6 +27,11 @@ public interface BannerService {
 
         public void processSinglePaymentRetry(Long paymentId);
 
+        public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds)
+                        throws UCuencaException;
+
+        public List<EnrollmentStatusProjection> fetchEnrollmentStatus(List<Long> filterIds);
+
         // public String getCurrentCountinuingEducationTerm();
 
 }
