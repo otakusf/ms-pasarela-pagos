@@ -3,6 +3,8 @@ package ec.edu.ucuenca.mspasarelapagos.model.enums;
 public enum BannerSexCode {
     M("M", "Mujer"),
     N("N", "No registrado"),
+    // Intersexual doesnt exist in banner so map it to N
+    I("N", "Intersexual"),
     H("H", "Hombre");
 
     private final String code;
@@ -27,6 +29,6 @@ public enum BannerSexCode {
                 return sexCode;
             }
         }
-        throw new IllegalArgumentException("No enum constant with country: " + description);
+        throw new IllegalArgumentException("No enum constant with sex: " + description);
     }
 }

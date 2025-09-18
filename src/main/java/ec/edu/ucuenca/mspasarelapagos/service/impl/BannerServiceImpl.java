@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -42,6 +43,8 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerSexCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentProjection;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentStatusProjection;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
@@ -284,7 +287,11 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         Matcher matcher = pattern.matcher(fullCellphone);
         String cellPhoneCountry = "";
         // Make sure that at most phones are 12 characters long
-        String cellPhone = fullCellphone.replace("+", "").substring(0, 13);
+        String cellPhone = fullCellphone.replace("+", "");
+
+        if (cellPhone.length() > 12) {
+            cellPhone = cellPhone.substring(0, 13);
+        }
 
         if (matcher.matches()) {
             cellPhoneCountry = matcher.group(1).replace("+", "");
@@ -292,15 +299,30 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
             log.info("NEW NUMBER " + cellPhoneCountry + " " + cellPhone);
         }
 
+        if (!matcher.matches() && fullCellphone.startsWith("+593")) {
+            cellPhoneCountry = "593";
+            cellPhone = fullCellphone.replaceFirst("^\\+593", "");
+        }
+
         // Do the same check for bill phone
         String fullBillPhone = billData.getPhoneNumber();
         String billCellPhoneCountry = "";
-        String billPhone = billData.getPhoneNumber().replace("+", "").substring(0, 13);
+        String billPhone = billData.getPhoneNumber().replace("+", "");
+
+        if (billPhone.length() > 12) {
+            billPhone = billPhone.substring(0, 13);
+        }
+
         matcher = pattern.matcher(fullBillPhone);
         if (matcher.matches()) {
             billCellPhoneCountry = matcher.group(1).replace("+", "");
             billPhone = String.join("", matcher.group(2).split(" "));
             log.info("NEW NUMBER " + billCellPhoneCountry + " " + billPhone);
+        }
+
+        if (!matcher.matches() && fullBillPhone.startsWith("+593")) {
+            billCellPhoneCountry = "593";
+            billPhone = fullBillPhone.replaceFirst("^\\+593", "");
         }
 
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
