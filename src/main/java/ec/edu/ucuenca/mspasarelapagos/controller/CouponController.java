@@ -5,6 +5,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponUpdateDto;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -37,8 +39,8 @@ public class CouponController {
      * @return List of coupons
      */
     @GetMapping("/all")
-    public ResponseEntity<List<CouponDto>> listAllCoupons() {
-        List<CouponDto> listCoupon = couponService.listAllCoupons();
+    public ResponseEntity<List<CouponDto>> listAllCoupons(@RequestParam @NotNull Long idOrigin) {
+        List<CouponDto> listCoupon = couponService.listAllCouponsByOrigin(idOrigin);
         return ResponseEntity.ok().body(listCoupon);
     }
 
@@ -127,12 +129,13 @@ public class CouponController {
         return ResponseEntity.ok().body(listCoupon);
     }
 
-    @GetMapping("/coupon/product/{idProduct}/type/{typeId}")
-    public ResponseEntity<CouponDto> getCouponByProductIdAndType(@PathVariable Long idProduct,
-            @PathVariable Long typeId) {
+    // @GetMapping("/coupon/product/{idProduct}/type/{typeId}")
+    // public ResponseEntity<CouponDto> getCouponByProductIdAndType(@PathVariable
+    // Long idProduct,
+    // @PathVariable Long typeId) {
 
-        return ResponseEntity.ok().body(
-                couponService.findCouponByProductIdAndTypeId(idProduct, typeId));
-    }
+    // return ResponseEntity.ok().body(
+    // couponService.findCouponByProductIdAndTypeId(idProduct, typeId));
+    // }
 
 }

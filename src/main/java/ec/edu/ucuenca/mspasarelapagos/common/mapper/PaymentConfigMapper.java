@@ -17,7 +17,6 @@ import org.mapstruct.MappingConstants;
 import org.mapstruct.Named;
 import org.mapstruct.SubclassExhaustiveStrategy;
 import org.mapstruct.SubclassMapping;
-import org.mapstruct.factory.Mappers;
 
 /**
  * Mapper for the entity Origin and its DTO ApiResDto.

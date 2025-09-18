@@ -62,6 +62,12 @@ public class CouponEntity extends Auditoria implements Serializable {
     @NotNull
     private TypeCouponEntity typeCoupon;
 
+    @Comment("Origin the coupon is from")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "origin_id")
+    @NotNull
+    private OriginEntity origin;
+
     /**
      * discount percentage
      */

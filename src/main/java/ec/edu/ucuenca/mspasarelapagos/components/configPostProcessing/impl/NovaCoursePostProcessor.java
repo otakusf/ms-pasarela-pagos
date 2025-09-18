@@ -17,6 +17,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailConfigEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
@@ -24,6 +25,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.SubOriginEmailConfigRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
+import ec.edu.ucuenca.mspasarelapagos.service.EventsService;
 import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
@@ -64,6 +66,7 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
     private final ComponentsBannerCom bannerCom;
     private final SubOriginEmailConfigRepository subOriginEmailConfigRepository;
     private final PaymentRepository paymentRepository;
+    private final EventsService eventsService;
 
     @Value("${intercomToken}")
     private String token;
@@ -96,12 +99,15 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
                     .continuingEducationEnrollment(paymentEntity.getPaymentOrder().getIdPaymentOrder(), bannerRecord);
 
             bannerRecord = bannerRecordRepository.findById(bannerRecord.getId()).orElse(null);
-            bannerRecord.setEnrollmentResponse(objectMapper.convertValue(bannerRes, new TypeReference<>() {}));
+            bannerRecord.setEnrollmentResponse(objectMapper.convertValue(bannerRes, new TypeReference<>() {
+            }));
 
             if (!"Success".equals(bannerRes.getStatus())) {
                 bannerRecord.setRequestStatus(HttpStatus.FAILED_DEPENDENCY.value());
                 bannerRecordRepository.save(bannerRecord);
                 log.info("BANNER ENROLLMENT FAIL RES: {}", objectMapper.writeValueAsString(bannerRes));
+                eventsService.saveEvent(GatewayEventType.ENROLLENT_FAIL, paymentEntity);
+
                 throw new OrderTransactionException("NOVA_ENR_ERR", "ERROR, NOVA FEIGN ENROLLMENT FAILED",
                         "nova_registration", HttpStatus.FAILED_DEPENDENCY);
             }
@@ -113,6 +119,7 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
             log.info("BANNER ENROLLMENT RES: {}", objectMapper.writeValueAsString(bannerRes));
         } catch (FeignException e) {
             handleException(e, bannerRecord, "NOVA_COM_ERR");
+            eventsService.saveEvent(GatewayEventType.ENROLLENT_FAIL, paymentEntity);
         } catch (JsonProcessingException e) {
             log.error("NOVA_JSON_ERR - {}", e.getMessage());
             throw new OrderTransactionException("NOVA_JSON_ERR", "ERROR, UNEXPECTED ENROLLMENT ERROR",
@@ -134,7 +141,8 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
         bannerRecord.setRequestStatus(e.status());
         Map<String, Object> errorResponse;
         try {
-            errorResponse = objectMapper.readValue(e.contentUTF8(), new TypeReference<>() {});
+            errorResponse = objectMapper.readValue(e.contentUTF8(), new TypeReference<>() {
+            });
         } catch (Exception mappingException) {
             log.warn("Error mapping Feign response: {}", mappingException.getMessage());
             errorResponse = Map.of("error", e.contentUTF8());
@@ -163,11 +171,12 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
         OriginEntity origin = paymentEntity.getOrigin();
 
         try {
-            BigDecimal amountDiscount = (paymentCouponEntity == null) ? BigDecimal.ZERO : paymentCouponEntity.getDiscountAmount();
+            BigDecimal amountDiscount = (paymentCouponEntity == null) ? BigDecimal.ZERO
+                    : paymentCouponEntity.getDiscountAmount();
 
             PaymentDto paymentDto = paymentMapper.entityTo(
-                    updateCanceledPay(amountDiscount, paymentEntity, datosSession.recuperaUsuario(), payphoneTransactionId)
-            );
+                    updateCanceledPay(amountDiscount, paymentEntity, datosSession.recuperaUsuario(),
+                            payphoneTransactionId));
 
             NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0).getConfig();
 
@@ -185,16 +194,14 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
                     paymentEntity.getIdPayment(),
                     paymentEntity.getIdentification(),
                     LocalDate.now(),
-                    courseOfferDTO.getCrn().toString()
-            );
+                    courseOfferDTO.getCrn().toString());
 
             Map<String, Object> keyBody = Map.of(
                     "configType", config.getConfigType(),
                     "crn", paymentEntity.getProductId(),
                     "lvlCode", config.getLvlCode(),
                     "termCode", config.getTermCode(),
-                    "programCode", config.getProgramCode()
-            );
+                    "programCode", config.getProgramCode());
 
             ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getVirtualKey(origin.getIdOrigin(), keyBody);
 
@@ -213,8 +220,8 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
                 return paymentDto;
             }
 
-            List<SubOriginEmailConfigEntity> emailConfigs =
-                    subOriginEmailConfigRepository.findByVirtualKeyId(virtualKey.getIdProductKey());
+            List<SubOriginEmailConfigEntity> emailConfigs = subOriginEmailConfigRepository
+                    .findByVirtualKeyId(virtualKey.getIdProductKey());
 
             if (emailConfigs.isEmpty()) {
                 sendEmailService.sendEmailSuppliers(List.of(origin.getEmail()),
@@ -268,7 +275,7 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
      * @return paymentEntity
      */
     public PaymentEntity updateCanceledPay(BigDecimal discountValue, PaymentEntity paymentEntity, String userUpdate,
-                                           String payphoneTransactionId) {
+            String payphoneTransactionId) {
         PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
         paymentEntity.setTotalDiscountAmount(discountValue);
 
@@ -284,4 +291,3 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
         return paymentRepository.save(paymentEntity);
     }
 }
-

@@ -6,6 +6,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseListDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseUpdateDto;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Class service to Coupon course
@@ -27,7 +28,7 @@ public interface CouponCourseService {
     /**
      * Method logical delete a CouponCourse
      */
-    public CouponCourseDto deleteCouponCourse(long idCoupon, String idProduct);
+    public CouponCourseDto deleteCouponCourse(Long idCoupon, Long idOrigin, Map<String, Object> keyBody);
 
     /**
      * Method to update a CouponCourse

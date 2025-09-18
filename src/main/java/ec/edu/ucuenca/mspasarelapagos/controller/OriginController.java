@@ -6,12 +6,14 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.OriginDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginEmailConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginEmailDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.SupportEmailDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateOriginDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateSubOriginDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateSubOriginEmailConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateSubOriginEmailDTO;
 import ec.edu.ucuenca.mspasarelapagos.service.OriginService;
 import ec.edu.ucuenca.mspasarelapagos.service.SubOriginService;
+import ec.edu.ucuenca.mspasarelapagos.service.SupportEmailService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
@@ -42,6 +44,7 @@ public class OriginController {
 
     private final OriginService originService;
     private final SubOriginService subOriginService;
+    private final SupportEmailService supportEmailService;
 
     /**
      * Method that creates origin by object origin
@@ -203,6 +206,38 @@ public class OriginController {
             @PathVariable("originId") Long originId, @PathVariable("subOriginId") Long subOriginId) {
         List<SubOriginEmailConfigDTO> configs = subOriginService.getSubOriginEmailConfigs(originId, subOriginId);
         return ResponseEntity.ok().body(configs);
+    }
+
+    @GetMapping("/support-email/{id}")
+    public ResponseEntity<SupportEmailDto> getSupportEmailById(@PathVariable Long id) {
+        SupportEmailDto supportEmail = supportEmailService.findById(id);
+        return ResponseEntity.ok(supportEmail);
+    }
+
+    @GetMapping("/{originId}/support-email")
+    public ResponseEntity<List<SupportEmailDto>> getSupportEmailsByOrigin(@PathVariable Long originId) {
+        List<SupportEmailDto> supportEmails = supportEmailService.findByOriginId(originId);
+        return ResponseEntity.ok(supportEmails);
+    }
+
+    @PostMapping("/support-email")
+    public ResponseEntity<SupportEmailDto> createSupportEmail(@RequestBody SupportEmailDto request) {
+        SupportEmailDto createdSupportEmail = supportEmailService.create(request);
+        return ResponseEntity.ok(createdSupportEmail);
+    }
+
+    @PutMapping("/support-email")
+    public ResponseEntity<SupportEmailDto> updateSupportEmail(
+            @RequestBody SupportEmailDto request) {
+
+        SupportEmailDto updatedSupportEmail = supportEmailService.update(request);
+        return ResponseEntity.ok(updatedSupportEmail);
+    }
+
+    @DeleteMapping("/support-email/{id}")
+    public ResponseEntity<Void> deleteSupportEmail(@PathVariable Long id) {
+        supportEmailService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 
 }

@@ -5,7 +5,9 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseListDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseUpdateDto;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponCourseService;
+import io.github.resilience4j.core.lang.NonNull;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,9 +17,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Class Coupon course controller by different process crud by coupon course
@@ -44,10 +48,15 @@ public class CouponCourseController {
         return ResponseEntity.ok().body(newCouponCourse);
     }
 
-    @DeleteMapping("/deleteCouponCourse/{idCoupon}/{idProduct}")
+    // Declaring configType as a requestParam is just to enforce it as notNull
+    @DeleteMapping("/deleteCouponCourse/{idCoupon}")
     public ResponseEntity<CouponCourseDto> deleteCouponCourse(@PathVariable Long idCoupon,
-            @PathVariable String idProduct) {
-        CouponCourseDto oldCouponCourse = couponCourseService.deleteCouponCourse(idCoupon, idProduct);
+            @RequestParam("configType") @NotNull String configType,
+            @RequestParam("idOrigin") @NotNull Long idOrigin,
+            @RequestParam Map<String, Object> keyBody) {
+
+        keyBody.remove("idOrigin");
+        CouponCourseDto oldCouponCourse = couponCourseService.deleteCouponCourse(idCoupon, idOrigin, keyBody);
         return ResponseEntity.ok().body(oldCouponCourse);
     }
 

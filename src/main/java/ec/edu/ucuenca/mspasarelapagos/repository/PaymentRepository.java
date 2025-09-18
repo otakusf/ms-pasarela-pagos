@@ -51,6 +51,9 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
     @Query(value = "SELECT * FROM Payment WHERE id_payment = :idPayment AND esta_activo = 'S' AND CURRENT_DATE <= DATE(vigent)", nativeQuery = true)
     PaymentEntity findByIdPayment(Long idPayment);
 
+    @Query(value = "SELECT * FROM Payment WHERE id_payment = :idPayment AND esta_activo = 'S' ", nativeQuery = true)
+    PaymentEntity findByIdPaymentIgnoreCurrent(Long idPayment);
+
     /**
      * Method that return Payment find by idPerson
      * 
@@ -59,7 +62,8 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
      * @return paymentEntity
      */
     @Query(value = "SELECT * FROM payment WHERE person_id = :idPerson AND esta_activo = 'S' AND CURRENT_DATE <= vigent and payment_status=:status", nativeQuery = true)
-    PaymentEntity findPaymentByIdPersonAndVigent(@Param("idPerson") String idPerson, @Param("status") String status);
+    PaymentEntity findPaymentByIdPersonAndVigent(@Param("idPerson") String idPerson,
+            @Param("status") String status);
 
     /**
      * Method lists all payments that are active and that are valid
@@ -106,7 +110,7 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
      * @param ids Lista de IDs de los PaymentEntity.
      * @return Lista de PaymentEntity encontrados.
      */
-    @Query("SELECT p FROM PaymentEntity p WHERE p.idPayment IN :ids")
+    @Query("SELECT p FROM PaymentEntity p WHERE p.idPayment IN :ids AND p.estaActivo = 'S' ")
     List<PaymentEntity> findByIdPaymentIn(@Param("ids") List<Long> ids);
 
     @Query("SELECT p FROM PaymentEntity p WHERE p.paymentStatus NOT IN (" +

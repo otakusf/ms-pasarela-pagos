@@ -32,49 +32,49 @@ import java.io.Serializable;
 @Setter
 @Entity
 @Table(name = "coupon_course", uniqueConstraints = {
-        @UniqueConstraint(columnNames = { "coupon_id", "product_id" })
+                @UniqueConstraint(columnNames = { "coupon_id", "product_id" })
 }, indexes = {
-        @Index(name = "idx_coupon_course_product_auto_activo", columnList = "product_id, auto_apply, esta_activo")
+                @Index(name = "idx_coupon_course_product_auto_activo", columnList = "product_id, auto_apply, esta_activo")
 })
 @Audited
 public class CouponCourseEntity extends Auditoria implements Serializable {
-    /**
-     * id coupon course
-     */
-    @Comment("Coupon Course ID")
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id_coupon_course")
-    private Long idCouponCourse;
+        /**
+         * id coupon course
+         */
+        @Comment("Coupon Course ID")
+        @Id
+        @GeneratedValue(strategy = GenerationType.IDENTITY)
+        @Column(name = "id_coupon_course")
+        private Long idCouponCourse;
 
-    /**
-     * coupon related with course
-     */
-    @Comment("Coupon related with product")
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "coupon_id", nullable = false)
-    @NotNull
-    private CouponEntity coupon;
+        /**
+         * coupon related with course
+         */
+        @Comment("Coupon related with product")
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "coupon_id", nullable = false)
+        @NotNull
+        private CouponEntity coupon;
 
-    /**
-     * id course of course related with coupon
-     */
-    @Comment("Course ID related with coupon")
-    @NotNull
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "product_id", nullable = false, foreignKey = @ForeignKey(name = "fk_virtual_key"))
-    private ProductVirtualKeyEntity productId;
-    // private String productId;
+        /**
+         * id course of course related with coupon
+         */
+        @Comment("Course ID related with coupon")
+        @NotNull
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "product_id", nullable = false, foreignKey = @ForeignKey(name = "fk_virtual_key"))
+        private ProductVirtualKeyEntity productId;
+        // private String productId;
 
-    /**
-     * person limit of coupon by course
-     */
-    @Comment("Person limit of use coupon")
-    @NotNull
-    @Column(name = "person_limite")
-    private Integer personLimit;
+        /**
+         * person limit of coupon by course
+         */
+        @Comment("Person limit of use coupon")
+        @NotNull
+        @Column(name = "person_limite")
+        private Integer personLimit;
 
-    @Comment("Flag to autoapply coupons on new payments")
-    @Column(name = "auto_apply")
-    private Boolean autoApply;
+        @Comment("Flag to autoapply coupons on new payments")
+        @Column(name = "auto_apply")
+        private Boolean autoApply;
 }
