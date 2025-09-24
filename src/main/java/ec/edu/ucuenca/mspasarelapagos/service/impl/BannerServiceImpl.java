@@ -3,6 +3,8 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
@@ -386,14 +388,28 @@ public class BannerServiceImpl implements BannerService {
     }
 
     @Override
-    public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds) {
+    public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds, LocalDate initEnrolDate,
+            LocalDate endEnrolDate) {
 
         if (filterIds != null && filterIds.isEmpty()) {
             filterIds = null;
         }
 
-        var payphoneSummary = bannerRecordRepository.findEnrollmentPayphoneDetails(filterIds);
-        var transferSummary = bannerRecordRepository.findEnrollmentTransferDetails(filterIds);
+        LocalDateTime initDate = initEnrolDate != null
+                ? initEnrolDate.atStartOfDay()
+                : null;
+
+        LocalDateTime endDate = endEnrolDate != null
+                ? endEnrolDate.atTime(LocalTime.MAX)
+                : null;
+
+        System.out.println("Init date");
+        System.out.println(initDate);
+        System.out.println("End date");
+        System.out.println(endDate);
+
+        var payphoneSummary = bannerRecordRepository.findEnrollmentPayphoneDetails(filterIds, initDate, endDate);
+        var transferSummary = bannerRecordRepository.findEnrollmentTransferDetails(filterIds, initDate, endDate);
 
         return Stream.of(payphoneSummary, transferSummary)
                 .flatMap(List::stream)
