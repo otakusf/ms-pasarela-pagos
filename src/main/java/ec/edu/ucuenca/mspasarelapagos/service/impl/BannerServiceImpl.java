@@ -2,6 +2,9 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
@@ -9,6 +12,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -42,6 +46,8 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerSexCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentProjection;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentStatusProjection;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
@@ -53,6 +59,8 @@ import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.AuxInfoCourseDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ECBannerResDto;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.dinarp.DinarpClient;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.dinarp.dto.AcademicDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.LocationDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDTO;
@@ -85,6 +93,7 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
     private final EventsService eventsService;
     private final EntityManager entityManager;
     private ApplicationContext applicationContext;
+    private final DinarpClient dinnarpCom;
 
     // @Value("${continuingEducationTermCode}") private String
     // continuingEducationTermCode;
@@ -284,7 +293,11 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         Matcher matcher = pattern.matcher(fullCellphone);
         String cellPhoneCountry = "";
         // Make sure that at most phones are 12 characters long
-        String cellPhone = fullCellphone.replace("+", "").substring(0, 13);
+        String cellPhone = fullCellphone.replace("+", "");
+
+        if (cellPhone.length() > 12) {
+            cellPhone = cellPhone.substring(0, 12);
+        }
 
         if (matcher.matches()) {
             cellPhoneCountry = matcher.group(1).replace("+", "");
@@ -292,10 +305,20 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
             log.info("NEW NUMBER " + cellPhoneCountry + " " + cellPhone);
         }
 
+        if (!matcher.matches() && fullCellphone.startsWith("+593")) {
+            cellPhoneCountry = "593";
+            cellPhone = fullCellphone.replaceFirst("^\\+593", "");
+        }
+
         // Do the same check for bill phone
         String fullBillPhone = billData.getPhoneNumber();
         String billCellPhoneCountry = "";
-        String billPhone = billData.getPhoneNumber().replace("+", "").substring(0, 13);
+        String billPhone = billData.getPhoneNumber().replace("+", "");
+
+        if (billPhone.length() > 12) {
+            billPhone = billPhone.substring(0, 12);
+        }
+
         matcher = pattern.matcher(fullBillPhone);
         if (matcher.matches()) {
             billCellPhoneCountry = matcher.group(1).replace("+", "");
@@ -303,11 +326,28 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
             log.info("NEW NUMBER " + billCellPhoneCountry + " " + billPhone);
         }
 
+        if (!matcher.matches() && fullBillPhone.startsWith("+593")) {
+            billCellPhoneCountry = "593";
+            billPhone = fullBillPhone.replaceFirst("^\\+593", "");
+        }
+
+        String sexCode;
+
+        try {
+            sexCode = BannerSexCode.fromDescription(person.getSex().getDescription()).getCode();
+        } catch (IllegalArgumentException e) {
+            AcademicDTO perData = dinnarpCom.getPersonDataById(identificationDTO.getIdentification());
+            sexCode = BannerSexCode.fromDescription(perData.getDemograficos().get(0).getSexo()).getCode();
+        }
+
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
                 .firstName(person.getFirstName())
-                .middleName(person.getSecondName() != null ? person.getSecondName() : ".")
+                .middleName(person.getSecondName() != null && !person.getSecondName().isEmpty() ? person.getSecondName()
+                        : ".")
                 .firstLastName(person.getFirstLastName())
-                .secondLastName(person.getSecondLastName() != null ? person.getSecondLastName() : ".")
+                .secondLastName(person.getSecondLastName() != null && !person.getSecondLastName().isEmpty()
+                        ? person.getSecondLastName()
+                        : ".")
                 .persMainStreet(personAddress)
                 // If the city and country have the same id, that means that we have only the
                 // country
@@ -318,7 +358,7 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
                 .birthdate(person.getPerson().getBirthDate().format(formatter))
                 .maritalStatusCode(
                         BannerMaritalStatusCode.fromDescription(person.getMaritalStatus().getDescription()).getCode())
-                .sexCode(BannerSexCode.fromDescription(person.getSex().getDescription()).getCode())
+                .sexCode(sexCode)
                 .emailAddress(person.getPerson().getEmail().toLowerCase())
                 .documentCode(identificationDTO.getCode())
                 .documentNumber(identificationDTO.getIdentification())
@@ -407,6 +447,47 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         } catch (Exception e) {
             log.error("Error in payment retry {}: {}", payment.getIdPayment(), e.toString());
         }
+    }
+
+    @Override
+    public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds, LocalDate initEnrolDate,
+            LocalDate endEnrolDate) {
+
+        if (filterIds != null && filterIds.isEmpty()) {
+            filterIds = null;
+        }
+
+        LocalDateTime initDate = initEnrolDate != null
+                ? initEnrolDate.atStartOfDay()
+                : null;
+
+        LocalDateTime endDate = endEnrolDate != null
+                ? endEnrolDate.atTime(LocalTime.MAX)
+                : null;
+
+        System.out.println("Init date");
+        System.out.println(initDate);
+        System.out.println("End date");
+        System.out.println(endDate);
+
+        var payphoneSummary = bannerRecordRepository.findEnrollmentPayphoneDetails(filterIds, initDate, endDate);
+        var transferSummary = bannerRecordRepository.findEnrollmentTransferDetails(filterIds, initDate, endDate);
+
+        return Stream.of(payphoneSummary, transferSummary)
+                .flatMap(List::stream)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<EnrollmentStatusProjection> fetchEnrollmentStatus(List<Long> filterIds) {
+
+        if (filterIds != null && filterIds.isEmpty()) {
+            filterIds = null;
+        }
+
+        var enrollmentSummary = bannerRecordRepository.findEnrollmentStatusDetailsByIds(filterIds);
+
+        return enrollmentSummary;
     }
 
     /**

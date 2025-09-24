@@ -1,12 +1,16 @@
 package ec.edu.ucuenca.mspasarelapagos.repository;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentProjection;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentStatusProjection;
 import feign.Param;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigInteger;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -34,5 +38,91 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
             + " (select * from bill_data bd where bd.id_payment_order = :orderId ) bd "
             + "join banner_records br on br.id_bill_data = bd.id_bill_data")
     List<BannerRecordsEntity> findByOrderId(@Param("orderId") long orderId);
+
+    @Query(value = """
+            SELECT DISTINCT ON (pr.id_payment_order)
+                (br.enrollment_response ->> 'id') as bannerId,
+                (br.enrollment_request ->> 'program') as program,
+                (br.enrollment_request ->> 'levelCode') as levelCode,
+                GREATEST(br.fecha_creacion, br.fecha_actualizacion) as enrollmentDate,
+                pr.fecha_creacion as transactionDate,
+                (br.enrollment_request ->> 'documentNumber') as studentIdentification,
+                (pr.payphone_res ->> 'document') as cardIdentification,
+                (pr.payphone_res ->> 'optionalParameter4') as cardName,
+                (br.enrollment_request ->> 'crnCourse') as crn,
+                (pr.payphone_res ->> 'recap') as voucher,
+                (pr.payphone_res ->> 'authorizationCode') as authorizationCode,
+                bd.id_payment_order as gatewayOrderId,
+                'payphone' as paymentMethod
+            FROM banner_records br
+            JOIN bill_data bd ON br.id_bill_data = bd.id_bill_data
+            JOIN payphone_record pr ON bd.id_payment_order = pr.id_payment_order
+            WHERE
+            ( COALESCE(:initEnrollmentDate,NULL) is NULL or GREATEST(br.fecha_creacion, br.fecha_actualizacion) >= :initEnrollmentDate  )
+            AND ( COALESCE(:endEnrollmentDate,NULL) is NULL or GREATEST(br.fecha_creacion, br.fecha_actualizacion) <= :endEnrollmentDate  )
+            AND
+            ( COALESCE(:filterIds, 'ARRAY[]::text[]') = 'ARRAY[]::text[]'
+            OR (br.enrollment_response ->> 'id' in (:filterIds))
+            OR EXISTS (
+                SELECT 1 FROM payment_order po
+                WHERE po.id_payment_order = bd.id_payment_order
+                AND po.identification in (:filterIds)
+            ) )
+            """, nativeQuery = true)
+    List<EnrollmentProjection> findEnrollmentPayphoneDetails(
+            @Param("filterIds") List<String> filterIds,
+            @Param("initEnrollmentDate") LocalDateTime initEnrollmentDate,
+            @Param("endEnrollmentDate") LocalDateTime endEnrollmentDate);
+
+    @Query(value = """
+            SELECT DISTINCT ON (pt.payment_order_id)
+                (br.enrollment_response ->> 'id') as bannerId,
+                (br.enrollment_request ->> 'program') as program,
+                (br.enrollment_request ->> 'levelCode') as levelCode,
+                GREATEST(br.fecha_creacion, br.fecha_actualizacion) as enrollmentDate,
+                pt.fecha_creacion as transactionDate,
+                pt.valid_from  as cardIdentification,
+                (br.enrollment_request ->> 'documentNumber') as studentIdentification,
+                pt.account_holder as cardName,
+                (br.enrollment_request ->> 'crnCourse') as crn,
+                pt.reference_number as voucher,
+                bd.id_payment_order  as authorizationCode,
+                bd.id_payment_order  as gatewayOrderId,
+                'transferencia' as paymentMethod
+            FROM banner_records br
+            JOIN bill_data bd ON br.id_bill_data = bd.id_bill_data
+            JOIN payment_transfer pt ON bd.id_payment_order = pt.payment_order_id
+            WHERE
+            ( COALESCE(:initEnrollmentDate,NULL) is NULL or GREATEST(br.fecha_creacion, br.fecha_actualizacion) >= :initEnrollmentDate  )
+            AND ( COALESCE(:endEnrollmentDate,NULL) is NULL or GREATEST(br.fecha_creacion, br.fecha_actualizacion) <= :endEnrollmentDate  )
+            AND
+            ( COALESCE(:filterIds, 'ARRAY[]::text[]') = 'ARRAY[]::text[]'
+            OR (br.enrollment_response ->> 'id' in (:filterIds))
+            OR EXISTS (
+                SELECT 1 FROM payment_order po
+                WHERE po.id_payment_order = bd.id_payment_order
+                AND po.identification in (:filterIds)
+            ))
+            """, nativeQuery = true)
+    List<EnrollmentProjection> findEnrollmentTransferDetails(
+            @Param("filterIds") List<String> filterIds,
+            @Param("initEnrollmentDate") LocalDateTime initEnrollmentDate,
+            @Param("endEnrollmentDate") LocalDateTime endEnrollmentDate);
+
+    @Query("""
+            SELECT
+                FUNCTION('jsonb_extract_path', br.enrollmentResponse, 'id') as bannerId,
+                FUNCTION('jsonb_extract_path', br.enrollmentBannerDto, 'program') as program,
+                FUNCTION('jsonb_extract_path', br.enrollmentBannerDto, 'levelCode') as levelCode,
+                FUNCTION('jsonb_extract_path', br.enrollmentBannerDto, 'crnCourse') as crn,
+                FUNCTION('jsonb_extract_path', br.enrollmentResponse, 'receiptNo') as receiptNo,
+                FUNCTION('jsonb_extract_path', br.enrollmentResponse, 'payOrder') as payOrder,
+                br.requestStatus as status,
+                bd.paymentOrder.idPaymentOrder as gatewayOrderId
+            FROM BannerRecordsEntity br
+            JOIN BillDataEntity bd ON br.billData.idBillData = bd.idBillData
+            WHERE :filterIds IS NULL OR bd.paymentOrder.idPaymentOrder IN :filterIds
+            """)
+    List<EnrollmentStatusProjection> findEnrollmentStatusDetailsByIds(@Param("filterIds") List<Long> filterIds);
 
 }
