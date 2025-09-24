@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigInteger;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 /**
@@ -42,7 +44,7 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
                 (br.enrollment_response ->> 'id') as bannerId,
                 (br.enrollment_request ->> 'program') as program,
                 (br.enrollment_request ->> 'levelCode') as levelCode,
-                br.fecha_creacion as enrollmentDate,
+                GREATEST(br.fecha_creacion, br.fecha_actualizacion) as enrollmentDate,
                 pr.fecha_creacion as transactionDate,
                 (br.enrollment_request ->> 'documentNumber') as studentIdentification,
                 (pr.payphone_res ->> 'document') as cardIdentification,
@@ -55,22 +57,29 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
             FROM banner_records br
             JOIN bill_data bd ON br.id_bill_data = bd.id_bill_data
             JOIN payphone_record pr ON bd.id_payment_order = pr.id_payment_order
-            WHERE COALESCE(:filterIds, 'ARRAY[]::text[]') = 'ARRAY[]::text[]'
+            WHERE
+            ( COALESCE(:initEnrollmentDate,NULL) is NULL or GREATEST(br.fecha_creacion, br.fecha_actualizacion) >= :initEnrollmentDate  )
+            AND ( COALESCE(:endEnrollmentDate,NULL) is NULL or GREATEST(br.fecha_creacion, br.fecha_actualizacion) <= :endEnrollmentDate  )
+            AND
+            ( COALESCE(:filterIds, 'ARRAY[]::text[]') = 'ARRAY[]::text[]'
             OR (br.enrollment_response ->> 'id' in (:filterIds))
             OR EXISTS (
                 SELECT 1 FROM payment_order po
                 WHERE po.id_payment_order = bd.id_payment_order
                 AND po.identification in (:filterIds)
-            )
+            ) )
             """, nativeQuery = true)
-    List<EnrollmentProjection> findEnrollmentPayphoneDetails(@Param("filterIds") List<String> filterIds);
+    List<EnrollmentProjection> findEnrollmentPayphoneDetails(
+            @Param("filterIds") List<String> filterIds,
+            @Param("initEnrollmentDate") LocalDateTime initEnrollmentDate,
+            @Param("endEnrollmentDate") LocalDateTime endEnrollmentDate);
 
     @Query(value = """
             SELECT DISTINCT ON (pt.payment_order_id)
                 (br.enrollment_response ->> 'id') as bannerId,
                 (br.enrollment_request ->> 'program') as program,
                 (br.enrollment_request ->> 'levelCode') as levelCode,
-                br.fecha_creacion as enrollmentDate,
+                GREATEST(br.fecha_creacion, br.fecha_actualizacion) as enrollmentDate,
                 pt.fecha_creacion as transactionDate,
                 pt.valid_from  as cardIdentification,
                 (br.enrollment_request ->> 'documentNumber') as studentIdentification,
@@ -83,15 +92,22 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
             FROM banner_records br
             JOIN bill_data bd ON br.id_bill_data = bd.id_bill_data
             JOIN payment_transfer pt ON bd.id_payment_order = pt.payment_order_id
-            WHERE COALESCE(:filterIds, 'ARRAY[]::text[]') = 'ARRAY[]::text[]'
+            WHERE
+            ( COALESCE(:initEnrollmentDate,NULL) is NULL or GREATEST(br.fecha_creacion, br.fecha_actualizacion) >= :initEnrollmentDate  )
+            AND ( COALESCE(:endEnrollmentDate,NULL) is NULL or GREATEST(br.fecha_creacion, br.fecha_actualizacion) <= :endEnrollmentDate  )
+            AND
+            ( COALESCE(:filterIds, 'ARRAY[]::text[]') = 'ARRAY[]::text[]'
             OR (br.enrollment_response ->> 'id' in (:filterIds))
             OR EXISTS (
                 SELECT 1 FROM payment_order po
                 WHERE po.id_payment_order = bd.id_payment_order
                 AND po.identification in (:filterIds)
-            )
+            ))
             """, nativeQuery = true)
-    List<EnrollmentProjection> findEnrollmentTransferDetails(@Param("filterIds") List<String> filterIds);
+    List<EnrollmentProjection> findEnrollmentTransferDetails(
+            @Param("filterIds") List<String> filterIds,
+            @Param("initEnrollmentDate") LocalDateTime initEnrollmentDate,
+            @Param("endEnrollmentDate") LocalDateTime endEnrollmentDate);
 
     @Query("""
             SELECT
