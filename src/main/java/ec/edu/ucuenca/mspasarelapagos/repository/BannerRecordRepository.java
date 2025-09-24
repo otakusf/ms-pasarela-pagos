@@ -42,7 +42,9 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
                 (br.enrollment_response ->> 'id') as bannerId,
                 (br.enrollment_request ->> 'program') as program,
                 (br.enrollment_request ->> 'levelCode') as levelCode,
-                br.fecha_creacion as fechaEnvio,
+                br.fecha_creacion as enrollmentDate,
+                pr.fecha_creacion as transactionDate,
+                (br.enrollment_request ->> 'documentNumber') as studentIdentification,
                 (pr.payphone_res ->> 'document') as cardIdentification,
                 (pr.payphone_res ->> 'optionalParameter4') as cardName,
                 (br.enrollment_request ->> 'crnCourse') as crn,
@@ -53,12 +55,12 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
             FROM banner_records br
             JOIN bill_data bd ON br.id_bill_data = bd.id_bill_data
             JOIN payphone_record pr ON bd.id_payment_order = pr.id_payment_order
-            WHERE :filterIds IS NULL
-            OR (br.enrollment_response ->> 'id' IN (:filterIds))
+            WHERE COALESCE(:filterIds, 'ARRAY[]::text[]') = 'ARRAY[]::text[]'
+            OR (br.enrollment_response ->> 'id' in (:filterIds))
             OR EXISTS (
                 SELECT 1 FROM payment_order po
                 WHERE po.id_payment_order = bd.id_payment_order
-                AND po.identification IN (:filterIds)
+                AND po.identification in (:filterIds)
             )
             """, nativeQuery = true)
     List<EnrollmentProjection> findEnrollmentPayphoneDetails(@Param("filterIds") List<String> filterIds);
@@ -68,8 +70,10 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
                 (br.enrollment_response ->> 'id') as bannerId,
                 (br.enrollment_request ->> 'program') as program,
                 (br.enrollment_request ->> 'levelCode') as levelCode,
-                br.fecha_creacion as fechaEnvio,
+                br.fecha_creacion as enrollmentDate,
+                pt.fecha_creacion as transactionDate,
                 pt.valid_from  as cardIdentification,
+                (br.enrollment_request ->> 'documentNumber') as studentIdentification,
                 pt.account_holder as cardName,
                 (br.enrollment_request ->> 'crnCourse') as crn,
                 pt.reference_number as voucher,
@@ -79,12 +83,12 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
             FROM banner_records br
             JOIN bill_data bd ON br.id_bill_data = bd.id_bill_data
             JOIN payment_transfer pt ON bd.id_payment_order = pt.payment_order_id
-            WHERE :filterIds IS NULL
-            OR (br.enrollment_response ->> 'id' IN (:filterIds))
+            WHERE COALESCE(:filterIds, 'ARRAY[]::text[]') = 'ARRAY[]::text[]'
+            OR (br.enrollment_response ->> 'id' in (:filterIds))
             OR EXISTS (
                 SELECT 1 FROM payment_order po
                 WHERE po.id_payment_order = bd.id_payment_order
-                AND po.identification IN (:filterIds)
+                AND po.identification in (:filterIds)
             )
             """, nativeQuery = true)
     List<EnrollmentProjection> findEnrollmentTransferDetails(@Param("filterIds") List<String> filterIds);
