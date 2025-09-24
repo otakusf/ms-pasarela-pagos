@@ -447,6 +447,7 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         } catch (Exception e) {
             log.error("Error in payment retry {}: {}", payment.getIdPayment(), e.toString());
         }
+    }
 
     @Override
     public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds, LocalDate initEnrolDate,
@@ -487,6 +488,20 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         var enrollmentSummary = bannerRecordRepository.findEnrollmentStatusDetailsByIds(filterIds);
 
         return enrollmentSummary;
+    }
+
+    /**
+     * Método auxiliar para obtener el usuario de sesión.
+     */
+    private String obtenerUsuarioSesion() {
+        try {
+            DatosSession datosSession = new DatosSession();
+            return datosSession.recuperaUsuario();
+        } catch (Exception e) {
+            log.error("Error al recuperar usuario de sesión: {}", e.getMessage(), e);
+            throw new RuntimeException("Error al recuperar usuario de sesión", e);
+        }
+    }
 
     // public String getCurrentCountinuingEducationTerm() {
     // String currentYear = String.valueOf(LocalDate.now().getYear());
