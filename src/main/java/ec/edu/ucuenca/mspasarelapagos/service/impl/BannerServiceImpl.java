@@ -2,6 +2,9 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.List;
@@ -56,6 +59,8 @@ import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.AuxInfoCourseDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ECBannerResDto;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.dinarp.DinarpClient;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.dinarp.dto.AcademicDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.LocationDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDTO;
@@ -88,6 +93,7 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
     private final EventsService eventsService;
     private final EntityManager entityManager;
     private ApplicationContext applicationContext;
+    private final DinarpClient dinnarpCom;
 
     // @Value("${continuingEducationTermCode}") private String
     // continuingEducationTermCode;
@@ -290,7 +296,7 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         String cellPhone = fullCellphone.replace("+", "");
 
         if (cellPhone.length() > 12) {
-            cellPhone = cellPhone.substring(0, 13);
+            cellPhone = cellPhone.substring(0, 12);
         }
 
         if (matcher.matches()) {
@@ -310,7 +316,7 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         String billPhone = billData.getPhoneNumber().replace("+", "");
 
         if (billPhone.length() > 12) {
-            billPhone = billPhone.substring(0, 13);
+            billPhone = billPhone.substring(0, 12);
         }
 
         matcher = pattern.matcher(fullBillPhone);
@@ -325,11 +331,23 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
             billPhone = fullBillPhone.replaceFirst("^\\+593", "");
         }
 
+        String sexCode;
+
+        try {
+            sexCode = BannerSexCode.fromDescription(person.getSex().getDescription()).getCode();
+        } catch (IllegalArgumentException e) {
+            AcademicDTO perData = dinnarpCom.getPersonDataById(identificationDTO.getIdentification());
+            sexCode = BannerSexCode.fromDescription(perData.getDemograficos().get(0).getSexo()).getCode();
+        }
+
         EnrollmentBannerDto enrollmentBannerDto = EnrollmentBannerDto.builder()
                 .firstName(person.getFirstName())
-                .middleName(person.getSecondName() != null ? person.getSecondName() : ".")
+                .middleName(person.getSecondName() != null && !person.getSecondName().isEmpty() ? person.getSecondName()
+                        : ".")
                 .firstLastName(person.getFirstLastName())
-                .secondLastName(person.getSecondLastName() != null ? person.getSecondLastName() : ".")
+                .secondLastName(person.getSecondLastName() != null && !person.getSecondLastName().isEmpty()
+                        ? person.getSecondLastName()
+                        : ".")
                 .persMainStreet(personAddress)
                 // If the city and country have the same id, that means that we have only the
                 // country
@@ -340,7 +358,7 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
                 .birthdate(person.getPerson().getBirthDate().format(formatter))
                 .maritalStatusCode(
                         BannerMaritalStatusCode.fromDescription(person.getMaritalStatus().getDescription()).getCode())
-                .sexCode(BannerSexCode.fromDescription(person.getSex().getDescription()).getCode())
+                .sexCode(sexCode)
                 .emailAddress(person.getPerson().getEmail().toLowerCase())
                 .documentCode(identificationDTO.getCode())
                 .documentNumber(identificationDTO.getIdentification())
@@ -429,30 +447,30 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         } catch (Exception e) {
             log.error("Error in payment retry {}: {}", payment.getIdPayment(), e.toString());
         }
-    }
-
-    /**
-     * Método auxiliar para obtener el usuario de sesión.
-     */
-    private String obtenerUsuarioSesion() {
-        try {
-            DatosSession datosSession = new DatosSession();
-            return datosSession.recuperaUsuario();
-        } catch (Exception e) {
-            log.error("Error al recuperar usuario de sesión: {}", e.getMessage(), e);
-            throw new RuntimeException("Error al recuperar usuario de sesión", e);
-        }
-    }
 
     @Override
-    public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds) {
+    public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds, LocalDate initEnrolDate,
+            LocalDate endEnrolDate) {
 
         if (filterIds != null && filterIds.isEmpty()) {
             filterIds = null;
         }
 
-        var payphoneSummary = bannerRecordRepository.findEnrollmentPayphoneDetails(filterIds);
-        var transferSummary = bannerRecordRepository.findEnrollmentTransferDetails(filterIds);
+        LocalDateTime initDate = initEnrolDate != null
+                ? initEnrolDate.atStartOfDay()
+                : null;
+
+        LocalDateTime endDate = endEnrolDate != null
+                ? endEnrolDate.atTime(LocalTime.MAX)
+                : null;
+
+        System.out.println("Init date");
+        System.out.println(initDate);
+        System.out.println("End date");
+        System.out.println(endDate);
+
+        var payphoneSummary = bannerRecordRepository.findEnrollmentPayphoneDetails(filterIds, initDate, endDate);
+        var transferSummary = bannerRecordRepository.findEnrollmentTransferDetails(filterIds, initDate, endDate);
 
         return Stream.of(payphoneSummary, transferSummary)
                 .flatMap(List::stream)
@@ -469,7 +487,6 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         var enrollmentSummary = bannerRecordRepository.findEnrollmentStatusDetailsByIds(filterIds);
 
         return enrollmentSummary;
-    }
 
     // public String getCurrentCountinuingEducationTerm() {
     // String currentYear = String.valueOf(LocalDate.now().getYear());

@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
@@ -27,11 +28,11 @@ public interface BannerService {
 
         public void processSinglePaymentRetry(Long paymentId);
 
-        public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds)
+        public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds, LocalDate initEnrolDate,
+                        LocalDate endEnrolDate)
                         throws UCuencaException;
 
         public List<EnrollmentStatusProjection> fetchEnrollmentStatus(List<Long> filterIds);
-
         // public String getCurrentCountinuingEducationTerm();
 
 }
