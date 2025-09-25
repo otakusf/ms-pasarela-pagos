@@ -63,7 +63,7 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
             AND ( COALESCE(:endEnrollmentDate,NULL) is NULL or GREATEST(br.fecha_creacion, br.fecha_actualizacion) <= :endEnrollmentDate  )
             AND
             ( COALESCE(:filterIds, 'ARRAY[]::text[]') = 'ARRAY[]::text[]'
-            OR (br.enrollment_response ->> 'id' in (:filterIds))
+            OR (br.enrollment_response ->> 'id' is not null AND br.enrollment_response ->> 'id' in (:filterIds))
             OR EXISTS (
                 SELECT 1 FROM payment_order po
                 WHERE po.id_payment_order = bd.id_payment_order
@@ -100,7 +100,7 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
             AND ( COALESCE(:endEnrollmentDate,NULL) is NULL or GREATEST(br.fecha_creacion, br.fecha_actualizacion) <= :endEnrollmentDate  )
             AND
             ( COALESCE(:filterIds, 'ARRAY[]::text[]') = 'ARRAY[]::text[]'
-            OR (br.enrollment_response ->> 'id' in (:filterIds))
+            OR (br.enrollment_response ->> 'id' is not null AND br.enrollment_response ->> 'id' in (:filterIds) )
             OR EXISTS (
                 SELECT 1 FROM payment_order po
                 WHERE po.id_payment_order = bd.id_payment_order
