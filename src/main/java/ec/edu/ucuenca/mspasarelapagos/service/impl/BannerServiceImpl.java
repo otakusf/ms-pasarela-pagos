@@ -464,11 +464,6 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
                 ? endEnrolDate.atTime(LocalTime.MAX)
                 : null;
 
-        System.out.println("Init date");
-        System.out.println(initDate);
-        System.out.println("End date");
-        System.out.println(endDate);
-
         var payphoneSummary = bannerRecordRepository.findEnrollmentPayphoneDetails(filterIds, initDate, endDate);
         var transferSummary = bannerRecordRepository.findEnrollmentTransferDetails(filterIds, initDate, endDate);
 

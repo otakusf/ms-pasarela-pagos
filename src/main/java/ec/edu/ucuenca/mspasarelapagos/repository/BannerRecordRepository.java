@@ -47,6 +47,7 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
                 GREATEST(br.fecha_creacion, br.fecha_actualizacion) as enrollmentDate,
                 pr.fecha_creacion as transactionDate,
                 (br.enrollment_request ->> 'documentNumber') as studentIdentification,
+                (br.enrollment_request ->> 'payAmount') as payAmount,
                 (pr.payphone_res ->> 'document') as cardIdentification,
                 (pr.payphone_res ->> 'optionalParameter4') as cardName,
                 (br.enrollment_request ->> 'crnCourse') as crn,
@@ -83,6 +84,7 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
                 pt.fecha_creacion as transactionDate,
                 pt.valid_from  as cardIdentification,
                 (br.enrollment_request ->> 'documentNumber') as studentIdentification,
+                po.total_amount as payAmount,
                 pt.account_holder as cardName,
                 (br.enrollment_request ->> 'crnCourse') as crn,
                 pt.reference_number as voucher,
@@ -92,6 +94,7 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
             FROM banner_records br
             JOIN bill_data bd ON br.id_bill_data = bd.id_bill_data
             JOIN payment_transfer pt ON bd.id_payment_order = pt.payment_order_id
+            JOIN payment_order po ON bd.id_payment_order = po.id_payment_order
             WHERE
             ( COALESCE(:initEnrollmentDate,NULL) is NULL or GREATEST(br.fecha_creacion, br.fecha_actualizacion) >= :initEnrollmentDate  )
             AND ( COALESCE(:endEnrollmentDate,NULL) is NULL or GREATEST(br.fecha_creacion, br.fecha_actualizacion) <= :endEnrollmentDate  )
