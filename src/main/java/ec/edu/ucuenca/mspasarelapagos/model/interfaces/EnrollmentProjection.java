@@ -13,6 +13,8 @@ public interface EnrollmentProjection {
 
         LocalDateTime getTransactionDate();
 
+        String getPayAmount();
+
         String getStudentIdentification();
 
         String getCardIdentification();
