@@ -1,5 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
@@ -11,6 +12,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentReportDetailDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
@@ -40,7 +42,7 @@ public class PostgradReportService implements ExcelReportService {
     @Override
     public Workbook generateReport(List<PaymentOrderEntity> orders, List<NaturalPersonDTO> persons) {
 
-        log.info("GENERATING POSTGRAD REPORT");
+        log.info("GENERATING UNIT REPORT");
         // Create the Excel workbook and sheet
         Workbook workbook = new XSSFWorkbook();
         Sheet sheet = workbook.createSheet("Payments Report");
@@ -55,7 +57,11 @@ public class PostgradReportService implements ExcelReportService {
         headerRow.createCell(5).setCellValue("Fecha Pago");
         headerRow.createCell(6).setCellValue("Producto");
         headerRow.createCell(7).setCellValue("NRC");
-        headerRow.createCell(8).setCellValue("Estado");
+        headerRow.createCell(8).setCellValue("Valor Original");
+        headerRow.createCell(9).setCellValue("Total Pagado");
+        headerRow.createCell(10).setCellValue("Descuento");
+        headerRow.createCell(11).setCellValue("Tipo Cupón");
+        headerRow.createCell(12).setCellValue("Estado");
 
         // Populate rows with filtered data and external data
         int rowNum = 1;
@@ -80,7 +86,14 @@ public class PostgradReportService implements ExcelReportService {
             row.createCell(5).setCellValue(order.getDateCompleted().toString());
             row.createCell(6).setCellValue(order.getPayments().get(0).getProductName());
             row.createCell(7).setCellValue(order.getPayments().get(0).getProductId());
-            row.createCell(8).setCellValue(order.getPaymentOrderStatus().getTranslation().toString());
+            row.createCell(8).setCellValue(order.getPayments().get(0).getOriginalAmount().doubleValue());
+            row.createCell(9).setCellValue(order.getTotalAmount().doubleValue());
+            row.createCell(10).setCellValue(order.getPayments().get(0).getTotalDiscountAmount().doubleValue());
+            List<PaymentCouponEntity> couponPayments = new ArrayList<>(order.getPayments().get(0).getCouponPayment());
+            row.createCell(11).setCellValue(
+                    couponPayments.size() > 0 ? couponPayments.get(0).getCoupon().getTypeCoupon().getDescription()
+                            : "NA");
+            row.createCell(12).setCellValue(order.getPaymentOrderStatus().getTranslation().toString());
         }
 
         return workbook;

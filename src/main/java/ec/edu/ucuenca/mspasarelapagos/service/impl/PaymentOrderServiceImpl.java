@@ -19,6 +19,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
 import org.apache.poi.ss.usermodel.Workbook;
+import org.hibernate.engine.transaction.spi.JoinStatus;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -44,6 +45,8 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentOrderDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
@@ -75,7 +78,9 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Fetch;
 import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.transaction.Transactional;
@@ -653,6 +658,13 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         CriteriaBuilder cb = entityManager.getCriteriaBuilder();
         CriteriaQuery<PaymentOrderEntity> query = cb.createQuery(PaymentOrderEntity.class);
         Root<PaymentOrderEntity> root = query.from(PaymentOrderEntity.class);
+
+        // tell Hibernate to fetch payments eagerly
+        Fetch<PaymentOrderEntity, PaymentEntity> paymentsFetch = root.fetch("payments", JoinType.LEFT);
+        Fetch<PaymentEntity, PaymentCouponEntity> paymentCouponFetch = paymentsFetch.fetch("couponPayment",
+                JoinType.LEFT);
+        Fetch<PaymentCouponEntity, CouponEntity> couponFetch = paymentCouponFetch.fetch("coupon", JoinType.LEFT);
+        couponFetch.fetch("typeCoupon", JoinType.LEFT);
 
         List<Predicate> predicates = new ArrayList<>();
 
