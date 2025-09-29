@@ -21,6 +21,6 @@ public interface ExcelReportService {
      *               an Origin
      * @return OriginDto the created Origin
      */
-    Workbook generateReport(List<PaymentOrderEntity> orders, List<NaturalPersonDTO> persons);
+    Workbook generateReport(List<PaymentOrderEntity> orders, List<NaturalPersonDTO> persons, boolean includeJSON);
 
 }

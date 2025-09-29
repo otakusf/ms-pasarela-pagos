@@ -1,5 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
@@ -10,11 +12,12 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentReportDetailDTO;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
-import ec.edu.ucuenca.mspasarelapagos.service.PaymentReportDetailService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDTO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,9 +41,10 @@ public class PostgradReportService implements ExcelReportService {
      * @return OriginDto the created Origin
      */
     @Override
-    public Workbook generateReport(List<PaymentOrderEntity> orders, List<NaturalPersonDTO> persons) {
+    public Workbook generateReport(List<PaymentOrderEntity> orders, List<NaturalPersonDTO> persons,
+            boolean includeJSON) {
 
-        log.info("GENERATING POSTGRAD REPORT");
+        log.info("GENERATING UNIT REPORT");
         // Create the Excel workbook and sheet
         Workbook workbook = new XSSFWorkbook();
         Sheet sheet = workbook.createSheet("Payments Report");
@@ -55,9 +59,20 @@ public class PostgradReportService implements ExcelReportService {
         headerRow.createCell(5).setCellValue("Fecha Pago");
         headerRow.createCell(6).setCellValue("Producto");
         headerRow.createCell(7).setCellValue("NRC");
-        headerRow.createCell(8).setCellValue("Estado");
+        headerRow.createCell(8).setCellValue("Valor Original");
+        headerRow.createCell(9).setCellValue("Total Pagado");
+        headerRow.createCell(10).setCellValue("Descuento");
+        headerRow.createCell(11).setCellValue("Tipo Cupón");
+        headerRow.createCell(12).setCellValue("Estado Pago");
+        headerRow.createCell(13).setCellValue("Estado Matrícula");
+
+        if (includeJSON) {
+            headerRow.createCell(14).setCellValue("Request");
+            headerRow.createCell(15).setCellValue("Response");
+        }
 
         // Populate rows with filtered data and external data
+        ObjectMapper mapper = new ObjectMapper();
         int rowNum = 1;
         for (int i = 0; i < orders.size(); i++) {
             PaymentOrderEntity order = orders.get(i);
@@ -80,7 +95,66 @@ public class PostgradReportService implements ExcelReportService {
             row.createCell(5).setCellValue(order.getDateCompleted().toString());
             row.createCell(6).setCellValue(order.getPayments().get(0).getProductName());
             row.createCell(7).setCellValue(order.getPayments().get(0).getProductId());
-            row.createCell(8).setCellValue(order.getPaymentOrderStatus().getTranslation().toString());
+            row.createCell(8).setCellValue(order.getPayments().get(0).getOriginalAmount().doubleValue());
+            row.createCell(9).setCellValue(order.getTotalAmount().doubleValue());
+            row.createCell(10).setCellValue(order.getPayments().get(0).getTotalDiscountAmount().doubleValue());
+            List<PaymentCouponEntity> couponPayments = new ArrayList<>(order.getPayments().get(0).getCouponPayment());
+            row.createCell(11).setCellValue(
+                    couponPayments.size() > 0 ? couponPayments.get(0).getCoupon().getTypeCoupon().getDescription()
+                            : "NA");
+            row.createCell(12).setCellValue(order.getPaymentOrderStatus().getTranslation().toString());
+
+            // Custom comparator: to get latest enrollment attempt
+            Comparator<BannerRecordsEntity> customComparator = (s1, s2) -> {
+                var s1Date = s1.getFechaActualizacion() != null ? s1.getFechaActualizacion() : s1.getFechaCreacion();
+                var s2Date = s2.getFechaActualizacion() != null ? s2.getFechaActualizacion() : s2.getFechaCreacion();
+
+                return s1Date.compareTo(s2Date);
+            };
+
+            if (order.getBillData() == null || order.getBillData().getBannerRecord().size() == 0) {
+                row.createCell(13).setCellValue(
+                        "N/A");
+                continue;
+            }
+
+            List<BannerRecordsEntity> records = new ArrayList<>(order.getBillData().getBannerRecord());
+            records.sort(customComparator.reversed());
+
+            BannerRecordsEntity latestRecord = records.get(0);
+
+            // Column 13: status text
+            row.createCell(13).setCellValue(
+                    latestRecord.getRequestStatus() == 200
+                            ? "Matrícula procesada"
+                            : "Matrícula Pendiente");
+
+            if (includeJSON) {
+                // ---- enrollmentBannerDto ----
+                String bannerDtoJson = "";
+                if (latestRecord.getEnrollmentBannerDto() != null) {
+                    try {
+                        bannerDtoJson = mapper.writeValueAsString(latestRecord.getEnrollmentBannerDto());
+                    } catch (Exception e) {
+                        // log or handle serialization error
+                        bannerDtoJson = "";
+                    }
+                }
+                row.createCell(14).setCellValue(bannerDtoJson);
+
+                // ---- enrollmentResponse ----
+                String enrollmentResponseJson = "";
+                if (latestRecord.getEnrollmentResponse() != null && !latestRecord.getEnrollmentResponse().isEmpty()) {
+                    try {
+                        enrollmentResponseJson = mapper.writeValueAsString(latestRecord.getEnrollmentResponse());
+                    } catch (Exception e) {
+                        // log or handle serialization error
+                        enrollmentResponseJson = "";
+                    }
+                }
+                row.createCell(15).setCellValue(enrollmentResponseJson);
+            }
+
         }
 
         return workbook;
