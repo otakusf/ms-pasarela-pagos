@@ -1,7 +1,8 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
 import org.apache.poi.ss.usermodel.Row;
@@ -10,7 +11,10 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentReportDetailDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
@@ -40,7 +44,8 @@ public class GeneralPaymentsReportService implements ExcelReportService {
      * @return OriginDto the created Origin
      */
     @Override
-    public Workbook generateReport(List<PaymentOrderEntity> orders, List<NaturalPersonDTO> persons) {
+    public Workbook generateReport(List<PaymentOrderEntity> orders, List<NaturalPersonDTO> persons,
+            boolean includeJSON) {
 
         log.info("GENERATING GENERAL PAYMENTS REPORT");
         // Create the Excel workbook and sheet
@@ -63,8 +68,16 @@ public class GeneralPaymentsReportService implements ExcelReportService {
         headerRow.createCell(11).setCellValue("# Vaucher");
         headerRow.createCell(12).setCellValue("Estado");
         headerRow.createCell(13).setCellValue("Monto Total");
+        headerRow.createCell(14).setCellValue("Estado Matrícula");
+
+        if (includeJSON) {
+            headerRow.createCell(15).setCellValue("Request");
+            headerRow.createCell(16).setCellValue("Response");
+        }
 
         // Populate rows with filtered data and external data
+        // Ideally create the mapper once and reuse
+        ObjectMapper mapper = new ObjectMapper();
         int rowNum = 1;
         for (int i = 0; i < orders.size(); i++) {
             PaymentOrderEntity order = orders.get(i);
@@ -104,6 +117,57 @@ public class GeneralPaymentsReportService implements ExcelReportService {
             row.createCell(11).setCellValue(orderDetail != null ? orderDetail.getVoucherNumber() : "N/A");
             row.createCell(12).setCellValue(order.getPaymentOrderStatus().getTranslation().toString());
             row.createCell(13).setCellValue(order.getTotalAmount().toString());
+
+            // Custom comparator: to get latest enrollment attempt
+            Comparator<BannerRecordsEntity> customComparator = (s1, s2) -> {
+                var s1Date = s1.getFechaActualizacion() != null ? s1.getFechaActualizacion() : s1.getFechaCreacion();
+                var s2Date = s2.getFechaActualizacion() != null ? s2.getFechaActualizacion() : s2.getFechaCreacion();
+
+                return s1Date.compareTo(s2Date);
+            };
+
+            if (order.getBillData() == null || order.getBillData().getBannerRecord().size() == 0) {
+                row.createCell(14).setCellValue(
+                        "N/A");
+                continue;
+            }
+
+            List<BannerRecordsEntity> records = new ArrayList<>(order.getBillData().getBannerRecord());
+            records.sort(customComparator.reversed());
+
+            BannerRecordsEntity latestRecord = records.get(0);
+
+            // Column 13: status text
+            row.createCell(14).setCellValue(
+                    latestRecord.getRequestStatus() == 200
+                            ? "Matrícula procesada"
+                            : "Matrícula Pendiente");
+
+            if (includeJSON) {
+                // ---- enrollmentBannerDto ----
+                String bannerDtoJson = "";
+                if (latestRecord.getEnrollmentBannerDto() != null) {
+                    try {
+                        bannerDtoJson = mapper.writeValueAsString(latestRecord.getEnrollmentBannerDto());
+                    } catch (Exception e) {
+                        // log or handle serialization error
+                        bannerDtoJson = "";
+                    }
+                }
+                row.createCell(15).setCellValue(bannerDtoJson);
+
+                // ---- enrollmentResponse ----
+                String enrollmentResponseJson = "";
+                if (latestRecord.getEnrollmentResponse() != null && !latestRecord.getEnrollmentResponse().isEmpty()) {
+                    try {
+                        enrollmentResponseJson = mapper.writeValueAsString(latestRecord.getEnrollmentResponse());
+                    } catch (Exception e) {
+                        // log or handle serialization error
+                        enrollmentResponseJson = "";
+                    }
+                }
+                row.createCell(16).setCellValue(enrollmentResponseJson);
+            }
         }
 
         return workbook;

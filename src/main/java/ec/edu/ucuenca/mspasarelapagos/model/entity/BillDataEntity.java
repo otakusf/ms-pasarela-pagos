@@ -1,20 +1,27 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
 import java.io.Serializable;
+import java.util.Set;
 
 import org.hibernate.annotations.Comment;
+import org.hibernate.annotations.Where;
 import org.hibernate.envers.Audited;
+
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BillIssuer;
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
@@ -112,5 +119,11 @@ public class BillDataEntity extends Auditoria implements Serializable {
     @Enumerated(EnumType.STRING)
     @Comment("Indicates the source of the bill, either from a banner transaction or the payment gateway.")
     private BillIssuer issuer;
+
+    @Comment("List of payments coupon associated with this payment")
+    @Where(clause = "esta_activo = 'S'")
+    @OneToMany(mappedBy = "billData", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference
+    private Set<BannerRecordsEntity> bannerRecord;
 
 }
