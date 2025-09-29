@@ -239,7 +239,8 @@ public class PaymentOrderController {
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") Date startDate,
             @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") Date endDate,
             @RequestParam(required = false) Long origin,
-            @RequestParam(required = false, defaultValue = "generalPayments") String type)
+            @RequestParam(required = false, defaultValue = "generalPayments") String type,
+            @RequestParam(required = false) boolean includeJSON)
             throws IOException {
 
         // Convert Date to LocalDate
@@ -253,7 +254,7 @@ public class PaymentOrderController {
         // Convert back to Date (if needed)
         Date newEndDate = Date.from(nextDay.atStartOfDay(ZoneId.systemDefault()).toInstant());
         byte[] excelBytes = paymentOrderService.generateExcelReport(paymentStatus, idPlatformPay, startDate,
-                newEndDate, origin, type);
+                newEndDate, origin, type, includeJSON);
 
         HttpHeaders headers = new HttpHeaders();
         headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=payments_report.xlsx");
