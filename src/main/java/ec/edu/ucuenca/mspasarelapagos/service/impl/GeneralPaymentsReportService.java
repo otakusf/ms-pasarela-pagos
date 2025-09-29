@@ -76,6 +76,8 @@ public class GeneralPaymentsReportService implements ExcelReportService {
         }
 
         // Populate rows with filtered data and external data
+        // Ideally create the mapper once and reuse
+        ObjectMapper mapper = new ObjectMapper();
         int rowNum = 1;
         for (int i = 0; i < orders.size(); i++) {
             PaymentOrderEntity order = orders.get(i);
@@ -124,8 +126,11 @@ public class GeneralPaymentsReportService implements ExcelReportService {
                 return s1Date.compareTo(s2Date);
             };
 
-            // Ideally create the mapper once and reuse
-            ObjectMapper mapper = new ObjectMapper();
+            if (order.getBillData() == null || order.getBillData().getBannerRecord().size() == 0) {
+                row.createCell(14).setCellValue(
+                        "N/A");
+                continue;
+            }
 
             List<BannerRecordsEntity> records = new ArrayList<>(order.getBillData().getBannerRecord());
             records.sort(customComparator.reversed());
