@@ -606,7 +606,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             Date startDate,
             Date endDate,
             Long originId,
-            String type) throws IOException {
+            String type,
+            boolean includeJSON) throws IOException {
 
         System.out.println(reportServices.keySet());
         if (!reportServices.containsKey(type + "ReportService")) {
@@ -636,7 +637,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                 .collect(Collectors.toList());
 
         // Create the Excel workbook and sheet
-        Workbook workbook = reportService.generateReport(orders, persons);
+        Workbook workbook = reportService.generateReport(orders, persons, includeJSON);
 
         // Write the output to a byte array
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -660,11 +661,14 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         Root<PaymentOrderEntity> root = query.from(PaymentOrderEntity.class);
 
         // tell Hibernate to fetch payments eagerly
+        Fetch<PaymentOrderEntity, BillDataEntity> billFetch = root.fetch("billData", JoinType.LEFT);
         Fetch<PaymentOrderEntity, PaymentEntity> paymentsFetch = root.fetch("payments", JoinType.LEFT);
         Fetch<PaymentEntity, PaymentCouponEntity> paymentCouponFetch = paymentsFetch.fetch("couponPayment",
                 JoinType.LEFT);
         Fetch<PaymentCouponEntity, CouponEntity> couponFetch = paymentCouponFetch.fetch("coupon", JoinType.LEFT);
+
         couponFetch.fetch("typeCoupon", JoinType.LEFT);
+        billFetch.fetch("bannerRecord", JoinType.LEFT);
 
         List<Predicate> predicates = new ArrayList<>();
 
