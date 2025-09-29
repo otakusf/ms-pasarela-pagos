@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Set;
 
 import org.hibernate.annotations.Comment;
 import org.hibernate.annotations.Where;
@@ -180,5 +181,11 @@ public class PaymentEntity extends Auditoria implements Serializable {
     @OneToMany(mappedBy = "payment", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonManagedReference
     private List<PaymentConfigEntity> configs;
+
+    @Comment("List of payments coupon associated with this payment")
+    @Where(clause = "esta_activo = 'S'")
+    @OneToMany(mappedBy = "payment", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference
+    private Set<PaymentCouponEntity> couponPayment;
 
 }
