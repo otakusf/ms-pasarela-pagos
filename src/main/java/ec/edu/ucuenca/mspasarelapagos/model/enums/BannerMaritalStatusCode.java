@@ -9,8 +9,8 @@ package ec.edu.ucuenca.mspasarelapagos.model.enums;
  */
 public enum BannerMaritalStatusCode {
     MARRIED("C", "CASADO/A"),
-    SINGLE("S", "DIVORCIADO/A"),
-    DIVORCED("D", "SOLTERO/A"),
+    SINGLE("S", "SOLTERO/A"),
+    DIVORCED("D", "DIVORCIADO/A"),
     FREEUNION("H", "UNION DE HECHO"),
     FREEUNIONF("H", "UNION LIBRE"),
     WIDOWED("V", "VIUDO/A");
