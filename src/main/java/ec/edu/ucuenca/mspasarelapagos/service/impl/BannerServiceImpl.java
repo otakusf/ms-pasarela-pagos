@@ -90,6 +90,9 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
     private final ComponentsBannerCom bannerCom;
     private final BannerCom bannerEthosCom;
     private final EnrollmentMapper enrollmentMapper;
+    private final EventsService eventsService;
+    private final EntityManager entityManager;
+    private ApplicationContext applicationContext;
     private final DinarpClient dinnarpCom;
     private final EventsService eventsService;
     private final EntityManager entityManager;

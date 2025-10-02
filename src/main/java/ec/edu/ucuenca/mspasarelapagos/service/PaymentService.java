@@ -110,7 +110,7 @@ public interface PaymentService {
          * @param paymentId the ID of the Payment to cancel
          * @return PaymentDto with payment details
          */
-        PaymentDto cancelPaymentById(Long paymentId);
+        public PaymentDto cancelPaymentById(Long paymentId);
 
         List<PaymentDataInformationDTO> listAllPaymentsPendingByIdentification(String identification);
 

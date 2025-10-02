@@ -44,6 +44,8 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderTransferPendingDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentOrderDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePayentOrderDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.OnAppelPaymentOrderDto;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;

@@ -97,11 +97,11 @@ public class PaymentServiceImpl implements PaymentService {
     private final SubOriginEmailConfigRepository subOriginEmailConfigRepository;
     private final ComponentsBannerCom bannerCom;
     private final SendEmailService sendEmailService;
-    private final ConfigurationBannerPaymentOrdersService configurationBannerPaymentOrdersService;
-    private final List<PaymentConfigPostProcessor> postProcessors;
-    private final ProductVirtualKeyService productVirtualKeyService;
     private final BannerFinancialTransactionService bannerFinancialTransactionService;
-    // private final BannerService bannerService;
+    private final ConfigurationBannerPaymentOrdersService configurationBannerPaymentOrdersService;
+    private final ProductVirtualKeyService productVirtualKeyService;
+    private final List<PaymentConfigPostProcessor> postProcessors;
+
     @Value("${intercomToken}")
     private String token;
 
@@ -669,16 +669,6 @@ public class PaymentServiceImpl implements PaymentService {
         List<BannerFinancialTransaction> outstandingDebts = bannerFinancialTransactionService
                 .getTransactionsTypeCWithoutReceiptByBannerId(bannerId);
 
-        // 2. Obtener todos los descuentos del estudiante
-        List<BannerFinancialTransaction> allDiscounts = bannerFinancialTransactionService
-                .getDiscountsByBannerId(bannerId);
-
-        // 3. Filtrar descuentos no aplicados (tranNumberPaid == null)
-        List<BannerFinancialTransaction> unappliedDiscounts = allDiscounts.stream()
-                .filter(d -> d.getTranNumberPaid() == null)
-                .toList();
-
-        // DEBUG
         log.info("Deudas encontradas: {}", outstandingDebts.size());
 
         for (BannerFinancialTransaction debt : outstandingDebts) {

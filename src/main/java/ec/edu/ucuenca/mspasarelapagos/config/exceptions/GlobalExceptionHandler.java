@@ -269,6 +269,18 @@ public class GlobalExceptionHandler {
                 return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
         }
 
+        @ExceptionHandler(IllegalArgumentException.class)
+        public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException ex,
+                        WebRequest request) {
+                ErrorResponse errorResponse = ErrorResponse.builder()
+                                .httpStatus(HttpStatus.BAD_REQUEST)
+                                .ex(ex)
+                                .message("Invalid argument: " + ex.getMessage())
+                                .data(request.getDescription(false))
+                                .build();
+                return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+        }
+
         @ExceptionHandler(MapperException.class)
         public ResponseEntity<ErrorResponse> handleMapperException(MapperException ex, WebRequest request) {
                 ErrorResponse errorResponse = ErrorResponse.builder()
@@ -323,5 +335,17 @@ public class GlobalExceptionHandler {
                                 .data(request.getDescription(false))
                                 .build();
                 return new ResponseEntity<>(errorResponse, HttpStatus.NOT_FOUND);
+        }
+
+        @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+        public ResponseEntity<Map<String, String>> handleTypeMismatch(
+                        MethodArgumentTypeMismatchException ex) {
+
+                System.out.println(ex);
+
+                Map<String, String> error = new HashMap<>();
+                error.put("error", "Invalid parameter type");
+
+                return ResponseEntity.badRequest().body(error);
         }
 }
