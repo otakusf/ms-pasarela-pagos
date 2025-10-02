@@ -450,7 +450,8 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
     }
 
     @Override
-    public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds) {
+    public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds, LocalDate initEnrolDate,
+            LocalDate endEnrolDate) {
 
         if (filterIds != null && filterIds.isEmpty()) {
             filterIds = null;
@@ -472,18 +473,6 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
                 .collect(Collectors.toList());
     }
 
-    @Override
-    public List<EnrollmentStatusProjection> fetchEnrollmentStatus(List<Long> filterIds) {
-
-        if (filterIds != null && filterIds.isEmpty()) {
-            filterIds = null;
-        }
-
-        var enrollmentSummary = bannerRecordRepository.findEnrollmentStatusDetailsByIds(filterIds);
-
-        return enrollmentSummary;
-    }
-
     /**
      * Método auxiliar para obtener el usuario de sesión.
      */
@@ -495,21 +484,6 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
             log.error("Error al recuperar usuario de sesión: {}", e.getMessage(), e);
             throw new RuntimeException("Error al recuperar usuario de sesión", e);
         }
-    }
-
-    @Override
-    public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds) {
-
-        if (filterIds != null && filterIds.isEmpty()) {
-            filterIds = null;
-        }
-
-        var payphoneSummary = bannerRecordRepository.findEnrollmentPayphoneDetails(filterIds);
-        var transferSummary = bannerRecordRepository.findEnrollmentTransferDetails(filterIds);
-
-        return Stream.of(payphoneSummary, transferSummary)
-                .flatMap(List::stream)
-                .collect(Collectors.toList());
     }
 
     @Override

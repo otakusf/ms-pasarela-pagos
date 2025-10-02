@@ -10,6 +10,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -89,18 +90,16 @@ public class PaymentServiceImpl implements PaymentService {
     private final BillDataRepository billDataRepository;
     private final PaymentMapper paymentMapper;
     private final NewPersonCom personCom;
-    private final SendEmailService sendEmailService;
     private final PaymentDataInformationMapper paymentDataInformationMapper;
     private final PaymentConfigMapper paymentConfigMapper;
     private final PaymentOrderRepository paymentOrderRepository;
     private final PaymentConfigRepository paymentConfigRepository;
     private final SubOriginEmailConfigRepository subOriginEmailConfigRepository;
     private final ComponentsBannerCom bannerCom;
-    private final FinancialTransactionService financialTransactionService;
     private final SendEmailService sendEmailService;
     private final ConfigurationBannerPaymentOrdersService configurationBannerPaymentOrdersService;
     private final List<PaymentConfigPostProcessor> postProcessors;
-
+    private final ProductVirtualKeyService productVirtualKeyService;
     private final BannerFinancialTransactionService bannerFinancialTransactionService;
     // private final BannerService bannerService;
     @Value("${intercomToken}")

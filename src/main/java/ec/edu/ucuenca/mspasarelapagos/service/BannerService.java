@@ -28,7 +28,8 @@ public interface BannerService {
 
         public void processSinglePaymentRetry(Long paymentId);
 
-        public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds)
+        public List<EnrollmentProjection> fetchEnrollmentSummary(List<String> filterIds, LocalDate initEnrollmentDate,
+                        LocalDate endEnrollmentDate)
                         throws UCuencaException;
 
         public List<EnrollmentStatusProjection> fetchEnrollmentStatus(List<Long> filterIds);
