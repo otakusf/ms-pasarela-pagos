@@ -2,7 +2,6 @@ package ec.edu.ucuenca.mspasarelapagos.service;
 
 import java.util.List;
 import java.util.Map;
-
 import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigCreateDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.AutomaticDiscountConfigEntity;
