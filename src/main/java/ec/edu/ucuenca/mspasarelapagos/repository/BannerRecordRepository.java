@@ -45,7 +45,7 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
                 br.enrollment_request ->> 'documentNumber' = :identification
             """)
     BannerRecordsEntity findOkayEnrollmentByIdentification(
-            @Param("crn") String crn, @Param("programCode") String program,
+            @Param("crn") String crn, @Param("programCode") String programCode,
             @Param("identification") String identification);
 
     @Query(value = """
