@@ -181,6 +181,8 @@ public class BannerServiceImpl implements BannerService {
     public ECBannerResDto continuingEducationEnrollment(Long paymentOrderId, BannerRecordsEntity record)
             throws UCuencaException {
 
+        ObjectMapper m = new ObjectMapper();
+
         PaymentOrderEntity order = paymentOrderRepository.findById(paymentOrderId).orElse(null);
 
         if (order == null)
@@ -202,6 +204,14 @@ public class BannerServiceImpl implements BannerService {
         //
         PaymentEntity payment = order.getPayments().get(0);
         NovaCourseConfiguration novaConfig = (NovaCourseConfiguration) payment.getConfigs().get(0).getConfig();
+
+        BannerRecordsEntity prevEnrollment = bannerRecordRepository.findOkayEnrollmentByIdentification(
+                payment.getProductId(), novaConfig.getProgramCode(), order.getIdentification());
+
+        if (prevEnrollment != null) {
+            log.info("PERSON " + order.getIdentification() + "ALREADY OK ENROLLMENT \n RETURNING PREV RESPONSE");
+            return m.convertValue(prevEnrollment.getEnrollmentResponse(), ECBannerResDto.class);
+        }
 
         NaturalPersonDTO person = personCom.searchNaturalPersonByIdentification(order.getIdentification(),
                 token);
@@ -368,7 +378,6 @@ public class BannerServiceImpl implements BannerService {
                 .build();
 
         try {
-            ObjectMapper m = new ObjectMapper();
             log.info("BANNER ENROLLMENT BODY FOR ORDER " + paymentOrderId + " "
                     + m.writeValueAsString(enrollmentBannerDto));
             record.setEnrollmentBannerDto(enrollmentBannerDto);
