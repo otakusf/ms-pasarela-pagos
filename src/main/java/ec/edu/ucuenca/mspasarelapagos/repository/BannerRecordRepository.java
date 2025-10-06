@@ -37,6 +37,17 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
             + "join banner_records br on br.id_bill_data = bd.id_bill_data")
     List<BannerRecordsEntity> findByOrderId(@Param("orderId") long orderId);
 
+    @Query(nativeQuery = true, value = """
+            select * from banner_records br where
+                br.request_status = 200 and
+                br.enrollment_request ->> 'crnCourse' = :crn and
+                br.enrollment_request ->> 'program' = :programCode and
+                br.enrollment_request ->> 'documentNumber' = :identification
+            """)
+    BannerRecordsEntity findOkayEnrollmentByIdentification(
+            @Param("crn") String crn, @Param("programCode") String programCode,
+            @Param("identification") String identification);
+
     @Query(value = """
             SELECT DISTINCT ON (pr.id_payment_order)
                 (br.enrollment_response ->> 'id') as bannerId,
