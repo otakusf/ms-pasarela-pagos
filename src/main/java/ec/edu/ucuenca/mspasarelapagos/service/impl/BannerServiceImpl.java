@@ -205,14 +205,6 @@ public class BannerServiceImpl implements BannerService {
         PaymentEntity payment = order.getPayments().get(0);
         NovaCourseConfiguration novaConfig = (NovaCourseConfiguration) payment.getConfigs().get(0).getConfig();
 
-        BannerRecordsEntity prevEnrollment = bannerRecordRepository.findOkayEnrollmentByIdentification(
-                payment.getProductId(), novaConfig.getProgramCode(), order.getIdentification());
-
-        if (prevEnrollment != null) {
-            log.info("PERSON " + order.getIdentification() + "ALREADY OK ENROLLMENT \n RETURNING PREV RESPONSE");
-            return m.convertValue(prevEnrollment.getEnrollmentResponse(), ECBannerResDto.class);
-        }
-
         NaturalPersonDTO person = personCom.searchNaturalPersonByIdentification(order.getIdentification(),
                 token);
 
@@ -389,6 +381,14 @@ public class BannerServiceImpl implements BannerService {
         } catch (Exception e) {
             log.info("ERROR SAVING RECORD: " + e.toString());
             throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
+        }
+
+        BannerRecordsEntity prevEnrollment = bannerRecordRepository.findOkayEnrollmentByIdentification(
+                payment.getProductId(), novaConfig.getProgramCode(), order.getIdentification());
+
+        if (prevEnrollment != null) {
+            log.info("PERSON " + order.getIdentification() + " ALREADY OK ENROLLMENT \n RETURNING PREV RESPONSE");
+            return m.convertValue(prevEnrollment.getEnrollmentResponse(), ECBannerResDto.class);
         }
 
         return bannerCom.postContinuingEducationEnrollment(enrollmentMapper.modelToCom(enrollmentBannerDto));
