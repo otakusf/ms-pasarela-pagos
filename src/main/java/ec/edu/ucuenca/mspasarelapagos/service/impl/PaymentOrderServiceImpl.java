@@ -861,4 +861,21 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         }
     }
 
+    public PaymentOrderDto updatePublicCode(Long idPaymentOrder, String publicCode) {
+
+        var order = paymentOrderRepository.findByPaymentOrderId(idPaymentOrder)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Payment Order not found with id: " + idPaymentOrder));
+
+        if (LocalDateTime.now().isAfter(order.getValidUntil())) {
+            throw new PasarelaPagosException("ORDER EXPIRED",
+                    HttpStatus.BAD_REQUEST);
+        }
+
+        order.setPublicCode(publicCode);
+        order = paymentOrderRepository.save(order);
+
+        return paymentOrderMapper.entityToDto(order);
+    }
+
 }
