@@ -59,32 +59,32 @@ public class PayphoneServiceImpl implements PayphoneService {
      */
     public PayphoneConfirmationResDTO confirmTransaction(PayphoneTransactionDTO payphoneTransaction) {
 
-        // var confirmationList =
-        // payphoneRecordRepository.findOkByPayphoneId(payphoneTransaction.getId());
+        PaymentOrderEntity order = paymentOrderRepository.findByPublicCode(payphoneTransaction.getClientTxId())
+                .orElseGet(() -> {
+                    var confirmationList = payphoneRecordRepository.findOkByPayphoneId(payphoneTransaction.getId());
 
-        // if (confirmationList.size() != 0) {
+                    boolean duplicatePayphone = confirmationList.stream()
+                            .anyMatch(curr -> !curr.getPaymentOrder().getIdPaymentOrder()
+                                    .equals(payphoneTransaction.getOrderId()));
 
-        // var duplicatePayphone = confirmationList.stream()
-        // .anyMatch(curr -> !curr.getPaymentOrder().getIdPaymentOrder()
-        // .equals(payphoneTransaction.getOrderId()));
+                    if (duplicatePayphone) {
+                        throw new OrderTransactionException(
+                                "PPH_TR_D",
+                                "PAYPHONE DUPLICATION",
+                                "payphone_check",
+                                HttpStatus.CONFLICT);
+                    }
 
-        // if (duplicatePayphone) {
-        // throw new OrderTransactionException("PPH_TR_D", "PAYPHONE DUPLICATON",
-        // "payphone_check",
-        // HttpStatus.CONFLICT);
-        // }
-        // }
+                    return paymentOrderRepository.findById(payphoneTransaction.getOrderId()).orElse(null);
+                });
+
+        if (order == null) {
+            throw new PasarelaPagosException("ERROR, ORDER NOT FOUND", HttpStatus.NOT_FOUND);
+        }
 
         String authHeader = "Bearer " + payphoneToken;
         ObjectMapper m = new ObjectMapper();
         PayphoneConfirmationResDTO confirmation;
-
-        PaymentOrderEntity order = paymentOrderRepository.findByPublicCode(payphoneTransaction.getClientTxId())
-                .orElse(null);
-
-        if (order == null)
-            throw new PasarelaPagosException(
-                    "ERROR, ORDER NOT FOUND", HttpStatus.NOT_FOUND);
 
         PayphoneRecordEntity payphoneRecordEntity = PayphoneRecordEntity.builder()
                 .idPayphone(BigInteger.valueOf(payphoneTransaction.getId()))
