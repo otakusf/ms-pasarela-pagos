@@ -208,6 +208,8 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
     public ECBannerResDto continuingEducationEnrollment(Long paymentOrderId, BannerRecordsEntity record)
             throws UCuencaException {
 
+        ObjectMapper m = new ObjectMapper();
+
         PaymentOrderEntity order = paymentOrderRepository.findById(paymentOrderId).orElse(null);
 
         if (order == null)
@@ -395,7 +397,6 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
                 .build();
 
         try {
-            ObjectMapper m = new ObjectMapper();
             log.info("BANNER ENROLLMENT BODY FOR ORDER " + paymentOrderId + " "
                     + m.writeValueAsString(enrollmentBannerDto));
             record.setEnrollmentBannerDto(enrollmentBannerDto);
@@ -407,6 +408,14 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         } catch (Exception e) {
             log.info("ERROR SAVING RECORD: " + e.toString());
             throw new PasarelaPagosException("ERROR, ENROLLMENT FAILED", HttpStatus.FAILED_DEPENDENCY);
+        }
+
+        BannerRecordsEntity prevEnrollment = bannerRecordRepository.findOkayEnrollmentByIdentification(
+                payment.getProductId(), novaConfig.getProgramCode(), order.getIdentification());
+
+        if (prevEnrollment != null) {
+            log.info("PERSON " + order.getIdentification() + " ALREADY OK ENROLLMENT \n RETURNING PREV RESPONSE");
+            return m.convertValue(prevEnrollment.getEnrollmentResponse(), ECBannerResDto.class);
         }
 
         return bannerCom.postContinuingEducationEnrollment(enrollmentMapper.modelToCom(enrollmentBannerDto));

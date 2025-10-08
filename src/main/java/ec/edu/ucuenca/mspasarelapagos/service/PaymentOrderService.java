@@ -91,4 +91,7 @@ public interface PaymentOrderService {
                         Long originId,
                         String type,
                         boolean includeJSON) throws IOException;
+
+        PaymentOrderDto updatePublicCode(Long idPaymentOrder, String publicCode);
+
 }

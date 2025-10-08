@@ -166,6 +166,13 @@ public class PaymentOrderController {
         return ResponseEntity.ok(onAppelOrder);
     }
 
+    @PutMapping("/{orderId}/public-code/{publicCode}")
+    public ResponseEntity<PaymentOrderDto> updateOrderPublicCode(@PathVariable Long orderId,
+            @PathVariable String publicCode) {
+        PaymentOrderDto order = paymentOrderService.updatePublicCode(orderId, publicCode);
+        return ResponseEntity.ok(order);
+    }
+
     @GetMapping("/listByIdentification/{identification}")
     public ResponseEntity<List<PaymentOrderDto>> listAllPaymentOrderByIdentification(
             @PathVariable String identification) {

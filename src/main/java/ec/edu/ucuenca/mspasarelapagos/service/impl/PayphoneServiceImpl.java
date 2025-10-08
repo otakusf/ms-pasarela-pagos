@@ -59,11 +59,28 @@ public class PayphoneServiceImpl implements PayphoneService {
      */
     public PayphoneConfirmationResDTO confirmTransaction(PayphoneTransactionDTO payphoneTransaction) {
 
+        // var confirmationList =
+        // payphoneRecordRepository.findOkByPayphoneId(payphoneTransaction.getId());
+
+        // if (confirmationList.size() != 0) {
+
+        // var duplicatePayphone = confirmationList.stream()
+        // .anyMatch(curr -> !curr.getPaymentOrder().getIdPaymentOrder()
+        // .equals(payphoneTransaction.getOrderId()));
+
+        // if (duplicatePayphone) {
+        // throw new OrderTransactionException("PPH_TR_D", "PAYPHONE DUPLICATON",
+        // "payphone_check",
+        // HttpStatus.CONFLICT);
+        // }
+        // }
+
         String authHeader = "Bearer " + payphoneToken;
         ObjectMapper m = new ObjectMapper();
         PayphoneConfirmationResDTO confirmation;
 
-        PaymentOrderEntity order = paymentOrderRepository.findById(payphoneTransaction.getOrderId()).orElse(null);
+        PaymentOrderEntity order = paymentOrderRepository.findByPublicCode(payphoneTransaction.getClientTxId())
+                .orElse(null);
 
         if (order == null)
             throw new PasarelaPagosException(
