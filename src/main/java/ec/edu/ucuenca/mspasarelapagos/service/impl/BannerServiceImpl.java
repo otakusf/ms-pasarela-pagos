@@ -18,12 +18,12 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import org.bouncycastle.est.EnrollmentResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+
 import java.util.Comparator;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
@@ -32,12 +32,9 @@ import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.BillDataDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EnrollmentBannerDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentConfigEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCampusCode;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCountryCode;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerLvlCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerMaritalStatusCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerNationCode;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerPayDetailCode;
@@ -403,12 +400,15 @@ public class BannerServiceImpl implements BannerService {
                 ? endEnrolDate.atTime(LocalTime.MAX)
                 : null;
 
-        var payphoneSummary = bannerRecordRepository.findEnrollmentPayphoneDetails(filterIds, initDate, endDate);
-        var transferSummary = bannerRecordRepository.findEnrollmentTransferDetails(filterIds, initDate, endDate);
+        var payphoneSummary = bannerRecordRepository.findEnrollmentPayphoneDetails(filterIds, initDate,
+                endDate);
 
+        var transferSummary = bannerRecordRepository.findEnrollmentTransferDetails(filterIds, initDate,
+                endDate);
         return Stream.of(payphoneSummary, transferSummary)
                 .flatMap(List::stream)
                 .collect(Collectors.toList());
+
     }
 
     @Override
