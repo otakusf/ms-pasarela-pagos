@@ -28,6 +28,7 @@ import org.springframework.scheduling.annotation.Async;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
+
 import java.util.Comparator;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
@@ -474,12 +475,15 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
                 ? endEnrolDate.atTime(LocalTime.MAX)
                 : null;
 
-        var payphoneSummary = bannerRecordRepository.findEnrollmentPayphoneDetails(filterIds, initDate, endDate);
-        var transferSummary = bannerRecordRepository.findEnrollmentTransferDetails(filterIds, initDate, endDate);
+        var payphoneSummary = bannerRecordRepository.findEnrollmentPayphoneDetails(filterIds, initDate,
+                endDate);
 
+        var transferSummary = bannerRecordRepository.findEnrollmentTransferDetails(filterIds, initDate,
+                endDate);
         return Stream.of(payphoneSummary, transferSummary)
                 .flatMap(List::stream)
                 .collect(Collectors.toList());
+
     }
 
     /**
