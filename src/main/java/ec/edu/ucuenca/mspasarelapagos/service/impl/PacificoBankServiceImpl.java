@@ -123,7 +123,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         createBillData(personDetailDTO, paymentOrderEntity);
 
         // Completar los pagos
-        completePayments(payments, paymentOrderEntity.getIdPaymentOrder());
+        completePayments(payments, paymentOrderEntity.getIdPaymentOrder(), true);
 
         // Retornar el estado de la orden
         return new PaymentOrderStatusDTO(paymentOrderEntity.getPublicCode(),
@@ -229,11 +229,11 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         billDataService.createBillData(billDataCreateDto);
     }
 
-    private void completePayments(List<PaymentEntity> payments, Long orderId) {
+    private void completePayments(List<PaymentEntity> payments, Long orderId, boolean sendEmails) {
         payments.forEach(payment -> {
             try {
                 var paymentComplete = new PaymentCompleteDto(payment.getIdPayment(), payment.getPublicCode());
-                paymentService.completePayment(paymentComplete, orderId);
+                paymentService.completePayment(paymentComplete, orderId, sendEmails);
             } catch (Exception e) {
                 log.error("Error completing payment with ID: {}", payment.getIdPayment(), e);
                 throw new PasarelaPagosException(

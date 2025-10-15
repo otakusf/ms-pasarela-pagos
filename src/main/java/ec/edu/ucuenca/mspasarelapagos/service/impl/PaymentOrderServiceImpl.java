@@ -312,7 +312,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     @Override
-    public PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO) {
+    public PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO,
+            boolean sendEmails) {
         // NOTE: I really hope this abstraction doesn't blow up later but error handling
         // is supose to be handled through throwning errors.
 
@@ -324,11 +325,11 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                 .build();
 
         // Similarly this should throw an error if something goes wrong
-        return completePaymentOrder(completeDto);
+        return completePaymentOrder(completeDto, sendEmails);
     }
 
     @Override
-    public PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto) {
+    public PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto, boolean sendEmails) {
         // find payment order
         PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(paymentCompleteDto.getIdPaymentOrder());
         if (paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.COMPLETED)) {
@@ -352,7 +353,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         String user = obtenerUsuarioSesion();
 
         // Completar los pagos
-        completePayments(paymentOrderEntity.getPayments(), paymentCompleteDto.getIdPaymentOrder());
+        completePayments(paymentOrderEntity.getPayments(), paymentCompleteDto.getIdPaymentOrder(), sendEmails);
         paymentOrderEntity.setFechaActualizacion(currentate);
         paymentOrderEntity.setUsuarioActualizacion(user);
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.COMPLETED);
@@ -737,10 +738,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         }
     }
 
-    private void completePayments(List<PaymentEntity> payments, Long orderId) {
+    private void completePayments(List<PaymentEntity> payments, Long orderId, boolean sendEmails) {
         payments.forEach(payment -> {
             try {
-                paymentService.completePayment(payment, orderId);
+                paymentService.completePayment(payment, orderId, sendEmails);
             } catch (Exception e) {
                 log.error("Error completing payment with ID: {}", payment.getIdPayment(), e);
                 throw new PasarelaPagosException(

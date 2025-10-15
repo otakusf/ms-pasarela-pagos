@@ -61,25 +61,25 @@ public class PayphoneServiceImpl implements PayphoneService {
 
         PaymentOrderEntity order = paymentOrderRepository.findByPublicCode(payphoneTransaction.getClientTxId())
                 .orElseGet(() -> {
-                    var confirmationList = payphoneRecordRepository.findOkByPayphoneId(payphoneTransaction.getId());
-
-                    boolean duplicatePayphone = confirmationList.stream()
-                            .anyMatch(curr -> !curr.getPaymentOrder().getIdPaymentOrder()
-                                    .equals(payphoneTransaction.getOrderId()));
-
-                    if (duplicatePayphone) {
-                        throw new OrderTransactionException(
-                                "PPH_TR_D",
-                                "PAYPHONE DUPLICATION",
-                                "payphone_check",
-                                HttpStatus.CONFLICT);
-                    }
-
                     return paymentOrderRepository.findById(payphoneTransaction.getOrderId()).orElse(null);
                 });
 
         if (order == null) {
             throw new PasarelaPagosException("ERROR, ORDER NOT FOUND", HttpStatus.NOT_FOUND);
+        }
+
+        var confirmationList = payphoneRecordRepository.findOkByPayphoneId(payphoneTransaction.getId());
+
+        boolean duplicatePayphone = confirmationList.stream()
+                .anyMatch(curr -> !curr.getPaymentOrder().getIdPaymentOrder()
+                        .equals(payphoneTransaction.getOrderId()));
+
+        if (duplicatePayphone) {
+            throw new OrderTransactionException(
+                    "PPH_TR_D",
+                    "PAYPHONE DUPLICATION",
+                    "payphone_check",
+                    HttpStatus.CONFLICT);
         }
 
         String authHeader = "Bearer " + payphoneToken;

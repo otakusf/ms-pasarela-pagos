@@ -176,13 +176,13 @@ public class PaymentServiceImpl implements PaymentService {
      * @return paymentDto
      */
     @Override
-    public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto, Long orderId) {
+    public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto, Long orderId, boolean sendEmails) {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentCompleteDto.getIdPayment());
         PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
         PaymentStatus paymentStatusRejected = PaymentStatus.REJECTED;
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(paymentStatus)
                 && !paymentEntity.getPaymentStatus().equals(paymentStatusRejected)) {
-            return payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode(), orderId);
+            return payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode(), orderId, sendEmails);
         } else {
             log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
@@ -191,12 +191,12 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public PaymentDto completePayment(PaymentEntity paymentEntity, Long orderId) {
+    public PaymentDto completePayment(PaymentEntity paymentEntity, Long orderId, boolean sendEmails) {
         PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
         PaymentStatus paymentStatusRejected = PaymentStatus.REJECTED;
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(paymentStatus)
                 && !paymentEntity.getPaymentStatus().equals(paymentStatusRejected)) {
-            return payWithCouponAndWithout(paymentEntity, paymentEntity.getPublicCode(), orderId);
+            return payWithCouponAndWithout(paymentEntity, paymentEntity.getPublicCode(), orderId, sendEmails);
         } else {
             log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
@@ -542,7 +542,8 @@ public class PaymentServiceImpl implements PaymentService {
      * @param payphoneTransactionId
      * @return PaymentDto
      */
-    public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity, String payphoneTransactionId, Long orderId) {
+    public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity, String payphoneTransactionId, Long orderId,
+            boolean sendEmails) {
 
         PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                 .findPaymentCouponByIdPayment(Long.valueOf(paymentEntity.getIdPayment()));
@@ -559,12 +560,12 @@ public class PaymentServiceImpl implements PaymentService {
             }
 
             PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, paymentCouponEntity,
-                    payphoneTransactionId, billNew);
+                    payphoneTransactionId, billNew, sendEmails);
             return paymentDtoNewWithCoupon;
 
         }
         PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, null, payphoneTransactionId,
-                billNew);
+                billNew, sendEmails);
         return paymentDtoNewWithCoupon;
 
     }
@@ -578,7 +579,7 @@ public class PaymentServiceImpl implements PaymentService {
      * @return
      */
     public PaymentDto changeStatusPayment(PaymentEntity paymentEntity, PaymentCouponEntity paymentCouponEntity,
-            String payphoneTransactionId, BillDataEntity billData) {
+            String payphoneTransactionId, BillDataEntity billData, boolean sendEmails) {
         DatosSession datosSession = new DatosSession();
         NaturalPersonDetailDTO personDetailDTO = personCom
                 .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
@@ -609,15 +610,17 @@ public class PaymentServiceImpl implements PaymentService {
             ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
                     .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);
 
-            // Send email to user
-            sendEmailService.sendCompleteEmail(personDetailDTO.getNames(),
-                    Collections.singletonList(billData.getEmail()),
-                    paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
-                    paymentEntity.getPaymentOrder().getPlataformPay().getName(), courseOfferDTO.getCrseTitle(),
-                    paymentEntity.getIdPayment(),
-                    paymentEntity.getIdentification(),
-                    LocalDate.now(),
-                    courseOfferDTO.getCrn().toString());
+            if (sendEmails) {
+                // Send email to user
+                sendEmailService.sendCompleteEmail(personDetailDTO.getNames(),
+                        Collections.singletonList(billData.getEmail()),
+                        paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
+                        paymentEntity.getPaymentOrder().getPlataformPay().getName(), courseOfferDTO.getCrseTitle(),
+                        paymentEntity.getIdPayment(),
+                        paymentEntity.getIdentification(),
+                        LocalDate.now(),
+                        courseOfferDTO.getCrn().toString());
+            }
 
             // In a future the payment will be conected directly to the virtualKey so we
             // dont have to build this manually
@@ -632,17 +635,19 @@ public class PaymentServiceImpl implements PaymentService {
 
             if (virtualKey == null) {
                 log.info("INFO: NO VIRTUAL KEY FOUND");
-                // Send email to origin/sub-origin
-                sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
-                        paymentEntity.getPaymentStatus(),
-                        paymentEntity.getTotalAmount(),
-                        origin.getPersonInCharge(),
-                        paymentEntity.getPaymentOrder().getPlataformPay().getName(),
-                        courseOfferDTO.getCrseTitle(),
-                        paymentEntity.getIdPayment(),
-                        paymentEntity.getIdentification(),
-                        LocalDate.now(),
-                        courseOfferDTO.getCrn().toString());
+                if (sendEmails) {
+                    // Send email to origin/sub-origin
+                    sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
+                            paymentEntity.getPaymentStatus(),
+                            paymentEntity.getTotalAmount(),
+                            origin.getPersonInCharge(),
+                            paymentEntity.getPaymentOrder().getPlataformPay().getName(),
+                            courseOfferDTO.getCrseTitle(),
+                            paymentEntity.getIdPayment(),
+                            paymentEntity.getIdentification(),
+                            LocalDate.now(),
+                            courseOfferDTO.getCrn().toString());
+                }
 
                 // Early return to avoid extra steps
                 return paymentDto;
@@ -654,16 +659,19 @@ public class PaymentServiceImpl implements PaymentService {
             if (emailConfigs.size() == 0) {
                 // Send email to origin/sub-origin
                 log.info("INFO: NO VIRTUAL KEY FOUND WITH NO CONFIGS");
-                sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
-                        paymentEntity.getPaymentStatus(),
-                        paymentEntity.getTotalAmount(),
-                        origin.getPersonInCharge(),
-                        paymentEntity.getPaymentOrder().getPlataformPay().getName(),
-                        courseOfferDTO.getCrseTitle(),
-                        paymentEntity.getIdPayment(),
-                        paymentEntity.getIdentification(),
-                        LocalDate.now(),
-                        courseOfferDTO.getCrn().toString());
+
+                if (sendEmails) {
+                    sendEmailService.sendEmailSuppliers(Collections.singletonList(origin.getEmail()),
+                            paymentEntity.getPaymentStatus(),
+                            paymentEntity.getTotalAmount(),
+                            origin.getPersonInCharge(),
+                            paymentEntity.getPaymentOrder().getPlataformPay().getName(),
+                            courseOfferDTO.getCrseTitle(),
+                            paymentEntity.getIdPayment(),
+                            paymentEntity.getIdentification(),
+                            LocalDate.now(),
+                            courseOfferDTO.getCrn().toString());
+                }
 
                 // Early return to avoid extra steps
                 return paymentDto;
@@ -683,20 +691,20 @@ public class PaymentServiceImpl implements PaymentService {
                     emails.add(origin.getEmail());
                 }
 
-                // Send email to origin/sub-origin
-                sendEmailService.sendEmailSuppliers(emails,
-                        paymentEntity.getPaymentStatus(),
-                        paymentEntity.getTotalAmount(),
-                        subOrigin.getName(),
-                        paymentEntity.getPaymentOrder().getPlataformPay().getName(),
-                        courseOfferDTO.getCrseTitle(),
-                        paymentEntity.getIdPayment(),
-                        paymentEntity.getIdentification(),
-                        LocalDate.now(),
-                        courseOfferDTO.getCrn().toString());
-
+                if (sendEmails) {
+                    // Send email to origin/sub-origin
+                    sendEmailService.sendEmailSuppliers(emails,
+                            paymentEntity.getPaymentStatus(),
+                            paymentEntity.getTotalAmount(),
+                            subOrigin.getName(),
+                            paymentEntity.getPaymentOrder().getPlataformPay().getName(),
+                            courseOfferDTO.getCrseTitle(),
+                            paymentEntity.getIdPayment(),
+                            paymentEntity.getIdentification(),
+                            LocalDate.now(),
+                            courseOfferDTO.getCrn().toString());
+                }
             }
-
             return paymentDto;
         } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: " + e.getMessage());
