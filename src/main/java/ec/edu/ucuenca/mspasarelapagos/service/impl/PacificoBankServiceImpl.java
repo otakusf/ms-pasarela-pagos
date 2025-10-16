@@ -125,14 +125,12 @@ public class PacificoBankServiceImpl implements PacificoBankService {
 
         createBillData(personDetail, paymentOrder);
 
-        paymentOrderService.changeTypePlataformPay(paymentOrder.getIdPaymentOrder(), 4L);
+        // Completar los pagos
+        completePayments(payments, paymentOrderEntity.getIdPaymentOrder(), true);
 
-        paymentOrderService.completePaymentOrder(PaymentOrderCompleteDto.builder()
-                .idPaymentOrder(paymentOrder.getIdPaymentOrder())
-                .publicCode(paymentOrder.getPublicCode())
-                .build());
-
-        return new PaymentOrderStatusDTO(paymentOrder.getPublicCode(), paymentOrder.getPaymentOrderStatus());
+        // Retornar el estado de la orden
+        return new PaymentOrderStatusDTO(paymentOrderEntity.getPublicCode(),
+                paymentOrderEntity.getPaymentOrderStatus());
     }
 
     @Override

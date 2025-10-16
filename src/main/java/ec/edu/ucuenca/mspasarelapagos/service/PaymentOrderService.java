@@ -46,10 +46,9 @@ public interface PaymentOrderService {
 
         PaymentOrderDto changeTypePlataformPay(Long idPaymentOrder, Long idTypePlataformPay);
 
-        PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto) throws UCuencaException;
+        PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto);
 
-        PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO)
-                        throws UCuencaException;
+        PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO, boolean sendEmails);
 
         PaymentOrderDto rejectPaymentOrder(RejectPaymentOrderDto rejectPayment);
 
@@ -91,4 +90,7 @@ public interface PaymentOrderService {
                         Long originId,
                         String type,
                         boolean includeJSON) throws IOException;
+
+        PaymentOrderDto updatePublicCode(Long idPaymentOrder, String publicCode);
+
 }

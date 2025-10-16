@@ -178,13 +178,13 @@ public class PaymentServiceImpl implements PaymentService {
      * @return paymentDto
      */
     @Override
-    public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto, Long orderId) {
+    public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto, Long orderId, boolean sendEmails) {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentCompleteDto.getIdPayment());
         PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
         PaymentStatus paymentStatusRejected = PaymentStatus.REJECTED;
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(paymentStatus)
                 && !paymentEntity.getPaymentStatus().equals(paymentStatusRejected)) {
-            return payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode(), orderId);
+            return payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode(), orderId, sendEmails);
         } else {
             log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
@@ -193,12 +193,12 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public PaymentDto completePayment(PaymentEntity paymentEntity, Long orderId) {
+    public PaymentDto completePayment(PaymentEntity paymentEntity, Long orderId, boolean sendEmails) {
         PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
         PaymentStatus paymentStatusRejected = PaymentStatus.REJECTED;
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(paymentStatus)
                 && !paymentEntity.getPaymentStatus().equals(paymentStatusRejected)) {
-            return payWithCouponAndWithout(paymentEntity, paymentEntity.getPublicCode(), orderId);
+            return payWithCouponAndWithout(paymentEntity, paymentEntity.getPublicCode(), orderId, sendEmails);
         } else {
             log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
@@ -518,7 +518,8 @@ public class PaymentServiceImpl implements PaymentService {
      * @param payphoneTransactionId
      * @return PaymentDto
      */
-    public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity, String payphoneTransactionId, Long orderId) {
+    public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity, String payphoneTransactionId, Long orderId,
+            boolean sendEmails) {
 
         PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                 .findPaymentCouponByIdPayment(Long.valueOf(paymentEntity.getIdPayment()));
@@ -535,12 +536,12 @@ public class PaymentServiceImpl implements PaymentService {
             }
 
             PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, paymentCouponEntity,
-                    payphoneTransactionId, billNew);
+                    payphoneTransactionId, billNew, sendEmails);
             return paymentDtoNewWithCoupon;
 
         }
         PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, null, payphoneTransactionId,
-                billNew);
+                billNew, sendEmails);
         return paymentDtoNewWithCoupon;
 
     }
@@ -553,10 +554,8 @@ public class PaymentServiceImpl implements PaymentService {
      * @param payphoneTransactionId
      * @return
      */
-    public PaymentDto changeStatusPayment(PaymentEntity paymentEntity,
-            PaymentCouponEntity paymentCouponEntity,
-            String payphoneTransactionId,
-            BillDataEntity billData) {
+    public PaymentDto changeStatusPayment(PaymentEntity paymentEntity, PaymentCouponEntity paymentCouponEntity,
+            String payphoneTransactionId, BillDataEntity billData, boolean sendEmails) {
         DatosSession datosSession = new DatosSession();
 
         PaymentConfigurationEnum configType = PaymentConfigurationEnum

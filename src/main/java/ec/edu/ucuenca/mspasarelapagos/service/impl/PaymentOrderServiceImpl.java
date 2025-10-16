@@ -331,8 +331,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     @Override
-    public PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO)
-            throws UCuencaException {
+    public PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO,
+            boolean sendEmails) {
         // NOTE: I really hope this abstraction doesn't blow up later but error handling
         // is supose to be through throwning errors.
 
@@ -344,11 +344,12 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                 .build();
 
         // Similarly this should throw an error if something goes wrong
-        return completePaymentOrder(completeDto);
+        return completePaymentOrder(completeDto, sendEmails);
     }
 
     @Override
-    public PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto) throws UCuencaException {
+    public PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto, boolean sendEmails) {
+        // find payment order
         PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(paymentCompleteDto.getIdPaymentOrder());
 
         if (paymentOrderEntity.getPaymentOrderStatus() == PaymentOrderStatus.COMPLETED) {
@@ -367,9 +368,9 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         Date currentDate = new Date();
         String user = obtenerUsuarioSesion();
 
-        completePayments(paymentOrderEntity.getPayments(), paymentCompleteDto.getIdPaymentOrder());
-
-        paymentOrderEntity.setFechaActualizacion(currentDate);
+        // Completar los pagos
+        completePayments(paymentOrderEntity.getPayments(), paymentCompleteDto.getIdPaymentOrder(), sendEmails);
+        paymentOrderEntity.setFechaActualizacion(currentate);
         paymentOrderEntity.setUsuarioActualizacion(user);
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.COMPLETED);
         paymentOrderRepository.save(paymentOrderEntity);
@@ -710,10 +711,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         }
     }
 
-    private void completePayments(List<PaymentEntity> payments, Long orderId) {
+    private void completePayments(List<PaymentEntity> payments, Long orderId, boolean sendEmails) {
         payments.forEach(payment -> {
             try {
-                paymentService.completePayment(payment, orderId);
+                paymentService.completePayment(payment, orderId, sendEmails);
             } catch (Exception e) {
                 log.error("Error completing payment with ID: {}", payment.getIdPayment(), e);
                 throw new PasarelaPagosException(
@@ -832,6 +833,23 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
             // If the request fails, return an empty string
             return CompletableFuture.completedFuture(null);
         }
+    }
+
+    public PaymentOrderDto updatePublicCode(Long idPaymentOrder, String publicCode) {
+
+        var order = paymentOrderRepository.findByPaymentOrderId(idPaymentOrder)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Payment Order not found with id: " + idPaymentOrder));
+
+        if (LocalDateTime.now().isAfter(order.getValidUntil())) {
+            throw new PasarelaPagosException("ORDER EXPIRED",
+                    HttpStatus.BAD_REQUEST);
+        }
+
+        order.setPublicCode(publicCode);
+        order = paymentOrderRepository.save(order);
+
+        return paymentOrderMapper.entityToDto(order);
     }
 
 }

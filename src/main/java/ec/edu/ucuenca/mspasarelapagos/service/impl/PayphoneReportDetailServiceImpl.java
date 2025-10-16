@@ -55,8 +55,23 @@ public class PayphoneReportDetailServiceImpl implements
         List<PayphoneRecordEntity> records = payphoneRecordRepository
                 .findByPaymentOrderIdAndStatus(order.getIdPaymentOrder(), null);
 
+        if (records.size() == 0) {
+            return PaymentReportDetailDTO.builder()
+                    .refNumber("--")
+                    .accountHolderName("--")
+                    // With transfers we dont save the account holder document number
+                    .accountHolderDocumentNumber("--")
+                    // Transfers have the same voucher and reference number
+                    .voucherNumber("--")
+                    .bannerOrderNumber("--")
+                    .build();
+        }
+
+        System.out.println("Order ID " + order.getIdPaymentOrder());
         System.out.println("************ payphone detail before approved");
+
         System.out.println(records.get(0).getPayphoneRes());
+        System.out.println("************ payphone detail before approved _2");
 
         PayphoneRecordEntity entity = records.stream()
                 .filter(record -> record.getPayphoneRes().get("transactionStatus").equals("Approved"))

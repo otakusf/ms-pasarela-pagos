@@ -34,9 +34,9 @@ public interface PaymentService {
          *                           to complete a Payment
          * @return PaymentDto the completed Payment
          */
-        public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto, Long orderId);
+        public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto, Long orderId, boolean sendEmails);
 
-        public PaymentDto completePayment(PaymentEntity paymentEntity, Long orderId);
+        public PaymentDto completePayment(PaymentEntity paymentEntity, Long orderId, boolean sendEmails);
 
         /**
          * Method to complete a Payment
