@@ -332,7 +332,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
     @Override
     public PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO,
-            boolean sendEmails) {
+            boolean sendEmails) throws UCuencaException {
         // NOTE: I really hope this abstraction doesn't blow up later but error handling
         // is supose to be through throwning errors.
 
@@ -348,7 +348,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     @Override
-    public PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto, boolean sendEmails) {
+    public PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto, boolean sendEmails)
+            throws UCuencaException {
         // find payment order
         PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(paymentCompleteDto.getIdPaymentOrder());
 
@@ -370,7 +371,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
         // Completar los pagos
         completePayments(paymentOrderEntity.getPayments(), paymentCompleteDto.getIdPaymentOrder(), sendEmails);
-        paymentOrderEntity.setFechaActualizacion(currentate);
+        paymentOrderEntity.setFechaActualizacion(currentDate);
         paymentOrderEntity.setUsuarioActualizacion(user);
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.COMPLETED);
         paymentOrderRepository.save(paymentOrderEntity);

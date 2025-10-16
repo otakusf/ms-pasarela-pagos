@@ -34,32 +34,6 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePayentOrderDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.OnAppelPaymentOrderDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderTransferPendingDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentOrderDto;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
-import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
-import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneConfirmationResDTO;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneTransactionDTO;
-import ec.edu.ucuenca.util.exception.UCuencaException;
-import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
-
-import org.springframework.core.io.ByteArrayResource;
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -142,8 +116,10 @@ public class PaymentOrderController {
 
     @PutMapping("/completePaymentOrder")
     public ResponseEntity<PaymentOrderDto> completePaymentOrder(
-            @Valid @RequestBody PaymentOrderCompleteDto paymentCompleteDto) throws UCuencaException {
-        PaymentOrderDto completedPaymentOrder = paymentOrderService.completePaymentOrder(paymentCompleteDto);
+            @Valid @RequestBody PaymentOrderCompleteDto paymentCompleteDto,
+            @RequestParam(defaultValue = "true", required = false) boolean sendEmails) throws UCuencaException {
+        PaymentOrderDto completedPaymentOrder = paymentOrderService.completePaymentOrder(paymentCompleteDto,
+                sendEmails);
         return ResponseEntity.ok(completedPaymentOrder);
     }
 
@@ -300,7 +276,7 @@ public class PaymentOrderController {
     @PostMapping("/completePayphonePaymentOrder")
     public ResponseEntity<PaymentOrderDto> completePayphonePaymentOrder(
             @Valid @RequestBody PayphoneTransactionDTO transaction,
-            @RequestParam(defaultValue = "true", required = false) boolean sendEmails) {
+            @RequestParam(defaultValue = "true", required = false) boolean sendEmails) throws UCuencaException {
 
         PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(transaction);
         // After confirmation payphone wont reverse the payment so we better make damn

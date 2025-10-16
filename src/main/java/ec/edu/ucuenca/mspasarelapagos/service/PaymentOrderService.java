@@ -46,9 +46,11 @@ public interface PaymentOrderService {
 
         PaymentOrderDto changeTypePlataformPay(Long idPaymentOrder, Long idTypePlataformPay);
 
-        PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto);
+        PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto, boolean sendEmails)
+                        throws UCuencaException;
 
-        PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO, boolean sendEmails);
+        PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO, boolean sendEmails)
+                        throws UCuencaException;
 
         PaymentOrderDto rejectPaymentOrder(RejectPaymentOrderDto rejectPayment);
 

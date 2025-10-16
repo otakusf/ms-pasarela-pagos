@@ -46,18 +46,8 @@ import ec.edu.ucuenca.util.exception.UCuencaException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.HashSet;
-import java.util.List;
-import java.util.UUID;
 import java.util.Objects;
 
 @Service
@@ -125,12 +115,14 @@ public class PacificoBankServiceImpl implements PacificoBankService {
 
         createBillData(personDetail, paymentOrder);
 
-        // Completar los pagos
-        completePayments(payments, paymentOrderEntity.getIdPaymentOrder(), true);
+        paymentOrderService.changeTypePlataformPay(paymentOrder.getIdPaymentOrder(), 4L);
 
-        // Retornar el estado de la orden
-        return new PaymentOrderStatusDTO(paymentOrderEntity.getPublicCode(),
-                paymentOrderEntity.getPaymentOrderStatus());
+        paymentOrderService.completePaymentOrder(PaymentOrderCompleteDto.builder()
+                .idPaymentOrder(paymentOrder.getIdPaymentOrder())
+                .publicCode(paymentOrder.getPublicCode())
+                .build(), true);
+
+        return new PaymentOrderStatusDTO(paymentOrder.getPublicCode(), paymentOrder.getPaymentOrderStatus());
     }
 
     @Override
