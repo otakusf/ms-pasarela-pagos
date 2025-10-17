@@ -3,7 +3,6 @@ package ec.edu.ucuenca.mspasarelapagos.components.couponValidator.impl;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import ec.edu.ucuenca.ms_app_ucuenca.dto.Empleado;
 import ec.edu.ucuenca.mspasarelapagos.components.couponValidator.CouponValidator;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;

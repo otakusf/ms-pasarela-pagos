@@ -22,12 +22,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.Comment;
-import org.hibernate.envers.Audited;
-
-import com.fasterxml.jackson.annotation.JsonBackReference;
-
-import java.io.Serializable;
 
 /**
  * Class model object origin entity

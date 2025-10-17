@@ -5,7 +5,6 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseListDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseUpdateDto;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponCourseService;
-import io.github.resilience4j.core.lang.NonNull;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;

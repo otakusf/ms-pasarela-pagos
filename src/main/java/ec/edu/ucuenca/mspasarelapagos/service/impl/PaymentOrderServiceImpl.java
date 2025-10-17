@@ -3,7 +3,6 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -18,20 +17,13 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
-import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
-import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import org.apache.poi.ss.usermodel.Workbook;
-import org.hibernate.engine.transaction.spi.JoinStatus;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentOrderMapper;
@@ -44,15 +36,25 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderTransferPendingDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentOrderDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePayentOrderDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentConfigEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.OnAppelPaymentOrderDto;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
+import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentConfigRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentTransferRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
-import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
-import ec.edu.ucuenca.mspasarelapagos.service.EventsService;
 import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
@@ -61,7 +63,6 @@ import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alfresco.AlfrescoCom
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alfresco.dto.ResponseAlfrescoDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDTO;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneConfirmationResDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneTransactionDTO;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import jakarta.persistence.EntityManager;
@@ -78,31 +79,6 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import org.apache.poi.ss.usermodel.Workbook;
-import org.json.JSONObject;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.scheduling.annotation.Async;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.UUID;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
-import java.util.stream.Collectors;
-import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -118,9 +94,9 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final PlataformPayRepository plataformPayRepository;
     private final PaymentOrderMapper paymentOrderMapper;
     private final PaymentTransferService paymentTransferService;
-    private final BannerService bannerService;
-    private final BannerRecordRepository bannerRecordRepository;
-    private final EventsService eventsService;
+    // private final BannerService bannerService;
+    // private final BannerRecordRepository bannerRecordRepository;
+    // private final EventsService eventsService;
     private final Map<String, ExcelReportService> reportServices;
     private final List<PaymentConfigPostProcessor> postProcessors;
     private final PaymentConfigRepository paymentConfigRepository;
@@ -337,7 +313,9 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         // is supose to be through throwning errors.
 
         // The service takes care of throwing errors if the transaction is not confirmed
-        PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(payphoneTransactionDTO);
+        // PayphoneConfirmationResDTO confirmation =
+        // payphoneService.confirmTransaction(payphoneTransactionDTO);
+        payphoneService.confirmTransaction(payphoneTransactionDTO);
 
         PaymentOrderCompleteDto completeDto = PaymentOrderCompleteDto.builder()
                 .idPaymentOrder(payphoneTransactionDTO.getOrderId()).publicCode(payphoneTransactionDTO.getClientTxId())

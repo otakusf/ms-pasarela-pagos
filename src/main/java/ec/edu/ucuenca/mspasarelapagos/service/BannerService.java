@@ -1,14 +1,11 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
 import java.time.LocalDate;
-import java.time.LocalDate;
 import java.util.List;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentProjection;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentStatusProjection;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ECBannerResDto;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 

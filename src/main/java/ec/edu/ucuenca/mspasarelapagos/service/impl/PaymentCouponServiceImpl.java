@@ -21,7 +21,6 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentCouponService;
-import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
 import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import jakarta.transaction.Transactional;
@@ -213,37 +212,39 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
         return couponEntity;
     }
 
-    /**
-     * Method that return coupon course entity if exist
-     * 
-     * @param couponEntity
-     * @param paymentEntity
-     * @return coupon course entity
-     */
-    private CouponCourseEntity getCouponCourseEntity(CouponEntity couponEntity, PaymentEntity paymentEntity) {
+    // /**
+    // * Method that return coupon course entity if exist
+    // *
+    // * @param couponEntity
+    // * @param paymentEntity
+    // * @return coupon course entity
+    // */
+    // private CouponCourseEntity getCouponCourseEntity(CouponEntity couponEntity,
+    // PaymentEntity paymentEntity) {
 
-        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0).getConfig();
+    // NovaCourseConfiguration config = (NovaCourseConfiguration)
+    // paymentEntity.getConfigs().get(0).getConfig();
 
-        Map<String, Object> keyBody = new HashMap<>();
-        keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
-        keyBody.put("crn", paymentEntity.getProductId());
-        keyBody.put("lvlCode", "EC");
-        keyBody.put("termCode", "202500");
-        keyBody.put("programCode", config.getProgramCode());
+    // Map<String, Object> keyBody = new HashMap<>();
+    // keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
+    // keyBody.put("crn", paymentEntity.getProductId());
+    // keyBody.put("lvlCode", "EC");
+    // keyBody.put("termCode", "202500");
+    // keyBody.put("programCode", config.getProgramCode());
 
-        ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService
-                .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
+    // ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService
+    // .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
 
-        if (virtualKeyEntity == null)
-            return null;
+    // if (virtualKeyEntity == null)
+    // return null;
 
-        CouponCourseEntity couponCourseEntity = couponCourseRepository
-                .findByCourseIdAndCoupon(virtualKeyEntity, couponEntity);
-        if (couponCourseEntity != null && couponCourseEntity.getPersonLimit() > 0) {
-            return couponCourseEntity;
-        }
-        return null;
-    }
+    // CouponCourseEntity couponCourseEntity = couponCourseRepository
+    // .findByCourseIdAndCoupon(virtualKeyEntity, couponEntity);
+    // if (couponCourseEntity != null && couponCourseEntity.getPersonLimit() > 0) {
+    // return couponCourseEntity;
+    // }
+    // return null;
+    // }
 
     /**
      * Method that create payment coupon with validation

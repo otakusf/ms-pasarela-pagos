@@ -278,7 +278,9 @@ public class PaymentOrderController {
             @Valid @RequestBody PayphoneTransactionDTO transaction,
             @RequestParam(defaultValue = "true", required = false) boolean sendEmails) throws UCuencaException {
 
-        PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(transaction);
+        // PayphoneConfirmationResDTO confirmation =
+        // payphoneService.confirmTransaction(transaction);
+        payphoneService.confirmTransaction(transaction);
         // After confirmation payphone wont reverse the payment so we better make damn
         // sure that the payment will go through
         // NOTE 26/05/2025 : For some reason the payment was completed but te payment

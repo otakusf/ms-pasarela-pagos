@@ -1,6 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.persistence.Id;
@@ -39,6 +38,7 @@ public class TransactionCodeCatalog {
     private String description;
 
     @OneToMany(mappedBy = "transactionCodeCatalog", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @Builder.Default
     private List<PaymentTransactionDetailsEntity> paymentDetails = new ArrayList<>();
 
     // Método de conveniencia para manejar la relación bidireccional

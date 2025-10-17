@@ -92,7 +92,6 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
     private final EnrollmentMapper enrollmentMapper;
     private final DinarpClient dinnarpCom;
     private final EventsService eventsService;
-    private final EntityManager entityManager;
     private ApplicationContext applicationContext;
 
     // @Value("${continuingEducationTermCode}") private String

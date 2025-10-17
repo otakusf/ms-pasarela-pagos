@@ -11,7 +11,6 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerFinancialTransaction;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
@@ -62,12 +61,13 @@ public class NovaPaymentPostProcessor implements PaymentConfigPostProcessor {
         String transferNumber = parts.length > 0 ? parts[0] : null;
 
         if (transferNumber == null) {
-            throw new IllegalArgumentException("No se pudo obtener transferNumber del productId: " + paymentEntity.getProductId());
+            throw new IllegalArgumentException(
+                    "No se pudo obtener transferNumber del productId: " + paymentEntity.getProductId());
         }
 
         // Pagar la deuda en Banner usando el transferNumber
-        BannerFinancialTransaction paymentTransaction =
-                bannerFinancialTransactionService.payDebtByTransferNumber(Long.valueOf(transferNumber));
+        BannerFinancialTransaction paymentTransaction = bannerFinancialTransactionService
+                .payDebtByTransferNumber(Long.valueOf(transferNumber));
 
         // Construir el PaymentDto completando los campos obligatorios
         return PaymentDto.builder()
@@ -81,8 +81,7 @@ public class NovaPaymentPostProcessor implements PaymentConfigPostProcessor {
                                 .idPlataformPay(paymentEntity.getPaymentOrder().getPlataformPay().getIdPlataformPay())
                                 .name(paymentEntity.getPaymentOrder().getPlataformPay().getName())
                                 .description(paymentEntity.getPaymentOrder().getPlataformPay().getDescription())
-                                .build()
-                )
+                                .build())
                 .origin(
                         OriginDto.builder()
                                 .idOrigin(paymentEntity.getOrigin().getIdOrigin())
@@ -90,8 +89,7 @@ public class NovaPaymentPostProcessor implements PaymentConfigPostProcessor {
                                 .email(paymentEntity.getOrigin().getEmail())
                                 .applicationId(paymentEntity.getOrigin().getApplicationId())
                                 .personInCharge(paymentEntity.getOrigin().getPersonInCharge())
-                                .build()
-                )
+                                .build())
                 .productId(paymentEntity.getProductId())
                 .productName(paymentEntity.getProductName())
                 .originalAmount(paymentEntity.getOriginalAmount())
@@ -109,18 +107,19 @@ public class NovaPaymentPostProcessor implements PaymentConfigPostProcessor {
             PaymentCouponEntity paymentCouponEntity,
             String payphoneTransactionId,
             BillDataEntity billData,
-            DatosSession datosSession){
+            DatosSession datosSession) {
         log.info("Changing status for Nova Payment config: PAYMENT ID - {}", paymentEntity.getIdPayment());
         NaturalPersonDetailDTO personDetailDTO = personCom
                 .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
-        OriginEntity origin = paymentEntity.getOrigin();
-        try{
-            BigDecimal amountDiscount = (paymentCouponEntity == null) ? BigDecimal.ZERO : paymentCouponEntity.getDiscountAmount();
+        // OriginEntity origin = paymentEntity.getOrigin();
+        try {
+            BigDecimal amountDiscount = (paymentCouponEntity == null) ? BigDecimal.ZERO
+                    : paymentCouponEntity.getDiscountAmount();
 
             PaymentDto paymentDto = paymentMapper.entityTo(
-                    updateCanceledPay(amountDiscount, paymentEntity, datosSession.recuperaUsuario(), payphoneTransactionId)
-            );
+                    updateCanceledPay(amountDiscount, paymentEntity, datosSession.recuperaUsuario(),
+                            payphoneTransactionId));
 
             // Email al usuario
             sendEmailService.sendCompleteEmail(
@@ -133,10 +132,9 @@ public class NovaPaymentPostProcessor implements PaymentConfigPostProcessor {
                     paymentEntity.getIdPayment(),
                     paymentEntity.getIdentification(),
                     LocalDate.now(),
-                    paymentEntity.getProductId()
-            );
+                    paymentEntity.getProductId());
             return paymentDto;
-        }  catch (MapperException e) {
+        } catch (MapperException e) {
             log.error("ERROR MAPPING ENTITY FOR PAYMENT: {}", e.getMessage());
             throw new MapperException("ERROR MAPPING ENTITY FOR PAYMENT", e);
         } catch (Exception e) {
@@ -154,7 +152,7 @@ public class NovaPaymentPostProcessor implements PaymentConfigPostProcessor {
      * @return paymentEntity
      */
     public PaymentEntity updateCanceledPay(BigDecimal discountValue, PaymentEntity paymentEntity, String userUpdate,
-                                           String payphoneTransactionId) {
+            String payphoneTransactionId) {
         PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
         paymentEntity.setTotalDiscountAmount(discountValue);
 
@@ -170,4 +168,3 @@ public class NovaPaymentPostProcessor implements PaymentConfigPostProcessor {
         return paymentRepository.save(paymentEntity);
     }
 }
-

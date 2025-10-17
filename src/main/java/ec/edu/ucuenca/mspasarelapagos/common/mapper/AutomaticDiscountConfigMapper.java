@@ -1,7 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.common.mapper;
 
-import java.util.List;
-
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;

@@ -59,7 +59,6 @@ import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentConfigRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.SubOriginEmailConfigRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ContinuingEducationCourse;
@@ -94,7 +93,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentConfigMapper paymentConfigMapper;
     private final PaymentOrderRepository paymentOrderRepository;
     private final PaymentConfigRepository paymentConfigRepository;
-    private final SubOriginEmailConfigRepository subOriginEmailConfigRepository;
+    // private final SubOriginEmailConfigRepository subOriginEmailConfigRepository;
     private final ComponentsBannerCom bannerCom;
     private final SendEmailService sendEmailService;
     private final BannerFinancialTransactionService bannerFinancialTransactionService;
@@ -877,7 +876,8 @@ public class PaymentServiceImpl implements PaymentService {
         NaturalPersonDetailDTO personDetailDTO = personCom
                 .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
-        PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+        // PaymentDto paymentDto =
+        // paymentMapper.entityTo(paymentRepository.save(paymentEntity));
         NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
                 .getConfig();
         // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
@@ -947,13 +947,8 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public Integer getAviableSeats(Integer productId, String periodo) {
-        // TODO: Obtener el periodo vigente de educación continua desde un endpoint
-        // por ahora el periodo se conforma por el año actual mas "00"... deberia
-        // mantenerse en un endpoin tho
-        // String periodo = bannerService.getCurrentCountinuingEducationTerm(); // Esto
-        // debería obtenerse dinámicamente
 
-        System.out.println("before banner");
+        // System.out.println("before banner");
         List<ContinuingEducationCourse> courses;
         // Obtener los cursos activos del periodo de educación continua
         try {

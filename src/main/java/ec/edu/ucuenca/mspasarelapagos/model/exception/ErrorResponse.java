@@ -5,8 +5,6 @@ import lombok.Builder;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
-import java.io.PrintWriter;
-import java.io.StringWriter;
 import java.time.LocalDateTime;
 
 @Getter
@@ -27,11 +25,11 @@ public class ErrorResponse {
         this.data = data;
     }
 
-    private String convertStackTraceToString(Exception e) {
-        if (e == null)
-            return null;
-        StringWriter stringWriter = new StringWriter();
-        e.printStackTrace(new PrintWriter(stringWriter));
-        return stringWriter.toString();
-    }
+    // private String convertStackTraceToString(Exception e) {
+    // if (e == null)
+    // return null;
+    // StringWriter stringWriter = new StringWriter();
+    // e.printStackTrace(new PrintWriter(stringWriter));
+    // return stringWriter.toString();
+    // }
 }

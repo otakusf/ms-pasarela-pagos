@@ -20,7 +20,6 @@ import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.StudentRegistrationEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.BannerCampusCode;
 import ec.edu.ucuenca.mspasarelapagos.repository.StudentRegistrationRepository;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.InformacionAcademicaEstudianteBanner;

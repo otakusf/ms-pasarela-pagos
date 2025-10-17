@@ -13,14 +13,6 @@ import org.hibernate.envers.Audited;
 
 import ec.edu.ucuenca.mspasarelapagos.model.enums.BankAccountType;
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 

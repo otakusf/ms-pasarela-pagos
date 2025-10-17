@@ -1,9 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigCreateDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.service.AutomaticDiscountConfigService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;

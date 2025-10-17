@@ -1,7 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCouponDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
 

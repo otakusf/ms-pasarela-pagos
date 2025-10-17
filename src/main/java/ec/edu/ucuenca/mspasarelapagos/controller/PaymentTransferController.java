@@ -5,8 +5,6 @@ import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-import java.util.HashMap;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;

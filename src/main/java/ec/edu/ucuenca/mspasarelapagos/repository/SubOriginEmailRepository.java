@@ -3,7 +3,6 @@ package ec.edu.ucuenca.mspasarelapagos.repository;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailEntity;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.data.jpa.repository.JpaRepository;

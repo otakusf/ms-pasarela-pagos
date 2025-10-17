@@ -17,32 +17,23 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.TypeCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.StudentRegistrationEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.StudentRegistrationRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.TypeCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
-import ec.edu.ucuenca.mspasarelapagos.service.OriginService;
 import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.NewAlumniCom;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.model.Alumni;
 import ec.edu.ucuenca.util.exception.UCuencaException;
-import feign.FeignException;
 import jakarta.annotation.PostConstruct;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import org.hibernate.exception.spi.ViolatedConstraintNameExtractor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import java.io.Console;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -50,7 +41,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CountDownLatch;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -71,12 +61,12 @@ public class CouponServiceImpl implements CouponService {
     private final CouponRepository couponRepository;
     private final CouponMapper couponMapper;
     private final TypeCouponRepository typeCouponRepository;
-    private final StudentRegistrationRepository studentRegistrationRepository;
+    // private final StudentRegistrationRepository studentRegistrationRepository;
     private final PaymentRepository paymentRepository;
     private final OriginRepository originRepository;
     private final CouponCourseRepository couponCourseRepository;
     private final ProductVirtualKeyService productVirtualKeyService;
-    private final NewAlumniCom alumniCom;
+    // private final NewAlumniCom alumniCom;
 
     private final List<CouponValidator> validators;
     private Map<Long, CouponValidator> validatorMap;
@@ -449,87 +439,96 @@ public class CouponServiceImpl implements CouponService {
      * @param paymentEntity
      * @return boolean when valid is true or false
      */
-    private boolean validateFirstType(CouponDto coupon, PaymentEntity paymentEntity) {
-        if (coupon.getTypeCoupon().getIdTypeCoupon() == 1) {
-            return true;
-        }
-        if (coupon.getTypeCoupon().getIdTypeCoupon() == 2) {
-            // validar Alumni
-            // Long idDatosAlumni = alumniMap
-            // .entityTo(alumniCom.getDataAlumni(paymentEntity.getIdentification(), token));
+    // private boolean validateFirstType(CouponDto coupon, PaymentEntity
+    // paymentEntity) {
+    // if (coupon.getTypeCoupon().getIdTypeCoupon() == 1) {
+    // return true;
+    // }
+    // if (coupon.getTypeCoupon().getIdTypeCoupon() == 2) {
+    // // validar Alumni
+    // // Long idDatosAlumni = alumniMap
+    // // .entityTo(alumniCom.getDataAlumni(paymentEntity.getIdentification(),
+    // token));
 
-            try {
-                Alumni alumni = alumniCom.getAlumni(paymentEntity.getIdentification());
-                if (alumni.getAlumniId() == null)
-                    return false;
-                return true;
-            } catch (FeignException e) {
-                switch (e.status()) {
-                    case 404:
-                        throw new PasarelaPagosException("ERROR, ALUMNI NOT FOUND ", HttpStatus.NOT_FOUND);
-                    default:
-                        System.out.println("Unhandled error: " + e.status());
-                        return false;
-                }
-            }
-        }
-        return false;
-    }
+    // try {
+    // Alumni alumni = alumniCom.getAlumni(paymentEntity.getIdentification());
+    // if (alumni.getAlumniId() == null)
+    // return false;
+    // return true;
+    // } catch (FeignException e) {
+    // switch (e.status()) {
+    // case 404:
+    // throw new PasarelaPagosException("ERROR, ALUMNI NOT FOUND ",
+    // HttpStatus.NOT_FOUND);
+    // default:
+    // System.out.println("Unhandled error: " + e.status());
+    // return false;
+    // }
+    // }
+    // }
+    // return false;
+    // }
 
-    private boolean validateSecondType(CouponDto coupon, PaymentEntity paymentEntity) {
+    // private boolean validateSecondType(CouponDto coupon, PaymentEntity
+    // paymentEntity) {
 
-        try {
+    // try {
 
-            // List<StudentDTO> res =
-            // personCom.searchStudentByIdentification(paymentEntity.getIdentification(),
-            // token);
-            //
-            // if (res.size() == 0) {
-            // return false;
-            // }
-            //
-            // StudentDTO student = res.get(0);
+    // // List<StudentDTO> res =
+    // // personCom.searchStudentByIdentification(paymentEntity.getIdentification(),
+    // // token);
+    // //
+    // // if (res.size() == 0) {
+    // // return false;
+    // // }
+    // //
+    // // StudentDTO student = res.get(0);
 
-            // Since we are using the new Person API the idPerson is not the same as the SGA
-            // ids needed. Carefull with that
-            // Long idFaculty = enrollmentMap
-            // .entityTo(enrollmentCom.getDataStudent(student.getPersonSgaId(), "noToken"));
+    // // Since we are using the new Person API the idPerson is not the same as the
+    // SGA
+    // // ids needed. Carefull with that
+    // // Long idFaculty = enrollmentMap
+    // // .entityTo(enrollmentCom.getDataStudent(student.getPersonSgaId(),
+    // "noToken"));
 
-            // if (coupon.getTypeCoupon().getIdTypeCoupon() == 4) {
-            // // validar Estudiante por facultad
-            // if (idFaculty == null || idFaculty != coupon.getIdFaculty()) {
-            // log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT OR NOT MATCH FACULTY");
-            // throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT
-            // OR NOT MATCH FACULTY",
-            // HttpStatus.NOT_FOUND);
-            // } else {
-            // return true;
-            // }
-            // }
-            if (coupon.getTypeCoupon().getIdTypeCoupon() == 3) {
-                // validar Estudiante general
-                //
-                StudentRegistrationEntity registration = studentRegistrationRepository
-                        .findByCardnumber(paymentEntity.getIdentification()).orElse(null);
+    // // if (coupon.getTypeCoupon().getIdTypeCoupon() == 4) {
+    // // // validar Estudiante por facultad
+    // // if (idFaculty == null || idFaculty != coupon.getIdFaculty()) {
+    // // log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT OR NOT MATCH
+    // FACULTY");
+    // // throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A
+    // STUDENT
+    // // OR NOT MATCH FACULTY",
+    // // HttpStatus.NOT_FOUND);
+    // // } else {
+    // // return true;
+    // // }
+    // // }
+    // if (coupon.getTypeCoupon().getIdTypeCoupon() == 3) {
+    // // validar Estudiante general
+    // //
+    // StudentRegistrationEntity registration = studentRegistrationRepository
+    // .findByCardnumber(paymentEntity.getIdentification()).orElse(null);
 
-                System.out.println("********************* registration");
-                System.out.println(registration);
-                if (registration == null) {
-                    log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT");
-                    throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT",
-                            HttpStatus.FORBIDDEN);
-                }
-                return true;
+    // System.out.println("********************* registration");
+    // System.out.println(registration);
+    // if (registration == null) {
+    // log.error("ERROR, ENROLLMENT NOT FOUND, NOT A STUDENT");
+    // throw new PasarelaPagosException("ERROR, ENROLLMENT NOT FOUND, NOT A
+    // STUDENT",
+    // HttpStatus.FORBIDDEN);
+    // }
+    // return true;
 
-            }
+    // }
 
-            return false;
+    // return false;
 
-        } catch (FeignException.NotFound e) {
-            // This might happen the personCom resolves on a 404
-            return false;
-        }
-    }
+    // } catch (FeignException.NotFound e) {
+    // // This might happen the personCom resolves on a 404
+    // return false;
+    // }
+    // }
 
     /**
      * Method that update a value if is not null

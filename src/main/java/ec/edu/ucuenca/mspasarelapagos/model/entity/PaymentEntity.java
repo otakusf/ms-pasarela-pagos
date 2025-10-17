@@ -33,15 +33,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.hibernate.annotations.Comment;
-import org.hibernate.annotations.Where;
-import org.hibernate.envers.Audited;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
-
-import java.io.Serializable;
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.List;
 
 /**
  * Class model object payment entity

@@ -1,7 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
-import java.util.Map;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

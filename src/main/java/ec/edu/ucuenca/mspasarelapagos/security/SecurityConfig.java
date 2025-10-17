@@ -1,15 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.security;
 
-import ec.edu.ucuenca.mspasarelapagos.common.util.faker.BannerFinancialTransactionFaker;
-import ec.edu.ucuenca.mspasarelapagos.repository.BannerFinancialTransactionRepository;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.core.env.Environment;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -44,8 +38,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         ApiKeyTimeFilter apiKeyTimeFilter = new ApiKeyTimeFilter(
-                apiKey, startTime, endTime, contextPath, pathSuffix
-        );
+                apiKey, startTime, endTime, contextPath, pathSuffix);
 
         String pathPattern = contextPath + (pathSuffix.startsWith("/") ? pathSuffix : "/" + pathSuffix) + "**";
 
@@ -71,4 +64,3 @@ public class SecurityConfig {
         return source;
     }
 }
-

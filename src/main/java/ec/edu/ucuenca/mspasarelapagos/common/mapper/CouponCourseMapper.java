@@ -17,6 +17,11 @@ import org.mapstruct.MappingConstants;
 public interface CouponCourseMapper {
 
     @Mapping(target = "productId", ignore = true)
+    @Mapping(target = "estaActivo", ignore = true)
+    @Mapping(target = "fechaActualizacion", ignore = true)
+    @Mapping(target = "fechaCreacion", ignore = true)
+    @Mapping(target = "usuarioActualizacion", ignore = true)
+    @Mapping(target = "usuarioCreacion", ignore = true)
     CouponCourseEntity toEntity(CouponCourseDto couponCourse);
 
     @Mapping(source = "productId.idProductKey", target = "productId")
@@ -30,8 +35,8 @@ public interface CouponCourseMapper {
      */
     @Mapping(source = "idCouponCourse", target = "idCouponCourse")
     @Mapping(source = "coupon.idCoupon", target = "couponId")
-    // @Mapping(source = "productId.idProductKey", target = "productId")
-    @Mapping(target = "productId", ignore = true)
     @Mapping(source = "personLimit", target = "personLimit")
+    @Mapping(target = "productId", ignore = true)
+    @Mapping(target = "couponUsed", ignore = true)
     CouponCourseListDto entityCourseTo(CouponCourseEntity couponCourseEntity);
 }
