@@ -178,7 +178,10 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
                     updateCanceledPay(amountDiscount, paymentEntity, datosSession.recuperaUsuario(),
                             payphoneTransactionId));
 
-            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0).getConfig();
+            // NovaCourseConfiguration config = (NovaCourseConfiguration)
+            // paymentEntity.getConfigs().get(0).getConfig();
+            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator().next()
+                    .getConfig();
 
             ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
                     .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);

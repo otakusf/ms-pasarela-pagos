@@ -571,7 +571,7 @@ public class PaymentServiceImpl implements PaymentService {
         DatosSession datosSession = new DatosSession();
 
         PaymentConfigurationEnum configType = PaymentConfigurationEnum
-                .valueOf(paymentEntity.getConfigs().get(0).getConfigType());
+                .valueOf(paymentEntity.getConfigs().iterator().next().getConfigType());
 
         PaymentConfigPostProcessor processor = postProcessors.stream()
                 .filter(p -> p.getConfigType() == configType)

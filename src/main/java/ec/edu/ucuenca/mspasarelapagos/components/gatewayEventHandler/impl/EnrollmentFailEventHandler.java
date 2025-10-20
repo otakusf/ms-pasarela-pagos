@@ -54,7 +54,10 @@ public class EnrollmentFailEventHandler implements GatewayEventHandler {
                 log.info("Using EnrollmentFailEventHandler for event");
 
                 Map<String, Object> key_body = new HashMap<>();
-                NovaCourseConfiguration config = (NovaCourseConfiguration) payment.getConfigs().get(0).getConfig();
+                // NovaCourseConfiguration config = (NovaCourseConfiguration)
+                // payment.getConfigs().get(0).getConfig();
+                NovaCourseConfiguration config = (NovaCourseConfiguration) payment.getConfigs().iterator().next()
+                                .getConfig();
                 OriginEntity origin = payment.getOrigin();
 
                 key_body.put("crn", payment.getProductId());

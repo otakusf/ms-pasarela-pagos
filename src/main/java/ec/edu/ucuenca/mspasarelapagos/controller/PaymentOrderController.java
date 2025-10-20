@@ -143,7 +143,7 @@ public class PaymentOrderController {
     @PutMapping("/completePaymentOrder")
     public ResponseEntity<PaymentOrderDto> completePaymentOrder(
             @Valid @RequestBody PaymentOrderCompleteDto paymentCompleteDto) throws UCuencaException {
-        PaymentOrderDto completedPaymentOrder = paymentOrderService.completePaymentOrder(paymentCompleteDto);
+        PaymentOrderDto completedPaymentOrder = paymentOrderService.completePaymentOrder(paymentCompleteDto, true);
         return ResponseEntity.ok(completedPaymentOrder);
     }
 

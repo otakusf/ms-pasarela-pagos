@@ -130,7 +130,7 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         paymentOrderService.completePaymentOrder(PaymentOrderCompleteDto.builder()
                 .idPaymentOrder(paymentOrder.getIdPaymentOrder())
                 .publicCode(paymentOrder.getPublicCode())
-                .build());
+                .build(), true);
 
         return new PaymentOrderStatusDTO(paymentOrder.getPublicCode(), paymentOrder.getPaymentOrderStatus());
     }
