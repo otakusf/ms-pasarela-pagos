@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -156,7 +157,7 @@ public class PaymentServiceImpl implements PaymentService {
 
                 configEntity = paymentConfigRepository.save(configEntity);
                 // Just to properly return the config information
-                paymentEntity.setConfigs(List.of(configEntity));
+                paymentEntity.setConfigs(Set.of(configEntity));
 
                 paymentNew = paymentMapper.entityTo(paymentEntity);
 
@@ -178,13 +179,13 @@ public class PaymentServiceImpl implements PaymentService {
      * @return paymentDto
      */
     @Override
-    public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto, Long orderId) {
+    public PaymentDto completePayment(PaymentCompleteDto paymentCompleteDto, Long orderId, boolean sendEmails) {
         PaymentEntity paymentEntity = paymentRepository.findByIdPayment(paymentCompleteDto.getIdPayment());
         PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
         PaymentStatus paymentStatusRejected = PaymentStatus.REJECTED;
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(paymentStatus)
                 && !paymentEntity.getPaymentStatus().equals(paymentStatusRejected)) {
-            return payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode(), orderId);
+            return payWithCouponAndWithout(paymentEntity, paymentCompleteDto.getPublicCode(), orderId, sendEmails);
         } else {
             log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
@@ -193,12 +194,12 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public PaymentDto completePayment(PaymentEntity paymentEntity, Long orderId) {
+    public PaymentDto completePayment(PaymentEntity paymentEntity, Long orderId, boolean sendEmails) {
         PaymentStatus paymentStatus = PaymentStatus.COMPLETED;
         PaymentStatus paymentStatusRejected = PaymentStatus.REJECTED;
         if (paymentEntity != null && !paymentEntity.getPaymentStatus().equals(paymentStatus)
                 && !paymentEntity.getPaymentStatus().equals(paymentStatusRejected)) {
-            return payWithCouponAndWithout(paymentEntity, paymentEntity.getPublicCode(), orderId);
+            return payWithCouponAndWithout(paymentEntity, paymentEntity.getPublicCode(), orderId, sendEmails);
         } else {
             log.error("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT");
             throw new PasarelaPagosException("ERROR, PAYMENT NOT FOUND, MAYBE THE PAYMENT DOES NOT EXIST OR NOT VIGENT",
@@ -229,7 +230,11 @@ public class PaymentServiceImpl implements PaymentService {
                 PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                         .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
 
-                NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+                // NovaCourseConfiguration config = (NovaCourseConfiguration)
+                // paymentEntity.getConfigs().get(0)
+                // .getConfig();
+
+                NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator().next()
                         .getConfig();
 
                 Map<String, Object> keyBody = new HashMap<>();
@@ -328,7 +333,12 @@ public class PaymentServiceImpl implements PaymentService {
                             .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-                    NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+
+                    // NovaCourseConfiguration config = (NovaCourseConfiguration)
+                    // paymentEntity.getConfigs().get(0)
+                    // .getConfig();
+                    NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator()
+                            .next()
                             .getConfig();
 
                     // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
@@ -518,7 +528,8 @@ public class PaymentServiceImpl implements PaymentService {
      * @param payphoneTransactionId
      * @return PaymentDto
      */
-    public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity, String payphoneTransactionId, Long orderId) {
+    public PaymentDto payWithCouponAndWithout(PaymentEntity paymentEntity, String payphoneTransactionId, Long orderId,
+            boolean sendEmails) {
 
         PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                 .findPaymentCouponByIdPayment(Long.valueOf(paymentEntity.getIdPayment()));
@@ -535,12 +546,12 @@ public class PaymentServiceImpl implements PaymentService {
             }
 
             PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, paymentCouponEntity,
-                    payphoneTransactionId, billNew);
+                    payphoneTransactionId, billNew, sendEmails);
             return paymentDtoNewWithCoupon;
 
         }
         PaymentDto paymentDtoNewWithCoupon = changeStatusPayment(paymentEntity, null, payphoneTransactionId,
-                billNew);
+                billNew, sendEmails);
         return paymentDtoNewWithCoupon;
 
     }
@@ -556,7 +567,7 @@ public class PaymentServiceImpl implements PaymentService {
     public PaymentDto changeStatusPayment(PaymentEntity paymentEntity,
             PaymentCouponEntity paymentCouponEntity,
             String payphoneTransactionId,
-            BillDataEntity billData) {
+            BillDataEntity billData, boolean sendEmails) {
         DatosSession datosSession = new DatosSession();
 
         PaymentConfigurationEnum configType = PaymentConfigurationEnum
@@ -611,7 +622,12 @@ public class PaymentServiceImpl implements PaymentService {
                         "ERROR, PAYMENT Is NOT PENDING", HttpStatus.BAD_REQUEST);
             }
 
-            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+            // NovaCourseConfiguration config = (NovaCourseConfiguration)
+            // paymentEntity.getConfigs().get(0)
+            // .getConfig();
+
+            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator()
+                    .next()
                     .getConfig();
 
             PaymentCouponEntity paymentCouponEntity = paymentCouponRepository.findPaymentCouponByIdPayment(paymentId);
@@ -772,7 +788,12 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                 .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
 
-        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+        // NovaCourseConfiguration config = (NovaCourseConfiguration)
+        // paymentEntity.getConfigs().get(0)
+        // .getConfig();
+
+        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator()
+                .next()
                 .getConfig();
 
         Map<String, Object> keyBody = new HashMap<>();
@@ -836,7 +857,12 @@ public class PaymentServiceImpl implements PaymentService {
 
                     // Guardar los cambios en el repositorio
                     PaymentEntity entity = paymentRepository.save(payment);
-                    NovaCourseConfiguration config = (NovaCourseConfiguration) entity.getConfigs().get(0)
+                    // NovaCourseConfiguration config = (NovaCourseConfiguration)
+                    // entity.getConfigs().get(0)
+                    // .getConfig();
+
+                    NovaCourseConfiguration config = (NovaCourseConfiguration) entity.getConfigs().iterator()
+                            .next()
                             .getConfig();
 
                     // Enviar notificación por correo electrónico
@@ -879,8 +905,13 @@ public class PaymentServiceImpl implements PaymentService {
                 .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
         PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+        // NovaCourseConfiguration config = (NovaCourseConfiguration)
+        // paymentEntity.getConfigs().get(0)
+        // .getConfig();
+        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator()
+                .next()
                 .getConfig();
+
         // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
         ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
                 .getCourseByCRN(config.getTermCode(), paymentEntity.getProductId())).get(0);

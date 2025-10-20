@@ -10,6 +10,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -42,6 +43,8 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderTransferPendingDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonIdentificationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentOrderDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePayentOrderDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
@@ -57,9 +60,12 @@ import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
 import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
+import ec.edu.ucuenca.ucperson.models.NaturalPerson;
+import ec.edu.ucuenca.ucperson.models.PersonIdentification;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alfresco.AlfrescoCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alfresco.dto.ResponseAlfrescoDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonBasicDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneConfirmationResDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneTransactionDTO;
@@ -331,7 +337,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     @Override
-    public PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO)
+    public PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO,
+            boolean sendEmails)
             throws UCuencaException {
         // NOTE: I really hope this abstraction doesn't blow up later but error handling
         // is supose to be through throwning errors.
@@ -344,11 +351,12 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                 .build();
 
         // Similarly this should throw an error if something goes wrong
-        return completePaymentOrder(completeDto);
+        return completePaymentOrder(completeDto, sendEmails);
     }
 
     @Override
-    public PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto) throws UCuencaException {
+    public PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto, boolean sendEmails)
+            throws UCuencaException {
         PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(paymentCompleteDto.getIdPaymentOrder());
 
         if (paymentOrderEntity.getPaymentOrderStatus() == PaymentOrderStatus.COMPLETED) {
@@ -367,7 +375,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         Date currentDate = new Date();
         String user = obtenerUsuarioSesion();
 
-        completePayments(paymentOrderEntity.getPayments(), paymentCompleteDto.getIdPaymentOrder());
+        completePayments(paymentOrderEntity.getPayments(), paymentCompleteDto.getIdPaymentOrder(), sendEmails);
 
         paymentOrderEntity.setFechaActualizacion(currentDate);
         paymentOrderEntity.setUsuarioActualizacion(user);
@@ -597,20 +605,40 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         // Fetch filtered data from the database
         List<PaymentOrderEntity> orders = findFilteredPayments(statusString, idPlatform, startDate, endDate, originId);
 
-        // Fetch external data for all rows concurrently
-        List<CompletableFuture<NaturalPersonDTO>> futures = orders.stream()
-                .map(order -> fetchExternalDataAsync(order.getIdentification()))
-                .collect(Collectors.toList());
+        // Yes, we do 2 API calls, it was faster and easier at the time, we'll see if
+        // that holds up in the long run
+        List<String> personIdentifications = orders.stream().map(PaymentOrderEntity::getIdentification).distinct()
+                .toList();
+        var basicBatchDTOList = personCom.findByIdentificationsBasicDTO(token, personIdentifications);
+        List<Long> personIdList = basicBatchDTOList.stream().map(NaturalPersonBasicDTO::getNaturalPersonId).toList();
+        List<NaturalPersonDTO> persons = personCom.findByIds(token, personIdList);
 
-        // Wait for all futures to complete
-        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
-        // Extract results
-        List<NaturalPersonDTO> persons = futures.stream()
-                .map(CompletableFuture::join) // Safe to call join() since all are complete
-                .collect(Collectors.toList());
+        Map<String, NaturalPersonDTO> personsMap = new HashMap<>();
+
+        for (NaturalPersonDTO naturalPerson : persons) {
+            String identification = naturalPerson.getPerson()
+                    .getPersonIdentifications().stream()
+                    .filter((person) -> {
+                        return person.isMain();
+                    })
+                    .findFirst().get().getIdentification();
+            personsMap.put(identification, naturalPerson);
+        }
+
+        // // Fetch external data for all rows concurrently
+        // List<CompletableFuture<NaturalPersonDTO>> futures = orders.stream()
+        // .map(order -> fetchExternalDataAsync(order.getIdentification()))
+        // .collect(Collectors.toList());
+
+        // // Wait for all futures to complete
+        // CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+        // // Extract results
+        // List<NaturalPersonDTO> persons = futures.stream()
+        // .map(CompletableFuture::join) // Safe to call join() since all are complete
+        // .collect(Collectors.toList());
 
         // Create the Excel workbook and sheet
-        Workbook workbook = reportService.generateReport(orders, persons, includeJSON);
+        Workbook workbook = reportService.generateReport(orders, personsMap, includeJSON);
 
         // Write the output to a byte array
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -642,6 +670,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
         couponFetch.fetch("typeCoupon", JoinType.LEFT);
         billFetch.fetch("bannerRecord", JoinType.LEFT);
+        // TODO: this will change once migrate from configs to virtual keys
+        paymentsFetch.fetch("configs", JoinType.LEFT);
 
         List<Predicate> predicates = new ArrayList<>();
 
@@ -710,10 +740,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         }
     }
 
-    private void completePayments(List<PaymentEntity> payments, Long orderId) {
+    private void completePayments(List<PaymentEntity> payments, Long orderId, boolean sendEmails) {
         payments.forEach(payment -> {
             try {
-                paymentService.completePayment(payment, orderId);
+                paymentService.completePayment(payment, orderId, sendEmails);
             } catch (Exception e) {
                 log.error("Error completing payment with ID: {}", payment.getIdPayment(), e);
                 throw new PasarelaPagosException(
@@ -827,6 +857,28 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     public CompletableFuture<NaturalPersonDTO> fetchExternalDataAsync(String identification) {
         try {
             NaturalPersonDTO personData = personCom.searchNaturalPersonByIdentification(identification, token);
+            return CompletableFuture.completedFuture(personData);
+        } catch (Exception e) {
+            // If the request fails, return an empty string
+            return CompletableFuture.completedFuture(null);
+        }
+    }
+
+    @Async
+    public CompletableFuture<List<NaturalPersonBasicDTO>> fetchBasicDTOBatch(List<String> identificationList) {
+        try {
+            List<NaturalPersonBasicDTO> personData = personCom.findByIdentificationsBasicDTO(token, identificationList);
+            return CompletableFuture.completedFuture(personData);
+        } catch (Exception e) {
+            // If the request fails, return an empty string
+            return CompletableFuture.completedFuture(null);
+        }
+    }
+
+    @Async
+    public CompletableFuture<List<NaturalPersonDTO>> fetchNaturalPersonBatch(List<Long> personIdList) {
+        try {
+            List<NaturalPersonDTO> personData = personCom.findByIds(token, personIdList);
             return CompletableFuture.completedFuture(personData);
         } catch (Exception e) {
             // If the request fails, return an empty string

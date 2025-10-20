@@ -299,7 +299,8 @@ public class PaymentOrderController {
 
     @PostMapping("/completePayphonePaymentOrder")
     public ResponseEntity<PaymentOrderDto> completePayphonePaymentOrder(
-            @Valid @RequestBody PayphoneTransactionDTO transaction) throws UCuencaException {
+            @Valid @RequestBody PayphoneTransactionDTO transaction,
+            @RequestParam(defaultValue = "true", required = false) boolean sendEmails) throws UCuencaException {
 
         PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(transaction);
         // After confirmation payphone wont reverse the payment so we better make damn
@@ -312,7 +313,7 @@ public class PaymentOrderController {
 
         PaymentOrderCompleteDto complete = PaymentOrderCompleteDto.builder().idPaymentOrder(transaction.getOrderId())
                 .publicCode(transaction.getClientTxId()).build();
-        PaymentOrderDto completedPaymentOrder = paymentOrderService.completePaymentOrder(complete);
+        PaymentOrderDto completedPaymentOrder = paymentOrderService.completePaymentOrder(complete, sendEmails);
 
         return ResponseEntity.ok().body(completedPaymentOrder);
 

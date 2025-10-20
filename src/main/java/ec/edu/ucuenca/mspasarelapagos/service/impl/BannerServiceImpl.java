@@ -231,7 +231,10 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         // ObjectMapper m = new ObjectMapper();
         //
         PaymentEntity payment = order.getPayments().get(0);
-        NovaCourseConfiguration novaConfig = (NovaCourseConfiguration) payment.getConfigs().get(0).getConfig();
+        // NovaCourseConfiguration novaConfig = (NovaCourseConfiguration)
+        // payment.getConfigs().get(0).getConfig();
+        NovaCourseConfiguration novaConfig = (NovaCourseConfiguration) payment.getConfigs().iterator().next()
+                .getConfig();
 
         NaturalPersonDTO person = personCom.searchNaturalPersonByIdentification(order.getIdentification(),
                 token);

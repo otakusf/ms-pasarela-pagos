@@ -4,9 +4,11 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentProjection;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentStatusProjection;
 import feign.Param;
+import jakarta.persistence.QueryHint;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.QueryHints;
 
 import java.math.BigInteger;
 import java.time.LocalDate;
@@ -38,6 +40,16 @@ public interface BannerRecordRepository extends JpaRepository<BannerRecordsEntit
             + " (select * from bill_data bd where bd.id_payment_order = :orderId ) bd "
             + "join banner_records br on br.id_bill_data = bd.id_bill_data")
     List<BannerRecordsEntity> findByOrderId(@Param("orderId") long orderId);
+
+    @Query("""
+                SELECT br FROM BannerRecordsEntity br
+                JOIN FETCH br.billData bd
+                JOIN FETCH bd.paymentOrder po
+                WHERE bd.paymentOrder.idPaymentOrder IN :orderId
+                AND br.estaActivo = 'S'
+                ORDER BY COALESCE(br.fechaActualizacion, br.fechaCreacion) DESC
+            """)
+    List<BannerRecordsEntity> findBatchByOrderId(@Param("orderId") List<Long> orderId);
 
     @Query(nativeQuery = true, value = """
             select * from banner_records br where
