@@ -104,6 +104,8 @@ public class GeneralPaymentsReportService implements ExcelReportService {
 
         Map<String, String> programDescriptionMap = programFuture.join();
 
+        log.info("GENERAL REPORT: GATHERIN INFO COMPLETED, BUILDING FILE");
+
         // Create the Excel workbook and sheet
         Workbook workbook = new XSSFWorkbook();
         Sheet sheet = workbook.createSheet("Payments Report");
@@ -247,6 +249,7 @@ public class GeneralPaymentsReportService implements ExcelReportService {
             }
         }
 
+        log.info("GENERAL REPORT: RETURNING FILE");
         return workbook;
     }
 
