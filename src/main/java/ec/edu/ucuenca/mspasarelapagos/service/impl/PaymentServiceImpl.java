@@ -10,6 +10,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -154,7 +155,7 @@ public class PaymentServiceImpl implements PaymentService {
 
                 configEntity = paymentConfigRepository.save(configEntity);
                 // Just to properly return the config information
-                paymentEntity.setConfigs(List.of(configEntity));
+                paymentEntity.setConfigs(Set.of(configEntity));
 
                 paymentNew = paymentMapper.entityTo(paymentEntity);
 
@@ -227,7 +228,11 @@ public class PaymentServiceImpl implements PaymentService {
                 PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                         .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
 
-                NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+                // NovaCourseConfiguration config = (NovaCourseConfiguration)
+                // paymentEntity.getConfigs().get(0)
+                // .getConfig();
+
+                NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator().next()
                         .getConfig();
 
                 Map<String, Object> keyBody = new HashMap<>();
@@ -326,7 +331,12 @@ public class PaymentServiceImpl implements PaymentService {
                             .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-                    NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+
+                    // NovaCourseConfiguration config = (NovaCourseConfiguration)
+                    // paymentEntity.getConfigs().get(0)
+                    // .getConfig();
+                    NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator()
+                            .next()
                             .getConfig();
 
                     // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
@@ -594,7 +604,12 @@ public class PaymentServiceImpl implements PaymentService {
             PaymentDto paymentDto = paymentMapper.entityTo(updateCanceledPay(amontDiscount, paymentEntity,
                     datosSession.recuperaUsuario(), payphoneTransactionId));
 
-            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+            // NovaCourseConfiguration config = (NovaCourseConfiguration)
+            // paymentEntity.getConfigs().get(0)
+            // .getConfig();
+
+            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator()
+                    .next()
                     .getConfig();
             // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
 
@@ -751,7 +766,12 @@ public class PaymentServiceImpl implements PaymentService {
                         "ERROR, PAYMENT Is NOT PENDING", HttpStatus.BAD_REQUEST);
             }
 
-            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+            // NovaCourseConfiguration config = (NovaCourseConfiguration)
+            // paymentEntity.getConfigs().get(0)
+            // .getConfig();
+
+            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator()
+                    .next()
                     .getConfig();
 
             PaymentCouponEntity paymentCouponEntity = paymentCouponRepository.findPaymentCouponByIdPayment(paymentId);
@@ -823,7 +843,12 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                 .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
 
-        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+        // NovaCourseConfiguration config = (NovaCourseConfiguration)
+        // paymentEntity.getConfigs().get(0)
+        // .getConfig();
+
+        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator()
+                .next()
                 .getConfig();
 
         Map<String, Object> keyBody = new HashMap<>();
@@ -887,7 +912,12 @@ public class PaymentServiceImpl implements PaymentService {
 
                     // Guardar los cambios en el repositorio
                     PaymentEntity entity = paymentRepository.save(payment);
-                    NovaCourseConfiguration config = (NovaCourseConfiguration) entity.getConfigs().get(0)
+                    // NovaCourseConfiguration config = (NovaCourseConfiguration)
+                    // entity.getConfigs().get(0)
+                    // .getConfig();
+
+                    NovaCourseConfiguration config = (NovaCourseConfiguration) entity.getConfigs().iterator()
+                            .next()
                             .getConfig();
 
                     // Enviar notificación por correo electrónico
@@ -930,8 +960,13 @@ public class PaymentServiceImpl implements PaymentService {
                 .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
         PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0)
+        // NovaCourseConfiguration config = (NovaCourseConfiguration)
+        // paymentEntity.getConfigs().get(0)
+        // .getConfig();
+        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator()
+                .next()
                 .getConfig();
+
         // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
         ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
                 .getCourseByCRN(config.getTermCode(), paymentEntity.getProductId())).get(0);
