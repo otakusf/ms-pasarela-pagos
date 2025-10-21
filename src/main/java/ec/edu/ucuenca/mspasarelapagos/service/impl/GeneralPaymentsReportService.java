@@ -169,7 +169,7 @@ public class GeneralPaymentsReportService implements ExcelReportService {
                             String periodString = p.getCodPeriodoEfec();
                             int periodID = Integer.parseInt(periodString.substring(periodString.length() - 2));
                             // Periods between 50 and 59 incluse are from the language institute, skip those
-                            return periodID < 50 && periodID > 59;
+                            return periodID < 50 || periodID > 59;
                         })
                         .max(Comparator.comparingInt(p -> Integer.parseInt(p.getCodPeriodoEfec())))
                         .orElse(null);
