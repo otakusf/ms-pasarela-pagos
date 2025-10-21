@@ -11,6 +11,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.TicketConfiguration;
 
 import java.util.List;
+import java.util.Set;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingConstants;
@@ -38,11 +39,10 @@ public interface PaymentConfigMapper {
     PaymentConfigDTO toDTO(PaymentConfiguration config);
 
     @Named("mapActiveConfig")
-    default PaymentConfigDTO mapActiveConfig(List<PaymentConfigEntity> configs) {
+    default PaymentConfigDTO mapActiveConfig(Set<PaymentConfigEntity> configs) {
         if (configs == null || configs.isEmpty()) {
             return null;
         }
-        return toDTO(configs.get(0).getConfig());
+        return toDTO(configs.iterator().next().getConfig());
     }
 }
-

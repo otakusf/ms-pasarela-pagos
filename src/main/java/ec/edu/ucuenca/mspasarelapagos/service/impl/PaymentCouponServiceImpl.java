@@ -225,6 +225,10 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     // NovaCourseConfiguration config = (NovaCourseConfiguration)
     // paymentEntity.getConfigs().get(0).getConfig();
 
+    // NovaCourseConfiguration config = (NovaCourseConfiguration)
+    // paymentEntity.getConfigs().iterator().next()
+    // .getConfig();
+
     // Map<String, Object> keyBody = new HashMap<>();
     // keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
     // keyBody.put("crn", paymentEntity.getProductId());
@@ -260,7 +264,10 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
             // CouponCourseEntity couponCourseEntity = getCouponCourseEntity(couponEntity,
             // paymentEntity);
             //
-            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0).getConfig();
+            // NovaCourseConfiguration config = (NovaCourseConfiguration)
+            // paymentEntity.getConfigs().get(0).getConfig();
+            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator().next()
+                    .getConfig();
 
             Map<String, Object> keyBody = new HashMap<>();
             keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());

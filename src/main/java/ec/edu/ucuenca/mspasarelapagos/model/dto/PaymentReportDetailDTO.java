@@ -15,6 +15,7 @@ import lombok.Data;
 @Builder
 public class PaymentReportDetailDTO {
 
+    private Long orderId;
     private String bannerOrderNumber;
     private String refNumber;
     private String accountHolderName;

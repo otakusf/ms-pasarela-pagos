@@ -1,6 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.poi.ss.usermodel.Workbook;
 
@@ -21,6 +22,7 @@ public interface ExcelReportService {
      *               an Origin
      * @return OriginDto the created Origin
      */
-    Workbook generateReport(List<PaymentOrderEntity> orders, List<NaturalPersonDTO> persons, boolean includeJSON);
+    Workbook generateReport(List<PaymentOrderEntity> orders, Map<String, NaturalPersonDTO> persons,
+            boolean includeJSON);
 
 }

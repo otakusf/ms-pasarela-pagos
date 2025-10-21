@@ -171,7 +171,7 @@ public class PaymentEntity extends Auditoria implements Serializable {
     @Where(clause = "esta_activo = 'S'")
     @OneToMany(mappedBy = "payment", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonManagedReference
-    private List<PaymentConfigEntity> configs;
+    private Set<PaymentConfigEntity> configs;
 
     @Comment("List of payments coupon associated with this payment")
     @Where(clause = "esta_activo = 'S'")

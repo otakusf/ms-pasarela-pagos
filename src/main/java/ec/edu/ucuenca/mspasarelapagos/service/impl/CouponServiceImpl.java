@@ -236,7 +236,10 @@ public class CouponServiceImpl implements CouponService {
             throw new PasarelaPagosException("ERROR, COUPON NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
         } else {
 
-            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0).getConfig();
+            // NovaCourseConfiguration config = (NovaCourseConfiguration)
+            // paymentEntity.getConfigs().get(0).getConfig();
+            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator().next()
+                    .getConfig();
 
             Map<String, Object> keyBody = new HashMap<>();
             keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
