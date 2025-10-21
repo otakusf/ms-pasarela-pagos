@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Slf4j
@@ -26,6 +27,32 @@ public class SendEmailServiceImpl implements SendEmailService {
 
     @Value("${linkPaymentFindUser}")
     private String linkFindUser;
+
+    private static final String SUPPORT_MESSAGE_TEMPLATE = "<table border=\"0\" style=\"border-collapse: collapse; width: 100%; background-color:#002856; color: #ffffff; font-family: Arial, sans-serif;\">\n"
+            +
+            "\t<tbody>\n" +
+            "\t<tr>\n" +
+            "\t\t<td style=\"width: 100%; text-align: center; padding: 20px;\">\n" +
+            "\t\t\t<h3 style=\"color: #ffffff; font-family: Arial, sans-serif; font-weight: bold;\"> UNIVERSIDAD DE CUENCA</h3>\n"
+            +
+            "\t\t</td>\n" +
+            "\t</tr>\n" +
+            "\t</tbody>\n" +
+            "</table>\n" +
+            "<div style=\"padding: 20px; font-family: Arial, sans-serif; color: #333333;\">\n" +
+            "\t<p>Estimado(a):</p>\n" +
+            "\t<p><strong>{estimado_tag}</strong></p>\n" +
+            "\t<p>{mensaje_principal}</p>\n" +
+            "\t<p>A continuación, se encuentra la información correspondiente:</p>\n" +
+            "\t<p>{product_detal}</p>\n" +
+            "\t<p><em>Este es un correo generado y enviado automáticamente por el sistema pasarela de pagos. Por favor, no responda a este mensaje.</em></p>\n"
+            +
+            "\t<br>\n" +
+            "\t<p>Atentamente,</p>\n" +
+            "\t<p><strong>Universidad de Cuenca</strong></p>\n" +
+            "</div>\n" +
+            "<hr style=\"border: 0; border-top: 1px solid #cccccc; margin: 20px 0;\">\n";
+
     /*
      * HTML template for sending emails, with tags to replace
      */
@@ -46,14 +73,6 @@ public class SendEmailServiceImpl implements SendEmailService {
             "\t<p>{mensaje_principal}</p>\n" +
             "\t<p>A continuación, se encuentra la información correspondiente:</p>\n" +
             "\t<p><strong>Número de identificación: </strong>{identification_tag} </p>\n" +
-            "\t<p><strong>Razón de la transacción: </strong>{course_tag} </p>\n" +
-            "\t<p><strong>Fecha de transacción: </strong>{date_tag} </p>\n" +
-            "\t<p><strong>Forma de pago: </strong>{plataformPayment_tag} </p>\n" +
-            "\t<p><strong>Número de referencia: </strong> #00{codigo_transaccion} </p>\n" +
-            "\t<p><strong>Código de producto: </strong>{product_code} </p>\n" +
-            "\t<p><strong>Estado del pago: </strong>{estado_tag}</p>\n" +
-            "\t<p><strong>Valor establecido: ${valor_tag}</strong> </p>\n" +
-            "\t<p><strong>{mensaje_adicional}</strong></p>\n" +
             "\t<p><em>Este es un correo generado y enviado automáticamente por el sistema pasarela de pagos. Por favor, no responda a este mensaje.</em></p>\n"
             +
             "\t<br>\n" +
@@ -121,6 +140,38 @@ public class SendEmailServiceImpl implements SendEmailService {
         content = content.replace("{identification_tag}", identification);
         content = content.replace("{date_tag}", formattedDate);
         content = content.replace("{product_code}", productCode);
+
+        // Crear la solicitud de correo
+        emailRequestDto.setAsunto(issue);
+        emailRequestDto.setContenido(content);
+        emailRequestDto.setDestinatarios(email);
+
+        try {
+            // Enviar el correo utilizando el cliente Feign
+            emailCom.enviarCorreo(emailRequestDto);
+            return "Correo enviado exitosamente";
+        } catch (Exception e) {
+            System.err.println("Error al enviar el correo: " + e.getMessage());
+            return "Error al enviar el correo: " + e.getMessage();
+        }
+    }
+
+    private String sendSupportEmail(String issue, String name, List<String> email, String mainMessage, LocalDate date,
+            String productDetail) {
+        DatosRequest emailRequestDto = new DatosRequest();
+        String content = SUPPORT_MESSAGE_TEMPLATE;
+
+        // Format date
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+        // Format the date
+        String formattedDate = date.format(formatter);
+
+        // Reemplazar los tags en el contenido
+        content = content.replace("{estimado_tag}", name.toUpperCase());
+        content = content.replace("{mensaje_principal}", mainMessage);
+        content = content.replace("{product_detal}", productDetail);
+        content = content.replace("{date_tag}", formattedDate);
 
         // Crear la solicitud de correo
         emailRequestDto.setAsunto(issue);
@@ -225,4 +276,20 @@ public class SendEmailServiceImpl implements SendEmailService {
                 plataforPayment, courseName, mainMessage, additionalMessage, idPayment.toString(), clientIdentification,
                 date, product_code);
     }
+
+    @Override
+    public String sendEventBreakEmail(List<String> email, String nameClient, LocalDate date,
+            Map<String, Object> productMessageDetail) {
+
+        String mainMessage = "Se informa que debido a fallos repeditos en el post-procesamiento de pagos, la pasarela ha pausado automáticamente los pagos del siguiente detalle.";
+        StringBuilder sb = new StringBuilder();
+
+        for (String key : productMessageDetail.keySet()) {
+            sb.append(String.format("<strong>%s</strong>: ", key));
+            sb.append(String.format("%s<br>", productMessageDetail.get(key)));
+        }
+
+        return sendSupportEmail("Pagos pausados automátiocamente", nameClient, email, mainMessage, date, sb.toString());
+    }
+
 }

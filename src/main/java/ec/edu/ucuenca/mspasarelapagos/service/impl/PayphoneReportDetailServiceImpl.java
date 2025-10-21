@@ -1,9 +1,14 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import java.io.Console;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -55,19 +60,27 @@ public class PayphoneReportDetailServiceImpl implements
         List<PayphoneRecordEntity> records = payphoneRecordRepository
                 .findByPaymentOrderIdAndStatus(order.getIdPaymentOrder(), null);
 
-        System.out.println("************ payphone detail before approved");
-        System.out.println(records.get(0).getPayphoneRes());
+        if (records.size() == 0) {
+            return PaymentReportDetailDTO.builder()
+                    .refNumber("--")
+                    .accountHolderName("--")
+                    // With transfers we dont save the account holder document number
+                    .accountHolderDocumentNumber("--")
+                    // Transfers have the same voucher and reference number
+                    .voucherNumber("--")
+                    .bannerOrderNumber("--")
+                    .build();
+        }
 
         PayphoneRecordEntity entity = records.stream()
                 .filter(record -> record.getPayphoneRes().get("transactionStatus").equals("Approved"))
                 .collect(Collectors.toList()).get(0);
 
-        System.out.println("Order Id: " + order.getIdPaymentOrder());
         BannerRecordsEntity bannerRecord = null;
         try {
 
             List<BannerRecordsEntity> recordList = bannerRecordRepository.findByOrderId(order.getIdPaymentOrder());
-            ;
+
             recordList.sort(
                     new Comparator<BannerRecordsEntity>() {
                         @Override
@@ -99,11 +112,10 @@ public class PayphoneReportDetailServiceImpl implements
         if (bannerRecord.getRequestStatus() == HttpStatus.FAILED_DEPENDENCY.value())
             orderNumber = "No disponible - Error en matrícula";
 
-        System.out.println("************ payphone detail");
-
         Object accountHolder = entity.getPayphoneRes().get("optionalParameter4");
 
         PaymentReportDetailDTO detail = PaymentReportDetailDTO.builder()
+                .orderId(entity.getPaymentOrder().getIdPaymentOrder())
                 .refNumber(entity.getIdPayphone().toString())
                 .accountHolderName(accountHolder != null ? accountHolder.toString() : "")
                 // With transfers we dont save the account holder document number
@@ -115,6 +127,66 @@ public class PayphoneReportDetailServiceImpl implements
 
         return detail;
 
+    }
+
+    public List<PaymentReportDetailDTO> batchFetchDetails(List<PaymentOrderEntity> orders) {
+
+        boolean anyIncomplete = orders.stream()
+                .anyMatch((order) -> order.getPaymentOrderStatus() != PaymentOrderStatus.COMPLETED);
+        if (anyIncomplete) {
+            log.error("ERROR: not all orders are complete");
+        }
+
+        var orderIds = orders.stream().map(PaymentOrderEntity::getIdPaymentOrder).toList();
+
+        // Status null will search for all status
+        List<PayphoneRecordEntity> payphoneRecords = payphoneRecordRepository
+                .findListByPaymentOrderIdAndStatus(orderIds, null);
+
+        if (payphoneRecords.isEmpty())
+            return List.of();
+
+        // The disctinc was causing some trouble so I end up filtering this in the
+        // server, not the best but I prefer that over N+1 queries
+        List<BannerRecordsEntity> bannerRecords = bannerRecordRepository.findBatchByOrderId(orderIds);
+        Map<Long, BannerRecordsEntity> bannerMap = bannerRecords.stream()
+                .collect(Collectors.toMap(
+                        record -> record.getBillData().getPaymentOrder().getIdPaymentOrder(),
+                        Function.identity(),
+                        (existing, replacement) -> existing // Keep first (newest due to ORDER BY DESC)
+                ));
+
+        List<PaymentReportDetailDTO> detailList = new ArrayList<>();
+
+        for (PayphoneRecordEntity payphoneRecord : payphoneRecords) {
+
+            BannerRecordsEntity bannerRecord = bannerMap.get(payphoneRecord.getPaymentOrder().getIdPaymentOrder());
+            String orderNumber = "No disponible";
+
+            if (bannerRecord.getRequestStatus() == HttpStatus.OK.value()) {
+                orderNumber = (String) bannerRecord.getEnrollmentResponse().get("payOrder");
+            }
+
+            if (bannerRecord.getRequestStatus() == HttpStatus.FAILED_DEPENDENCY.value())
+                orderNumber = "No disponible - Error en matrícula";
+
+            Object accountHolder = payphoneRecord.getPayphoneRes().get("optionalParameter4");
+
+            PaymentReportDetailDTO detail = PaymentReportDetailDTO.builder()
+                    .orderId(payphoneRecord.getPaymentOrder().getIdPaymentOrder())
+                    .refNumber(payphoneRecord.getIdPayphone().toString())
+                    .accountHolderName(accountHolder != null ? accountHolder.toString() : "")
+                    // With transfers we dont save the account holder document number
+                    .accountHolderDocumentNumber(payphoneRecord.getPayphoneRes().get("document").toString())
+                    // Transfers have the same voucher and reference number
+                    .voucherNumber(payphoneRecord.getPayphoneRes().get("recap").toString())
+                    .bannerOrderNumber(orderNumber)
+                    .build();
+
+            detailList.add(detail);
+        }
+
+        return detailList;
     }
 
 }

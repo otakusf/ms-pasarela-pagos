@@ -1,23 +1,24 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
-import java.io.IOException;
-import java.util.Date;
-import java.util.List;
-
-import org.springframework.web.multipart.MultipartFile;
-
-import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePayentOrderDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.OnAppelPaymentOrderDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePayentOrderDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderTransferPendingDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.OnAppelPaymentOrderDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentOrderDto;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneTransactionDTO;
+
+import ec.edu.ucuenca.util.exception.UCuencaException;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.util.Date;
+import java.util.List;
 
 public interface PaymentOrderService {
         PaymentOrderDto createPaymentOrder(CreatePayentOrderDTO paymentOrder);
@@ -45,9 +46,11 @@ public interface PaymentOrderService {
 
         PaymentOrderDto changeTypePlataformPay(Long idPaymentOrder, Long idTypePlataformPay);
 
-        PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto);
+        PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto, boolean sendEmails)
+                        throws UCuencaException;
 
-        PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO);
+        PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO, boolean sendEmails)
+                        throws UCuencaException;
 
         PaymentOrderDto rejectPaymentOrder(RejectPaymentOrderDto rejectPayment);
 

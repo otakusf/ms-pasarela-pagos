@@ -9,15 +9,15 @@ import org.hibernate.envers.Audited;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
+import jakarta.persistence.Table;
+import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.Column;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.FetchType;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -88,9 +88,14 @@ public class OriginEntity extends Auditoria implements Serializable {
     @Column(name = "term_code")
     private String termCode;
 
-    @Comment("List of emails")
+    @Comment("List of configured origins")
     @OneToMany(mappedBy = "origin", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @JsonManagedReference
     private List<SubOriginEntity> subOrigins;
+
+    @Comment("List of emails")
+    @OneToMany(mappedBy = "origin", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonManagedReference
+    private List<SupportEmailEntity> supportEmails;
 
 }

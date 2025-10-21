@@ -11,18 +11,18 @@ import org.hibernate.type.SqlTypes;
 
 import ec.edu.ucuenca.mspasarelapagos.model.enums.ProductVirtualKeyTypeEnum;
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Column;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -68,6 +68,10 @@ public class ProductVirtualKeyEntity extends Auditoria implements Serializable {
 
     @Column(name = "include_origin_email", nullable = false)
     private Boolean includeOriginEmail;
+
+    @Column(name = "allow_broken_enrollment", nullable = false)
+    @Builder.Default
+    private Boolean allowBrokenEnrollment = false;
 
     @Comment("Where the products comes from")
     @ManyToOne(fetch = FetchType.LAZY)

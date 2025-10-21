@@ -9,7 +9,13 @@ public interface EnrollmentProjection {
 
         String getLevelCode();
 
-        LocalDateTime getFechaEnvio();
+        LocalDateTime getEnrollmentDate();
+
+        LocalDateTime getTransactionDate();
+
+        String getPayAmount();
+
+        String getStudentIdentification();
 
         String getCardIdentification();
 

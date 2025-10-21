@@ -6,6 +6,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 public interface SendEmailService {
 
@@ -42,11 +43,11 @@ public interface SendEmailService {
     String sendEmailOnAppel(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
             String plataforPayment, String courseName, Long idPayment, String identification, LocalDate date,
             String productCode, String observation);
-    
+
     String sendEmailReversed(String name, List<String> email, PaymentStatus estado, BigDecimal valor,
             String plataforPayment, String courseName, Long idPayment, String identification, LocalDate date,
             String productCode, String observation);
-    
+
     /**
      * Method to send an email to the administrators
      * 
@@ -72,4 +73,14 @@ public interface SendEmailService {
     public String sendEmailSuppliers(List<String> email, PaymentStatus estado, BigDecimal valor, String nameClient,
             String plataforPayment, String courseName, Long idPayment, String clientIdenfification, LocalDate date,
             String productCode);
+
+    /**
+     * The function expects the productMessageDetail to have keys in a readable
+     * format.
+     *
+     * For example, instead of lvlCode we should have "Código Nivel"
+     *
+     */
+    public String sendEventBreakEmail(List<String> email, String nameClient, LocalDate date,
+            Map<String, Object> productMessageDetail);
 }

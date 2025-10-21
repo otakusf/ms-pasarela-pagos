@@ -1,8 +1,10 @@
 
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
+import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -36,8 +38,12 @@ public class BannerIntegrationController {
 
     @GetMapping("/enrollment-summary")
     public ResponseEntity<List<EnrollmentProjection>> fetchEnrollmentSummary(
-            @RequestParam(name = "id", required = false) List<String> ids) throws UCuencaException {
-        return ResponseEntity.ok().body(bannerService.fetchEnrollmentSummary(ids));
+            @RequestParam(name = "id", required = false) List<String> ids,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate initEnrollmentDate,
+            @RequestParam(required = false) @DateTimeFormat(pattern = "dd-MM-yyyy") LocalDate endEnrollmentDate)
+            throws UCuencaException {
+        return ResponseEntity.ok()
+                .body(bannerService.fetchEnrollmentSummary(ids, initEnrollmentDate, endEnrollmentDate));
     }
 
     @GetMapping("/enrollment-status")

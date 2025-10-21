@@ -3,9 +3,7 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.ExecutionException;
-import java.util.stream.Collectors;
-
+import java.util.Map;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -41,7 +39,7 @@ public class PostgradReportService implements ExcelReportService {
      * @return OriginDto the created Origin
      */
     @Override
-    public Workbook generateReport(List<PaymentOrderEntity> orders, List<NaturalPersonDTO> persons,
+    public Workbook generateReport(List<PaymentOrderEntity> orders, Map<String, NaturalPersonDTO> persons,
             boolean includeJSON) {
 
         log.info("GENERATING UNIT REPORT");
@@ -82,7 +80,7 @@ public class PostgradReportService implements ExcelReportService {
             // row.createCell(1).setCellValue(order.get());
             // Get external data from the completed future
             // try {
-            NaturalPersonDTO personData = persons.get(i);
+            NaturalPersonDTO personData = persons.get(order.getIdentification());
             row.createCell(1).setCellValue(personData != null ? personData.getNames() : "N/A");
             row.createCell(3)
                     .setCellValue(personData != null ? personData.getPerson().getCellphoneNumber() : "N/A");

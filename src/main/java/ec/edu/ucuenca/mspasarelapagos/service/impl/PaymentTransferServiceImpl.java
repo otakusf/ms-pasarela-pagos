@@ -9,17 +9,21 @@ import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentTransferMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.BankAccountEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
-import ec.edu.ucuenca.mspasarelapagos.repository.BankAccountRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.BankAccountEntity;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentTransferRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
+import ec.edu.ucuenca.mspasarelapagos.repository.BankAccountRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
 
 /**
  * Class service implement for payment coupon

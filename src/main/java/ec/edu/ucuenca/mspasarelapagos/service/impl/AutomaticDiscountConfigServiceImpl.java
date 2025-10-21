@@ -3,11 +3,9 @@ package ec.edu.ucuenca.mspasarelapagos.service.impl;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.locks.AbstractQueuedLongSynchronizer.ConditionObject;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
@@ -25,7 +23,6 @@ import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.AutomaticDiscountConfigService;
 import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
-import javassist.compiler.ast.CondExpr;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -120,9 +117,6 @@ public class AutomaticDiscountConfigServiceImpl implements AutomaticDiscountConf
         if (virtualKey == null)
             return List.of();
 
-        // List<AutomaticDiscountConfigEntity> configEntities =
-        // automaticDiscountRepository
-        // .findByIdProductKey(virtualKey.getIdProductKey());
         List<CouponCourseEntity> configEntities = couponCourseRepository
                 .listAutoCouponCourseByProductIdAndCouponId(virtualKey.getIdProductKey());
 

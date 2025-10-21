@@ -1,6 +1,9 @@
-package ec.edu.ucuenca.mspasarelapagos.config;
+package ec.edu.ucuenca.mspasarelapagos.security;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import ec.edu.ucuenca.mspasarelapagos.common.util.faker.BannerFinancialTransactionFaker;
+import ec.edu.ucuenca.mspasarelapagos.repository.BannerFinancialTransactionRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -19,38 +22,42 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.Arrays;
 
-/**
- * Class by configuration security web
- * 
- * @author david.penafiel
- */
 @Configuration
 @EnableWebSecurity
-@EnableMethodSecurity
-public class WebSecurityConfig {
+public class SecurityConfig {
 
-    @Autowired
-    Environment environment;
+    @Value("${api.security.key}")
+    private String apiKey;
 
-    // @Autowired
-    // private JwtTokenFilter jwtTokenFilter;
+    @Value("${api.security.allowed-start-time}")
+    private String startTime;
+
+    @Value("${api.security.allowed-end-time}")
+    private String endTime;
+
+    @Value("${server.servlet.context-path:/}")
+    private String contextPath;
+
+    @Value("${api.security.path-suffix:/pacificoBank/}")
+    private String pathSuffix;
 
     @Bean
-    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        return http
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        ApiKeyTimeFilter apiKeyTimeFilter = new ApiKeyTimeFilter(
+                apiKey, startTime, endTime, contextPath, pathSuffix
+        );
+
+        String pathPattern = contextPath + (pathSuffix.startsWith("/") ? pathSuffix : "/" + pathSuffix) + "**";
+
+        http.csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
-                .csrf(csrf -> csrf.disable())
-                // .authorizeHttpRequests(auth -> auth
-                // .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll() // allow pre-flight
-                // CORS
-                // .anyRequest().authenticated())
-                //
-                .authorizeHttpRequests(auth -> auth
-                        .anyRequest().permitAll())
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                // .addFilterBefore(jwtTokenFilter, UsernamePasswordAuthenticationFilter.class)
-                .build();
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .addFilterBefore(apiKeyTimeFilter, UsernamePasswordAuthenticationFilter.class)
+                .authorizeHttpRequests(authz -> authz
+                        .requestMatchers(pathPattern).authenticated()
+                        .anyRequest().permitAll());
+
+        return http.build();
     }
 
     @Bean
@@ -63,5 +70,5 @@ public class WebSecurityConfig {
         source.registerCorsConfiguration("/**", configuration);
         return source;
     }
-
 }
+

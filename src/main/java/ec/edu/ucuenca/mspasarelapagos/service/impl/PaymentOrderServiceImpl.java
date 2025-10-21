@@ -10,6 +10,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -18,6 +19,8 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 
+import ec.edu.ucuenca.mspasarelapagos.model.entity.*;
+import ec.edu.ucuenca.mspasarelapagos.repository.*;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.hibernate.engine.transaction.spi.JoinStatus;
 import org.json.JSONObject;
@@ -33,46 +36,40 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentOrderMapper;
+import ec.edu.ucuenca.mspasarelapagos.components.configPostProcessing.PaymentConfigPostProcessor;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.OrderTransactionException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePayentOrderDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.OnAppelPaymentOrderDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderTransferPendingDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonIdentificationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentOrderDto;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePayentOrderDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.OnAppelPaymentOrderDto;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
-import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentTransferRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PlataformPayRepository;
-import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
-import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentOrderService;
+import ec.edu.ucuenca.mspasarelapagos.service.BannerService;
+import ec.edu.ucuenca.mspasarelapagos.service.EventsService;
+import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
 import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
+import ec.edu.ucuenca.ucperson.models.NaturalPerson;
+import ec.edu.ucuenca.ucperson.models.PersonIdentification;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alfresco.AlfrescoCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alfresco.dto.ResponseAlfrescoDTO;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ECBannerResDto;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonBasicDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneConfirmationResDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.payphone.dto.PayphoneTransactionDTO;
 import ec.edu.ucuenca.util.exception.UCuencaException;
-import feign.FeignException;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.persistence.PersistenceContext;
@@ -86,6 +83,31 @@ import jakarta.persistence.criteria.Root;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
+import org.apache.poi.ss.usermodel.Workbook;
+import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.UUID;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 @Service
 @Slf4j
@@ -104,7 +126,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private final PaymentTransferService paymentTransferService;
     private final BannerService bannerService;
     private final BannerRecordRepository bannerRecordRepository;
+    private final EventsService eventsService;
     private final Map<String, ExcelReportService> reportServices;
+    private final List<PaymentConfigPostProcessor> postProcessors;
+    private final PaymentConfigRepository paymentConfigRepository;
 
     @PersistenceContext // Spring will inject the EntityManager
     private EntityManager entityManager;
@@ -131,8 +156,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     @Transactional
     public PaymentOrderEntity createPaymentOrderPacificoBank(List<PaymentEntity> payments, String id,
             String identification, String notificationEmail) {
-        return createPaymentOrderInternal(payments, id, identification, PaymentOrderStatus.COMPLETED,
-                "Pago realizado por Pacifico Bank", notificationEmail);
+        return createPaymentOrderInternal(payments, id, identification, PaymentOrderStatus.PENDING,
+                "Pago realizado por Banco del Pacifico", notificationEmail);
     }
 
     private PaymentOrderEntity createPaymentOrderInternal(List<PaymentEntity> payments, String publicCode,
@@ -312,9 +337,11 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     }
 
     @Override
-    public PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO) {
+    public PaymentOrderDto completePayphonePaymentOrder(PayphoneTransactionDTO payphoneTransactionDTO,
+            boolean sendEmails)
+            throws UCuencaException {
         // NOTE: I really hope this abstraction doesn't blow up later but error handling
-        // is supose to be handled through throwning errors.
+        // is supose to be through throwning errors.
 
         // The service takes care of throwing errors if the transaction is not confirmed
         PayphoneConfirmationResDTO confirmation = payphoneService.confirmTransaction(payphoneTransactionDTO);
@@ -324,124 +351,78 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                 .build();
 
         // Similarly this should throw an error if something goes wrong
-        return completePaymentOrder(completeDto);
+        return completePaymentOrder(completeDto, sendEmails);
     }
 
     @Override
-    public PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto) {
-        // find payment order
+    public PaymentOrderDto completePaymentOrder(PaymentOrderCompleteDto paymentCompleteDto, boolean sendEmails)
+            throws UCuencaException {
         PaymentOrderEntity paymentOrderEntity = findPaymentOrderOrThrow(paymentCompleteDto.getIdPaymentOrder());
-        if (paymentOrderEntity.getPaymentOrderStatus().equals(PaymentOrderStatus.COMPLETED)) {
+
+        if (paymentOrderEntity.getPaymentOrderStatus() == PaymentOrderStatus.COMPLETED) {
             log.error("ERROR, PAYMENT ORDER ALREADY COMPLETED ");
-            // throw new PasarelaPagosException("ERROR, PAYMENT ORDER ALREADY COMPLETED ",
-            // HttpStatus.BAD_REQUEST);
             throw new OrderTransactionException("PG_ALR_COM", "ERROR, PAYMENT ORDER ALREADY COMPLETED ",
                     "complete_payment", HttpStatus.BAD_REQUEST);
         }
-        // find bill data
+
         BillDataEntity billDataEntity = billDataRepository.findByIdPaymentOrder(paymentCompleteDto.getIdPaymentOrder());
         if (billDataEntity == null) {
             log.error("ERROR, BILL DATA NOT FOUND ");
-            // throw new PasarelaPagosException("ERROR, BILL DATA NOT FOUND ",
-            // HttpStatus.NOT_FOUND);
             throw new OrderTransactionException("PG_BILL_404_ERR", "ERROR, BILL DATA NOT FOUND ",
                     "complete_payment", HttpStatus.BAD_REQUEST);
         }
 
-        Date currentate = new Date();
+        Date currentDate = new Date();
         String user = obtenerUsuarioSesion();
 
-        // Completar los pagos
-        completePayments(paymentOrderEntity.getPayments(), paymentCompleteDto.getIdPaymentOrder());
-        paymentOrderEntity.setFechaActualizacion(currentate);
+        completePayments(paymentOrderEntity.getPayments(), paymentCompleteDto.getIdPaymentOrder(), sendEmails);
+
+        paymentOrderEntity.setFechaActualizacion(currentDate);
         paymentOrderEntity.setUsuarioActualizacion(user);
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.COMPLETED);
         paymentOrderRepository.save(paymentOrderEntity);
 
-        cancelMatchingOrderds(paymentOrderEntity.getPayments().get(0).getProductId(),
+        cancelMatchingOrderds(
+                paymentOrderEntity.getPayments().get(0).getProductId(),
                 paymentOrderEntity.getIdentification());
 
-        log.info("SUCCESS: PAYMENT COMPLETE " + paymentCompleteDto.getIdPaymentOrder() + " STARTING BANNER ENROLLMENT");
+        log.info("SUCCESS: PAYMENT COMPLETE {} — STARTING CONFIG PROCESSING",
+                paymentCompleteDto.getIdPaymentOrder());
 
-        // We have to save what happens with banner
-        BannerRecordsEntity bannerRecord = BannerRecordsEntity.builder().billData(billDataEntity)
-                .billDate(LocalDate.now())
-                .build();
-        bannerRecord.setFechaCreacion(currentate);
-        bannerRecord.setUsuarioCreacion(user);
-        bannerRecord = bannerRecordRepository.save(bannerRecord);
+        // Tomamos el primer pago asociado para buscar la configuración
+        PaymentEntity payment = paymentOrderEntity.getPayments().stream()
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No payments associated with order"));
 
-        ObjectMapper m = new ObjectMapper();
+        PaymentConfigEntity configEntity = paymentConfigRepository.findByPayment(payment)
+                .orElseThrow(() -> new IllegalStateException(
+                        "No configuration found for payment: " + payment.getPublicCode()));
+
+        // Obtener configType desde plataformPay.name directamente
+        String configTypeStr = configEntity.getConfigType();
+        PaymentConfigurationEnum configType;
         try {
-
-            // FIXME: Remember that at some point this will apply only for continuing
-            // education
-
-            // This will send the enrollment and save the body
-            ECBannerResDto bannerRes = bannerService
-                    .continuingEducationEnrollment(paymentOrderEntity.getIdPaymentOrder(), bannerRecord);
-
-            // Read again from database since bannerRecord ref will not be preserved by the
-            // service
-            bannerRecord = bannerRecordRepository.findById(bannerRecord.getId()).orElse(null);
-            bannerRecord.setEnrollmentResponse(m.convertValue(bannerRes, new TypeReference<Map<String, Object>>() {
-            }));
-
-            // The request might have http ok status but fail anyway. I hate that
-            if (!bannerRes.getStatus().equals("Success")) {
-                bannerRecord.setRequestStatus(HttpStatus.FAILED_DEPENDENCY.value());
-                bannerRecord = bannerRecordRepository.save(bannerRecord);
-                log.info("BANNER ENROLLMENT FAIL RES: " + m.writeValueAsString(bannerRes));
-                // throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED",
-                // HttpStatus.FAILED_DEPENDENCY);
-                throw new OrderTransactionException("NOVA_ENR_ERR", "ERROR, NOVA FEIGN ENROLLMENT FAILED",
-                        "nova_registration", HttpStatus.FAILED_DEPENDENCY);
-            }
-
-            // Otherwise the enrollment worked
-            bannerRecord.setRequestStatus(HttpStatus.OK.value());
-            bannerRecord.setBannerOrderNumber(new BigInteger(bannerRes.getPayOrder()));
-            bannerRecord = bannerRecordRepository.save(bannerRecord);
-
-            log.info("BANNER ENROLLMENT RES: " + m.writeValueAsString(bannerRes));
-        } catch (FeignException e) {
-            // We might have other type of errors, like internal server error from the api
-            bannerRecord.setRequestStatus(e.status());
-            Map<String, Object> errorResponse;
-            // All this mambo is to be able to save the response even if its not a json
-            try {
-                errorResponse = m.readValue(e.contentUTF8(),
-                        new TypeReference<Map<String, Object>>() {
-                        });
-            } catch (Exception mappingException) {
-                log.info(mappingException.toString());
-                errorResponse = Map.of("error", e.contentUTF8());
-            }
-
-            bannerRecord.setEnrollmentResponse(errorResponse);
-            bannerRecord = bannerRecordRepository.save(bannerRecord);
-
-            log.info("NOVA_COM_ERR - ORDER ID: " + paymentCompleteDto.getIdPaymentOrder() + e.toString());
-            // throw new PasarelaPagosException("ERROR, NOVA FEIGN ENROLLMENT FAILED",
-            // HttpStatus.FAILED_DEPENDENCY);
-            throw new OrderTransactionException("NOVA_COM_ERR", "ERROR, NOVA FEIGN ENROLLMENT FAILED",
-                    "nova_registration", HttpStatus.FAILED_DEPENDENCY);
-        } catch (JsonProcessingException e) {
-            log.info("NOCA_JSON_ERR - ORDER ID: " + paymentCompleteDto.getIdPaymentOrder() + e.toString());
-            throw new OrderTransactionException("NOVA_JSON_ERR", "ERROR, UNEXPECTED ENROLLMENT ERROR",
-                    "nova_registration", HttpStatus.INTERNAL_SERVER_ERROR);
-        } catch (UCuencaException e) {
-            log.info("UC_ERR - ORDER ID: " + paymentCompleteDto.getIdPaymentOrder() + e.toString());
-            throw new OrderTransactionException("UC_ERR", "ERROR, UNEXPECTED UCUENCA ERROR",
-                    "nova_registration", HttpStatus.INTERNAL_SERVER_ERROR);
-        } catch (OrderTransactionException e) {
-            throw e;
-        } catch (Exception e) {
-            log.info("UNX_ERR - ORDER ID: " + paymentCompleteDto.getIdPaymentOrder() +
-                    e.toString());
-            throw new OrderTransactionException("UNX_ERR", "ERROR, UNEXPECTED ERROR",
-                    "nova_registration", HttpStatus.INTERNAL_SERVER_ERROR);
+            configType = PaymentConfigurationEnum.valueOf(configTypeStr);
+        } catch (IllegalArgumentException e) {
+            throw new PasarelaPagosException(
+                    "Invalid config type [" + configTypeStr + "] in plataform_pay for order: " +
+                            paymentOrderEntity.getIdPaymentOrder(),
+                    HttpStatus.INTERNAL_SERVER_ERROR);
         }
+
+        PaymentConfigPostProcessor processor = postProcessors.stream()
+                .filter(p -> p.getConfigType() == configType)
+                .findFirst()
+                .orElseThrow(() -> new PasarelaPagosException(
+                        "No processor found for config: " + configType,
+                        HttpStatus.INTERNAL_SERVER_ERROR));
+
+        processor.process(
+                paymentOrderEntity.getPayments().get(0),
+                null,
+                paymentCompleteDto.getPublicCode(),
+                billDataEntity,
+                new DatosSession());
 
         return paymentOrderMapper.entityToDto(paymentOrderEntity);
     }
@@ -624,20 +605,40 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         // Fetch filtered data from the database
         List<PaymentOrderEntity> orders = findFilteredPayments(statusString, idPlatform, startDate, endDate, originId);
 
-        // Fetch external data for all rows concurrently
-        List<CompletableFuture<NaturalPersonDTO>> futures = orders.stream()
-                .map(order -> fetchExternalDataAsync(order.getIdentification()))
-                .collect(Collectors.toList());
+        // Yes, we do 2 API calls, it was faster and easier at the time, we'll see if
+        // that holds up in the long run
+        List<String> personIdentifications = orders.stream().map(PaymentOrderEntity::getIdentification).distinct()
+                .toList();
+        var basicBatchDTOList = personCom.findByIdentificationsBasicDTO(token, personIdentifications);
+        List<Long> personIdList = basicBatchDTOList.stream().map(NaturalPersonBasicDTO::getNaturalPersonId).toList();
+        List<NaturalPersonDTO> persons = personCom.findByIds(token, personIdList);
 
-        // Wait for all futures to complete
-        CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
-        // Extract results
-        List<NaturalPersonDTO> persons = futures.stream()
-                .map(CompletableFuture::join) // Safe to call join() since all are complete
-                .collect(Collectors.toList());
+        Map<String, NaturalPersonDTO> personsMap = new HashMap<>();
+
+        for (NaturalPersonDTO naturalPerson : persons) {
+            String identification = naturalPerson.getPerson()
+                    .getPersonIdentifications().stream()
+                    .filter((person) -> {
+                        return person.isMain();
+                    })
+                    .findFirst().get().getIdentification();
+            personsMap.put(identification, naturalPerson);
+        }
+
+        // // Fetch external data for all rows concurrently
+        // List<CompletableFuture<NaturalPersonDTO>> futures = orders.stream()
+        // .map(order -> fetchExternalDataAsync(order.getIdentification()))
+        // .collect(Collectors.toList());
+
+        // // Wait for all futures to complete
+        // CompletableFuture.allOf(futures.toArray(new CompletableFuture[0])).join();
+        // // Extract results
+        // List<NaturalPersonDTO> persons = futures.stream()
+        // .map(CompletableFuture::join) // Safe to call join() since all are complete
+        // .collect(Collectors.toList());
 
         // Create the Excel workbook and sheet
-        Workbook workbook = reportService.generateReport(orders, persons, includeJSON);
+        Workbook workbook = reportService.generateReport(orders, personsMap, includeJSON);
 
         // Write the output to a byte array
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -669,6 +670,8 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
 
         couponFetch.fetch("typeCoupon", JoinType.LEFT);
         billFetch.fetch("bannerRecord", JoinType.LEFT);
+        // TODO: this will change once migrate from configs to virtual keys
+        paymentsFetch.fetch("configs", JoinType.LEFT);
 
         List<Predicate> predicates = new ArrayList<>();
 
@@ -737,10 +740,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         }
     }
 
-    private void completePayments(List<PaymentEntity> payments, Long orderId) {
+    private void completePayments(List<PaymentEntity> payments, Long orderId, boolean sendEmails) {
         payments.forEach(payment -> {
             try {
-                paymentService.completePayment(payment, orderId);
+                paymentService.completePayment(payment, orderId, sendEmails);
             } catch (Exception e) {
                 log.error("Error completing payment with ID: {}", payment.getIdPayment(), e);
                 throw new PasarelaPagosException(
@@ -854,6 +857,28 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     public CompletableFuture<NaturalPersonDTO> fetchExternalDataAsync(String identification) {
         try {
             NaturalPersonDTO personData = personCom.searchNaturalPersonByIdentification(identification, token);
+            return CompletableFuture.completedFuture(personData);
+        } catch (Exception e) {
+            // If the request fails, return an empty string
+            return CompletableFuture.completedFuture(null);
+        }
+    }
+
+    @Async
+    public CompletableFuture<List<NaturalPersonBasicDTO>> fetchBasicDTOBatch(List<String> identificationList) {
+        try {
+            List<NaturalPersonBasicDTO> personData = personCom.findByIdentificationsBasicDTO(token, identificationList);
+            return CompletableFuture.completedFuture(personData);
+        } catch (Exception e) {
+            // If the request fails, return an empty string
+            return CompletableFuture.completedFuture(null);
+        }
+    }
+
+    @Async
+    public CompletableFuture<List<NaturalPersonDTO>> fetchNaturalPersonBatch(List<Long> personIdList) {
+        try {
+            List<NaturalPersonDTO> personData = personCom.findByIds(token, personIdList);
             return CompletableFuture.completedFuture(personData);
         } catch (Exception e) {
             // If the request fails, return an empty string
