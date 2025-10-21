@@ -165,7 +165,12 @@ public class GeneralPaymentsReportService implements ExcelReportService {
                     && !studentInfoDTO.getProgramasEstudiante().isEmpty()) {
 
                 ProgramaEstudiante programInfo = studentInfoDTO.getProgramasEstudiante().stream()
-                        .filter((p) -> !p.getCodPeriodoEfec().endsWith("50"))
+                        .filter((p) -> {
+                            String periodString = p.getCodPeriodoEfec();
+                            int periodID = Integer.parseInt(periodString.substring(periodString.length() - 2));
+                            // Periods between 50 and 59 incluse are from the language institute, skip those
+                            return periodID < 50 && periodID > 59;
+                        })
                         .max(Comparator.comparingInt(p -> Integer.parseInt(p.getCodPeriodoEfec())))
                         .orElse(null);
 
