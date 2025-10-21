@@ -165,6 +165,7 @@ public class GeneralPaymentsReportService implements ExcelReportService {
                     && !studentInfoDTO.getProgramasEstudiante().isEmpty()) {
 
                 ProgramaEstudiante programInfo = studentInfoDTO.getProgramasEstudiante().stream()
+                        .filter((p) -> !p.getCodPeriodoEfec().endsWith("50"))
                         .max(Comparator.comparingInt(p -> Integer.parseInt(p.getCodPeriodoEfec())))
                         .orElse(null);
 
