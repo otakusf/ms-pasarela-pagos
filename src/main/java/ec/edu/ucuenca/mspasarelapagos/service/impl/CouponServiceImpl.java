@@ -27,7 +27,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.TypeCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponService;
 import ec.edu.ucuenca.mspasarelapagos.service.OriginService;
 import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.NewAlumniCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.model.Alumni;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import feign.FeignException;
@@ -76,7 +76,7 @@ public class CouponServiceImpl implements CouponService {
     private final OriginRepository originRepository;
     private final CouponCourseRepository couponCourseRepository;
     private final ProductVirtualKeyService productVirtualKeyService;
-    private final NewAlumniCom alumniCom;
+    private final NewPersonCom newPersonCom;
 
     private final List<CouponValidator> validators;
     private Map<Long, CouponValidator> validatorMap;
@@ -459,7 +459,7 @@ public class CouponServiceImpl implements CouponService {
             // .entityTo(alumniCom.getDataAlumni(paymentEntity.getIdentification(), token));
 
             try {
-                Alumni alumni = alumniCom.getAlumni(paymentEntity.getIdentification());
+                Alumni alumni = newPersonCom.getAlumni(paymentEntity.getIdentification());
                 if (alumni.getAlumniId() == null)
                     return false;
                 return true;

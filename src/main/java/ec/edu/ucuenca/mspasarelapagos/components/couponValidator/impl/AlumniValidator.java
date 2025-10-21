@@ -6,7 +6,7 @@ import ec.edu.ucuenca.mspasarelapagos.components.couponValidator.CouponValidator
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.ResourceNotFoundException;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.NewAlumniCom;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alumni.model.Alumni;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
@@ -17,7 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class AlumniValidator implements CouponValidator {
 
-    private final NewAlumniCom alumniCom;
+    private final NewPersonCom newPersonCom;
 
     @Override
     public Long getTypeId() {
@@ -30,7 +30,7 @@ public class AlumniValidator implements CouponValidator {
         log.info("VALIDATING ALUMNI COUPON: " + coupon.getCode() + " " + "PAYMENT ID - " + payment.getIdPayment());
 
         try {
-            Alumni alumni = alumniCom.getAlumni(payment.getIdentification());
+            Alumni alumni = newPersonCom.getAlumni(payment.getIdentification());
             if (alumni.getAlumniId() == null)
                 return false;
             return true;
