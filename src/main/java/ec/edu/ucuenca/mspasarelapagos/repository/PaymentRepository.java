@@ -88,6 +88,10 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
     @Query(value = "select p from PaymentEntity p where p.estaActivo ='S' and p.product = :virtualKey")
     List<PaymentEntity> ListPaymentsByVirtualKey(@Param("virtualKey") ProductVirtualKeyEntity virtualKey);
 
+    @Query(value = "select p from PaymentEntity p where p.estaActivo ='S' and p.product = :virtualKey and p.identification = :identification")
+    List<PaymentEntity> listPaymentsByIdentificationAndVirtualKey(@Param("identification") String identification,
+            @Param("virtualKey") ProductVirtualKeyEntity virtualKey);
+
     /**
      * Method that returns payments by identification where PaymentStatus is
      * PENDING,
@@ -128,18 +132,20 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
             "AND p.vigent < CURRENT_DATE")
     List<PaymentEntity> findExpiredPayments();
 
-    @Query(value = """
-            SELECT p.* FROM payment p
-            JOIN (
-                SELECT * FROM payment_configuration pc
-                WHERE pc.config @> CAST(:config AS jsonb)
-            ) pc ON p.id_payment = pc.payment_id
-            WHERE p.payment_status IN ('PENDING','REVIEW', 'COMPLETED', 'APPEAL_UNDER_REVIEW', 'ON_APPEAL')
-            AND p.identification = :identification
-            AND p.product_id = :productId
-            """, nativeQuery = true)
-    List<PaymentEntity> findPaymentsByIdentificationAndProductId(String identification, String productId,
-            String config);
+    // @Query(value = """
+    // SELECT p.* FROM payment p
+    // JOIN (
+    // SELECT * FROM payment_configuration pc
+    // WHERE pc.config @> CAST(:config AS jsonb)
+    // ) pc ON p.id_payment = pc.payment_id
+    // WHERE p.payment_status IN ('PENDING','REVIEW', 'COMPLETED',
+    // 'APPEAL_UNDER_REVIEW', 'ON_APPEAL')
+    // AND p.identification = :identification
+    // AND p.product_id = :productId
+    // """, nativeQuery = true)
+    // List<PaymentEntity> findPaymentsByIdentificationAndProductId(String
+    // identification, String productId,
+    // String config);
     // @Query(value = """
     // SELECT p.* FROM payment p
     // WHERE p.payment_status IN ('PENDING','REVIEW', 'COMPLETED',

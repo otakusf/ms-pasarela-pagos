@@ -3,7 +3,7 @@ package ec.edu.ucuenca.mspasarelapagos.controller;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
-import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.ProductVirtualKeyBodyDTO;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -161,23 +161,23 @@ public class PaymentController {
         return ResponseEntity.ok().body("Payments and orders set to expired state");
     }
 
-    @GetMapping("/findPaymentByIdentificationAndProduct/{identification}/{productId}")
+    @GetMapping("/findPaymentByIdentificationAndProduct/{identification}")
     public ResponseEntity<List<PaymentDto>> findPaymentByIdentificationAndProduct(@PathVariable String identification,
-            @PathVariable String productId, @RequestParam(required = true) String configB64Json) {
+            @RequestParam(required = true) String configB64Json) {
         // 1. Decode Base64 string
         byte[] decodedBytes = Base64.getDecoder().decode(configB64Json);
         String json = new String(decodedBytes, StandardCharsets.UTF_8);
-        PaymentConfiguration config = null;
+        ProductVirtualKeyBodyDTO config = null;
 
         try {
             // 2. Deserialize to polymorphic type using Jackson
             ObjectMapper mapper = new ObjectMapper();
-            config = mapper.readValue(json, PaymentConfiguration.class);
+            config = mapper.readValue(json, ProductVirtualKeyBodyDTO.class);
         } catch (JsonProcessingException e) {
             throw new PasarelaPagosException("ERROR: CONFIG PARAMETER IS NOT A VALID JSON", HttpStatus.BAD_REQUEST);
         }
 
-        List<PaymentDto> payments = paymentService.findPaymentByIdentificationAndProduct(identification, productId,
+        List<PaymentDto> payments = paymentService.findPaymentByIdentificationAndProduct(identification,
                 config);
         return ResponseEntity.ok().body(payments);
     }

@@ -43,6 +43,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDataInformationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.ProductVirtualKeyBodyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponCourseEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
@@ -698,88 +699,96 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public void createPaymentsPendingByIdentificationByNova(String bannerId, String cedula) {
         log.info("Buscando y creando pagos pendientes por Banner ID: {}", bannerId);
+        // Sorry jhonatan;
+        return;
 
-        List<BannerFinancialTransaction> outstandingDebts = bannerFinancialTransactionService
-                .getTransactionsTypeCWithoutReceiptByBannerId(bannerId);
+        // List<BannerFinancialTransaction> outstandingDebts =
+        // bannerFinancialTransactionService
+        // .getTransactionsTypeCWithoutReceiptByBannerId(bannerId);
 
-        log.info("Deudas encontradas: {}", outstandingDebts.size());
+        // log.info("Deudas encontradas: {}", outstandingDebts.size());
 
-        for (BannerFinancialTransaction debt : outstandingDebts) {
-            String productId = debt.getTransferNumber() + "-" + debt.getBannerId();
+        // for (BannerFinancialTransaction debt : outstandingDebts) {
+        // String productId = debt.getTransferNumber() + "-" + debt.getBannerId();
 
-            Optional<LocalDateTime> maxDateOpt = configurationBannerPaymentOrdersService
-                    .getMaxDateIfAfterNowByTermCode(debt.getTermCode());
+        // Optional<LocalDateTime> maxDateOpt = configurationBannerPaymentOrdersService
+        // .getMaxDateIfAfterNowByTermCode(debt.getTermCode());
 
-            if (maxDateOpt.isEmpty()) {
-                log.info("Fecha máxima para termCode={} vencida. Omitiendo deuda: {}", debt.getTermCode(), productId);
-                continue;
-            }
+        // if (maxDateOpt.isEmpty()) {
+        // log.info("Fecha máxima para termCode={} vencida. Omitiendo deuda: {}",
+        // debt.getTermCode(), productId);
+        // continue;
+        // }
 
-            NovaPaymentConfiguration config = new NovaPaymentConfiguration();
-            config.setTermCode(debt.getTermCode());
-            config.setBannerId(bannerId);
-            config.setTransferNumber(debt.getTransferNumber());
-            config.setConfigType(PaymentConfigurationEnum.NOVA_PAYMENT.name());
+        // NovaPaymentConfiguration config = new NovaPaymentConfiguration();
+        // config.setTermCode(debt.getTermCode());
+        // config.setBannerId(bannerId);
+        // config.setTransferNumber(debt.getTransferNumber());
+        // config.setConfigType(PaymentConfigurationEnum.NOVA_PAYMENT.name());
 
-            String configJson;
-            try {
-                ObjectMapper mapper = new ObjectMapper();
-                configJson = mapper.writeValueAsString(config);
-            } catch (Exception e) {
-                throw new RuntimeException("Error serializando configuración a JSON", e);
-            }
+        // String configJson;
+        // try {
+        // ObjectMapper mapper = new ObjectMapper();
+        // configJson = mapper.writeValueAsString(config);
+        // } catch (Exception e) {
+        // throw new RuntimeException("Error serializando configuración a JSON", e);
+        // }
 
-            List<PaymentEntity> existingPayments = paymentRepository.findPaymentsByIdentificationAndProductId(cedula,
-                    productId, configJson);
+        // List<PaymentEntity> existingPayments =
+        // paymentRepository.findPaymentsByIdentificationAndProductId(cedula,
+        // productId, configJson);
 
-            boolean alreadyExists = existingPayments.stream()
-                    .anyMatch(p -> ("S".equals(p.getEstaActivo())) &&
-                            (PaymentStatus.PENDING.equals(p.getPaymentStatus()) ||
-                                    PaymentStatus.COMPLETED.equals(p.getPaymentStatus())));
+        // boolean alreadyExists = existingPayments.stream()
+        // .anyMatch(p -> ("S".equals(p.getEstaActivo())) &&
+        // (PaymentStatus.PENDING.equals(p.getPaymentStatus()) ||
+        // PaymentStatus.COMPLETED.equals(p.getPaymentStatus())));
 
-            if (alreadyExists) {
-                log.info("Ya existe un Payment con estado PENDING o COMPLETED para deuda: {}. No se crea uno nuevo.",
-                        productId);
-                continue;
-            }
+        // if (alreadyExists) {
+        // log.info("Ya existe un Payment con estado PENDING o COMPLETED para deuda: {}.
+        // No se crea uno nuevo.",
+        // productId);
+        // continue;
+        // }
 
-            log.info("Creando nuevo Payment para deuda: {}", productId);
+        // log.info("Creando nuevo Payment para deuda: {}", productId);
 
-            OriginEntity origin = originRepository.findByIdOrigin(4L);
+        // OriginEntity origin = originRepository.findByIdOrigin(4L);
 
-            BigDecimal amount = BigDecimal.valueOf(debt.getAmount());
-            String usuario = "system";
-            NaturalPersonDetailDTO person = personCom.searchNaturalPersonDetailByIdentification(cedula, token);
+        // BigDecimal amount = BigDecimal.valueOf(debt.getAmount());
+        // String usuario = "system";
+        // NaturalPersonDetailDTO person =
+        // personCom.searchNaturalPersonDetailByIdentification(cedula, token);
 
-            PaymentEntity paymentEntity = setPaymentNew(
-                    cedula,
-                    person.getPersonId(),
-                    PaymentStatus.PENDING,
-                    origin,
-                    amount,
-                    BigDecimal.ZERO,
-                    amount,
-                    maxDateOpt.get(),
-                    usuario,
-                    debt.getDescription());
+        // PaymentEntity paymentEntity = setPaymentNew(
+        // cedula,
+        // person.getPersonId(),
+        // PaymentStatus.PENDING,
+        // origin,
+        // amount,
+        // BigDecimal.ZERO,
+        // amount,
+        // maxDateOpt.get(),
+        // usuario,
+        // debt.getDescription());
 
-            paymentEntity = paymentRepository.save(paymentEntity);
+        // paymentEntity = paymentRepository.save(paymentEntity);
 
-            PaymentConfigEntity configEntity = PaymentConfigEntity.builder()
-                    .payment(paymentEntity)
-                    .configType(PaymentConfigurationEnum.NOVA_PAYMENT.name())
-                    .config(config)
-                    .build();
+        // PaymentConfigEntity configEntity = PaymentConfigEntity.builder()
+        // .payment(paymentEntity)
+        // .configType(PaymentConfigurationEnum.NOVA_PAYMENT.name())
+        // .config(config)
+        // .build();
 
-            configEntity.setFechaCreacion(new Date());
-            configEntity.setUsuarioCreacion(usuario);
+        // configEntity.setFechaCreacion(new Date());
+        // configEntity.setUsuarioCreacion(usuario);
 
-            paymentConfigRepository.save(configEntity);
+        // paymentConfigRepository.save(configEntity);
 
-            log.info("Payment creado con ID: {}", paymentEntity.getIdPayment());
-        }
+        // log.info("Payment creado con ID: {}", paymentEntity.getIdPayment());
+        // }
 
-        log.info("Proceso de creación de pagos finalizado para bannerId={}", bannerId);
+        // log.info("Proceso de creación de pagos finalizado para bannerId={}",
+        // bannerId);
     }
 
     @Override
@@ -985,20 +994,28 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public List<PaymentDto> findPaymentByIdentificationAndProduct(String identification, String productId,
-            PaymentConfiguration config) {
+    public List<PaymentDto> findPaymentByIdentificationAndProduct(String identification,
+            ProductVirtualKeyBodyDTO keyBodyDTO) {
 
-        ObjectMapper mapper = new ObjectMapper();
-        String configJson = "{}";
-        try {
-            configJson = mapper.writeValueAsString(config);
-        } catch (JsonProcessingException e) {
-            log.info("ERROR: IF YOU ARE WATCHING THIS, A COSMIC RAY FLIPPED A BIT OR SOMETHING");
+        // ObjectMapper mapper = new ObjectMapper();
+        // String configJson = "{}";
+        // try {
+        // configJson = mapper.writeValueAsString(config);
+        // } catch (JsonProcessingException e) {
+        // log.info("ERROR: IF YOU ARE WATCHING THIS, A COSMIC RAY FLIPPED A BIT OR
+        // SOMETHING");
+        // throw new PasarelaPagosException("No existe pago relacionado a matricula",
+        // HttpStatus.NOT_FOUND);
+        // }
+        ProductVirtualKeyBody keyBody = virtualKeyMapper.toKeyBody(keyBodyDTO);
+        ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService.getVirtualKey(keyBody);
+
+        if (virtualKeyEntity == null) {
             throw new PasarelaPagosException("No existe pago relacionado a matricula", HttpStatus.NOT_FOUND);
         }
 
-        List<PaymentEntity> payments = paymentRepository.findPaymentsByIdentificationAndProductId(identification,
-                productId, configJson);
+        List<PaymentEntity> payments = paymentRepository.listPaymentsByIdentificationAndVirtualKey(identification,
+                virtualKeyEntity);
         // List<PaymentEntity> payments =
         // paymentRepository.findPaymentsByIdentificationAndProductId(identification,
         // productId);
