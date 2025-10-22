@@ -62,11 +62,6 @@ public class PaymentDto {
      */
     @NotNull(message = "THE ID ORIGIN IS REQUIRED")
     private OriginDto origin;
-    /**
-     * id course relation with payment
-     */
-    // @NotNull(message = "THE ID PRODUCT IS REQUIRED")
-    // private String productId;
 
     @NotNull(message = "THE PRODUCT NAME IS REQUIRED")
     private String productName;

@@ -63,8 +63,7 @@ public class CouponCourseEntity extends Auditoria implements Serializable {
         @NotNull
         @ManyToOne(fetch = FetchType.LAZY)
         @JoinColumn(name = "product_id", nullable = false, foreignKey = @ForeignKey(name = "fk_virtual_key"))
-        private ProductVirtualKeyEntity productId;
-        // private String productId;
+        private ProductVirtualKeyEntity product;
 
         /**
          * person limit of coupon by course

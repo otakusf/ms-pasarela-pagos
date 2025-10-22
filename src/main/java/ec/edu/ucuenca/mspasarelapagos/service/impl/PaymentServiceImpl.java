@@ -242,26 +242,6 @@ public class PaymentServiceImpl implements PaymentService {
                 PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                         .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
 
-                // NovaCourseConfiguration config = (NovaCourseConfiguration)
-                // paymentEntity.getConfigs().get(0)
-                // .getConfig();
-
-                // NovaCourseConfiguration config = (NovaCourseConfiguration)
-                // paymentEntity.getConfigs().iterator().next()
-                // .getConfig();
-
-                // Map<String, Object> keyBody = new HashMap<>();
-                // keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
-                // keyBody.put("crn", paymentEntity.getProductId());
-                // keyBody.put("lvlCode", config.getLvlCode());
-                // keyBody.put("termCode", config.getTermCode());
-                // keyBody.put("programCode", config.getProgramCode());
-
-                // ProductVirtualKeyEntity productVirtualKeyEntity =
-                // productVirtualKeyService.getOrCreateVirtualKey(
-                // paymentEntity.getOrigin().getIdOrigin(),
-                // keyBody);
-
                 ProductVirtualKeyEntity productVirtualKeyEntity = paymentEntity.getProduct();
 
                 if (paymentCouponEntity != null) {
@@ -351,19 +331,6 @@ public class PaymentServiceImpl implements PaymentService {
                             .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
                     PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
-
-                    // NovaCourseConfiguration config = (NovaCourseConfiguration)
-                    // paymentEntity.getConfigs().get(0)
-                    // .getConfig();
-                    // NovaCourseConfiguration config = (NovaCourseConfiguration)
-                    // paymentEntity.getConfigs().iterator()
-                    // .next()
-                    // .getConfig();
-
-                    // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
-                    // ContinuingEducationCourse courseOfferDTO =
-                    // ((ArrayList<ContinuingEducationCourse>) bannerCom
-                    // .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);
 
                     NovaCourseKeyBody keyBody = (NovaCourseKeyBody) paymentEntity.getProduct().getKeyBody();
                     ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) componentsBannerCom
@@ -504,7 +471,6 @@ public class PaymentServiceImpl implements PaymentService {
      * @param totalAmount
      * @param vigent
      * @param usuario
-     * @param productId
      * @param productName
      * @return PaymentEntity
      */
@@ -524,7 +490,6 @@ public class PaymentServiceImpl implements PaymentService {
         paymentEntity.setVigent(vigent);
         paymentEntity.setFechaCreacion(new Date());
         paymentEntity.setUsuarioCreacion(usuario);
-        // paymentEntity.setProductId(productId);
         paymentEntity.setProductName(productName);
         paymentEntity.setEstaActivo("S");
         return paymentEntity;
@@ -646,24 +611,6 @@ public class PaymentServiceImpl implements PaymentService {
                 throw new PasarelaPagosException(
                         "ERROR, PAYMENT Is NOT PENDING", HttpStatus.BAD_REQUEST);
             }
-
-            // NovaCourseConfiguration config = (NovaCourseConfiguration)
-            // paymentEntity.getConfigs().get(0)
-            // .getConfig();
-
-            // NovaCourseConfiguration config = (NovaCourseConfiguration)
-            // paymentEntity.getConfigs().iterator()
-            // .next()
-            // .getConfig();
-
-            // Map<String, Object> keyBody = new HashMap<>();
-            // keyBody.put("configType", config.getConfigType());
-            // keyBody.put("crn", paymentEntity.getProductId());
-            // keyBody.put("lvlCode", config.getLvlCode());
-            // keyBody.put("termCode", config.getTermCode());
-            // keyBody.put("programCode", config.getProgramCode());
-            // ProductVirtualKeyEntity virtualKey = productVirtualKeyService
-            // .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
 
             ProductVirtualKeyEntity virtualKey = paymentEntity.getProduct();
             PaymentCouponEntity paymentCouponEntity = paymentCouponRepository.findPaymentCouponByIdPayment(paymentId);
@@ -821,24 +768,6 @@ public class PaymentServiceImpl implements PaymentService {
         PaymentCouponEntity paymentCouponEntity = paymentCouponRepository
                 .findPaymentCouponByIdPayment(paymentEntity.getIdPayment());
 
-        // NovaCourseConfiguration config = (NovaCourseConfiguration)
-        // paymentEntity.getConfigs().get(0)
-        // .getConfig();
-
-        // NovaCourseConfiguration config = (NovaCourseConfiguration)
-        // paymentEntity.getConfigs().iterator()
-        // .next()
-        // .getConfig();
-
-        // Map<String, Object> keyBody = new HashMap<>();
-        // keyBody.put("configType", config.getConfigType());
-        // keyBody.put("crn", paymentEntity.getProductId());
-        // keyBody.put("lvlCode", config.getLvlCode());
-        // keyBody.put("termCode", config.getTermCode());
-        // keyBody.put("programCode", config.getProgramCode());
-        // ProductVirtualKeyEntity virtualKey = productVirtualKeyService
-        // .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
-
         ProductVirtualKeyEntity virtualKey = paymentEntity.getProduct();
 
         // If the payment had a coupon applied we have to remove it
@@ -892,20 +821,6 @@ public class PaymentServiceImpl implements PaymentService {
 
                     // Guardar los cambios en el repositorio
                     PaymentEntity entity = paymentRepository.save(payment);
-                    // NovaCourseConfiguration config = (NovaCourseConfiguration)
-                    // entity.getConfigs().get(0)
-                    // .getConfig();
-
-                    // NovaCourseConfiguration config = (NovaCourseConfiguration)
-                    // entity.getConfigs().iterator()
-                    // .next()
-                    // .getConfig();
-
-                    // Enviar notificación por correo electrónico
-                    // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
-                    // ContinuingEducationCourse courseOfferDTO =
-                    // ((ArrayList<ContinuingEducationCourse>) bannerCom
-                    // .getCourseByCRN(config.getTermCode(), payment.getProductId())).get(0);
 
                     NovaCourseKeyBody keyBody = (NovaCourseKeyBody) entity.getProduct().getKeyBody();
                     ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) componentsBannerCom
@@ -947,18 +862,6 @@ public class PaymentServiceImpl implements PaymentService {
                 .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
         paymentEntity = paymentRepository.save(paymentEntity);
-        // NovaCourseConfiguration config = (NovaCourseConfiguration)
-        // paymentEntity.getConfigs().get(0)
-        // .getConfig();
-        // NovaCourseConfiguration config = (NovaCourseConfiguration)
-        // paymentEntity.getConfigs().iterator()
-        // .next()
-        // .getConfig();
-
-        // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
-        // ContinuingEducationCourse courseOfferDTO =
-        // ((ArrayList<ContinuingEducationCourse>) bannerCom
-        // .getCourseByCRN(config.getTermCode(), paymentEntity.getProductId())).get(0);
 
         NovaCourseKeyBody keyBody = (NovaCourseKeyBody) paymentEntity.getProduct().getKeyBody();
         ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) componentsBannerCom
@@ -1005,16 +908,6 @@ public class PaymentServiceImpl implements PaymentService {
     public List<PaymentDto> findPaymentByIdentificationAndProduct(String identification,
             ProductVirtualKeyBodyDTO keyBodyDTO) {
 
-        // ObjectMapper mapper = new ObjectMapper();
-        // String configJson = "{}";
-        // try {
-        // configJson = mapper.writeValueAsString(config);
-        // } catch (JsonProcessingException e) {
-        // log.info("ERROR: IF YOU ARE WATCHING THIS, A COSMIC RAY FLIPPED A BIT OR
-        // SOMETHING");
-        // throw new PasarelaPagosException("No existe pago relacionado a matricula",
-        // HttpStatus.NOT_FOUND);
-        // }
         ProductVirtualKeyBody keyBody = virtualKeyMapper.toKeyBody(keyBodyDTO);
         ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService.getVirtualKey(keyBody);
 
@@ -1024,10 +917,7 @@ public class PaymentServiceImpl implements PaymentService {
 
         List<PaymentEntity> payments = paymentRepository.listPaymentsByIdentificationAndVirtualKey(identification,
                 virtualKeyEntity);
-        // List<PaymentEntity> payments =
-        // paymentRepository.findPaymentsByIdentificationAndProductId(identification,
-        // productId);
-        System.out.println(payments.size());
+
         if (payments.size() == 0)
             throw new PasarelaPagosException("No existe pago relacionado a matricula", HttpStatus.NOT_FOUND);
 
@@ -1035,22 +925,26 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public Integer getAviableSeats(Integer crn, String periodo) {
+    public Integer getAviableSeats(String crn, String periodo) {
 
         // System.out.println("before banner");
         List<ContinuingEducationCourse> courses;
         // Obtener los cursos activos del periodo de educación continua
         try {
             // courses = bannerCom.getActiveCRN(periodo);
-            courses = componentsBannerCom.getCourseByCRN(periodo, crn.toString());
-            System.out.println("after banner");
+            courses = componentsBannerCom.getCourseByCRN(periodo, crn);
         } catch (Exception e) {
             System.out.println(e);
             throw e;
         }
 
+        if (courses.size() == 0) {
+            throw new PasarelaPagosException("El curso no existe o el CRN es incorrecto",
+                    HttpStatus.NOT_FOUND);
+        }
+
         Map<String, String> criteriaMap = new HashMap<>();
-        criteriaMap.put("crn", crn.toString());
+        criteriaMap.put("crn", crn);
         criteriaMap.put("periodo", periodo);
 
         // Convert the map to a JSON string
@@ -1065,26 +959,12 @@ public class PaymentServiceImpl implements PaymentService {
         // URL-encode the JSON
         String criteria = URLEncoder.encode(json, StandardCharsets.UTF_8);
 
-        // var info = bannerCom.getInformacionEstudiante(criteria, "bearer " +
-        // bannerToken,
-        // "application/vnd.hedtech.integration.v1.0.0+json",
-        // "application/json;charset=utf-8");
-
+        ContinuingEducationCourse course = courses.get(0);
         var auxInfo = bannerCom.getAuxCourseInfo(criteria, "", "application/vnd.hedtech.integration.v1.0.0+json",
                 "application/json;charset=utf-8").get(0);
 
-        // Buscar el curso correspondiente al `productId`
-        // ContinuingEducationCourse course = courses.stream()
-        // .filter(c -> c.getCrn().equals(productId))
-        // .findFirst()
-        // .orElseThrow(() -> new PasarelaPagosException("El curso no existe o el CRN es
-        // incorrecto",
-        // HttpStatus.NOT_FOUND));
-
-        ContinuingEducationCourse course = courses.get(0);
-
         NovaCourseKeyBody courseKeyBody = NovaCourseKeyBody.builder()
-                .crn(crn.toString())
+                .crn(crn)
                 .termCode(periodo)
                 .lvlCode(auxInfo.getCodigoNivel())
                 .programCode(auxInfo.getPrograma())

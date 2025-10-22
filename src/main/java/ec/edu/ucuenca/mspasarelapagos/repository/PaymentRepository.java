@@ -132,30 +132,6 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
                         "AND p.vigent < CURRENT_DATE")
         List<PaymentEntity> findExpiredPayments();
 
-        // @Query(value = """
-        // SELECT p.* FROM payment p
-        // JOIN (
-        // SELECT * FROM payment_configuration pc
-        // WHERE pc.config @> CAST(:config AS jsonb)
-        // ) pc ON p.id_payment = pc.payment_id
-        // WHERE p.payment_status IN ('PENDING','REVIEW', 'COMPLETED',
-        // 'APPEAL_UNDER_REVIEW', 'ON_APPEAL')
-        // AND p.identification = :identification
-        // AND p.product_id = :productId
-        // """, nativeQuery = true)
-        // List<PaymentEntity> findPaymentsByIdentificationAndProductId(String
-        // identification, String productId,
-        // String config);
-        // @Query(value = """
-        // SELECT p.* FROM payment p
-        // WHERE p.payment_status IN ('PENDING','REVIEW', 'COMPLETED',
-        // 'APPEAL_UNDER_REVIEW', 'ON_APPEAL')
-        // AND p.identification = :identification
-        // AND p.product_id = :productId
-        // """, nativeQuery = true)
-        // List<PaymentEntity> findPaymentsByIdentificationAndProductId(String
-        // identification, String productId);
-
         @Query("SELECT p FROM PaymentEntity p WHERE p.paymentStatus IN(" +
                         "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.REVIEW, " +
                         "ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus.ON_APPEAL, " +

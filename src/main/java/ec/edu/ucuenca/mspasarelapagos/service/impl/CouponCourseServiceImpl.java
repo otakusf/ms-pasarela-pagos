@@ -133,7 +133,6 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             // this will trigger intialization so the originId is not null when serializing
             // json
             CouponCourseDto dto = couponCourseMapper.entityTo(couponCourseEntity);
-            // dto.setProductId((String) productKeyBody.get("crn"));
             dto.setProduct(productKeyBodyDTO);
             return dto;
 
@@ -287,7 +286,6 @@ public class CouponCourseServiceImpl implements CouponCourseService {
                     .entityTo(couponCourseRepository.save(couponCourseEntity));
 
             couponCourseNew.setProduct(couponCourseUpdate.getProduct());
-            // couponCourseNew.setProductId(couponCourseUpdate.getProductId());
             log.info("SUCCESS UPDATE COUPON COURSE WITH ID: " + couponCourseNew.getIdCouponCourse());
             return couponCourseNew;
         } catch (MapperException exe) {
@@ -315,7 +313,7 @@ public class CouponCourseServiceImpl implements CouponCourseService {
             int personLimit, Boolean autoApply) {
         CouponCourseEntity couponCourseEntity = new CouponCourseEntity();
         couponCourseEntity.setCoupon(couponEntity);
-        couponCourseEntity.setProductId(productKey);
+        couponCourseEntity.setProduct(productKey);
         couponCourseEntity.setPersonLimit(personLimit);
         couponCourseEntity.setAutoApply(autoApply);
         couponCourseEntity.setFechaCreacion(new Date());
@@ -352,19 +350,16 @@ public class CouponCourseServiceImpl implements CouponCourseService {
                 // keyBody);
 
                 ProductVirtualKeyBodyDTO product = virtualKeyMapper
-                        .toKeyBodyDTO(couponCourseEntity.getProductId().getKeyBody());
+                        .toKeyBodyDTO(couponCourseEntity.getProduct().getKeyBody());
 
                 CouponCourseListDto couponCourse = couponCourseMapper.entityCourseTo(couponCourseEntity);
                 couponCourse.setCouponUsed(false);
-
-                // This is a dangerous cast
-                // couponCourse.setProductId(couponCourseEntity.getProductId().getKeyBody().get("crn").toString());
                 couponCourse.setProduct(product);
 
                 // Check which course the coupon was used for
                 // First we need to know the payments made for the course
                 List<PaymentEntity> paymentsList = paymentRepository
-                        .ListPaymentsByVirtualKey(couponCourseEntity.getProductId());
+                        .ListPaymentsByVirtualKey(couponCourseEntity.getProduct());
 
                 // Now we want to know if a relationship exist between the coupon and the
                 // payment

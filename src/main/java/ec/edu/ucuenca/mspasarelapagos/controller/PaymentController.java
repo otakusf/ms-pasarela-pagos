@@ -182,9 +182,9 @@ public class PaymentController {
         return ResponseEntity.ok().body(payments);
     }
 
-    @GetMapping("/getAviableSeats/{periodo}/{productId}")
-    public ResponseEntity<Integer> getAviableSeats(@PathVariable String periodo, @PathVariable Integer productId) {
-        Integer aviableSeats = paymentService.getAviableSeats(productId, periodo);
+    @GetMapping("/getAviableSeats/{periodo}/{crn}")
+    public ResponseEntity<Integer> getAviableSeats(@PathVariable String periodo, @PathVariable String crn) {
+        Integer aviableSeats = paymentService.getAviableSeats(crn, periodo);
         return ResponseEntity.ok().body(aviableSeats);
     }
 

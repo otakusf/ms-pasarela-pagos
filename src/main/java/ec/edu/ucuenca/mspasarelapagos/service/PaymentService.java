@@ -134,6 +134,6 @@ public interface PaymentService {
         List<PaymentDto> findPaymentByIdentificationAndProduct(String identification,
                         ProductVirtualKeyBodyDTO keyBody);
 
-        Integer getAviableSeats(Integer productId, String periodo);
+        Integer getAviableSeats(String crn, String periodo);
 
 }

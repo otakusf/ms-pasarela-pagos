@@ -82,14 +82,6 @@ public class PaymentEntity extends Auditoria implements Serializable {
     private String identification;
 
     /**
-     * id course related with payment
-     */
-    // @Comment("Id product related with payment")
-    // @Column(name = "product_id")
-    // @NotNull
-    // private String productId;
-
-    /**
      * name by course related with payment
      */
     @Comment("Name product related with payment")
@@ -164,15 +156,6 @@ public class PaymentEntity extends Auditoria implements Serializable {
     @JoinColumn(name = "payment_order_id")
     @JsonBackReference
     private PaymentOrderEntity paymentOrder;
-
-    // GIANT NOTE: This is a list just to keep consistent the database
-    // relationships. In reality we should have only one config at a time
-    // @Comment("List of configs")
-    // @Where(clause = "esta_activo = 'S'")
-    // @OneToMany(mappedBy = "payment", cascade = CascadeType.ALL, fetch =
-    // FetchType.LAZY)
-    // @JsonManagedReference
-    // private Set<PaymentConfigEntity> configs;
 
     @Comment("Course ID related with coupon")
     @NotNull

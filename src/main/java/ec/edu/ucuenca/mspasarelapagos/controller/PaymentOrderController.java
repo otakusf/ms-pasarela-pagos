@@ -57,7 +57,7 @@ public class PaymentOrderController {
     }
 
     @GetMapping("/findContinuingEducationPaymentOrderByPaymentId/{paymentId}")
-    public ResponseEntity<PaymentOrderDto> findContinuingEducationPaymentOrderByProductId(
+    public ResponseEntity<PaymentOrderDto> findContinuingEducationPaymentOrderByPaymentId(
             @PathVariable Long paymentId) {
         PaymentOrderDto paymentOrder = paymentOrderService
                 .findPaymentOrderContinuingEducationByPaymentId(paymentId);

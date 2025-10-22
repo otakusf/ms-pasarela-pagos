@@ -208,44 +208,6 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
         return couponEntity;
     }
 
-    // /**
-    // * Method that return coupon course entity if exist
-    // *
-    // * @param couponEntity
-    // * @param paymentEntity
-    // * @return coupon course entity
-    // */
-    // private CouponCourseEntity getCouponCourseEntity(CouponEntity couponEntity,
-    // PaymentEntity paymentEntity) {
-
-    // NovaCourseConfiguration config = (NovaCourseConfiguration)
-    // paymentEntity.getConfigs().get(0).getConfig();
-
-    // NovaCourseConfiguration config = (NovaCourseConfiguration)
-    // paymentEntity.getConfigs().iterator().next()
-    // .getConfig();
-
-    // Map<String, Object> keyBody = new HashMap<>();
-    // keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
-    // keyBody.put("crn", paymentEntity.getProductId());
-    // keyBody.put("lvlCode", "EC");
-    // keyBody.put("termCode", "202500");
-    // keyBody.put("programCode", config.getProgramCode());
-
-    // ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService
-    // .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
-
-    // if (virtualKeyEntity == null)
-    // return null;
-
-    // CouponCourseEntity couponCourseEntity = couponCourseRepository
-    // .findByCourseIdAndCoupon(virtualKeyEntity, couponEntity);
-    // if (couponCourseEntity != null && couponCourseEntity.getPersonLimit() > 0) {
-    // return couponCourseEntity;
-    // }
-    // return null;
-    // }
-
     /**
      * Method that create payment coupon with validation
      * 
@@ -257,21 +219,6 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
     private PaymentCouponDto createPaymentWithValidation(Long idPayment, Long idCoupon, PaymentEntity paymentEntity) {
         if (paymentCouponRepository.findPaymentCouponByIdPayment(idPayment) == null) {
             CouponEntity couponEntity = getCouponEntity(idCoupon);
-            // CouponCourseEntity couponCourseEntity = getCouponCourseEntity(couponEntity,
-            // paymentEntity);
-            //
-            // NovaCourseConfiguration config = (NovaCourseConfiguration)
-            // paymentEntity.getConfigs().get(0).getConfig();
-            // NovaCourseConfiguration config = (NovaCourseConfiguration)
-            // paymentEntity.getConfigs().iterator().next()
-            // .getConfig();
-
-            // Map<String, Object> keyBody = new HashMap<>();
-            // keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
-            // keyBody.put("crn", paymentEntity.getProductId());
-            // keyBody.put("lvlCode", config.getLvlCode());
-            // keyBody.put("termCode", config.getTermCode());
-            // keyBody.put("programCode", config.getProgramCode());
 
             ProductVirtualKeyEntity virtualKeyEntity = paymentEntity.getProduct();
 

@@ -729,7 +729,7 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     private void cancelMatchingOrderds(ProductVirtualKeyEntity product, String identification) {
 
         List<PaymentOrderEntity> orders = this.paymentOrderRepository
-                .findByIdentificationAndProductIdAndStatus(identification, product, PaymentOrderStatus.PENDING);
+                .findByIdentificationAndProductAndStatus(identification, product, PaymentOrderStatus.PENDING);
         orders.forEach(paymentOrderEntity -> {
             try {
                 paymentOrderEntity.setFechaActualizacion(new Date());

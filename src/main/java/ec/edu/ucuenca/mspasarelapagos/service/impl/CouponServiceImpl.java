@@ -236,23 +236,6 @@ public class CouponServiceImpl implements CouponService {
             throw new PasarelaPagosException("ERROR, COUPON NOT FOUND OR NOT VIGENT", HttpStatus.NOT_FOUND);
         } else {
 
-            // NovaCourseConfiguration config = (NovaCourseConfiguration)
-            // paymentEntity.getConfigs().get(0).getConfig();
-            // NovaCourseConfiguration config = (NovaCourseConfiguration)
-            // paymentEntity.getConfigs().iterator().next()
-            // .getConfig();
-
-            // Map<String, Object> keyBody = new HashMap<>();
-            // keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
-            // keyBody.put("crn", paymentEntity.getProductId());
-            // keyBody.put("lvlCode", config.getLvlCode());
-            // keyBody.put("termCode", config.getTermCode());
-            // keyBody.put("programCode", config.getProgramCode());
-
-            // ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService
-            // .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(),
-            // paymentEntity.getProduct());
-
             ProductVirtualKeyEntity virtualKeyEntity = paymentEntity.getProduct();
 
             if (virtualKeyEntity == null) {
@@ -337,25 +320,6 @@ public class CouponServiceImpl implements CouponService {
             log.error("ERROR MAPPING ENTITY FOR COUPON");
             throw new MapperException("ERROR MAPPING ENTITY FOR COUPON", e);
         }
-    }
-
-    @Override
-    public CouponDto findCouponByProductIdAndTypeId(Long idProduct, Long typeId) {
-        List<CouponEntity> couponEntities = couponRepository.findAll();
-
-        if (couponEntities.size() == 0) {
-            log.error("ERROR: No available coupons were found for product: " + idProduct + " and type: " + typeId);
-            throw new PasarelaPagosException("ERROR: NO COUPON AVAILABLE", HttpStatus.NOT_FOUND);
-        }
-
-        if (couponEntities.size() == 1) {
-            return couponMapper.entityTo(couponEntities.get(0));
-        }
-
-        couponEntities.sort(Comparator.comparing(CouponEntity::getDiscountPercentage).reversed());
-        CouponEntity bestCoupon = couponEntities.get(0);
-
-        return couponMapper.entityTo(bestCoupon);
     }
 
     public String generateCodeCoupon() {

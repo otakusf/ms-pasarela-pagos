@@ -11,11 +11,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface SubOriginEmailConfigRepository extends JpaRepository<SubOriginEmailConfigEntity, Long> {
-    // You can add custom queries if needed, for example:
-    // List<SubOriginEmailConfigEntity> findBySubOriginIdSubOrigin(Long
-    // subOriginId);
-    // List<SubOriginEmailConfigEntity> findByProductId(Long productId);
-    //
 
     @Query("select ec from SubOriginEmailConfigEntity ec where ec.estaActivo = 'S' and ec.subOrigin.idSubOrigin = :subOriginId")
     List<SubOriginEmailConfigEntity> findBySubOriginId(Long subOriginId);

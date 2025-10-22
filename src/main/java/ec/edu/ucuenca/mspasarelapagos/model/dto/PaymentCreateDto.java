@@ -38,11 +38,6 @@ public class PaymentCreateDto {
     @Min(value = 0, message = "THE ORIGIN ID MUST BE NUMBER POSITIVE")
     @Digits(integer = 12, fraction = 0, message = "THE ORIGIN ID MUST BE INTEGER")
     private Long originId;
-    /**
-     * course id for relation with payment
-     */
-    // @NotNull(message = "THE PRODUCT ID IS REQUIRED")
-    // private String productId;
 
     @NotNull(message = "THE COURSE NAME IS REQUIRED")
     private String productName;

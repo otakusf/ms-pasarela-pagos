@@ -129,13 +129,4 @@ public class CouponController {
         return ResponseEntity.ok().body(listCoupon);
     }
 
-    // @GetMapping("/coupon/product/{idProduct}/type/{typeId}")
-    // public ResponseEntity<CouponDto> getCouponByProductIdAndType(@PathVariable
-    // Long idProduct,
-    // @PathVariable Long typeId) {
-
-    // return ResponseEntity.ok().body(
-    // couponService.findCouponByProductIdAndTypeId(idProduct, typeId));
-    // }
-
 }
