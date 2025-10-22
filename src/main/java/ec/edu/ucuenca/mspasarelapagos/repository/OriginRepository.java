@@ -24,4 +24,10 @@ public interface OriginRepository extends JpaRepository<OriginEntity, Long> {
     @Query("FROM OriginEntity o WHERE o.estaActivo = 'S' and o.unitId = :unitId")
     OriginEntity findByUnitId(Long unitId);
 
+    @Query("FROM OriginEntity o WHERE o.estaActivo = 'S' and o.termCode = :termCode")
+    OriginEntity findByTermCode(String termCode);
+
+    // @Query("FROM OriginEntity o WHERE o.estaActivo = 'S' and o.unitId = :unitId")
+    // OriginEntity findByTermCode(Long unitId);
+
 }

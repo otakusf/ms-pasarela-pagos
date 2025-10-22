@@ -24,12 +24,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @RequestMapping("/autoConfig")
 public class AutoDiscountConfigController {
-    private final AutomaticDiscountConfigService autoConfigService;
+    // private final AutomaticDiscountConfigService autoConfigService;
 
-    @PostMapping("/fetchConfigs/origin/{originId}")
-    public ResponseEntity<List<AutoDiscountConfigDTO>> fetchAllConfigs(@PathVariable Long originId,
-            @RequestBody Map<String, Object> keyBody) {
-        return ResponseEntity.ok().body(autoConfigService.getAutoConfigCoupons(originId, keyBody));
-    }
+    // @PostMapping("/fetchConfigs/origin/{originId}")
+    // public ResponseEntity<List<AutoDiscountConfigDTO>>
+    // fetchAllConfigs(@PathVariable Long originId,
+    // @RequestBody Map<String, Object> keyBody) {
+    // return
+    // ResponseEntity.ok().body(autoConfigService.getAutoConfigCoupons(originId,
+    // keyBody));
+    // }
 
 }

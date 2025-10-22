@@ -1,6 +1,7 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.ProductVirtualKeyBody;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Future;
@@ -64,8 +65,8 @@ public class PaymentDto {
     /**
      * id course relation with payment
      */
-    @NotNull(message = "THE ID PRODUCT IS REQUIRED")
-    private String productId;
+    // @NotNull(message = "THE ID PRODUCT IS REQUIRED")
+    // private String productId;
 
     @NotNull(message = "THE PRODUCT NAME IS REQUIRED")
     private String productName;
@@ -101,7 +102,7 @@ public class PaymentDto {
     private String observation;
 
     // private PaymentConfigDTO config;
-    private NovaCourseBodyDTO productKey;
+    private ProductVirtualKeyBodyDTO product;
 
     private Date fechaCreacion;
 }

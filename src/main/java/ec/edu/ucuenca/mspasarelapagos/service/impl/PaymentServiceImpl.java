@@ -1,13 +1,17 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
 import java.math.BigDecimal;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -29,6 +33,7 @@ import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.ProductVirtualKeyTypeEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseKeyBody;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaPaymentConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
@@ -39,6 +44,7 @@ import ec.edu.ucuenca.mspasarelapagos.service.ConfigurationBannerPaymentOrdersSe
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
+import ec.edu.ucuenca.mspasarelapagos.model.customhibernate.ProductVirtualKeyBodyType;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentDataInformationDTO;
@@ -60,6 +66,7 @@ import ec.edu.ucuenca.mspasarelapagos.repository.PaymentConfigRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
+import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.ComponentsBannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.ContinuingEducationCourse;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
@@ -93,7 +100,8 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentOrderRepository paymentOrderRepository;
     private final PaymentConfigRepository paymentConfigRepository;
     // private final SubOriginEmailConfigRepository subOriginEmailConfigRepository;
-    private final ComponentsBannerCom bannerCom;
+    private final ComponentsBannerCom componentsBannerCom;
+    private final BannerCom bannerCom;
     private final SendEmailService sendEmailService;
     private final BannerFinancialTransactionService bannerFinancialTransactionService;
     private final ConfigurationBannerPaymentOrdersService configurationBannerPaymentOrdersService;
@@ -281,8 +289,8 @@ public class PaymentServiceImpl implements PaymentService {
                 // .getConfig();
                 // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
                 NovaCourseKeyBody keyBody = (NovaCourseKeyBody) productVirtualKeyEntity.getKeyBody();
-                ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
-                        .getCourseByCRN(keyBody.getTermCode(), paymentDto.getProductId())).get(0);
+                ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) componentsBannerCom
+                        .getCourseByCRN(keyBody.getTermCode(), keyBody.getCrn())).get(0);
 
                 sendEmailService.sendEmailReject(personDetailDTO.getNames(),
                         Collections.singletonList(email),
@@ -358,8 +366,8 @@ public class PaymentServiceImpl implements PaymentService {
                     // .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);
 
                     NovaCourseKeyBody keyBody = (NovaCourseKeyBody) paymentEntity.getProduct().getKeyBody();
-                    ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
-                            .getCourseByCRN(keyBody.getTermCode(), paymentDto.getProductId())).get(0);
+                    ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) componentsBannerCom
+                            .getCourseByCRN(keyBody.getTermCode(), keyBody.getCrn())).get(0);
 
                     sendEmailService.sendEmail(personDetailDTO.getNames(),
                             Collections.singletonList(email),
@@ -900,7 +908,7 @@ public class PaymentServiceImpl implements PaymentService {
                     // .getCourseByCRN(config.getTermCode(), payment.getProductId())).get(0);
 
                     NovaCourseKeyBody keyBody = (NovaCourseKeyBody) entity.getProduct().getKeyBody();
-                    ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
+                    ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) componentsBannerCom
                             .getCourseByCRN(keyBody.getTermCode(), keyBody.getCrn())).get(0);
 
                     sendEmailService.sendEmailOnAppel(personDetailDTO.getNames(),
@@ -953,7 +961,7 @@ public class PaymentServiceImpl implements PaymentService {
         // .getCourseByCRN(config.getTermCode(), paymentEntity.getProductId())).get(0);
 
         NovaCourseKeyBody keyBody = (NovaCourseKeyBody) paymentEntity.getProduct().getKeyBody();
-        ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
+        ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) componentsBannerCom
                 .getCourseByCRN(keyBody.getTermCode(), keyBody.getCrn())).get(0);
 
         sendEmailService.sendEmail(personDetailDTO.getNames(),
@@ -1027,29 +1035,69 @@ public class PaymentServiceImpl implements PaymentService {
     }
 
     @Override
-    public Integer getAviableSeats(Integer productId, String periodo) {
+    public Integer getAviableSeats(Integer crn, String periodo) {
 
         // System.out.println("before banner");
         List<ContinuingEducationCourse> courses;
         // Obtener los cursos activos del periodo de educación continua
         try {
-            courses = bannerCom.getActiveCRN(periodo);
+            // courses = bannerCom.getActiveCRN(periodo);
+            courses = componentsBannerCom.getCourseByCRN(periodo, crn.toString());
             System.out.println("after banner");
         } catch (Exception e) {
             System.out.println(e);
             throw e;
         }
 
+        Map<String, String> criteriaMap = new HashMap<>();
+        criteriaMap.put("crn", crn.toString());
+        criteriaMap.put("periodo", periodo);
+
+        // Convert the map to a JSON string
+        ObjectMapper mapper = new ObjectMapper();
+        String json = "";
+        try {
+            mapper.writeValueAsString(criteriaMap);
+        } catch (JsonProcessingException e) {
+            throw new PasarelaPagosException("Error building criteria", HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+
+        // URL-encode the JSON
+        String criteria = URLEncoder.encode(json, StandardCharsets.UTF_8);
+
+        // var info = bannerCom.getInformacionEstudiante(criteria, "bearer " +
+        // bannerToken,
+        // "application/vnd.hedtech.integration.v1.0.0+json",
+        // "application/json;charset=utf-8");
+
+        var auxInfo = bannerCom.getAuxCourseInfo(criteria, "", "application/vnd.hedtech.integration.v1.0.0+json",
+                "application/json;charset=utf-8").get(0);
+
         // Buscar el curso correspondiente al `productId`
-        ContinuingEducationCourse course = courses.stream()
-                .filter(c -> c.getCrn().equals(productId))
-                .findFirst()
-                .orElseThrow(() -> new PasarelaPagosException("El curso no existe o el CRN es incorrecto",
-                        HttpStatus.NOT_FOUND));
+        // ContinuingEducationCourse course = courses.stream()
+        // .filter(c -> c.getCrn().equals(productId))
+        // .findFirst()
+        // .orElseThrow(() -> new PasarelaPagosException("El curso no existe o el CRN es
+        // incorrecto",
+        // HttpStatus.NOT_FOUND));
+
+        ContinuingEducationCourse course = courses.get(0);
+
+        NovaCourseKeyBody courseKeyBody = NovaCourseKeyBody.builder()
+                .crn(crn.toString())
+                .termCode(periodo)
+                .lvlCode(auxInfo.getCodigoNivel())
+                .programCode(auxInfo.getPrograma())
+                .build();
+
+        OriginEntity origin = originRepository.findByTermCode(periodo.substring(periodo.length() - 2));
+
+        ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getOrCreateVirtualKey(origin.getIdOrigin(),
+                courseKeyBody);
 
         // Obtener los pagos en estado de reserva (REVIEW, ON_APPEAL,
         // APPEAL_UNDER_REVIEW)
-        List<PaymentEntity> paymentsReserved = paymentRepository.findPaymentsByProductIdAndStatus(productId.toString());
+        List<PaymentEntity> paymentsReserved = paymentRepository.findPaymentsByProductAndStatus(virtualKey);
 
         // Calcular los cupos disponibles restando los cupos reservados
         int availableSeats = course.getSeatsAvailable() - paymentsReserved.size();

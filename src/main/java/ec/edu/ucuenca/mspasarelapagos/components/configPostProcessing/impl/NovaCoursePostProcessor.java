@@ -183,7 +183,7 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
             NovaCourseKeyBody course = (NovaCourseKeyBody) paymentEntity.getProduct().getKeyBody();
 
             ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
-                    .getCourseByCRN(course.getTermCode(), paymentDto.getProductId())).get(0);
+                    .getCourseByCRN(course.getTermCode(), course.getCrn())).get(0);
 
             // Email al usuario
             sendEmailService.sendCompleteEmail(
