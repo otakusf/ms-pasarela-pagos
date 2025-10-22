@@ -24,5 +24,5 @@ public class CreateEmailConfigDTO {
     private Boolean includeOriginEmail = false;
 
     @NotNull(message = "Key body cannot be null")
-    private Map<String, Object> keyBody;
+    private ProductVirtualKeyBodyDTO keyBody;
 }

@@ -16,7 +16,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.Collectors;
 
 import org.apache.poi.ss.usermodel.Workbook;
 import org.json.JSONObject;
@@ -36,23 +35,19 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderCompleteDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderStatusDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentOrderTransferPendingDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PersonIdentificationDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.RejectPaymentOrderDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreatePayentOrderDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BillDataEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.CouponEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentConfigEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentTransferEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PlataformPayEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentTransferDto;
+import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.OnAppelPaymentOrderDto;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.repository.BillDataRepository;
-import ec.edu.ucuenca.mspasarelapagos.repository.PaymentConfigRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentTransferRepository;
@@ -62,8 +57,6 @@ import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentTransferService;
 import ec.edu.ucuenca.mspasarelapagos.service.PayphoneService;
-import ec.edu.ucuenca.ucperson.models.NaturalPerson;
-import ec.edu.ucuenca.ucperson.models.PersonIdentification;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alfresco.AlfrescoCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.alfresco.dto.ResponseAlfrescoDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.NewPersonCom;
@@ -105,7 +98,6 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
     // private final EventsService eventsService;
     private final Map<String, ExcelReportService> reportServices;
     private final List<PaymentConfigPostProcessor> postProcessors;
-    private final PaymentConfigRepository paymentConfigRepository;
 
     @PersistenceContext // Spring will inject the EntityManager
     private EntityManager entityManager;
@@ -360,9 +352,11 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         paymentOrderEntity.setPaymentOrderStatus(PaymentOrderStatus.COMPLETED);
         paymentOrderRepository.save(paymentOrderEntity);
 
-        cancelMatchingOrderds(
-                paymentOrderEntity.getPayments().get(0).getProductId(),
-                paymentOrderEntity.getIdentification());
+        paymentOrderEntity.getPayments().stream().forEach(
+                (payment) -> cancelMatchingOrderds(payment.getProduct(), paymentOrderEntity.getIdentification()));
+        // cancelMatchingOrderds(
+        // paymentOrderEntity.getPayments().get(0).getProduct(),
+        // paymentOrderEntity.getIdentification());
 
         log.info("SUCCESS: PAYMENT COMPLETE {} — STARTING CONFIG PROCESSING",
                 paymentCompleteDto.getIdPaymentOrder());
@@ -372,27 +366,28 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("No payments associated with order"));
 
-        PaymentConfigEntity configEntity = paymentConfigRepository.findByPayment(payment)
-                .orElseThrow(() -> new IllegalStateException(
-                        "No configuration found for payment: " + payment.getPublicCode()));
+        // PaymentConfigEntity configEntity =
+        // paymentConfigRepository.findByPayment(payment)
+        // .orElseThrow(() -> new IllegalStateException(
+        // "No configuration found for payment: " + payment.getPublicCode()));
 
         // Obtener configType desde plataformPay.name directamente
-        String configTypeStr = configEntity.getConfigType();
-        PaymentConfigurationEnum configType;
-        try {
-            configType = PaymentConfigurationEnum.valueOf(configTypeStr);
-        } catch (IllegalArgumentException e) {
-            throw new PasarelaPagosException(
-                    "Invalid config type [" + configTypeStr + "] in plataform_pay for order: " +
-                            paymentOrderEntity.getIdPaymentOrder(),
-                    HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+        // String configTypeStr = configEntity.getConfigType();
+        // PaymentConfigurationEnum configType;
+        // try {
+        // configType = PaymentConfigurationEnum.valueOf(configTypeStr);
+        // } catch (IllegalArgumentException e) {
+        // throw new PasarelaPagosException(
+        // "Invalid config type [" + configTypeStr + "] in plataform_pay for order: " +
+        // paymentOrderEntity.getIdPaymentOrder(),
+        // HttpStatus.INTERNAL_SERVER_ERROR);
+        // }
 
         PaymentConfigPostProcessor processor = postProcessors.stream()
-                .filter(p -> p.getConfigType() == configType)
+                .filter(p -> p.getConfigType() == payment.getProduct().getKeyType())
                 .findFirst()
                 .orElseThrow(() -> new PasarelaPagosException(
-                        "No processor found for config: " + configType,
+                        "No processor found for config: " + payment.getProduct().getKeyType(),
                         HttpStatus.INTERNAL_SERVER_ERROR));
 
         processor.process(
@@ -731,10 +726,10 @@ public class PaymentOrderServiceImpl implements PaymentOrderService {
         });
     }
 
-    private void cancelMatchingOrderds(String productId, String identification) {
+    private void cancelMatchingOrderds(ProductVirtualKeyEntity product, String identification) {
 
         List<PaymentOrderEntity> orders = this.paymentOrderRepository
-                .findByIdentificationAndProductIdAndStatus(identification, productId, PaymentOrderStatus.PENDING);
+                .findByIdentificationAndProductIdAndStatus(identification, product, PaymentOrderStatus.PENDING);
         orders.forEach(paymentOrderEntity -> {
             try {
                 paymentOrderEntity.setFechaActualizacion(new Date());

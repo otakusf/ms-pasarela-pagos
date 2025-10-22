@@ -24,5 +24,5 @@ public class SubOriginEmailConfigDTO {
 
     private Boolean includeOriginEmail;
 
-    private Map<String, Object> keyBody;
+    private ProductVirtualKeyBodyDTO keyBody;
 }

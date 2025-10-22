@@ -13,7 +13,10 @@ import org.mapstruct.MappingConstants;
  * @author mayra.llanos
  * @version 1.0
  */
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, uses = CouponMapper.class)
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, uses = {
+        CouponMapper.class,
+        ProductVirtualKeyMapper.class
+})
 public interface CouponCourseMapper {
 
     @Mapping(target = "productId", ignore = true)
@@ -24,7 +27,7 @@ public interface CouponCourseMapper {
     @Mapping(target = "usuarioCreacion", ignore = true)
     CouponCourseEntity toEntity(CouponCourseDto couponCourse);
 
-    @Mapping(source = "productId.idProductKey", target = "productId")
+    @Mapping(source = "productId.keyBody", target = "product")
     CouponCourseDto entityTo(CouponCourseEntity couponCourseEntity);
 
     /**
@@ -36,7 +39,7 @@ public interface CouponCourseMapper {
     @Mapping(source = "idCouponCourse", target = "idCouponCourse")
     @Mapping(source = "coupon.idCoupon", target = "couponId")
     @Mapping(source = "personLimit", target = "personLimit")
-    @Mapping(target = "productId", ignore = true)
     @Mapping(target = "couponUsed", ignore = true)
+    @Mapping(source = "productId.keyBody", target = "product")
     CouponCourseListDto entityCourseTo(CouponCourseEntity couponCourseEntity);
 }

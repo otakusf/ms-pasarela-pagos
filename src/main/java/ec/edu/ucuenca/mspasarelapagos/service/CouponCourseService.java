@@ -4,6 +4,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseListDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseUpdateDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.ProductVirtualKeyBodyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.ProductVirtualKeyBody;
 
 import java.util.List;
@@ -31,7 +32,7 @@ public interface CouponCourseService {
      */
     // public CouponCourseDto deleteCouponCourse(Long idCoupon, Long idOrigin,
     // Map<String, Object> keyBody);
-    public CouponCourseDto deleteCouponCourse(Long idCoupon, Long idOrigin, ProductVirtualKeyBody keyBody);
+    public CouponCourseDto deleteCouponCourse(Long idCoupon, Long idOrigin, ProductVirtualKeyBodyDTO keyBody);
 
     /**
      * Method to update a CouponCourse

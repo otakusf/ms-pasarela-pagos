@@ -3,7 +3,8 @@ package ec.edu.ucuenca.mspasarelapagos.model.dto;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
-import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
+// import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.ProductVirtualKeyTypeEnum;
 
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "configType")
 @JsonSubTypes({
@@ -11,5 +12,5 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 })
 public interface ProductVirtualKeyBodyDTO {
 
-    PaymentConfigurationEnum getConfigType();
+    ProductVirtualKeyTypeEnum getConfigType();
 }

@@ -28,7 +28,8 @@ public class CouponCourseListDto {
     /**
      * id of course
      */
-    private String productId;
+    // private String productId;
+    private ProductVirtualKeyBodyDTO product;
 
     private Boolean autoApply;
     /**

@@ -201,18 +201,19 @@ public class PacificoBankServiceImpl implements PacificoBankService {
         NaturalPersonDetailDTO person = personCom
                 .searchNaturalPersonDetailByIdentification(order.getPayments().get(0).getIdentification(), token);
 
-        sendEmailService.sendEmailReversed(
-                person.getNames(),
-                List.of(person.getEmail()),
-                PaymentStatus.REVERSED,
-                order.getTotalAmount(),
-                "Banco del Pacífico",
-                order.getPayments().get(0).getProductName(),
-                order.getPayments().get(0).getIdPayment(),
-                order.getIdentification(),
-                order.getFechaCreacion().toInstant().atZone(ZoneId.systemDefault()).toLocalDate(),
-                order.getPayments().get(0).getProductId(),
-                observation);
+        // Sorry Jhonatan
+        // sendEmailService.sendEmailReversed(
+        // person.getNames(),
+        // List.of(person.getEmail()),
+        // PaymentStatus.REVERSED,
+        // order.getTotalAmount(),
+        // "Banco del Pacífico",
+        // order.getPayments().get(0).getProductName(),
+        // order.getPayments().get(0).getIdPayment(),
+        // order.getIdentification(),
+        // order.getFechaCreacion().toInstant().atZone(ZoneId.systemDefault()).toLocalDate(),
+        // order.getPayments().get(0).getProductId(),
+        // observation);
     }
 
     private void createBillData(NaturalPersonDetailDTO person, PaymentOrderEntity order) {

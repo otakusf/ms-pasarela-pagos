@@ -13,11 +13,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.ProductVirtualKeyMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.SubOriginMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateEmailConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateSubOriginDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateVirtualKeyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginEmailDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateSubOriginDTO;
@@ -28,6 +28,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailConfigEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.ProductVirtualKeyBody;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.ProductVirtualKeyRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.SubOriginEmailConfigRepository;
@@ -58,6 +59,7 @@ public class SubOriginServiceImpl implements SubOriginService {
     private final SubOriginEmailConfigRepository subOriginEmailConfigRepository;
     private final ProductVirtualKeyService productVirtualKeyService;
     private final ProductVirtualKeyRepository productVirtualKeyRepository;
+    private final ProductVirtualKeyMapper virtualKeyMapper;
 
     private final SubOriginMapper subOriginMapper;
 
@@ -203,22 +205,24 @@ public class SubOriginServiceImpl implements SubOriginService {
             throw new PasarelaPagosException("ERROR: SUBORIGIN NOT FOUND",
                     HttpStatus.BAD_REQUEST);
 
-        if (!emailConfigDTO.getKeyBody().containsKey("configType"))
-            throw new PasarelaPagosException("ERROR: CONFIG TYPE NOT PRESENT IN KEY BODY",
-                    HttpStatus.BAD_REQUEST);
+        // if (!emailConfigDTO.getKeyBody().containsKey("configType"))
+        // throw new PasarelaPagosException("ERROR: CONFIG TYPE NOT PRESENT IN KEY
+        // BODY",
+        // HttpStatus.BAD_REQUEST);
+        ProductVirtualKeyBody keyBody = virtualKeyMapper.toKeyBody(emailConfigDTO.getKeyBody());
 
-        ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getVirtualKey(originId,
-                emailConfigDTO.getKeyBody());
+        ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getOrCreateVirtualKey(originId,
+                keyBody);
 
-        if (virtualKey == null) {
-            String configType = emailConfigDTO.getKeyBody().get("configType").toString();
-            CreateVirtualKeyDTO createVirtual = CreateVirtualKeyDTO.builder()
-                    .originId(originId)
-                    .keyBody(emailConfigDTO.getKeyBody()).keyType(configType)
-                    .includeOriginEmail(emailConfigDTO.getIncludeOriginEmail())
-                    .build();
-            virtualKey = productVirtualKeyService.createVirtualKey(createVirtual);
-        }
+        // if (virtualKey == null) {
+        // String configType = emailConfigDTO.getKeyBody().get("configType").toString();
+        // CreateVirtualKeyDTO createVirtual = CreateVirtualKeyDTO.builder()
+        // .originId(originId)
+        // .keyBody(emailConfigDTO.getKeyBody()).keyType(configType)
+        // .includeOriginEmail(emailConfigDTO.getIncludeOriginEmail())
+        // .build();
+        // virtualKey = productVirtualKeyService.createVirtualKey(createVirtual);
+        // }
 
         SubOriginEmailConfigEntity emailConfigEntity = SubOriginEmailConfigEntity.builder()
                 .product(virtualKey)
@@ -254,24 +258,31 @@ public class SubOriginServiceImpl implements SubOriginService {
         for (var emailConfigDTO : emailConfigDTOList) {
 
             // First check for corrupted key
-            if (!emailConfigDTO.getKeyBody().containsKey("configType"))
-                throw new PasarelaPagosException("ERROR: CONFIG TYPE NOT PRESENT IN KEY BODY",
-                        HttpStatus.BAD_REQUEST);
+            // if (!emailConfigDTO.getKeyBody().containsKey("configType"))
+            // throw new PasarelaPagosException("ERROR: CONFIG TYPE NOT PRESENT IN KEY
+            // BODY",
+            // HttpStatus.BAD_REQUEST);
 
             // Always check if there is already a key we can use
-            ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getVirtualKey(originId,
-                    emailConfigDTO.getKeyBody());
+            // ProductVirtualKeyEntity virtualKey =
+            // productVirtualKeyService.getVirtualKey(originId,
+            // emailConfigDTO.getKeyBody());
 
             // If not, we have to create one, for each product
-            if (virtualKey == null) {
-                String configType = emailConfigDTO.getKeyBody().get("configType").toString();
-                CreateVirtualKeyDTO createVirtual = CreateVirtualKeyDTO.builder()
-                        .originId(originId)
-                        .keyBody(emailConfigDTO.getKeyBody()).keyType(configType)
-                        .includeOriginEmail(emailConfigDTO.getIncludeOriginEmail())
-                        .build();
-                virtualKey = productVirtualKeyService.createVirtualKey(createVirtual);
-            }
+            // if (virtualKey == null) {
+            // String configType = emailConfigDTO.getKeyBody().get("configType").toString();
+            // CreateVirtualKeyDTO createVirtual = CreateVirtualKeyDTO.builder()
+            // .originId(originId)
+            // .keyBody(emailConfigDTO.getKeyBody()).keyType(configType)
+            // .includeOriginEmail(emailConfigDTO.getIncludeOriginEmail())
+            // .build();
+            // virtualKey = productVirtualKeyService.createVirtualKey(createVirtual);
+            // }
+
+            ProductVirtualKeyBody keyBody = virtualKeyMapper.toKeyBody(emailConfigDTO.getKeyBody());
+
+            ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getOrCreateVirtualKey(originId,
+                    keyBody);
 
             SubOriginEmailConfigEntity emailConfigEntity = SubOriginEmailConfigEntity.builder()
                     .product(virtualKey)

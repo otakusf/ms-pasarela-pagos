@@ -1,6 +1,6 @@
 package ec.edu.ucuenca.mspasarelapagos.model.dto;
 
-import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.ProductVirtualKeyTypeEnum;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,9 +11,9 @@ public class NovaCourseBodyDTO implements ProductVirtualKeyBodyDTO {
     public String termCode;
     public String programCode;
     public String lvlCode;
-    private final PaymentConfigurationEnum configType = PaymentConfigurationEnum.NOVA_COURSE;
+    private final ProductVirtualKeyTypeEnum configType = ProductVirtualKeyTypeEnum.NOVA_COURSE;
 
-    public PaymentConfigurationEnum getConfigType() {
+    public ProductVirtualKeyTypeEnum getConfigType() {
         return configType;
     }
 

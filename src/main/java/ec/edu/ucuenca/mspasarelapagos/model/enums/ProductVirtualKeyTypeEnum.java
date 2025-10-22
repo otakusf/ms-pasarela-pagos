@@ -2,5 +2,6 @@ package ec.edu.ucuenca.mspasarelapagos.model.enums;
 
 public enum ProductVirtualKeyTypeEnum {
     NOVA_COURSE,
-    TICKET
+    TICKET,
+    NOVA_PAYMENT
 }

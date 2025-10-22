@@ -12,9 +12,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
-import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponCourseRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.CouponRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentCouponRepository;
@@ -32,8 +30,6 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * Class service implement for payment coupon
@@ -266,18 +262,18 @@ public class PaymentCouponServiceImpl implements PaymentCouponService {
             //
             // NovaCourseConfiguration config = (NovaCourseConfiguration)
             // paymentEntity.getConfigs().get(0).getConfig();
-            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator().next()
-                    .getConfig();
+            // NovaCourseConfiguration config = (NovaCourseConfiguration)
+            // paymentEntity.getConfigs().iterator().next()
+            // .getConfig();
 
-            Map<String, Object> keyBody = new HashMap<>();
-            keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
-            keyBody.put("crn", paymentEntity.getProductId());
-            keyBody.put("lvlCode", config.getLvlCode());
-            keyBody.put("termCode", config.getTermCode());
-            keyBody.put("programCode", config.getProgramCode());
+            // Map<String, Object> keyBody = new HashMap<>();
+            // keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
+            // keyBody.put("crn", paymentEntity.getProductId());
+            // keyBody.put("lvlCode", config.getLvlCode());
+            // keyBody.put("termCode", config.getTermCode());
+            // keyBody.put("programCode", config.getProgramCode());
 
-            ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService
-                    .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
+            ProductVirtualKeyEntity virtualKeyEntity = paymentEntity.getProduct();
 
             if (virtualKeyEntity == null) {
                 log.error("COUPON-COURSE NOT FOUND");

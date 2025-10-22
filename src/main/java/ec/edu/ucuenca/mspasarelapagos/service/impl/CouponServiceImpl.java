@@ -238,18 +238,22 @@ public class CouponServiceImpl implements CouponService {
 
             // NovaCourseConfiguration config = (NovaCourseConfiguration)
             // paymentEntity.getConfigs().get(0).getConfig();
-            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator().next()
-                    .getConfig();
+            // NovaCourseConfiguration config = (NovaCourseConfiguration)
+            // paymentEntity.getConfigs().iterator().next()
+            // .getConfig();
 
-            Map<String, Object> keyBody = new HashMap<>();
-            keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
-            keyBody.put("crn", paymentEntity.getProductId());
-            keyBody.put("lvlCode", config.getLvlCode());
-            keyBody.put("termCode", config.getTermCode());
-            keyBody.put("programCode", config.getProgramCode());
+            // Map<String, Object> keyBody = new HashMap<>();
+            // keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
+            // keyBody.put("crn", paymentEntity.getProductId());
+            // keyBody.put("lvlCode", config.getLvlCode());
+            // keyBody.put("termCode", config.getTermCode());
+            // keyBody.put("programCode", config.getProgramCode());
 
-            ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService
-                    .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
+            // ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService
+            // .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(),
+            // paymentEntity.getProduct());
+
+            ProductVirtualKeyEntity virtualKeyEntity = paymentEntity.getProduct();
 
             if (virtualKeyEntity == null) {
                 log.error("ERROR, COUPON NOT MATCH WITH COURSE ");

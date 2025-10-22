@@ -37,7 +37,8 @@ public class CouponCourseCreateDto {
      * Id of the course to relate with coupon.
      */
     @NotNull(message = "THE PRODUCT IS REQUIRED")
-    private Map<String, Object> product;
+    // private Map<String, Object> product;
+    private ProductVirtualKeyBodyDTO product;
 
     @NotNull(message = "AN AUTOCONFIG IS REQUIRED")
     private Boolean autoApply;

@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.function.Function;
 
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.EventMapper;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.ProductVirtualKeyMapper;
 import ec.edu.ucuenca.mspasarelapagos.components.gatewayEventHandler.GatewayEventHandler;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.EventBreakerDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ProductVirtualKeyBodyDTO;
@@ -22,6 +23,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.EventEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.ProductVirtualKeyBody;
 import ec.edu.ucuenca.mspasarelapagos.repository.EventBreakRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.EventRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.EventsService;
@@ -48,6 +50,7 @@ public class EventsServiceImpl implements EventsService {
     private final EventRepository eventRepository;
     private final EventMapper eventsMapper;
     private final ProductVirtualKeyService productVirtualKeyService;
+    private final ProductVirtualKeyMapper virtualKeyMapper;
 
     @PostConstruct
     public void initEventHandlerMap() {
@@ -65,10 +68,12 @@ public class EventsServiceImpl implements EventsService {
     @Override
     public Boolean isBreakActive(ProductVirtualKeyBodyDTO virtualKeyDto) {
 
-        ObjectMapper mapper = new ObjectMapper();
+        // ObjectMapper mapper = new ObjectMapper();
 
-        Map<String, Object> keyBody = mapper.convertValue(virtualKeyDto, new TypeReference<Map<String, Object>>() {
-        });
+        // Map<String, Object> keyBody = mapper.convertValue(virtualKeyDto, new
+        // TypeReference<Map<String, Object>>() {
+        // });
+        ProductVirtualKeyBody keyBody = virtualKeyMapper.toKeyBody(virtualKeyDto);
 
         ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getVirtualKey(keyBody);
 
@@ -101,12 +106,9 @@ public class EventsServiceImpl implements EventsService {
             return dtoList;
         }
 
-        ObjectMapper mapper = new ObjectMapper();
+        List<ProductVirtualKeyEntity> productKeys = keyList.stream().map((ProductVirtualKeyBodyDTO key) -> {
 
-        List<ProductVirtualKeyEntity> productKeys = keyList.stream().map((key) -> {
-
-            Map<String, Object> keyBody = mapper.convertValue(key, new TypeReference<Map<String, Object>>() {
-            });
+            ProductVirtualKeyBody keyBody = virtualKeyMapper.toKeyBody(key);
 
             return productVirtualKeyService.getVirtualKey(keyBody);
 

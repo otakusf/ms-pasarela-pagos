@@ -7,11 +7,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -23,18 +20,19 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
-import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentConfigMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentDataInformationMapper;
 import ec.edu.ucuenca.mspasarelapagos.common.mapper.PaymentMapper;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.ProductVirtualKeyMapper;
 import ec.edu.ucuenca.mspasarelapagos.components.configPostProcessing.PaymentConfigPostProcessor;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.MapperException;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
-import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseKeyBody;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaPaymentConfiguration;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.PaymentConfiguration;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.ProductVirtualKeyBody;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.BannerFinancialTransactionService;
 import ec.edu.ucuenca.mspasarelapagos.service.ConfigurationBannerPaymentOrdersService;
@@ -91,7 +89,6 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentMapper paymentMapper;
     private final NewPersonCom personCom;
     private final PaymentDataInformationMapper paymentDataInformationMapper;
-    private final PaymentConfigMapper paymentConfigMapper;
     private final PaymentOrderRepository paymentOrderRepository;
     private final PaymentConfigRepository paymentConfigRepository;
     // private final SubOriginEmailConfigRepository subOriginEmailConfigRepository;
@@ -100,6 +97,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final BannerFinancialTransactionService bannerFinancialTransactionService;
     private final ConfigurationBannerPaymentOrdersService configurationBannerPaymentOrdersService;
     private final ProductVirtualKeyService productVirtualKeyService;
+    private final ProductVirtualKeyMapper virtualKeyMapper;
     private final List<PaymentConfigPostProcessor> postProcessors;
 
     @Value("${intercomToken}")
@@ -130,7 +128,7 @@ public class PaymentServiceImpl implements PaymentService {
                 // Creating a new payment is not that smooth with a mapper, so manual it is
                 PaymentEntity paymentEntity = setPaymentNew(identification, person.getPersonId(), paymentStatus,
                         originEntity, originalAmount, zero, originalAmount, now.plusHours(hourVigent),
-                        datosSession.recuperaUsuario(), paymentCreate.getProductId(), paymentCreate.getProductName());
+                        datosSession.recuperaUsuario(), paymentCreate.getProductName());
 
                 // By default all payments take payphone as platform
                 // Dont forget that id=2 is for payphone, the L is just to make it a long :v
@@ -142,21 +140,27 @@ public class PaymentServiceImpl implements PaymentService {
                 paymentEntity = paymentRepository.save(
                         paymentEntity);
 
-                PaymentConfiguration paymentConfig = paymentConfigMapper.toConfig(paymentCreate.getConfig());
+                // PaymentConfiguration paymentConfig =
+                // paymentConfigMapper.toConfig(paymentCreate.getConfig());
+                ProductVirtualKeyBody paymentBody = virtualKeyMapper.toKeyBody(paymentCreate.getProduct());
 
+                ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService
+                        .getOrCreateVirtualKey(originEntity.getIdOrigin(), paymentBody);
                 // System.out.println(paymentConfig instanceof NovaCourseConfiguration);
 
-                PaymentConfigEntity configEntity = PaymentConfigEntity.builder().payment(paymentEntity)
-                        .configType(paymentConfig.getConfigType().toString())
-                        .config(paymentConfig)
-                        .build();
+                // PaymentConfigEntity configEntity =
+                // PaymentConfigEntity.builder().payment(paymentEntity)
+                // .configType(paymentConfig.getConfigType().toString())
+                // .config(paymentConfig)
+                // .build();
 
-                configEntity.setFechaCreacion(new Date());
-                configEntity.setUsuarioCreacion(paymentEntity.getUsuarioCreacion());
+                // configEntity.setFechaCreacion(new Date());
+                // configEntity.setUsuarioCreacion(paymentEntity.getUsuarioCreacion());
 
-                configEntity = paymentConfigRepository.save(configEntity);
+                // configEntity = paymentConfigRepository.save(configEntity);
                 // Just to properly return the config information
-                paymentEntity.setConfigs(Set.of(configEntity));
+                // paymentEntity.setConfigs(Set.of(configEntity));
+                paymentEntity.setProduct(virtualKeyEntity);
 
                 paymentNew = paymentMapper.entityTo(paymentEntity);
 
@@ -233,19 +237,23 @@ public class PaymentServiceImpl implements PaymentService {
                 // paymentEntity.getConfigs().get(0)
                 // .getConfig();
 
-                NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator().next()
-                        .getConfig();
+                // NovaCourseConfiguration config = (NovaCourseConfiguration)
+                // paymentEntity.getConfigs().iterator().next()
+                // .getConfig();
 
-                Map<String, Object> keyBody = new HashMap<>();
-                keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
-                keyBody.put("crn", paymentEntity.getProductId());
-                keyBody.put("lvlCode", config.getLvlCode());
-                keyBody.put("termCode", config.getTermCode());
-                keyBody.put("programCode", config.getProgramCode());
+                // Map<String, Object> keyBody = new HashMap<>();
+                // keyBody.put("configType", PaymentConfigurationEnum.NOVA_COURSE.toString());
+                // keyBody.put("crn", paymentEntity.getProductId());
+                // keyBody.put("lvlCode", config.getLvlCode());
+                // keyBody.put("termCode", config.getTermCode());
+                // keyBody.put("programCode", config.getProgramCode());
 
-                ProductVirtualKeyEntity productVirtualKeyEntity = productVirtualKeyService.getOrCreateVirtualKey(
-                        paymentEntity.getOrigin().getIdOrigin(),
-                        keyBody);
+                // ProductVirtualKeyEntity productVirtualKeyEntity =
+                // productVirtualKeyService.getOrCreateVirtualKey(
+                // paymentEntity.getOrigin().getIdOrigin(),
+                // keyBody);
+
+                ProductVirtualKeyEntity productVirtualKeyEntity = paymentEntity.getProduct();
 
                 if (paymentCouponEntity != null) {
                     // paymentCouponEntity.setEstaActivo("N");
@@ -271,8 +279,10 @@ public class PaymentServiceImpl implements PaymentService {
                 // paymentEntity.getConfigs().get(0)
                 // .getConfig();
                 // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+                NovaCourseKeyBody keyBody = (NovaCourseKeyBody) productVirtualKeyEntity.getKeyBody();
                 ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
-                        .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);
+                        .getCourseByCRN(keyBody.getTermCode(), paymentDto.getProductId())).get(0);
+
                 sendEmailService.sendEmailReject(personDetailDTO.getNames(),
                         Collections.singletonList(email),
                         paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
@@ -336,13 +346,20 @@ public class PaymentServiceImpl implements PaymentService {
                     // NovaCourseConfiguration config = (NovaCourseConfiguration)
                     // paymentEntity.getConfigs().get(0)
                     // .getConfig();
-                    NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator()
-                            .next()
-                            .getConfig();
+                    // NovaCourseConfiguration config = (NovaCourseConfiguration)
+                    // paymentEntity.getConfigs().iterator()
+                    // .next()
+                    // .getConfig();
 
                     // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+                    // ContinuingEducationCourse courseOfferDTO =
+                    // ((ArrayList<ContinuingEducationCourse>) bannerCom
+                    // .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);
+
+                    NovaCourseKeyBody keyBody = (NovaCourseKeyBody) paymentEntity.getProduct().getKeyBody();
                     ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
-                            .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);
+                            .getCourseByCRN(keyBody.getTermCode(), paymentDto.getProductId())).get(0);
+
                     sendEmailService.sendEmail(personDetailDTO.getNames(),
                             Collections.singletonList(email),
                             paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),
@@ -484,8 +501,9 @@ public class PaymentServiceImpl implements PaymentService {
      */
     public PaymentEntity setPaymentNew(String identification, Long personId,
             PaymentStatus paymentStatus, OriginEntity originEntity, BigDecimal amount,
-            BigDecimal discountAmount, BigDecimal totalAmount, LocalDateTime vigent, String usuario, String productId,
+            BigDecimal discountAmount, BigDecimal totalAmount, LocalDateTime vigent, String usuario,
             String productName) {
+
         PaymentEntity paymentEntity = new PaymentEntity();
         paymentEntity.setIdPerson(personId);
         paymentEntity.setIdentification(identification);
@@ -497,7 +515,7 @@ public class PaymentServiceImpl implements PaymentService {
         paymentEntity.setVigent(vigent);
         paymentEntity.setFechaCreacion(new Date());
         paymentEntity.setUsuarioCreacion(usuario);
-        paymentEntity.setProductId(productId);
+        // paymentEntity.setProductId(productId);
         paymentEntity.setProductName(productName);
         paymentEntity.setEstaActivo("S");
         return paymentEntity;
@@ -567,14 +585,15 @@ public class PaymentServiceImpl implements PaymentService {
             String payphoneTransactionId, BillDataEntity billData, boolean sendEmails) {
         DatosSession datosSession = new DatosSession();
 
-        PaymentConfigurationEnum configType = PaymentConfigurationEnum
-                .valueOf(paymentEntity.getConfigs().get(0).getConfigType());
+        // PaymentConfigurationEnum configType = PaymentConfigurationEnum
+        // .valueOf(paymentEntity.getConfigs().get(0).getConfigType());
 
         PaymentConfigPostProcessor processor = postProcessors.stream()
-                .filter(p -> p.getConfigType() == configType)
+                .filter(p -> p.getConfigType() == paymentEntity.getProduct().getKeyType())
                 .findFirst()
                 .orElseThrow(() -> new PasarelaPagosException(
-                        "No processor found for config: " + configType, HttpStatus.INTERNAL_SERVER_ERROR));
+                        "No processor found for config: " + paymentEntity.getProduct().getKeyType(),
+                        HttpStatus.INTERNAL_SERVER_ERROR));
 
         log.info("Invocando changeStatusPayment de processor {}", processor.getClass().getSimpleName());
 
@@ -623,21 +642,22 @@ public class PaymentServiceImpl implements PaymentService {
             // paymentEntity.getConfigs().get(0)
             // .getConfig();
 
-            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator()
-                    .next()
-                    .getConfig();
+            // NovaCourseConfiguration config = (NovaCourseConfiguration)
+            // paymentEntity.getConfigs().iterator()
+            // .next()
+            // .getConfig();
 
+            // Map<String, Object> keyBody = new HashMap<>();
+            // keyBody.put("configType", config.getConfigType());
+            // keyBody.put("crn", paymentEntity.getProductId());
+            // keyBody.put("lvlCode", config.getLvlCode());
+            // keyBody.put("termCode", config.getTermCode());
+            // keyBody.put("programCode", config.getProgramCode());
+            // ProductVirtualKeyEntity virtualKey = productVirtualKeyService
+            // .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
+
+            ProductVirtualKeyEntity virtualKey = paymentEntity.getProduct();
             PaymentCouponEntity paymentCouponEntity = paymentCouponRepository.findPaymentCouponByIdPayment(paymentId);
-
-            Map<String, Object> keyBody = new HashMap<>();
-            keyBody.put("configType", config.getConfigType());
-            keyBody.put("crn", paymentEntity.getProductId());
-            keyBody.put("lvlCode", config.getLvlCode());
-            keyBody.put("termCode", config.getTermCode());
-            keyBody.put("programCode", config.getProgramCode());
-
-            ProductVirtualKeyEntity virtualKey = productVirtualKeyService
-                    .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
 
             // If the payment had a coupon applied we have to remove it
             if (paymentCouponEntity != null) {
@@ -741,7 +761,6 @@ public class PaymentServiceImpl implements PaymentService {
                     amount,
                     maxDateOpt.get(),
                     usuario,
-                    productId,
                     debt.getDescription());
 
             paymentEntity = paymentRepository.save(paymentEntity);
@@ -789,19 +808,21 @@ public class PaymentServiceImpl implements PaymentService {
         // paymentEntity.getConfigs().get(0)
         // .getConfig();
 
-        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator()
-                .next()
-                .getConfig();
+        // NovaCourseConfiguration config = (NovaCourseConfiguration)
+        // paymentEntity.getConfigs().iterator()
+        // .next()
+        // .getConfig();
 
-        Map<String, Object> keyBody = new HashMap<>();
-        keyBody.put("configType", config.getConfigType());
-        keyBody.put("crn", paymentEntity.getProductId());
-        keyBody.put("lvlCode", config.getLvlCode());
-        keyBody.put("termCode", config.getTermCode());
-        keyBody.put("programCode", config.getProgramCode());
+        // Map<String, Object> keyBody = new HashMap<>();
+        // keyBody.put("configType", config.getConfigType());
+        // keyBody.put("crn", paymentEntity.getProductId());
+        // keyBody.put("lvlCode", config.getLvlCode());
+        // keyBody.put("termCode", config.getTermCode());
+        // keyBody.put("programCode", config.getProgramCode());
+        // ProductVirtualKeyEntity virtualKey = productVirtualKeyService
+        // .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
 
-        ProductVirtualKeyEntity virtualKey = productVirtualKeyService
-                .getVirtualKey(paymentEntity.getOrigin().getIdOrigin(), keyBody);
+        ProductVirtualKeyEntity virtualKey = paymentEntity.getProduct();
 
         // If the payment had a coupon applied we have to remove it
         if (paymentCouponEntity != null) {
@@ -858,14 +879,21 @@ public class PaymentServiceImpl implements PaymentService {
                     // entity.getConfigs().get(0)
                     // .getConfig();
 
-                    NovaCourseConfiguration config = (NovaCourseConfiguration) entity.getConfigs().iterator()
-                            .next()
-                            .getConfig();
+                    // NovaCourseConfiguration config = (NovaCourseConfiguration)
+                    // entity.getConfigs().iterator()
+                    // .next()
+                    // .getConfig();
 
                     // Enviar notificación por correo electrónico
                     // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+                    // ContinuingEducationCourse courseOfferDTO =
+                    // ((ArrayList<ContinuingEducationCourse>) bannerCom
+                    // .getCourseByCRN(config.getTermCode(), payment.getProductId())).get(0);
+
+                    NovaCourseKeyBody keyBody = (NovaCourseKeyBody) entity.getProduct().getKeyBody();
                     ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
-                            .getCourseByCRN(config.getTermCode(), payment.getProductId())).get(0);
+                            .getCourseByCRN(keyBody.getTermCode(), keyBody.getCrn())).get(0);
+
                     sendEmailService.sendEmailOnAppel(personDetailDTO.getNames(),
                             Collections.singletonList(email),
                             payment.getPaymentStatus(), payment.getTotalAmount(),
@@ -901,17 +929,24 @@ public class PaymentServiceImpl implements PaymentService {
         NaturalPersonDetailDTO personDetailDTO = personCom
                 .searchNaturalPersonDetailByIdentification(paymentEntity.getIdentification(), token);
 
-        PaymentDto paymentDto = paymentMapper.entityTo(paymentRepository.save(paymentEntity));
+        paymentEntity = paymentRepository.save(paymentEntity);
         // NovaCourseConfiguration config = (NovaCourseConfiguration)
         // paymentEntity.getConfigs().get(0)
         // .getConfig();
-        NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().iterator()
-                .next()
-                .getConfig();
+        // NovaCourseConfiguration config = (NovaCourseConfiguration)
+        // paymentEntity.getConfigs().iterator()
+        // .next()
+        // .getConfig();
 
         // String currentTerm = bannerService.getCurrentCountinuingEducationTerm();
+        // ContinuingEducationCourse courseOfferDTO =
+        // ((ArrayList<ContinuingEducationCourse>) bannerCom
+        // .getCourseByCRN(config.getTermCode(), paymentEntity.getProductId())).get(0);
+
+        NovaCourseKeyBody keyBody = (NovaCourseKeyBody) paymentEntity.getProduct().getKeyBody();
         ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
-                .getCourseByCRN(config.getTermCode(), paymentEntity.getProductId())).get(0);
+                .getCourseByCRN(keyBody.getTermCode(), keyBody.getCrn())).get(0);
+
         sendEmailService.sendEmail(personDetailDTO.getNames(),
                 Collections.singletonList(emailCLient),
                 paymentEntity.getPaymentStatus(), paymentEntity.getTotalAmount(),

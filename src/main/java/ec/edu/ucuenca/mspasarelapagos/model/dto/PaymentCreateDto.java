@@ -41,8 +41,8 @@ public class PaymentCreateDto {
     /**
      * course id for relation with payment
      */
-    @NotNull(message = "THE PRODUCT ID IS REQUIRED")
-    private String productId;
+    // @NotNull(message = "THE PRODUCT ID IS REQUIRED")
+    // private String productId;
 
     @NotNull(message = "THE COURSE NAME IS REQUIRED")
     private String productName;
@@ -62,7 +62,10 @@ public class PaymentCreateDto {
     @Min(value = 0, message = "THE HOUR VIGENT MUST BE NUMBER POSITIVE")
     private Integer hourVigent;
 
+    // @NotNull(message = "A CONFIGURATION IS REQUIRED")
+    // private PaymentConfigDTO config;
+
     @NotNull(message = "A CONFIGURATION IS REQUIRED")
-    private PaymentConfigDTO config;
+    private ProductVirtualKeyBodyDTO product;
 
 }

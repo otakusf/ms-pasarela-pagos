@@ -33,7 +33,7 @@ public class CouponCourseUpdateDto {
      * id course to update
      */
     @NotNull(message = "THE PRODUCT IS REQUIRED")
-    private Map<String, Object> product;
+    private ProductVirtualKeyBodyDTO product;
 
     private Boolean autoApply;
 

@@ -19,7 +19,7 @@ import org.mapstruct.MappingConstants;
  * @author david.penafiel
  * @version 1.0
  */
-@Mapper(componentModel = MappingConstants.ComponentModel.SPRING)
+@Mapper(componentModel = MappingConstants.ComponentModel.SPRING, uses = ProductVirtualKeyMapper.class)
 public interface SubOriginMapper {
 
     /**

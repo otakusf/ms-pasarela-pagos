@@ -15,6 +15,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentCouponEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseKeyBody;
 import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDTO;
 import lombok.RequiredArgsConstructor;
@@ -73,7 +74,11 @@ public class PostgradReportService implements ExcelReportService {
         ObjectMapper mapper = new ObjectMapper();
         int rowNum = 1;
         for (int i = 0; i < orders.size(); i++) {
+
+            // TODO: Generalize this for other type of payments
             PaymentOrderEntity order = orders.get(i);
+
+            NovaCourseKeyBody product = (NovaCourseKeyBody) order.getPayments().get(0).getProduct().getKeyBody();
 
             Row row = sheet.createRow(rowNum++);
             row.createCell(0).setCellValue(order.getIdentification());
@@ -92,7 +97,7 @@ public class PostgradReportService implements ExcelReportService {
             row.createCell(2).setCellValue(order.getNotificationEmail());
             row.createCell(5).setCellValue(order.getDateCompleted().toString());
             row.createCell(6).setCellValue(order.getPayments().get(0).getProductName());
-            row.createCell(7).setCellValue(order.getPayments().get(0).getProductId());
+            row.createCell(7).setCellValue(product.getCrn());
             row.createCell(8).setCellValue(order.getPayments().get(0).getOriginalAmount().doubleValue());
             row.createCell(9).setCellValue(order.getTotalAmount().doubleValue());
             row.createCell(10).setCellValue(order.getPayments().get(0).getTotalDiscountAmount().doubleValue());

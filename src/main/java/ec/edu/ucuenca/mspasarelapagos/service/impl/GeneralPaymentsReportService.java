@@ -1,7 +1,5 @@
 package ec.edu.ucuenca.mspasarelapagos.service.impl;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -14,8 +12,6 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,10 +20,9 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.PaymentReportDetailDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.BannerRecordsEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentOrderEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
-import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseKeyBody;
 import ec.edu.ucuenca.mspasarelapagos.service.ExcelReportService;
 import ec.edu.ucuenca.mspasarelapagos.service.PaymentReportDetailService;
-import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.BannerCom;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.StudentInfoDTO;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.banner.dto.StudentInfoDTO.ProgramaEstudiante;
 import ec.edu.ucuenca.ucuencacomunicacionmovil.comunicacion.newPerson.dto.NaturalPersonDTO;
@@ -144,9 +139,12 @@ public class GeneralPaymentsReportService implements ExcelReportService {
             PaymentOrderEntity order = orders.get(i);
 
             // To future mashi, you are gonna hate this but its friday and my brain its soup
-            NovaCourseConfiguration config = (NovaCourseConfiguration) orders.get(i).getPayments().get(0).getConfigs()
-                    .iterator().next()
-                    .getConfig();
+            // NovaCourseConfiguration config = (NovaCourseConfiguration)
+            // orders.get(i).getPayments().get(0).getConfigs()
+            // .iterator().next()
+            // .getConfig();
+            NovaCourseKeyBody product = (NovaCourseKeyBody) orders.get(i).getPayments().get(0).getProduct()
+                    .getKeyBody();
 
             PaymentReportDetailDTO orderDetail = null;
 
@@ -194,9 +192,9 @@ public class GeneralPaymentsReportService implements ExcelReportService {
             row.createCell(7).setCellValue(order.getFechaCreacion().toString());
             row.createCell(8).setCellValue(order.getDateCompleted().toString());
             row.createCell(9).setCellValue(order.getPayments().get(0).getProductName());
-            row.createCell(10).setCellValue(order.getPayments().get(0).getProductId());
-            row.createCell(11).setCellValue(config.getProgramCode());
-            row.createCell(12).setCellValue(programDescriptionMap.get(config.getProgramCode()));
+            row.createCell(10).setCellValue(product.getCrn());
+            row.createCell(11).setCellValue(product.getProgramCode());
+            row.createCell(12).setCellValue(programDescriptionMap.get(product.getProgramCode()));
             row.createCell(13)
                     .setCellValue(order.getPlataformPay() != null ? order.getPlataformPay().getName() : "N/A");
             row.createCell(14).setCellValue(orderDetail != null ? orderDetail.getVoucherNumber() : "N/A");

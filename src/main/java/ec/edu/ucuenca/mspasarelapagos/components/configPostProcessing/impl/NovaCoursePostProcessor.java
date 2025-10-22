@@ -18,8 +18,8 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailConfigEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
-import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.ProductVirtualKeyTypeEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseKeyBody;
 import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
@@ -72,8 +72,8 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
     private String token;
 
     @Override
-    public PaymentConfigurationEnum getConfigType() {
-        return PaymentConfigurationEnum.NOVA_COURSE;
+    public ProductVirtualKeyTypeEnum getConfigType() {
+        return ProductVirtualKeyTypeEnum.NOVA_COURSE;
     }
 
     @Override
@@ -198,14 +198,14 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
                     LocalDate.now(),
                     courseOfferDTO.getCrn().toString());
 
-            Map<String, Object> keyBody = Map.of(
-                    "configType", course.getConfigType(),
-                    "crn", course.getCrn(),
-                    "lvlCode", course.getLvlCode(),
-                    "termCode", course.getTermCode(),
-                    "programCode", course.getProgramCode());
+            // Map<String, Object> keyBody = Map.of(
+            // "configType", course.getConfigType(),
+            // "crn", course.getCrn(),
+            // "lvlCode", course.getLvlCode(),
+            // "termCode", course.getTermCode(),
+            // "programCode", course.getProgramCode());
 
-            ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getVirtualKey(origin.getIdOrigin(), keyBody);
+            ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getVirtualKey(origin.getIdOrigin(), course);
 
             if (virtualKey == null) {
                 // Email a origin
