@@ -10,11 +10,13 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ec.edu.ucuenca.mspasarelapagos.common.DatosSession;
+import ec.edu.ucuenca.mspasarelapagos.common.mapper.ProductVirtualKeyMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateVirtualKeyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.ProductVirtualKeyTypeEnum;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.ProductVirtualKeyBody;
 import ec.edu.ucuenca.mspasarelapagos.repository.OriginRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.ProductVirtualKeyRepository;
 import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
@@ -36,12 +38,13 @@ public class ProductVirtualKeyServiceImpl implements ProductVirtualKeyService {
 
     private final OriginRepository originRepository;
     private final ProductVirtualKeyRepository virtualKeyRepository;
+    private final ProductVirtualKeyMapper virtualKeyMapper;
 
     @Override
     public ProductVirtualKeyEntity createVirtualKey(CreateVirtualKeyDTO createDTO) {
-        ProductVirtualKeyTypeEnum type;
+        // ProductVirtualKeyTypeEnum type;
         try {
-            type = ProductVirtualKeyTypeEnum.valueOf(createDTO.getKeyType());
+            ProductVirtualKeyTypeEnum.valueOf(createDTO.getKeyType());
         } catch (IllegalArgumentException ex) {
             log.error("ERROR: Type not supported");
             throw new PasarelaPagosException("ERROR: Key type not supported", HttpStatus.BAD_REQUEST);
@@ -68,9 +71,13 @@ public class ProductVirtualKeyServiceImpl implements ProductVirtualKeyService {
             throw new PasarelaPagosException("ERROR: Duplicate virtual key", HttpStatus.CONFLICT);
         }
 
-        virtualKey = ProductVirtualKeyEntity.builder().includeOriginEmail(createDTO.getIncludeOriginEmail())
-                .keyType(type).origin(origin)
-                .keyBody(createDTO.getKeyBody()).build();
+        virtualKey = virtualKeyMapper.toEntity(createDTO);
+        virtualKey.setOrigin(origin);
+
+        // virtualKey =
+        // ProductVirtualKeyEntity.builder().includeOriginEmail(createDTO.getIncludeOriginEmail())
+        // .keyType(type).origin(origin)
+        // .keyBody(createDTO.getKeyBody()).build();
 
         DatosSession session = new DatosSession();
         virtualKey.setEstaActivo("S");
@@ -88,7 +95,7 @@ public class ProductVirtualKeyServiceImpl implements ProductVirtualKeyService {
     }
 
     @Override
-    public ProductVirtualKeyEntity deleteVirtualKey(Long originId, Map<String, Object> key_body) {
+    public ProductVirtualKeyEntity deleteVirtualKey(Long originId, ProductVirtualKeyBody key_body) {
         // TODO Auto-generated method stub
         throw new PasarelaPagosException("Not implemented yet", HttpStatus.INTERNAL_SERVER_ERROR);
 
@@ -96,7 +103,7 @@ public class ProductVirtualKeyServiceImpl implements ProductVirtualKeyService {
     }
 
     @Override
-    public ProductVirtualKeyEntity getVirtualKey(Long originId, Map<String, Object> keyBody) {
+    public ProductVirtualKeyEntity getVirtualKey(Long originId, ProductVirtualKeyBody keyBody) {
 
         String jsonKeyBody = "";
         try {
@@ -110,7 +117,7 @@ public class ProductVirtualKeyServiceImpl implements ProductVirtualKeyService {
     }
 
     @Override
-    public ProductVirtualKeyEntity getVirtualKey(Map<String, Object> keyBody) {
+    public ProductVirtualKeyEntity getVirtualKey(ProductVirtualKeyBody keyBody) {
 
         String jsonKeyBody = "";
         try {
@@ -124,7 +131,7 @@ public class ProductVirtualKeyServiceImpl implements ProductVirtualKeyService {
     }
 
     @Override
-    public ProductVirtualKeyEntity getOrCreateVirtualKey(Long originId, Map<String, Object> keyBody) {
+    public ProductVirtualKeyEntity getOrCreateVirtualKey(Long originId, ProductVirtualKeyBody keyBody) {
 
         String jsonKeyBody = "";
         try {
@@ -139,8 +146,9 @@ public class ProductVirtualKeyServiceImpl implements ProductVirtualKeyService {
 
             // I may regret this but im in a hurry, lets keep just the "NOVA_COURSE" hard
             // coded for now
-            CreateVirtualKeyDTO createDTO = CreateVirtualKeyDTO.builder().keyBody(keyBody)
-                    .originId(originId).keyType(ProductVirtualKeyTypeEnum.NOVA_COURSE.toString()).build();
+            CreateVirtualKeyDTO createDTO = CreateVirtualKeyDTO.builder()
+                    .keyBody(virtualKeyMapper.toKeyBodyDTO(keyBody))
+                    .originId(originId).keyType(keyBody.getConfigType().toString()).build();
 
             virtualKeyEntity = this.createVirtualKey(createDTO);
         }

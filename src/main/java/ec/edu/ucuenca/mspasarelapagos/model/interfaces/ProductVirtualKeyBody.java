@@ -12,4 +12,5 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.ProductVirtualKeyTypeEnum;
 })
 public sealed interface ProductVirtualKeyBody permits NovaCourseKeyBody {
     ProductVirtualKeyTypeEnum getConfigType();
+
 }

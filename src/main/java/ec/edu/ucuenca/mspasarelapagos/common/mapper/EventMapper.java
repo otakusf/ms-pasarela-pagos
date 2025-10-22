@@ -4,6 +4,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.EventBreakerDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.ProductVirtualKeyBodyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.EventBreakerEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.ProductVirtualKeyBody;
 
 import java.util.List;
 import java.util.Map;
@@ -54,7 +55,7 @@ public interface EventMapper {
         }
 
         // For this case we only want the actual body of the virtual key
-        Map<String, Object> body = entity.getKeyBody();
+        ProductVirtualKeyBody body = entity.getKeyBody();
         ObjectMapper mapper = new ObjectMapper();
 
         ProductVirtualKeyBodyDTO dto = mapper.convertValue(body, ProductVirtualKeyBodyDTO.class);

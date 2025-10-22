@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.mapstruct.MappingConstants;
 import org.mapstruct.Named;
 
@@ -24,7 +23,8 @@ public interface PaymentMapper {
 
     PaymentEntity toEntity(PaymentDto payment);
 
-    @Mapping(target = "config", source = "paymentEntity.configs", qualifiedByName = "mapActiveConfig")
+    // @Mapping(target = "config", source = "paymentEntity.configs", qualifiedByName
+    // = "mapActiveConfig")
     PaymentDto entityTo(PaymentEntity paymentEntity);
 
     @Named("mapPaymentList") // This makes it discoverable via qualifiedByName

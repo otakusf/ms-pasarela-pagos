@@ -8,7 +8,6 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "configType")
 @JsonSubTypes({
         @JsonSubTypes.Type(value = NovaCourseBodyDTO.class, name = "NOVA_COURSE"),
-// @JsonSubTypes.Type(value = TicketConfigDTO.class, name = "TICKET"),
 })
 public interface ProductVirtualKeyBodyDTO {
 

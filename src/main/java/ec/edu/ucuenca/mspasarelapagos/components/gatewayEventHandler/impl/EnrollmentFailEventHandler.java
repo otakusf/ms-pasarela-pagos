@@ -22,11 +22,10 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.SupportEmailEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
-import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseKeyBody;
 import ec.edu.ucuenca.mspasarelapagos.repository.EventBreakRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.EventRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.SubOriginEmailConfigRepository;
-import ec.edu.ucuenca.mspasarelapagos.service.ProductVirtualKeyService;
 import ec.edu.ucuenca.mspasarelapagos.service.SendEmailService;
 import ec.edu.ucuenca.util.exception.UCuencaException;
 import lombok.RequiredArgsConstructor;
@@ -39,7 +38,7 @@ public class EnrollmentFailEventHandler implements GatewayEventHandler {
 
         private final EventRepository eventRepository;
         private final EventBreakRepository eventBreakerRepository;
-        private final ProductVirtualKeyService productVirtualKeyService;
+        // private final ProductVirtualKeyService productVirtualKeyService;
         private final SendEmailService sendEmailService;
         private final SubOriginEmailConfigRepository subOriginEmailConfigRepository;
 
@@ -53,19 +52,24 @@ public class EnrollmentFailEventHandler implements GatewayEventHandler {
 
                 log.info("Using EnrollmentFailEventHandler for event");
 
-                Map<String, Object> key_body = new HashMap<>();
-                NovaCourseConfiguration config = (NovaCourseConfiguration) payment.getConfigs().get(0).getConfig();
+                // Map<String, Object> key_body = new HashMap<>();
+                // NovaCourseConfiguration config = (NovaCourseConfiguration)
+                // payment.getConfigs().get(0).getConfig();
+                // NovaCourseKeyBody course = (NovaCourseKeyBody)
+                // payment.getProduct().getKeyBody();
                 OriginEntity origin = payment.getOrigin();
 
-                key_body.put("crn", payment.getProductId());
-                key_body.put("termCode", config.termCode);
-                key_body.put("lvlCode", config.lvlCode);
-                key_body.put("configType", config.getConfigType());
-                key_body.put("programCode", config.programCode);
+                // key_body.put("crn", course.getCrn());
+                // key_body.put("termCode", course.termCode);
+                // key_body.put("lvlCode", course.lvlCode);
+                // key_body.put("configType", course.getConfigType());
+                // key_body.put("programCode", course.programCode);
 
-                ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getOrCreateVirtualKey(
-                                origin.getIdOrigin(),
-                                key_body);
+                // ProductVirtualKeyEntity virtualKey =
+                // productVirtualKeyService.getOrCreateVirtualKey(
+                // origin.getIdOrigin(),
+                // key_body);
+                ProductVirtualKeyEntity virtualKey = payment.getProduct();
 
                 // if (virtualKey == null) {
 
@@ -122,11 +126,12 @@ public class EnrollmentFailEventHandler implements GatewayEventHandler {
                 log.info("Notifying break for payments");
                 // This whould have like its own handler per config type but because time
                 // constrains manual it is for now
+                NovaCourseKeyBody course = (NovaCourseKeyBody) virtualKey.getKeyBody();
                 Map<String, Object> productDetail = new HashMap<>();
-                productDetail.put("NRC", payment.getProductId());
-                productDetail.put("Periodo", config.termCode);
-                productDetail.put("Código de nivel", config.lvlCode);
-                productDetail.put("Código de programa", config.programCode);
+                productDetail.put("NRC", course.getCrn());
+                productDetail.put("Periodo", course.getTermCode());
+                productDetail.put("Código de nivel", course.getLvlCode());
+                productDetail.put("Código de programa", course.getProgramCode());
 
                 List<SubOriginEmailConfigEntity> emailConfigs = subOriginEmailConfigRepository
                                 .findByVirtualKeyId(virtualKey.getIdProductKey());

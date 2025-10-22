@@ -148,7 +148,9 @@ public class CouponCourseServiceImpl implements CouponCourseService {
      * @return coupon course
      */
     @Override
-    public CouponCourseDto deleteCouponCourse(Long idCoupon, Long idOrigin, Map<String, Object> keyBody) {
+    // public CouponCourseDto deleteCouponCourse(Long idCoupon, Long idOrigin,
+    // Map<String, Object> keyBody) {
+    public CouponCourseDto deleteCouponCourse(Long idCoupon, Long idOrigin, ProductVirtualKeyBody keyBody) {
         try {
 
             ProductVirtualKeyEntity productVirtualKeyEntity = productVirtualKeyService.getVirtualKey(idOrigin, keyBody);

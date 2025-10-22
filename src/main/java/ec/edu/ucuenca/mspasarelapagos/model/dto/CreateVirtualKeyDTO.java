@@ -28,5 +28,5 @@ public class CreateVirtualKeyDTO {
     private Boolean includeOriginEmail = true;
 
     @NotNull(message = "Key body cannot be null")
-    private Map<String, Object> keyBody;
+    private ProductVirtualKeyBodyDTO keyBody;
 }

@@ -100,7 +100,8 @@ public class PaymentDto {
 
     private String observation;
 
-    private PaymentConfigDTO config;
+    // private PaymentConfigDTO config;
+    private NovaCourseBodyDTO productKey;
 
     private Date fechaCreacion;
 }

@@ -3,7 +3,6 @@ package ec.edu.ucuenca.mspasarelapagos.model.entity;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Set;
 
 import org.hibernate.annotations.Comment;
@@ -26,6 +25,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.ForeignKey;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.CascadeType;
 import jakarta.validation.constraints.NotNull;
@@ -84,10 +84,10 @@ public class PaymentEntity extends Auditoria implements Serializable {
     /**
      * id course related with payment
      */
-    @Comment("Id product related with payment")
-    @Column(name = "product_id")
-    @NotNull
-    private String productId;
+    // @Comment("Id product related with payment")
+    // @Column(name = "product_id")
+    // @NotNull
+    // private String productId;
 
     /**
      * name by course related with payment
@@ -167,11 +167,18 @@ public class PaymentEntity extends Auditoria implements Serializable {
 
     // GIANT NOTE: This is a list just to keep consistent the database
     // relationships. In reality we should have only one config at a time
-    @Comment("List of configs")
-    @Where(clause = "esta_activo = 'S'")
-    @OneToMany(mappedBy = "payment", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonManagedReference
-    private Set<PaymentConfigEntity> configs;
+    // @Comment("List of configs")
+    // @Where(clause = "esta_activo = 'S'")
+    // @OneToMany(mappedBy = "payment", cascade = CascadeType.ALL, fetch =
+    // FetchType.LAZY)
+    // @JsonManagedReference
+    // private Set<PaymentConfigEntity> configs;
+
+    @Comment("Course ID related with coupon")
+    @NotNull
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_id", nullable = false, foreignKey = @ForeignKey(name = "fk_virtual_key"))
+    private ProductVirtualKeyEntity product;
 
     @Comment("List of payments coupon associated with this payment")
     @Where(clause = "esta_activo = 'S'")

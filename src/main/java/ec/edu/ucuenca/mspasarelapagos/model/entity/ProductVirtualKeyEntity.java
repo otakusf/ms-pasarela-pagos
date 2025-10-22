@@ -2,7 +2,6 @@ package ec.edu.ucuenca.mspasarelapagos.model.entity;
 
 import java.io.Serializable;
 import java.util.List;
-import java.util.Map;
 
 import org.hibernate.annotations.Comment;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -10,6 +9,7 @@ import org.hibernate.envers.Audited;
 import org.hibernate.type.SqlTypes;
 
 import ec.edu.ucuenca.mspasarelapagos.model.enums.ProductVirtualKeyTypeEnum;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.ProductVirtualKeyBody;
 import ec.edu.ucuenca.ucuenca.generico.auditoria.modelado.Auditoria;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -81,7 +81,8 @@ public class ProductVirtualKeyEntity extends Auditoria implements Serializable {
 
     @Column(name = "key_body", nullable = false)
     @JdbcTypeCode(SqlTypes.JSON)
-    private Map<String, Object> keyBody;
+    // private Map<String, Object> keyBody;
+    private ProductVirtualKeyBody keyBody;
 
     @OneToMany(mappedBy = "product")
     List<SubOriginEmailConfigEntity> subOriginConfigs;

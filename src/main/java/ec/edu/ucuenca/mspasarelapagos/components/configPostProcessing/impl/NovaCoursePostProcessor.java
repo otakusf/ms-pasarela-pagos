@@ -20,7 +20,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.GatewayEventType;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentConfigurationEnum;
 import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
-import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseKeyBody;
 import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.SubOriginEmailConfigRepository;
@@ -178,10 +178,12 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
                     updateCanceledPay(amountDiscount, paymentEntity, datosSession.recuperaUsuario(),
                             payphoneTransactionId));
 
-            NovaCourseConfiguration config = (NovaCourseConfiguration) paymentEntity.getConfigs().get(0).getConfig();
+            // NovaCourseConfiguration config = (NovaCourseConfiguration)
+            // paymentEntity.getConfigs().get(0).getConfig();
+            NovaCourseKeyBody course = (NovaCourseKeyBody) paymentEntity.getProduct().getKeyBody();
 
             ContinuingEducationCourse courseOfferDTO = ((ArrayList<ContinuingEducationCourse>) bannerCom
-                    .getCourseByCRN(config.getTermCode(), paymentDto.getProductId())).get(0);
+                    .getCourseByCRN(course.getTermCode(), paymentDto.getProductId())).get(0);
 
             // Email al usuario
             sendEmailService.sendCompleteEmail(
@@ -197,11 +199,11 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
                     courseOfferDTO.getCrn().toString());
 
             Map<String, Object> keyBody = Map.of(
-                    "configType", config.getConfigType(),
-                    "crn", paymentEntity.getProductId(),
-                    "lvlCode", config.getLvlCode(),
-                    "termCode", config.getTermCode(),
-                    "programCode", config.getProgramCode());
+                    "configType", course.getConfigType(),
+                    "crn", course.getCrn(),
+                    "lvlCode", course.getLvlCode(),
+                    "termCode", course.getTermCode(),
+                    "programCode", course.getProgramCode());
 
             ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getVirtualKey(origin.getIdOrigin(), keyBody);
 

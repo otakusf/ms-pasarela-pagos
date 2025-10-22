@@ -49,6 +49,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentOrderStatus;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentProjection;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.EnrollmentStatusProjection;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseConfiguration;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.NovaCourseKeyBody;
 import ec.edu.ucuenca.mspasarelapagos.repository.BannerRecordRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentOrderRepository;
 import ec.edu.ucuenca.mspasarelapagos.repository.PaymentRepository;
@@ -231,8 +232,10 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         PaymentEntity payment = order.getPayments().get(0);
         // NovaCourseConfiguration novaConfig = (NovaCourseConfiguration)
         // payment.getConfigs().get(0).getConfig();
-        NovaCourseConfiguration novaConfig = (NovaCourseConfiguration) payment.getConfigs().iterator().next()
-                .getConfig();
+        // NovaCourseConfiguration novaConfig = (NovaCourseConfiguration)
+        // payment.getConfigs().iterator().next()
+        // .getConfig();
+        NovaCourseKeyBody course = (NovaCourseKeyBody) payment.getProduct().getKeyBody();
 
         NaturalPersonDTO person = personCom.searchNaturalPersonByIdentification(order.getIdentification(),
                 token);
@@ -269,8 +272,8 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
         String bannerToken = bannerEthosCom.getToken("Authorization " + ethosToken);
-        String criteria = "%7Bperiodo%3A%22" + novaConfig.getTermCode() + "%22%2Cprograma%3A%22"
-                + novaConfig.getProgramCode() + "%22%2Cnrc%3A%22" + payment.getProductId() + "%22%7D";
+        String criteria = "%7Bperiodo%3A%22" + course.getTermCode() + "%22%2Cprograma%3A%22"
+                + course.getProgramCode() + "%22%2Cnrc%3A%22" + course.getCrn() + "%22%7D";
 
         List<AuxInfoCourseDTO> auxInfo = bannerEthosCom.getAuxCourseInfo(criteria, "bearer " + bannerToken,
                 "application/vnd.hedtech.integration.v1.0.0+json", "application/json;charset=utf-8");
@@ -383,12 +386,12 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
                 .admissionTypeCode("AG")
                 .studentTypeCode("N")
                 .residenceCode("L")
-                .entryTermCode(novaConfig.getTermCode())
-                .levelCode(novaConfig.getLvlCode())
+                .entryTermCode(course.getTermCode())
+                .levelCode(course.getLvlCode())
                 // .campusCode(BannerCampusCode.CEN.toString())
                 .campusCode(campusCode)
-                .program(novaConfig.getProgramCode())
-                .crnCourse(payment.getProductId())
+                .program(course.getProgramCode())
+                .crnCourse(course.getCrn())
                 // Rembeber that 1 is a transfer
                 .payDetailCode(order.getPlataformPay().getIdPlataformPay() == 1 ? BannerPayDetailCode.PATB.getCode()
                         : BannerPayDetailCode.PAPH.getCode())
@@ -413,7 +416,7 @@ public class BannerServiceImpl implements BannerService, ApplicationContextAware
         }
 
         BannerRecordsEntity prevEnrollment = bannerRecordRepository.findOkayEnrollmentByIdentification(
-                payment.getProductId(), novaConfig.getProgramCode(), order.getIdentification());
+                course.getCrn(), course.getProgramCode(), order.getIdentification());
 
         if (prevEnrollment != null) {
             log.info("PERSON " + order.getIdentification() + " ALREADY OK ENROLLMENT \n RETURNING PREV RESPONSE");
