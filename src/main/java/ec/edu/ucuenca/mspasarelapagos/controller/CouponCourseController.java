@@ -4,6 +4,8 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseCreateDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseListDto;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CouponCourseUpdateDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.ProductVirtualKeyBodyDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.interfaces.ProductVirtualKeyBody;
 import ec.edu.ucuenca.mspasarelapagos.service.CouponCourseService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -52,9 +54,9 @@ public class CouponCourseController {
     public ResponseEntity<CouponCourseDto> deleteCouponCourse(@PathVariable Long idCoupon,
             @RequestParam("configType") @NotNull String configType,
             @RequestParam("idOrigin") @NotNull Long idOrigin,
-            @RequestParam Map<String, Object> keyBody) {
+            @RequestParam ProductVirtualKeyBodyDTO keyBody) {
 
-        keyBody.remove("idOrigin");
+        // keyBody.remove("idOrigin");
         CouponCourseDto oldCouponCourse = couponCourseService.deleteCouponCourse(idCoupon, idOrigin, keyBody);
         return ResponseEntity.ok().body(oldCouponCourse);
     }

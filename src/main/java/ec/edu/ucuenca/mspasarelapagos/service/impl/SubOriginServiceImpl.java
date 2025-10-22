@@ -18,6 +18,7 @@ import ec.edu.ucuenca.mspasarelapagos.common.mapper.SubOriginMapper;
 import ec.edu.ucuenca.mspasarelapagos.config.exceptions.PasarelaPagosException;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateEmailConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateSubOriginDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateVirtualKeyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginEmailDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateSubOriginDTO;
