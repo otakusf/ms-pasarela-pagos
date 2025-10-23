@@ -35,8 +35,8 @@ public interface BillDataMapper {
     @Mapping(target = "fechaCreacion", ignore = true)
     @Mapping(target = "usuarioActualizacion", ignore = true)
     @Mapping(target = "usuarioCreacion", ignore = true)
-    @Mapping(target = "bannerRecord", ignore = true)
-    @Mapping(target = "issuer", ignore = true)
-    @Mapping(target = "paymentOrder", ignore = true)
+    // @Mapping(target = "bannerRecord", ignore = true)
+    // @Mapping(target = "issuer", ignore = true)
+    // @Mapping(target = "paymentOrder", ignore = true)
     BillDataEntity toEntity(BillDataCreateDto billsDataDto);
 }

@@ -22,7 +22,7 @@ public interface BankAccountMapper {
      * @param bankAccount the dto bank account
      * @return BankAccountEntity with bank account entity
      */
-    @Mapping(target = "active", ignore = true)
+    // @Mapping(target = "active", ignore = true)
     @Mapping(target = "estaActivo", ignore = true)
     @Mapping(target = "fechaActualizacion", ignore = true)
     @Mapping(target = "fechaCreacion", ignore = true)
