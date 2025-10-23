@@ -1,18 +1,13 @@
 package ec.edu.ucuenca.mspasarelapagos.controller;
 
-import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigCreateDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.AutoDiscountConfigDTO;
-import ec.edu.ucuenca.mspasarelapagos.model.dto.TypeCouponDto;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.ProductVirtualKeyBodyDTO;
 import ec.edu.ucuenca.mspasarelapagos.service.AutomaticDiscountConfigService;
-import ec.edu.ucuenca.mspasarelapagos.service.TypeCouponService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -33,7 +28,7 @@ public class AutoDiscountConfigController {
 
     @PostMapping("/fetchConfigs/origin/{originId}")
     public ResponseEntity<List<AutoDiscountConfigDTO>> fetchAllConfigs(@PathVariable Long originId,
-            @RequestBody ProductVir keyBody) {
+            @RequestBody ProductVirtualKeyBodyDTO keyBody) {
         return ResponseEntity.ok().body(autoConfigService.getAutoConfigCoupons(originId, keyBody));
     }
 
