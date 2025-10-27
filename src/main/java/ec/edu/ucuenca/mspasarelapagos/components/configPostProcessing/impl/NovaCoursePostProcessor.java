@@ -37,6 +37,7 @@ import ec.edu.ucuenca.util.exception.UCuencaException;
 import feign.FeignException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -120,6 +121,8 @@ public class NovaCoursePostProcessor implements PaymentConfigPostProcessor {
         } catch (FeignException e) {
             handleException(e, bannerRecord, "NOVA_COM_ERR");
             eventsService.saveEvent(GatewayEventType.ENROLLENT_FAIL, paymentEntity);
+        } catch (OrderTransactionException e) {
+            throw e;
         } catch (JsonProcessingException e) {
             log.error("NOVA_JSON_ERR - {}", e.getMessage());
             throw new OrderTransactionException("NOVA_JSON_ERR", "ERROR, UNEXPECTED ENROLLMENT ERROR",

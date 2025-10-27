@@ -52,36 +52,9 @@ public class EnrollmentFailEventHandler implements GatewayEventHandler {
 
                 log.info("Using EnrollmentFailEventHandler for event");
 
-                // Map<String, Object> key_body = new HashMap<>();
-                // NovaCourseConfiguration config = (NovaCourseConfiguration)
-                // payment.getConfigs().get(0).getConfig();
-                // NovaCourseKeyBody course = (NovaCourseKeyBody)
-                // payment.getProduct().getKeyBody();
                 OriginEntity origin = payment.getOrigin();
 
-                // key_body.put("crn", course.getCrn());
-                // key_body.put("termCode", course.termCode);
-                // key_body.put("lvlCode", course.lvlCode);
-                // key_body.put("configType", course.getConfigType());
-                // key_body.put("programCode", course.programCode);
-
-                // ProductVirtualKeyEntity virtualKey =
-                // productVirtualKeyService.getOrCreateVirtualKey(
-                // origin.getIdOrigin(),
-                // key_body);
                 ProductVirtualKeyEntity virtualKey = payment.getProduct();
-
-                // if (virtualKey == null) {
-
-                // CreateVirtualKeyDTO creatDTO = CreateVirtualKeyDTO.builder()
-                // .keyBody(key_body)
-                // .keyType(ProductVirtualKeyTypeEnum.NOVA_COURSE.toString())
-                // .originId(origin.getIdOrigin())
-                // .includeOriginEmail(false)
-                // .build();
-
-                // virtualKey = productVirtualKeyService.createVirtualKey(creatDTO);
-                // }
 
                 EventEntity eventEntity = EventEntity.builder()
                                 .eventType(GatewayEventType.ENROLLENT_FAIL)
