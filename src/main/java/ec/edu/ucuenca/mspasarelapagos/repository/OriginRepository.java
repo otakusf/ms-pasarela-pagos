@@ -1,6 +1,9 @@
 package ec.edu.ucuenca.mspasarelapagos.repository;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
+
+import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -27,7 +30,7 @@ public interface OriginRepository extends JpaRepository<OriginEntity, Long> {
     @Query("FROM OriginEntity o WHERE o.estaActivo = 'S' and o.termCode = :termCode")
     OriginEntity findByTermCode(String termCode);
 
-    // @Query("FROM OriginEntity o WHERE o.estaActivo = 'S' and o.unitId = :unitId")
-    // OriginEntity findByTermCode(Long unitId);
+    @Query("FROM OriginEntity o WHERE o.estaActivo = 'S' and o.idOrigin in :idOrigin")
+    List<OriginEntity> findAllByIdOrigin(List<Long> idOrigin);
 
 }

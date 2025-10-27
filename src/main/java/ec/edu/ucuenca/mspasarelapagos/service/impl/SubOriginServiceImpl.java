@@ -24,6 +24,7 @@ import ec.edu.ucuenca.mspasarelapagos.model.dto.SubOriginEmailDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateSubOriginDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateSubOriginEmailConfigDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateSubOriginEmailDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateVirtualKeyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.OriginEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.SubOriginEmailConfigEntity;
@@ -59,7 +60,6 @@ public class SubOriginServiceImpl implements SubOriginService {
     private final SubOriginEmailRepository subOriginEmailRepository;
     private final SubOriginEmailConfigRepository subOriginEmailConfigRepository;
     private final ProductVirtualKeyService productVirtualKeyService;
-    private final ProductVirtualKeyRepository productVirtualKeyRepository;
     private final ProductVirtualKeyMapper virtualKeyMapper;
 
     private final SubOriginMapper subOriginMapper;
@@ -258,32 +258,11 @@ public class SubOriginServiceImpl implements SubOriginService {
 
         for (var emailConfigDTO : emailConfigDTOList) {
 
-            // First check for corrupted key
-            // if (!emailConfigDTO.getKeyBody().containsKey("configType"))
-            // throw new PasarelaPagosException("ERROR: CONFIG TYPE NOT PRESENT IN KEY
-            // BODY",
-            // HttpStatus.BAD_REQUEST);
-
             // Always check if there is already a key we can use
-            // ProductVirtualKeyEntity virtualKey =
-            // productVirtualKeyService.getVirtualKey(originId,
-            // emailConfigDTO.getKeyBody());
-
-            // If not, we have to create one, for each product
-            // if (virtualKey == null) {
-            // String configType = emailConfigDTO.getKeyBody().get("configType").toString();
-            // CreateVirtualKeyDTO createVirtual = CreateVirtualKeyDTO.builder()
-            // .originId(originId)
-            // .keyBody(emailConfigDTO.getKeyBody()).keyType(configType)
-            // .includeOriginEmail(emailConfigDTO.getIncludeOriginEmail())
-            // .build();
-            // virtualKey = productVirtualKeyService.createVirtualKey(createVirtual);
-            // }
-
-            ProductVirtualKeyBody keyBody = virtualKeyMapper.toKeyBody(emailConfigDTO.getKeyBody());
-
             ProductVirtualKeyEntity virtualKey = productVirtualKeyService.getOrCreateVirtualKey(originId,
-                    keyBody);
+                    virtualKeyMapper.toKeyBody(emailConfigDTO.getKeyBody()));
+
+            virtualKey.setAllowBrokenEnrollment(emailConfigDTO.getIncludeOriginEmail());
 
             SubOriginEmailConfigEntity emailConfigEntity = SubOriginEmailConfigEntity.builder()
                     .product(virtualKey)
@@ -528,20 +507,15 @@ public class SubOriginServiceImpl implements SubOriginService {
 
         // In theory we can blindly trust that the key exists since it sohuld be created
         // at the same time
-        ProductVirtualKeyEntity keyEntity = emailConfigEntity.getProduct();
+        UpdateVirtualKeyDTO updateKey = UpdateVirtualKeyDTO.builder()
+                .includeOriginEmail(updateDTO.getIncludeOriginEmail())
+                .keyBody(virtualKeyMapper.toKeyBodyDTO(emailConfigEntity.getProduct().getKeyBody()))
+                .originId(originId)
+                .build();
 
-        DatosSession session = new DatosSession();
-
-        keyEntity.setFechaActualizacion(new Date());
-
-        try {
-            keyEntity.setUsuarioActualizacion(session.recuperaUsuario());
-        } catch (UCuencaException e) {
-            keyEntity.setUsuarioActualizacion("usuarioSinAuditoria");
-        }
-
-        keyEntity.setIncludeOriginEmail(updateDTO.getIncludeOriginEmail());
-        keyEntity = productVirtualKeyRepository.save(keyEntity);
+        // In this case the virtual key holds the whole configuration so updating that
+        // is enough
+        productVirtualKeyService.updateVirtualKey(updateKey);
 
         // In theory at this point there is no need for null checking since we already
         // found a config entity previously
@@ -644,7 +618,7 @@ public class SubOriginServiceImpl implements SubOriginService {
                     HttpStatus.BAD_REQUEST);
         }
 
-        List<ProductVirtualKeyEntity> virtualKeyList = new ArrayList<>();
+        List<UpdateVirtualKeyDTO> updateKeyDTOList = new ArrayList<>();
 
         DatosSession session = new DatosSession();
 
@@ -653,22 +627,19 @@ public class SubOriginServiceImpl implements SubOriginService {
         for (var emailConfig : emailConfigEntities) {
 
             SubOriginEmailConfigDTO updateDTO = dtoMap.get(emailConfig.getIdEmailConfig());
-            ProductVirtualKeyEntity virtualKey = emailConfig.getProduct();
 
-            virtualKey.setIncludeOriginEmail(updateDTO.getIncludeOriginEmail());
-            virtualKey.setFechaActualizacion(new Date());
+            UpdateVirtualKeyDTO updateKeyDTO = UpdateVirtualKeyDTO.builder()
+                    .includeOriginEmail(updateDTO.getIncludeOriginEmail())
+                    .keyBody(updateDTO.getKeyBody())
+                    .originId(originId)
+                    .build();
 
-            try {
-                virtualKey.setUsuarioActualizacion(session.recuperaUsuario());
-            } catch (UCuencaException e) {
-                virtualKey.setUsuarioActualizacion("usuarioSinAuditoria");
-            }
+            updateKeyDTOList.add(updateKeyDTO);
 
-            virtualKeyList.add(virtualKey);
         }
 
         try {
-            productVirtualKeyRepository.saveAll(virtualKeyList);
+            productVirtualKeyService.updateAllVirtualKey(updateKeyDTOList);
 
         } catch (DataIntegrityViolationException e) {
             throw new PasarelaPagosException("Error inserting records in batch: " + e.getMessage(),

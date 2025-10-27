@@ -2,6 +2,7 @@ package ec.edu.ucuenca.mspasarelapagos.repository;
 
 import ec.edu.ucuenca.mspasarelapagos.model.entity.PaymentEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
+import ec.edu.ucuenca.mspasarelapagos.model.enums.PaymentStatus;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -91,6 +92,12 @@ public interface PaymentRepository extends JpaRepository<PaymentEntity, Long> {
         @Query(value = "select p from PaymentEntity p where p.estaActivo ='S' and p.product = :virtualKey and p.identification = :identification")
         List<PaymentEntity> listPaymentsByIdentificationAndVirtualKey(@Param("identification") String identification,
                         @Param("virtualKey") ProductVirtualKeyEntity virtualKey);
+
+        @Query(value = "select p from PaymentEntity p where p.estaActivo ='S' and p.product = :virtualKey and p.identification = :identification and p.paymentStatus = :status")
+        List<PaymentEntity> listPaymentsByIdentificationAndVirtualKeyAndStatus(
+                        @Param("identification") String identification,
+                        @Param("virtualKey") ProductVirtualKeyEntity virtualKey,
+                        @Param("status") PaymentStatus status);
 
         /**
          * Method that returns payments by identification where PaymentStatus is

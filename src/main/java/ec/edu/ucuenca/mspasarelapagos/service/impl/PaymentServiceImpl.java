@@ -146,30 +146,14 @@ public class PaymentServiceImpl implements PaymentService {
                 // plataformPayRepository.findByIdPlataformPay(2L);
                 // paymentEntity.setPlataformPay(payphoneEntity);
 
-                paymentEntity = paymentRepository.save(
-                        paymentEntity);
-
-                // PaymentConfiguration paymentConfig =
-                // paymentConfigMapper.toConfig(paymentCreate.getConfig());
                 ProductVirtualKeyBody paymentBody = virtualKeyMapper.toKeyBody(paymentCreate.getProduct());
 
                 ProductVirtualKeyEntity virtualKeyEntity = productVirtualKeyService
                         .getOrCreateVirtualKey(originEntity.getIdOrigin(), paymentBody);
-                // System.out.println(paymentConfig instanceof NovaCourseConfiguration);
 
-                // PaymentConfigEntity configEntity =
-                // PaymentConfigEntity.builder().payment(paymentEntity)
-                // .configType(paymentConfig.getConfigType().toString())
-                // .config(paymentConfig)
-                // .build();
-
-                // configEntity.setFechaCreacion(new Date());
-                // configEntity.setUsuarioCreacion(paymentEntity.getUsuarioCreacion());
-
-                // configEntity = paymentConfigRepository.save(configEntity);
-                // Just to properly return the config information
-                // paymentEntity.setConfigs(Set.of(configEntity));
                 paymentEntity.setProduct(virtualKeyEntity);
+                paymentEntity = paymentRepository.save(
+                        paymentEntity);
 
                 paymentNew = paymentMapper.entityTo(paymentEntity);
 
@@ -915,8 +899,9 @@ public class PaymentServiceImpl implements PaymentService {
             throw new PasarelaPagosException("No existe pago relacionado a matricula", HttpStatus.NOT_FOUND);
         }
 
-        List<PaymentEntity> payments = paymentRepository.listPaymentsByIdentificationAndVirtualKey(identification,
-                virtualKeyEntity);
+        List<PaymentEntity> payments = paymentRepository.listPaymentsByIdentificationAndVirtualKeyAndStatus(
+                identification,
+                virtualKeyEntity, PaymentStatus.PENDING);
 
         if (payments.size() == 0)
             throw new PasarelaPagosException("No existe pago relacionado a matricula", HttpStatus.NOT_FOUND);
@@ -944,14 +929,14 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
         Map<String, String> criteriaMap = new HashMap<>();
-        criteriaMap.put("crn", crn);
+        criteriaMap.put("nrc", crn);
         criteriaMap.put("periodo", periodo);
 
         // Convert the map to a JSON string
         ObjectMapper mapper = new ObjectMapper();
         String json = "";
         try {
-            mapper.writeValueAsString(criteriaMap);
+            json = mapper.writeValueAsString(criteriaMap);
         } catch (JsonProcessingException e) {
             throw new PasarelaPagosException("Error building criteria", HttpStatus.INTERNAL_SERVER_ERROR);
         }

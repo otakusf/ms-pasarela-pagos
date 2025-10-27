@@ -1,8 +1,10 @@
 package ec.edu.ucuenca.mspasarelapagos.service;
 
+import java.util.List;
 import java.util.Map;
 
 import ec.edu.ucuenca.mspasarelapagos.model.dto.CreateVirtualKeyDTO;
+import ec.edu.ucuenca.mspasarelapagos.model.dto.UpdateVirtualKeyDTO;
 import ec.edu.ucuenca.mspasarelapagos.model.entity.ProductVirtualKeyEntity;
 import ec.edu.ucuenca.mspasarelapagos.model.interfaces.ProductVirtualKeyBody;
 
@@ -32,5 +34,9 @@ public interface ProductVirtualKeyService {
     public ProductVirtualKeyEntity createVirtualKey(CreateVirtualKeyDTO createVirtualKeyDTO);
 
     public ProductVirtualKeyEntity deleteVirtualKey(Long originId, ProductVirtualKeyBody key_body);
+
+    public ProductVirtualKeyEntity updateVirtualKey(UpdateVirtualKeyDTO virtualKeyEntity);
+
+    public List<ProductVirtualKeyEntity> updateAllVirtualKey(List<UpdateVirtualKeyDTO> virtualKeyEntity);
 
 }
